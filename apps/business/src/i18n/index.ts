@@ -5192,6 +5192,23 @@ export interface UiStrings {
     doneBody: string;
   };
   /** The welcome and the ways in (ADR-006: nobody registers to split a bill). */
+  /** A new business's Home checklist, and adding a person by name. */
+  firstSteps: {
+    firstTitle: string;
+    firstBody: string;
+    stepPeople: string;
+    stepPeopleBody: string;
+    stepSite: string;
+    stepSiteBody: string;
+    stepClient: string;
+    stepClientBody: string;
+    stepEstimate: string;
+    stepEstimateBody: string;
+    hide: string;
+    addPersonBody: string;
+    dailyWage: string;
+    rateNotSaved: string;
+  };
   signIn: {
     /** The door's floating example cards. */
     doorAttendance: string;
@@ -15015,10 +15032,10 @@ const en: UiStrings = {
     termsWord: 'Terms',
     privacyWord: 'Privacy Policy',
     notifyTitle: 'Turn on notifications',
-    notifyBody:
-      "We'll let you know when someone adds an expense, settles up, or invites you to a group. No spam.",
+    notifyBody: "We'll tell you when a bill is paid, a claim needs you or a task is late. No spam.",
     notifyEnable: 'Enable',
-    notifyJoinBody: 'Get notified when someone adds an expense in {group}, or settles up.',
+    notifyJoinBody:
+      'Get told when something in {group} needs you: a claim to approve, a payment or a task.',
     notifyNotNow: 'Not now',
     clear: 'Clear',
     continueLabel: 'Continue',
@@ -15038,6 +15055,22 @@ const en: UiStrings = {
     expenseBody: 'Type a spend by hand, or use the mic in the bar to just say it.',
     doneTitle: 'You are all set',
     doneBody: 'That is the tour. You can replay it any time from the menu.',
+  },
+  firstSteps: {
+    firstTitle: 'Set up your business',
+    firstBody: 'Do these in any order. You can change everything later.',
+    stepPeople: 'Add your people',
+    stepPeopleBody: 'Name and daily wage. They do not need the app.',
+    stepSite: 'Add a site',
+    stepSiteBody: 'See what each site costs.',
+    stepClient: 'Add a client',
+    stepClientBody: 'Keep their inquiries, bills and dues together.',
+    stepEstimate: 'Make an estimate',
+    stepEstimateBody: 'Turn it into a bill when the client agrees.',
+    hide: 'Hide this list',
+    addPersonBody: 'They do not need the app. Send them a link later if they want to use it.',
+    dailyWage: 'Daily wage (optional)',
+    rateNotSaved: '{name} was added, but the daily wage was not saved. Set it on their page.',
   },
   signIn: {
     doorAttendance: 'Mark attendance and pay daily wages',
