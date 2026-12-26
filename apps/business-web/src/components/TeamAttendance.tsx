@@ -1,6 +1,7 @@
 'use client';
 
 /** Team attendance (web): mark people for a day, see week/month grids; an employee sees their own month. */
+import { AddPerson } from '@/components/company/AddPerson';
 import { useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { AttendanceStatus } from '@waves/core';
@@ -237,7 +238,13 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
     }
   };
 
-  if (!access.enabled) return <p className="muted">{S.empty}</p>;
+  if (!access.enabled)
+    return (
+      <>
+        <p className="muted">{S.empty}</p>
+        <AddPerson groupId={groupId} />
+      </>
+    );
 
   const live = view.members.filter((m) => !m.left_at);
   const managers = live.filter((m) => m.role === 'manager');

@@ -61,7 +61,7 @@ test('a link opened signed out needs sign up or log in, and logging in joins the
   expect(signedA.error).toBeNull();
   const created = await clientA.rpc('waves_create_group', {
     p_name: 'E2E join group',
-    p_type: 'other',
+    p_type: 'company',
     p_currency: 'INR',
   });
   expect(created.error).toBeNull();
@@ -99,7 +99,7 @@ test('a link opened signed out needs sign up or log in, and logging in joins the
   await page.getByPlaceholder('you@email.com').fill(b.email);
   await page.getByPlaceholder('Password').fill(PASSWORD);
   await page.getByRole('button', { name: /^sign in$/i }).click();
-  await page.waitForURL(new RegExp(`/g/${groupId}`), { timeout: 30_000 });
+  await page.waitForURL(new RegExp(`/c/${groupId}`), { timeout: 30_000 });
   const member = await admin
     .from('group_members')
     .select('id, joined_via')

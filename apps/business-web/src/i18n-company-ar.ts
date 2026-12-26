@@ -216,8 +216,8 @@ export const companyAr: CompanyStrings = {
     vendorPayment: 'سجّل {actor} دفعة إلى {vendor}',
     vendorAdvance: 'أعطى {actor} سلفة لـ {vendor}',
     vendorReceived: 'سجّل {actor} استلام بضاعة من {vendor}',
-    estimateCreated: 'أنشأ {actor} عرض سعر {number} لـ {client}',
-    billCreated: 'أنشأ {actor} فاتورة {number} لـ {client}',
+    estimateCreated: 'أنشأ {actor} عرض سعر {number} لـ {customer}',
+    billCreated: 'أنشأ {actor} فاتورة {number} لـ {customer}',
     billPaid: 'تم دفع الفاتورة {number}',
   },
   more: {

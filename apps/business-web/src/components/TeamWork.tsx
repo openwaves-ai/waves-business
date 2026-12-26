@@ -1,6 +1,7 @@
 'use client';
 
 /** Team > Work: daily tasks grouped by day or person; add, edit, change status, repeat, remove, photos. */
+import { AddPerson } from '@/components/company/AddPerson';
 import { useMemo, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import {
@@ -329,7 +330,10 @@ export function TeamWork({ groupId }: { groupId: string }) {
   return (
     <div>
       {!access.enabled ? (
-        <p>{s.empty}</p>
+        <>
+          <p>{s.empty}</p>
+          <AddPerson groupId={groupId} />
+        </>
       ) : (
         <>
           <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>

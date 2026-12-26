@@ -796,8 +796,8 @@ export const ar: UiStrings = {
   firstRun: {
     stepOf: 'الخطوة {n} من {total}',
     skip: 'تخطّي',
-    nameTitle: 'بماذا يناديك أصدقاؤك؟',
-    nameHint: 'يظهر على كل فاتورة تشاركها.',
+    nameTitle: 'ما اسمك؟',
+    nameHint: 'يرى فريقك هذا الاسم.',
     namePlaceholder: 'اسمك',
     addPhoto: 'أضف صورة',
     continue: 'متابعة',

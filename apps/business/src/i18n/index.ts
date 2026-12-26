@@ -10901,8 +10901,8 @@ const en: UiStrings = {
   firstRun: {
     stepOf: 'Step {n} of {total}',
     skip: 'Skip',
-    nameTitle: 'What should friends call you?',
-    nameHint: 'Shown on every bill you share.',
+    nameTitle: 'What is your name?',
+    nameHint: 'Your team sees this name.',
     namePlaceholder: 'Your name',
     addPhoto: 'Add a photo',
     continue: 'Continue',

@@ -28,7 +28,15 @@
  * a group at the far end.
  */
 
-import { useEffect, useMemo, useRef, useState, ViewTransition, type ReactNode } from 'react';
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  ViewTransition,
+  type ReactNode,
+} from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -50,6 +58,7 @@ import { useStrings } from '@/i18n-context';
 import { initialOf } from '@/lib/memberLabel';
 import { THEME_HIDDEN, useTheme, type ThemeChoice } from '@/lib/theme';
 import { WaveMark } from '@/components/WaveMark';
+import { CompanySideNav, CompanyTabs, companyIdOf } from '@/components/company/CompanyNav';
 import { CommandPalette, ShortcutsSheet } from '@/components/CommandPalette';
 import { shellStrings } from '@/i18n-shell';
 import { paletteData, type PaletteData } from '@/lib/paletteData';
@@ -119,6 +128,7 @@ export function Shell({
   };
   const nav = [companies];
   const tabs = [companies, settings];
+  const companyId = companyIdOf(pathname);
 
   const collapsed = useRailCollapsed();
 
@@ -144,6 +154,8 @@ export function Shell({
 
   const railTip = useRailTip();
   const [recent, setRecent] = useState<PaletteData['companies']>([]);
+  // The open business heads its own menu; the list below it is for switching.
+  const others = recent.filter((g) => g.id !== companyId);
   useEffect(() => {
     let live = true;
     paletteData(profileId)
@@ -153,6 +165,18 @@ export function Shell({
       live = false;
     };
   }, [profileId]);
+
+  const appTabs = tabs.map(({ key, label, href, Icon }) => (
+    <Link
+      key={key}
+      href={href}
+      className="tab-link"
+      aria-current={key === current ? 'page' : undefined}
+    >
+      <Icon size={TAB_ICON} strokeWidth={1.75} aria-hidden />
+      <span>{label}</span>
+    </Link>
+  ));
 
   return (
     <div className="app" data-rail={collapsed ? 'collapsed' : 'open'}>
@@ -182,7 +206,7 @@ export function Shell({
                 className="side-link"
                 data-tip={label}
                 aria-label={label}
-                aria-current={key === current ? 'page' : undefined}
+                aria-current={key === current && !companyId ? 'page' : undefined}
               >
                 <span className="side-ico" aria-hidden>
                   <Icon size={RAIL_ICON} strokeWidth={1.75} />
@@ -191,10 +215,16 @@ export function Shell({
               </Link>
             ))}
 
-            {recent.length > 0 ? (
+            {companyId ? (
+              <Suspense fallback={null}>
+                <CompanySideNav groupId={companyId} />
+              </Suspense>
+            ) : null}
+
+            {others.length > 0 ? (
               <div className="side-recent" role="group" aria-label={t.company.list.title}>
                 <div className="side-label">{t.company.list.title}</div>
-                {recent.map((g) => (
+                {others.map((g) => (
                   <Link
                     key={g.id}
                     href={`/c/${g.id}`}
@@ -250,11 +280,13 @@ export function Shell({
 
         <div className="main-col">
           <header className="topbar">
-            <span className="brand only-narrow" aria-hidden>
-              <span className="brand-mark">
+            {/* On a narrow screen the business's tabs take the bottom bar, so the mark is the
+                way back to the list of businesses. */}
+            <Link href="/companies" className="brand only-narrow" aria-label={companies.label}>
+              <span className="brand-mark" aria-hidden>
                 <WaveMark size={20} />
               </span>
-            </span>
+            </Link>
 
             {/* Not a text field: a button that opens the palette, so the box
                 never pretends to filter the page behind it. */}
@@ -316,17 +348,7 @@ export function Shell({
 
       {railTip.tip}
       <nav className="bottombar" aria-label={s.mainNav}>
-        {tabs.map(({ key, label, href, Icon }) => (
-          <Link
-            key={key}
-            href={href}
-            className="tab-link"
-            aria-current={key === current ? 'page' : undefined}
-          >
-            <Icon size={TAB_ICON} strokeWidth={1.75} aria-hidden />
-            <span>{label}</span>
-          </Link>
-        ))}
+        {companyId ? <CompanyTabs groupId={companyId} fallback={appTabs} /> : appTabs}
       </nav>
 
       <CommandPalette
@@ -486,6 +508,15 @@ function Account({
             {isGuest ? <span className="acct-role">{t.dash.guestLabel}</span> : null}
           </div>
 
+          <Link
+            href="/settings"
+            className="acct-item"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+          >
+            <SettingsIcon size={BAR_ICON} strokeWidth={1.75} aria-hidden />
+            {t.settings.title}
+          </Link>
           <button
             type="button"
             className="acct-item"

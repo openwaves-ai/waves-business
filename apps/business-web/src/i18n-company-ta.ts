@@ -216,8 +216,8 @@ export const companyTa: CompanyStrings = {
     vendorPayment: '{actor} {vendor}க்கு கட்டணத்தைப் பதிவு செய்தார்',
     vendorAdvance: '{actor} {vendor}க்கு முன்பணம் கொடுத்தார்',
     vendorReceived: '{vendor} அனுப்பிய சரக்கு வந்ததாக {actor} குறித்தார்',
-    estimateCreated: '{client}க்கு மதிப்பீடு {number}ஐ {actor} உருவாக்கினார்',
-    billCreated: '{client}க்கு பில் {number}ஐ {actor} உருவாக்கினார்',
+    estimateCreated: '{customer}க்கு மதிப்பீடு {number}ஐ {actor} உருவாக்கினார்',
+    billCreated: '{customer}க்கு பில் {number}ஐ {actor} உருவாக்கினார்',
     billPaid: 'பில் {number} செலுத்தப்பட்டது',
   },
   more: {

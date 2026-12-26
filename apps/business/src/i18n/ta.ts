@@ -759,8 +759,8 @@ export const ta: UiStrings = {
   firstRun: {
     stepOf: 'படி {n} / {total}',
     skip: 'தவிர்',
-    nameTitle: 'நண்பர்கள் உங்களை எப்படி அழைக்க வேண்டும்?',
-    nameHint: 'நீங்கள் பகிரும் ஒவ்வொரு பில்லிலும் காட்டப்படும்.',
+    nameTitle: 'உங்கள் பெயர் என்ன?',
+    nameHint: 'உங்கள் குழுவினர் இந்தப் பெயரைப் பார்ப்பார்கள்.',
     namePlaceholder: 'உங்கள் பெயர்',
     addPhoto: 'புகைப்படம் சேர்',
     continue: 'தொடர்',

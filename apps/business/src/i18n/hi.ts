@@ -737,8 +737,8 @@ export const hi: UiStrings = {
   firstRun: {
     stepOf: 'चरण {n} / {total}',
     skip: 'छोड़ें',
-    nameTitle: 'दोस्त आपको क्या कहकर बुलाएँ?',
-    nameHint: 'आपके हर साझा बिल पर दिखेगा।',
+    nameTitle: 'आपका नाम क्या है?',
+    nameHint: 'आपकी टीम को यही नाम दिखेगा।',
     namePlaceholder: 'आपका नाम',
     addPhoto: 'फ़ोटो जोड़ें',
     continue: 'आगे बढ़ें',

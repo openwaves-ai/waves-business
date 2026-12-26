@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * "What should friends call you?" — asked once after sign-in on the web, as the
+ * "What is your name?" — asked once after sign-in on the web, as the
  * phone app does in onboarding, when the profile still has no name. Without it
  * everyone in the group sees the "Guest" placeholder. Skippable; a skip lasts
  * for this browser session so it does not nag on every page.

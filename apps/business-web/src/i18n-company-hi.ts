@@ -211,8 +211,8 @@ export const companyHi: CompanyStrings = {
     vendorPayment: '{actor} ने {vendor} को भुगतान दर्ज किया',
     vendorAdvance: '{actor} ने {vendor} को एडवांस दिया',
     vendorReceived: '{actor} ने {vendor} की डिलीवरी मिली चिह्नित की',
-    estimateCreated: '{actor} ने {client} के लिए एस्टिमेट {number} बनाया',
-    billCreated: '{actor} ने {client} के लिए बिल {number} बनाया',
+    estimateCreated: '{actor} ने {customer} के लिए एस्टिमेट {number} बनाया',
+    billCreated: '{actor} ने {customer} के लिए बिल {number} बनाया',
     billPaid: 'बिल {number} चुका दिया गया',
   },
   more: {

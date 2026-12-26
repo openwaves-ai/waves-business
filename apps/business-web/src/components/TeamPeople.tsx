@@ -4,6 +4,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 
+import { AddPerson } from '@/components/company/AddPerson';
 import { departmentName, useDepartments } from '@/lib/company/departments';
 import { b58 } from '@/lib/company/b58Strings';
 import { useLocalized } from '@/lib/company/localized';
@@ -18,6 +19,7 @@ import {
   type Balance,
   type PeopleRow,
 } from '@/lib/company/people';
+import { startStrings } from '@/lib/company/startStrings';
 import { useTeamStrings } from '@/lib/company/useCompanyStrings';
 import { memberName, todayIso, useCompanyView, type CompanyMember } from '@/lib/company/view';
 import { useAttendance, useWorkTasks } from '@/lib/company/workday';
@@ -27,6 +29,7 @@ const SETTLED: Balance = { kind: 'settled', amount: 0n };
 export function TeamPeople({ groupId }: { groupId: string }) {
   const s = useTeamStrings();
   const b = useLocalized(b58);
+  const start = useLocalized(startStrings);
   const departments = useDepartments(groupId);
   const view = useCompanyView(groupId);
   const marks = useAttendance(groupId);
@@ -127,6 +130,9 @@ export function TeamPeople({ groupId }: { groupId: string }) {
 
   return (
     <div>
+      {view.ready ? (
+        <AddPerson groupId={groupId} open={rows.every((r) => r.role === 'owner')} />
+      ) : null}
       <div
         style={{
           display: 'flex',
@@ -164,7 +170,7 @@ export function TeamPeople({ groupId }: { groupId: string }) {
               {s.hierarchy}
             </Link>
             <Link className="btn soft" href={`/g/${groupId}/invite`}>
-              {s.invite}
+              {start.sendLink}
             </Link>
           </>
         ) : null}

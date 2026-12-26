@@ -17,6 +17,7 @@ import {
   UpcomingTimeOff,
   WorkingCapitalCard,
 } from '@/components/company/home/OwnerCards';
+import { FirstSteps } from '@/components/company/FirstSteps';
 import { EarnedAndAdvance, MyWorkToday } from '@/components/company/home/EmployeeCards';
 import { ReportCompany } from '@/components/company/ReportCompany';
 import { Rollups } from '@/components/company/Rollups';
@@ -105,6 +106,8 @@ function AdminHome({ groupId, manager = false }: { groupId: string; manager?: bo
   const given = pool ? pool.advances + pool.reimbursed + pool.wages + pool.companySpend : 0n;
   const budget = pool ? pool.allocated + pool.adjusted - pool.returned : 0n;
   const awaiting = awaitingApprovals(view);
+  // Nobody added and nothing recorded: every figure would be a zero.
+  const fresh = !manager && team.length === 0 && view.entries.length === 0;
 
   const sendAsk = (): Promise<boolean> =>
     ask.run(async () => {
@@ -172,14 +175,19 @@ function AdminHome({ groupId, manager = false }: { groupId: string; manager?: bo
         </section>
       ) : null}
 
-      <HomeTop
-        groupId={groupId}
-        owes={stats.owes}
-        advances={stats.advancesOutstanding}
-        paidMonth={stats.paidThisMonth}
-      />
-      <MoneyCards groupId={groupId} />
-      <WorkingCapitalCard groupId={groupId} />
+      {manager ? null : <FirstSteps groupId={groupId} />}
+      {fresh ? null : (
+        <>
+          <HomeTop
+            groupId={groupId}
+            owes={stats.owes}
+            advances={stats.advancesOutstanding}
+            paidMonth={stats.paidThisMonth}
+          />
+          <MoneyCards groupId={groupId} />
+          <WorkingCapitalCard groupId={groupId} />
+        </>
+      )}
       <AttendanceCard groupId={groupId} />
       <QuickActions groupId={groupId} />
       <TaskBoard groupId={groupId} />
