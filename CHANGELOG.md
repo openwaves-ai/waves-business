@@ -5,6 +5,14 @@ app. New work goes under `## Unreleased` until the release is cut.
 
 ## Unreleased
 
+- On the web, the whole business is in the side menu: team, attendance, tasks, clients, bills,
+  payments, wages, vendors, sites and files. On a phone or tablet its tabs sit at the bottom.
+- A new business starts with four first steps instead of a page of zeroes.
+- On the web you can add a worker by name, with a phone number and daily wage if you have them. They
+  do not need the app.
+- Signing in from an invite link on the web now finishes joining by itself.
+- Fixed on the web: recent activity shows the client's name on estimates and bills, and Home no
+  longer slides sideways on a phone.
 - Estimates and bills can carry one tax line, such as GST 18%, worked out after the discount. Your
   GSTIN is printed on the PDF of a bill that charges tax.
 - Waves Business is its own app: phone, web and assistant connector, split out of Waves. Same

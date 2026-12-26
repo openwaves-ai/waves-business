@@ -2664,8 +2664,8 @@ const en: WebStrings = {
   account: {
     title: 'Your account',
     you: 'You',
-    nameTitle: 'What should friends call you?',
-    nameHint: 'Shown on every bill you share.',
+    nameTitle: 'What is your name?',
+    nameHint: 'Your team sees this name.',
     namePlaceholder: 'Your name',
     nameSave: 'Save',
     nameSkip: 'Skip for now',
@@ -3853,8 +3853,8 @@ const ta: WebStrings = {
   account: {
     title: 'உங்கள் கணக்கு',
     you: 'நீங்கள்',
-    nameTitle: 'நண்பர்கள் உங்களை எப்படி அழைக்க வேண்டும்?',
-    nameHint: 'நீங்கள் பகிரும் ஒவ்வொரு பில்லிலும் காட்டப்படும்.',
+    nameTitle: 'உங்கள் பெயர் என்ன?',
+    nameHint: 'உங்கள் குழுவினர் இந்தப் பெயரைப் பார்ப்பார்கள்.',
     namePlaceholder: 'உங்கள் பெயர்',
     nameSave: 'சேமி',
     nameSkip: 'இப்போது வேண்டாம்',
@@ -5011,8 +5011,8 @@ const hi: WebStrings = {
   account: {
     title: 'आपका खाता',
     you: 'आप',
-    nameTitle: 'दोस्त आपको क्या कहकर बुलाएँ?',
-    nameHint: 'आपके हर साझा बिल पर दिखेगा।',
+    nameTitle: 'आपका नाम क्या है?',
+    nameHint: 'आपकी टीम को यही नाम दिखेगा।',
     namePlaceholder: 'आपका नाम',
     nameSave: 'सहेजें',
     nameSkip: 'अभी छोड़ें',
@@ -6245,8 +6245,8 @@ const ar: WebStrings = {
   account: {
     title: 'حسابك',
     you: 'أنت',
-    nameTitle: 'بماذا يناديك أصدقاؤك؟',
-    nameHint: 'يظهر على كل فاتورة تشاركها.',
+    nameTitle: 'ما اسمك؟',
+    nameHint: 'يرى فريقك هذا الاسم.',
     namePlaceholder: 'اسمك',
     nameSave: 'حفظ',
     nameSkip: 'تخطَّ الآن',
