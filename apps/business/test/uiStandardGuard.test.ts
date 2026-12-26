@@ -69,7 +69,6 @@ const RULES: GuardRules = {
     legacy: {
       'app/group/[id]/company-client-add.tsx': EXCEPTION,
       'app/group/[id]/company-entry.tsx': EXCEPTION,
-      'app/group/[id]/members.tsx': PARTIAL,
       'app/join.tsx': EXCEPTION,
       'app/new-company.tsx': EXCEPTION,
       'app/phone.tsx': EXCEPTION,

@@ -5,6 +5,13 @@ app. New work goes under `## Unreleased` until the release is cut.
 
 ## Unreleased
 
+- Adding a worker on the phone is one short form: name, daily wage and phone. The rest is under
+  More details, and money owed between friends no longer shows on the team list.
+- A new business on the phone starts with the same four first steps as on the web.
+- Fixed: "Add a site" on the phone did nothing.
+- Fixed: the keyboard no longer covers the Save button in a sheet, and Save works on the first tap.
+- Vendor orders and payments: the button no longer covers the total. A payment to a vendor who does
+  not use the app says "Recorded" instead of waiting for them.
 - Tablets, upright or sideways: the tabs move to a side bar, pages use the whole screen, and forms
   and sheets keep a comfortable width.
 - The app now opens as Waves Business and says what it does for a business. The words left over from

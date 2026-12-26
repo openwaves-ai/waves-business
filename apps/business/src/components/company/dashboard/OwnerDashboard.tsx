@@ -10,6 +10,7 @@ import { View } from 'react-native';
 
 import { RecentCompanyActivity } from '@/components/company/CompanyActivityFeed';
 import { SectionShell } from '@/components/company/bar/SectionShell';
+import { FirstSteps } from '@/components/company/dashboard/FirstSteps';
 import { LayoutEditor, OverviewCards } from '@/components/company/dashboard/OverviewGrid';
 import { OwnerHero } from '@/components/company/dashboard/CompanyHero';
 import { ComingUpRow, NeedsAttention } from '@/components/company/dashboard/OverviewHome';
@@ -48,6 +49,7 @@ export function OwnerDashboard({ groupId }: { groupId: string }) {
         <StalledSyncBanner groupId={groupId} />
         <VoiceAddedStrip groupId={groupId} />
       </View>
+      {editing ? null : <FirstSteps groupId={groupId} />}
       {editing ? (
         <LayoutEditor
           role="owner"

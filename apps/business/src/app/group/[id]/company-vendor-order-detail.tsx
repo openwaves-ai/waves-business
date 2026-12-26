@@ -173,6 +173,7 @@ export default function CompanyVendorOrderDetailScreen() {
               <Button
                 fullWidth
                 label={s.editOrder}
+                variant="secondary"
                 onPress={() => router.push(`/group/${id}/company-vendor-order?orderId=${order.id}`)}
               />
             ) : null}
@@ -180,6 +181,7 @@ export default function CompanyVendorOrderDetailScreen() {
               <Button
                 fullWidth
                 label={s.cancelOrder}
+                variant="ghostDanger"
                 disabled={change.isPending}
                 onPress={() =>
                   void confirm({
@@ -192,7 +194,7 @@ export default function CompanyVendorOrderDetailScreen() {
                 }
               />
             ) : null}
-            <Button fullWidth label={s.orderPdf} onPress={() => void pdf()} />
+            <Button fullWidth label={s.orderPdf} variant="secondary" onPress={() => void pdf()} />
             {pdfError ? (
               <Text variant="caption" tone="negative">
                 {s.pdfFailed}
