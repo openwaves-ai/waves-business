@@ -15,15 +15,6 @@ import { clipHandoffRoute, parseClipHandoff } from '../src/lib/clipHandoff';
 const root = join(__dirname, '..');
 const clipDir = join(root, 'targets/clip');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
-const appJson = JSON.parse(read('app.json')) as {
-  expo: {
-    ios: {
-      bundleIdentifier: string;
-      associatedDomains: string[];
-      entitlements: Record<string, string[]>;
-    };
-  };
-};
 const eas = JSON.parse(read('eas.json')) as {
   build: Record<string, { env?: Record<string, string> }>;
 };

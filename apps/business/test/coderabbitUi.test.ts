@@ -1,18 +1,12 @@
 /** CodeRabbit follow-ups on the rentals screens: rules that can fail quietly. */
 
-import { readFileSync } from 'node:fs';
 import { recurringOccurrenceId } from '@waves/core';
 import { describe, expect, it } from 'vitest';
 
-import {
-  shouldAnimateFlowStep,
-  shouldAnimatePostedLayout,
-  shouldShowPreviousBalance,
-} from '../src/lib/rentalExtrasBehavior';
+import { shouldAnimateFlowStep, shouldShowPreviousBalance } from '../src/lib/rentalExtrasBehavior';
 import { wealthAr, wealthEn, wealthHi, wealthTa } from '../src/i18n/wealth';
 import { fullPaymentOf, outstandingRent, rentEntryId, writesReady } from '../src/lib/rentalScope';
 
-const src = (p: string): string => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 const line = (paid: bigint, ruleId = 'old') =>
   ({ date: '2026-11-05', amount: 1000n, ruleId, paid, status: 'due' }) as const;
 

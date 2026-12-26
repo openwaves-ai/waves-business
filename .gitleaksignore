@@ -1,0 +1,3 @@
+# Dummy webhook secrets in a unit test: Svix's published test vector, and a made-up wrong one.
+bebf4561c0ee12ef2ef18307ef69ca2077b92e57:packages/core/test/email.test.ts:generic-api-key:246
+bebf4561c0ee12ef2ef18307ef69ca2077b92e57:packages/core/test/email.test.ts:generic-api-key:272

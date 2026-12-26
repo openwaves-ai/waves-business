@@ -1,0 +1,43 @@
+# Weekly dependency PRs for the workspace and the GitHub Actions we pin.
+version: 2
+updates:
+  - package-ecosystem: npm # pnpm workspaces use the npm ecosystem
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    # Expo pins React Native and these native modules. JS-only CI cannot see a bad
+    # native pair, so they move with the Expo SDK (`expo install --check`), not here.
+    ignore:
+      - dependency-name: react-native
+      - dependency-name: react-native-worklets
+      - dependency-name: '@react-native/*'
+      - dependency-name: react-native-reanimated
+      - dependency-name: react-native-gesture-handler
+      - dependency-name: react-native-screens
+      - dependency-name: react-native-safe-area-context
+      - dependency-name: react-native-svg
+      - dependency-name: react-native-maps
+      - dependency-name: '@react-native-community/datetimepicker'
+      # RevenueCat 12 is SPM-only on iOS; our Expo build installs pods with CocoaPods,
+      # so 12.x fails pod install (dmadan86/waves#2759). Majors wait for an SPM move.
+      - dependency-name: react-native-purchases*
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'expo'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'expo-*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@expo/*'
+        update-types: ['version-update:semver-major']
+    groups:
+      # One PR for the routine patch/minor noise instead of dozens; majors still
+      # come as their own reviewable PRs.
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
