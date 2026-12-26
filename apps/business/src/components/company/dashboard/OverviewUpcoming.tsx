@@ -4,7 +4,7 @@
  */
 
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import type { MirrorEvent, MirrorHoliday } from '@waves/core';
 import { directionalIcon, iconSize, Text, useTheme } from '@waves/ui';
@@ -25,6 +25,7 @@ import {
   type UpcomingKind,
 } from '@/lib/overviewMath';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
+import { usePageWidth } from '@/lib/usePageWidth';
 
 const kindLook = (
   ci: CompanyInk,
@@ -39,7 +40,7 @@ const TINTS = ['lilac', 'peach', 'sky', 'pink', 'mint', 'coral'] as const;
 export function OverviewUpcoming({ groupId }: { groupId: string }) {
   const theme = useTheme();
   const { t, locale } = useStrings();
-  const { width } = useWindowDimensions();
+  const width = usePageWidth();
   const view = useCompanyEntries(groupId);
   const today = todayIso();
   // A holiday or offsite is for the whole company.

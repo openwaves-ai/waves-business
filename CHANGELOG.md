@@ -5,6 +5,12 @@ app. New work goes under `## Unreleased` until the release is cut.
 
 ## Unreleased
 
+- Tablets, upright or sideways: the tabs move to a side bar, pages use the whole screen, and forms
+  and sheets keep a comfortable width.
+- The app now opens as Waves Business and says what it does for a business. The words left over from
+  splitting bills with friends are gone from sign-in, settings, payment details and scanning.
+- The app no longer asks for the microphone on first launch. It asks when you first use voice.
+- Signing in with an email that has many digits offers a code by email, not by text.
 - On the web, the whole business is in the side menu: team, attendance, tasks, clients, bills,
   payments, wages, vendors, sites and files. On a phone or tablet its tabs sit at the bottom.
 - A new business starts with four first steps instead of a page of zeroes.

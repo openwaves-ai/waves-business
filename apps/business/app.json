@@ -13,7 +13,7 @@
       "enabled": false
     },
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
       "bundleIdentifier": "app.waves.business",
       "appleTeamId": "JBAY4E524Q",
       "associatedDomains": ["applinks:app.wavs.co.in"],

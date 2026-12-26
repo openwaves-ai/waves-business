@@ -78,14 +78,11 @@ const RULES: GuardRules = {
       'app/settings/delete-account.tsx': EXCEPTION,
       'app/settings/invite.tsx': EXCEPTION,
       'app/voice.tsx': EXCEPTION,
-      'app/welcome.tsx': EXCEPTION,
     },
   },
   'own screen header (use the standard header)': {
     test: ownHeader,
-    legacy: {
-      'app/welcome.tsx': HEADER,
-    },
+    legacy: {},
   },
 };
 

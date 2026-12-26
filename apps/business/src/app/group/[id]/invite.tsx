@@ -93,7 +93,8 @@ const PILL_RESERVE = 112;
  */
 function InviteScreenInner() {
   const theme = useTheme();
-  const illustrationWidth = useWindowDimensions().width - theme.spacing.xl * 2;
+  // Capped so a tablet's page column holds it.
+  const illustrationWidth = Math.min(useWindowDimensions().width - theme.spacing.xl * 2, 480);
   const clearance = useScreenClearance();
   const { t, locale } = useStrings();
   const { id } = useLocalSearchParams<{ id: string }>();

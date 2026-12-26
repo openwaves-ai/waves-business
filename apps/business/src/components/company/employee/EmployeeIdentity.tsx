@@ -1,7 +1,7 @@
 /** The scenic header's identity block: big avatar with an active-today dot, name, ID and status pills, department and site. */
 
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, View, useWindowDimensions } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { directionalIcon, iconSize, Text, useTheme } from '@waves/ui';
 
@@ -10,6 +10,7 @@ import { displayName, isGhost, type MemberRow } from '@/data/types';
 import { isNotEmployed } from '@/data/companyEmployment';
 import { useStrings } from '@/i18n';
 import { companyInk } from '@/components/company/ink';
+import { usePageWidth } from '@/lib/usePageWidth';
 
 const AVATAR = 84;
 
@@ -109,7 +110,7 @@ export function EmployeeIdentity({
   const theme = useTheme();
   const ci = companyInk(theme);
   const { t } = useStrings();
-  const { width } = useWindowDimensions();
+  const width = usePageWidth();
   const name = displayName(member, null, null, t.misc.someone);
   const gone = isNotEmployed(member);
   const employee = member.role === 'member' || member.role === 'manager';

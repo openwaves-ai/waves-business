@@ -168,6 +168,9 @@ function useOverlay(visible: boolean, onClosed?: () => void, release?: { current
   return { mounted, progress };
 }
 
+/** On a tablet a sheet is a card in the middle, not a strip the width of the screen. */
+const SHEET_MAX_WIDTH = 640;
+
 export interface SheetProps {
   visible: boolean;
   onClose: () => void;
@@ -567,6 +570,9 @@ export function Sheet({
                 changes. */}
             <Animated.View
               style={{
+                width: '100%',
+                maxWidth: SHEET_MAX_WIDTH,
+                alignSelf: 'center',
                 transform: [{ translateY }],
                 opacity: progress.interpolate({
                   inputRange: [0, 1],

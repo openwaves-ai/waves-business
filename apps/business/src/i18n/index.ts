@@ -5194,14 +5194,14 @@ export interface UiStrings {
   /** The welcome and the ways in (ADR-006: nobody registers to split a bill). */
   signIn: {
     /** The door's floating example cards. */
-    chipRent: string;
-    chipTrip: string;
-    chipDinner: string;
+    doorAttendance: string;
+    doorWages: string;
+    doorBills: string;
     /** The door's line under the headline, and its divider's capitalised form. */
-    heroTagline: string;
+    doorBody: string;
     orContinueWithCap: string;
     tagline: string;
-    splitAnything: string;
+    doorTitle: string;
     welcomeBody: string;
     startNow: string;
     haveAccount: string;
@@ -11772,15 +11772,15 @@ const en: UiStrings = {
     yourAccountHint: 'Email, phone, or a linked account',
     finishTitle: 'Finish your profile · {done} of {total}',
     finishName: 'Add your name',
-    finishNameHint: 'So friends know it’s you',
+    finishNameHint: 'So your team knows it’s you',
     finishPhoto: 'Add a photo',
-    finishPhotoHint: 'Friends spot you faster in groups',
+    finishPhotoHint: 'So your team knows who you are',
     finishContact: 'Add an email or phone',
     finishContactHint: 'Keeps your account safe if you change phones',
     finishCountry: 'Set your country',
     finishCountryHint: 'Picks your currency and payment apps',
     finishPayment: 'Add how you get paid',
-    finishPaymentHint: 'UPI or PayPal, so friends can pay you back in one tap',
+    finishPaymentHint: 'UPI or PayPal, so clients can pay you in one tap',
     notifications: 'Notifications',
     notificationsHint: 'Only what involves me',
     importSplitwise: 'Import your data',
@@ -14906,8 +14906,8 @@ const en: UiStrings = {
   },
   phonePrompt: {
     title: 'Add your phone number',
-    body: 'Friends find you on Waves by your number, so adding it is the quickest way into their groups. It is only used to find you and to sign in, and it is never shown to anyone.',
-    discoveryHint: 'So friends can find you on Waves',
+    body: 'Your team and clients can find you by your number, so adding it is the quickest way to join a business. It is only used to find you and to sign in, and it is never shown to anyone.',
+    discoveryHint: 'So your team can find you',
     add: 'Add phone number',
     later: 'Later',
     sendCode: 'Send code',
@@ -14917,7 +14917,7 @@ const en: UiStrings = {
     retryIn: 'Retry ({time})',
     confirm: 'Confirm',
     changeNumber: 'Change number',
-    done: 'You are all set. Friends can now find you by your number.',
+    done: 'You are all set. Your team can now find you by your number.',
     doneAction: 'Done',
   },
   storeUpdate: {
@@ -15008,7 +15008,7 @@ const en: UiStrings = {
     resendIn: 'Resend available in {seconds}s',
     resendLimit: 'That is the most codes we can send. Check your spam, or try again later.',
     changeEmail: 'Wrong email? Change it',
-    guestIntroTitle: 'Start splitting with {app}',
+    guestIntroTitle: 'Start with {app}',
     guestIntroBody:
       'No account needed to begin. Split bills, track who owes what, and settle up — set up your account later and nothing you added is lost.',
     agreeTerms: 'By continuing you agree to our {terms} and {privacy}.',
@@ -15040,13 +15040,13 @@ const en: UiStrings = {
     doneBody: 'That is the tour. You can replay it any time from the menu.',
   },
   signIn: {
-    chipRent: 'House Rent',
-    chipTrip: 'Trip to Bali',
-    chipDinner: 'Dinner',
-    heroTagline: 'Trips, dinners, household bills and more — together, made simple.',
+    doorAttendance: 'Mark attendance and pay daily wages',
+    doorWages: 'Know what you owe each vendor',
+    doorBills: 'Send estimates and bills, and see who has paid',
+    doorBody: 'Attendance, wages, vendors and bills in one place.',
     orContinueWithCap: 'Or continue with',
     tagline: 'Waves · what is left over',
-    splitAnything: 'Shared. Split.\nSorted.',
+    doorTitle: 'Run your team\nand your business',
     welcomeBody:
       'No account needed to start — add one later and everything you have entered comes with you.',
     startNow: 'Start now',
@@ -15093,8 +15093,8 @@ const en: UiStrings = {
     emailMeACode: 'Email me a code',
     textMeACode: 'Text me a code',
     orContinueWith: 'or continue with',
-    loginSubline: 'Pick up your groups where you left them.',
-    signupSubline: 'Split your first bill in under a minute.',
+    loginSubline: 'Pick up where you left off.',
+    signupSubline: 'Set up your business in a few minutes.',
     providerGoogle: 'Google',
     providerApple: 'Apple',
     providerPhone: 'Phone',
@@ -15172,7 +15172,7 @@ const en: UiStrings = {
     personalBody: 'Friends, groups & expenses',
     moneyBody: 'Your own money',
     family: 'Family',
-    switchTitle: 'Switch space',
+    switchTitle: 'Switch business',
     switchBody: 'Choose where you want to work',
     switchedTo: 'Switched to {name}',
     createTitle: 'Create a new business',
@@ -15181,7 +15181,7 @@ const en: UiStrings = {
     manager: 'Manager',
     employee: 'Employee',
     vendor: 'Vendor',
-    pillLabel: 'Switch space',
+    pillLabel: 'Switch business',
     pillSubtitle: 'Choose where you want to work',
     makeDefault: 'Make default for voice',
     removeDefault: 'Remove default',
@@ -15251,8 +15251,8 @@ const en: UiStrings = {
   },
   receiving: {
     title: 'Receiving payments',
-    subtitle: 'Choose how your friends can pay you',
-    howSub: 'Add your payment details so friends can settle up with you easily.',
+    subtitle: 'Choose how people can pay you',
+    howSub: 'Add your payment details so clients can pay you easily.',
     change: 'Change',
     settlesWith: 'Settles with {rails}',
     other: 'Other',
@@ -16834,7 +16834,7 @@ const en: UiStrings = {
     scanInvalid: 'That is not a Waves invite code.',
     scanRebuild: 'Update the app to scan invite codes.',
     scanAskTitle: 'Scan invite [QR code]',
-    scanAskSubtitle: 'Join a group instantly by scanning the QR code from your friend.',
+    scanAskSubtitle: 'Join a business by scanning the QR code from your manager.',
     scanAskAllow: 'Allow camera',
     scanAskOr: 'or',
     scanAskFeatureSecureTitle: 'Secure',
@@ -18867,7 +18867,7 @@ const en: UiStrings = {
     onlyYou: 'Only you',
     sharedSubtitle: 'Trips, flats, friends',
     groupFamily: 'Family',
-    switchSpace: 'Switch space',
+    switchSpace: 'Switch business',
     search: 'Search',
     reminders: 'Upcoming and reminders',
     settings: 'Settings',

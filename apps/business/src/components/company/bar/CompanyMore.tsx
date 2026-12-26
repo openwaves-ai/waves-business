@@ -23,6 +23,7 @@ import type { ActionColor } from '@/lib/allActions';
 import { usePendingCount } from '@/lib/companyPending';
 import { filterMoreGroups } from '@/lib/moreFilter';
 import { router } from '@/lib/navigation';
+import { usePageWidth } from '@/lib/usePageWidth';
 
 interface Tile {
   readonly name: string;
@@ -54,7 +55,8 @@ export function CompanyMore({ groupId }: { groupId: string }) {
   const { t } = useStrings();
   const h = t.companyClients;
   const theme = useTheme();
-  const { width, fontScale } = useWindowDimensions();
+  const { fontScale } = useWindowDimensions();
+  const width = usePageWidth();
   const [query, setQuery] = useState('');
   const tileW = actionTileWidth(width, fontScale);
   const go = (route: string) => () => router.push(`/group/${groupId}/${route}`);
