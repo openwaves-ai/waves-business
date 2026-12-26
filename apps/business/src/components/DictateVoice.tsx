@@ -1,0 +1,359 @@
+/**
+ * The microphone itself.
+ *
+ * Speech recognition is the platform's own — `SFSpeechRecognizer` on iOS,
+ * `SpeechRecognizer` on Android — and on-device whenever the phone can manage
+ * it, so what somebody says at a restaurant table is not shipped to a server to
+ * be turned into "Beach shack dinner". Where the phone has no on-device model
+ * the OS falls back to its network recogniser, which is the same recogniser the
+ * keyboard's own mic key uses.
+ *
+ * **Nothing imports this file directly.** It is reached through
+ * `DictateButton`, which loads it inside a `try`, because the import below
+ * throws on any binary built before the native module existed — see the note
+ * there.
+ *
+ * The native recogniser is a single global object with one event stream: every
+ * mounted `DictateVoice` (a review screen shows one per expense row) subscribes
+ * to the *same* `result`/`error`/`end` events — and so does the voice quick-add
+ * panel on the other side of the app. So the mic is handed out by the shared
+ * arbiter in `lib/speechMic`, one holder at a time, and each instance acts on an
+ * event only while it is the holder: otherwise idle rows cross-write the
+ * transcript, a row unmounting (the list changing after "add more") aborts a
+ * capture some other surface just started, and the trailing events of a
+ * torn-down session close the one that replaced it.
+ */
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
+import { Animated, Easing, Linking, Pressable, View } from 'react-native';
+
+import { iconSize, Text, useTheme, type Theme } from '@waves/ui';
+
+import { useStrings } from '@/i18n';
+import { ensureMicPermission } from '@/lib/micPermission';
+import { dictationError, mergeTranscript, speechLocale } from '@/lib/dictation';
+import { useReducedMotion } from '@/lib/reducedMotion';
+import { speechMic } from '@/lib/speechMic';
+import { androidSpeechService } from '@/lib/speechService';
+
+/**
+ * A soft halo that breathes behind a listening mic button — the same low-cost
+ * "I am hearing you" signal `VoiceCapture`'s full-screen mic uses, scaled down
+ * to sit behind a small inline button. Mounted only while listening and motion
+ * is not reduced (see call sites), so there is nothing to gate inside: the
+ * loop starts on mount and is torn down on unmount.
+ */
+function MicPulse({ theme, size }: { theme: Theme; size: number }) {
+  const [pulse] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, {
+          toValue: 1,
+          duration: 900,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulse, {
+          toValue: 0,
+          duration: 900,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    loop.start();
+    return () => {
+      loop.stop();
+      pulse.setValue(0);
+    };
+  }, [pulse]);
+
+  const haloSize = size * 1.7;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: -(haloSize - size) / 2,
+        left: -(haloSize - size) / 2,
+        width: haloSize,
+        height: haloSize,
+        borderRadius: haloSize / 2,
+        backgroundColor: theme.color.brand,
+        opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.12, 0.26] }),
+        transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.15] }) }],
+      }}
+    />
+  );
+}
+
+// Hand the shared arbiter the real recogniser. Safe at module scope: this file
+// is only reached through `DictateButton`'s guarded require, so getting here at
+// all means the native module imported cleanly.
+speechMic.attach({
+  stop: () => ExpoSpeechRecognitionModule.stop(),
+  abort: () => ExpoSpeechRecognitionModule.abort(),
+});
+
+export interface DictateProps {
+  /** What is in the field now. Dictation adds to it, never replaces it. */
+  value: string;
+  onChange: (next: string) => void;
+  /**
+   * Words the recogniser should expect — member names, usually. Indian names
+   * are exactly what a general model gets wrong, and this is the one lever the
+   * platform gives us over that.
+   */
+  hints?: readonly string[];
+  /**
+   * A smaller button for a single-line field that has no room for the
+   * "Listening…" caption underneath (the quick-expense note). The button
+   * shrinks, the caption drops, and a listening button gets a subtle pulse
+   * behind it instead — the live feedback the caption used to carry.
+   */
+  compact?: boolean;
+  /**
+   * Where a compact mic reports what went wrong (null once it clears). A
+   * compact mic sits inside a row next to the field, so a sentence of error
+   * text beside it would widen the mic's column, squeeze the field to nothing
+   * and push whatever follows out of the row. The host shows it under the row
+   * instead. A full-size mic still prints it under itself.
+   */
+  onError?: (message: string | null) => void;
+}
+
+/** Whether this phone has a recogniser at all. A phone without one gets no mic. */
+function recognitionAvailable(): boolean {
+  try {
+    return ExpoSpeechRecognitionModule.isRecognitionAvailable();
+  } catch {
+    return false;
+  }
+}
+
+export function DictateVoice({ value, onChange, hints, compact = false, onError }: DictateProps) {
+  const theme = useTheme();
+  const { t, language, locale } = useStrings();
+  const reduceMotion = useReducedMotion();
+
+  // Asked once, on the first render: this is a property of the phone, not
+  // something that changes while somebody is looking at an expense.
+  const [available] = useState(recognitionAvailable);
+  const [listening, setListening] = useState(false);
+  // What went wrong, and whether the phone's settings can fix it: only a
+  // refused permission is worth a trip there; "did not catch anything" is not.
+  const [error, setErrorState] = useState<{ message: string; permission: boolean } | null>(null);
+  const reportTo = useRef(onError);
+  useEffect(() => {
+    reportTo.current = onError;
+  }, [onError]);
+  const setError = useCallback((message: string | null, permission = false) => {
+    setErrorState(message ? { message, permission } : null);
+    reportTo.current?.(message);
+  }, []);
+
+  // This instance's claim on the single recogniser. Minted once for the life of
+  // the component, and the answer to "is this event mine?" — the events are
+  // global, so a field that does not hold the mic must ignore every one of them.
+  const [session] = useState(() => Symbol('dictate'));
+
+  // A start is already on its way: the mic is claimed but the native call has
+  // not been made yet, because a permission check and an installed-model probe
+  // are awaited first. Without this a double tap would issue two native starts,
+  // the second tearing down the recogniser the first had only just created.
+  const starting = useRef(false);
+
+  // What the field held when the mic was tapped. Interim results are re-issued
+  // in full, so every one of them is merged onto this rather than onto the
+  // field's current contents.
+  const before = useRef(value);
+
+  // Leaving the screen while the system permission prompt is open must not let
+  // start() touch state or open the mic on an unmounted component.
+  const mounted = useRef(true);
+
+  useSpeechRecognitionEvent('result', (event) => {
+    // Only the field that started this capture takes the words — otherwise the
+    // other rows' mics would each merge the transcript into their own note too.
+    if (!speechMic.owns(session)) return;
+    const transcript = event.results[0]?.transcript ?? '';
+    onChange(mergeTranscript(before.current, transcript));
+  });
+
+  useSpeechRecognitionEvent('error', (event) => {
+    if (!speechMic.owns(session)) return;
+    setListening(false);
+    const message = dictationError(event.error, t.misc.dictationErrors);
+    if (message) setError(message);
+    // The mic is given up by the `end` that follows, so a stop's final result
+    // still lands; the arbiter guards against an `end` that never comes.
+    speechMic.errored(session);
+  });
+
+  useSpeechRecognitionEvent('end', () => {
+    // Told either way: the recogniser really has finished, and whatever is
+    // waiting to open it next needs exactly this to know it may. The answer
+    // decides whether the ending was *this* field's — which is not the same as
+    // owning the mic right now, because a previous session's teardown can
+    // report in after the guard timer settled it and this field opened. Acting
+    // on that late ending would close a dictation that has barely started.
+    if (!speechMic.ended(session)) return;
+    starting.current = false;
+    setListening(false);
+  });
+
+  const stop = useCallback(() => {
+    // Ask the recogniser to finish — but keep the session. stop() (unlike
+    // abort()) still delivers one last `result` and then `end`, and it is the
+    // `end` handler that gives the mic back. Giving it up here would make that
+    // final result's ownership check drop the last words the person spoke
+    // before tapping stop.
+    speechMic.stop(session);
+  }, [session]);
+
+  const start = useCallback(async () => {
+    // One start at a time from this field, and one capture at a time in the app.
+    if (starting.current) return;
+    starting.current = true;
+    setError(null);
+    // Still holding the mic from a session this field has already given up on —
+    // an error whose `end` never arrived, say. The tap is a deliberate retry, so
+    // let go of the old session here; the claim below then waits for its
+    // teardown rather than opening a second recogniser on top of it.
+    if (speechMic.owns(session)) speechMic.release(session);
+
+    // Claim the mic before the awaits below, and wait here for any previous
+    // session's teardown to land — opening a new one on top of a teardown that
+    // has not run yet is what leaves the next capture silent. If another field
+    // is mid-dictation the claim is refused and the tap does nothing, rather
+    // than aborting them: an abort would race that field's next event and wedge
+    // the recogniser for both.
+    const claimed = await speechMic.acquire(session);
+    if (!mounted.current || !claimed) {
+      starting.current = false;
+      if (claimed) speechMic.release(session);
+      return;
+    }
+
+    // Every path from here gives the mic back. A claim nobody releases is a
+    // recogniser nothing can reopen.
+    const give = (): void => {
+      starting.current = false;
+      speechMic.release(session);
+    };
+
+    const permission = await ensureMicPermission(ExpoSpeechRecognitionModule);
+    if (!mounted.current) return give();
+    if (!permission.granted) {
+      setError(permission.canAskAgain ? t.misc.micPermission : t.misc.micBlocked, true);
+      return give();
+    }
+
+    const lang = speechLocale(language, locale);
+
+    before.current = value;
+    setListening(true);
+
+    try {
+      ExpoSpeechRecognitionModule.start({
+        androidRecognitionServicePackage: androidSpeechService(),
+        lang,
+        interimResults: true,
+        maxAlternatives: 1,
+        // A note is one short utterance. Continuous listening would leave the
+        // mic open on a table full of other people talking.
+        continuous: false,
+        contextualStrings: hints && hints.length > 0 ? [...hints] : undefined,
+        iosTaskHint: 'dictation',
+      });
+      speechMic.opened(session);
+      starting.current = false;
+    } catch {
+      setListening(false);
+      setError(t.misc.dictationFailed);
+      give();
+    }
+  }, [hints, language, locale, session, value, t, setError]);
+
+  // Leaving the screen mid-sentence must not leave the microphone open — and
+  // must not leave it claimed either. `release` is the one call for both: it
+  // aborts a session this field actually opened, hands back a claim that never
+  // got as far as the native start, and does nothing at all when the mic belongs
+  // to another field (an idle row unmounting as the list changes must not abort
+  // a capture some other surface just started).
+  //
+  // `mounted` is re-armed on the way in, not only cleared on the way out: this
+  // effect is re-run whole by a Fast Refresh, and a flag that only ever goes
+  // false would leave every later start() bailing out after its first await.
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      starting.current = false;
+      speechMic.release(session);
+    };
+  }, [session]);
+
+  if (!available) return null;
+
+  const size = compact ? 32 : 44;
+
+  return (
+    <View style={{ alignItems: 'flex-end', gap: theme.spacing.xs }}>
+      <View style={{ width: size, height: size }}>
+        {listening && !reduceMotion ? <MicPulse theme={theme} size={size} /> : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={listening ? t.misc.stopDictating : t.misc.dictateNote}
+          accessibilityState={{ busy: listening }}
+          onPress={() => (listening ? stop() : void start())}
+          hitSlop={compact ? 10 : 8}
+          style={({ pressed }) => ({
+            width: size,
+            height: size,
+            borderRadius: theme.radius.pill,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: listening ? theme.color.brand : theme.color.brandSoft,
+            opacity: pressed ? 0.85 : 1,
+          })}
+        >
+          <Ionicons
+            name={listening ? (compact ? 'mic' : 'stop') : 'mic-outline'}
+            size={compact ? iconSize.md : iconSize.lg}
+            color={listening ? theme.color.onBrand : theme.color.brand}
+          />
+        </Pressable>
+      </View>
+
+      {!compact && listening ? (
+        <Text variant="micro" tone="brand">
+          {t.misc.listening}
+        </Text>
+      ) : null}
+
+      {error && !compact ? (
+        error.permission ? (
+          <Pressable onPress={() => void Linking.openSettings()} accessibilityRole="button">
+            <Text variant="micro" tone="negative" style={{ textAlign: 'right' }}>
+              {error.message}
+            </Text>
+          </Pressable>
+        ) : (
+          <Text
+            variant="micro"
+            tone="negative"
+            style={{ textAlign: 'right' }}
+            accessibilityLiveRegion="polite"
+          >
+            {error.message}
+          </Text>
+        )
+      ) : null}
+    </View>
+  );
+}

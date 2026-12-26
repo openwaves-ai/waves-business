@@ -1,0 +1,4503 @@
+/*
+ * The web client's stylesheet.
+ *
+ * Every colour, radius, type step and duration below comes from `tokens.css`,
+ * which is generated from `packages/ui/src/themes.ts` — the same module the
+ * phone renders from. Nothing here invents a value. That is the whole point of
+ * the rewrite: the hand-copied palette this file used to carry had drifted far
+ * enough that the web painted "owed to you" green while the design system said
+ * in so many words that the palette is green-free and owed money is blue.
+ *
+ * Structure, top to bottom:
+ *
+ *   1. The Tailwind theme, mapped `inline` onto the custom properties so every
+ *      generated utility follows the light/dark switch for free.
+ *   2. A base layer: a reset, focus, motion, and neutral defaults for the bare
+ *      elements. Buttons get *no* appearance here — the old file made every
+ *      `<button>` a full-width purple block, which is why forms read like a
+ *      wireframe. Text-like controls do keep a base style, because thirty-odd
+ *      of them across the app are written without a class and a boxed control
+ *      is the right default for all of them.
+ *   3. A component layer, in rough reading order: the shell, then the widgets
+ *      inside it, then forms, then the signed-out pages.
+ *   4. The layout tiers. Three of them, and the smallest is a bottom tab bar
+ *      carrying the same destinations the phone's tab bar carries.
+ */
+
+@import 'tailwindcss';
+@import './tokens.css';
+
+/*
+ * `inline` matters here. Without it a utility emits `var(--color-surface)`,
+ * which resolves where `--color-surface` was declared — the root — and a
+ * subtree that redefines the theme would be ignored. With it the utility emits
+ * the *value*, `var(--w-surface)`, which resolves where it is used. It is also
+ * what makes one set of utilities serve both themes.
+ */
+@theme inline {
+  --font-sans: var(--font-waves), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --color-canvas: var(--w-bg);
+  --color-surface: var(--w-surface);
+  --color-panel: var(--w-surface-muted);
+  --color-line: var(--w-border);
+  --color-line-strong: var(--w-border-strong);
+  --color-ink: var(--w-text);
+  --color-ink-muted: var(--w-text-muted);
+  --color-ink-faint: var(--w-text-faint);
+
+  --color-brand: var(--w-brand);
+  --color-brand-pressed: var(--w-brand-pressed);
+  --color-brand-soft: var(--w-brand-soft);
+  --color-on-brand: var(--w-on-brand);
+
+  --color-solid: var(--w-button-primary);
+  --color-solid-pressed: var(--w-button-primary-pressed);
+  --color-on-solid: var(--w-on-button-primary);
+
+  /* The two money colours, and nothing else may use them. */
+  --color-owed: var(--w-positive);
+  --color-owed-soft: var(--w-positive-soft);
+  --color-owe: var(--w-owe);
+  --color-owe-soft: var(--w-owe-soft);
+  --color-warn: var(--w-warning);
+  --color-warn-soft: var(--w-warning-soft);
+
+  --color-rail: var(--w-rail);
+  --color-rail-raised: var(--w-rail-raised);
+  --color-rail-ink: var(--w-rail-ink);
+  --color-rail-ink-faint: var(--w-rail-ink-faint);
+
+  --radius-control: var(--w-radius-sm);
+  --radius-card: var(--w-radius-md);
+  --radius-app: var(--w-radius-lg);
+
+  --shadow-hairline: var(--w-shadow-hairline);
+  --shadow-soft: var(--w-shadow-soft);
+  --shadow-lifted: var(--w-shadow-lifted);
+  --shadow-menu: var(--w-shadow-menu);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    height: 100%;
+  }
+
+  body {
+    background: var(--w-bg);
+    color: var(--w-text);
+    font-family: var(--font-sans);
+    font-size: var(--w-font-body);
+    line-height: var(--w-leading-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* One ramp, taken from the design system, instead of thirty hand-nudged
+     sizes. A heading is a heading on both clients or the two drift again. */
+  h1 {
+    margin: 0;
+    font-size: var(--w-font-title);
+    line-height: var(--w-leading-title);
+    font-weight: var(--w-weight-title);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h2 {
+    margin: 0;
+    font-size: var(--w-font-heading);
+    line-height: var(--w-leading-heading);
+    font-weight: var(--w-weight-heading);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  h3 {
+    margin: 0;
+    font-size: var(--w-font-subheading);
+    line-height: var(--w-leading-subheading);
+    font-weight: var(--w-weight-subheading);
+  }
+  p {
+    margin: 0;
+    color: var(--w-text-muted);
+  }
+
+  /* A button gets no appearance from its tag. `.btn` and friends decide what a
+     button looks like, and a button with no class is a button somebody meant to
+     look like nothing. */
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+
+  /* Text-like controls do take a base style: a boxed field, not the old
+     underline. Thirty of them across the app carry no class, and a box is the
+     right answer for every one. 16px on the smallest screens because iOS Safari
+     zooms the page when a field under 16px takes focus. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    width: 100%;
+    font: inherit;
+    font-size: var(--w-font-subheading);
+    color: var(--w-text);
+    background: var(--w-surface);
+    border: 1px solid var(--w-border-strong);
+    border-radius: var(--w-radius-sm);
+    padding: 10px 12px;
+    transition: border-color var(--w-duration-fast) ease;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--w-text-faint);
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--w-brand);
+  }
+
+  /* The border change alone is too faint to find the caret by. */
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--w-brand);
+    outline-offset: 2px;
+  }
+
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--w-brand);
+    width: auto;
+  }
+
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    [role='button'],
+    .btn,
+    .side-link,
+    .item,
+    .tab-link
+  ):focus-visible {
+    outline: 2px solid var(--w-brand);
+    outline-offset: 2px;
+    border-radius: var(--w-radius-sm);
+  }
+
+  /* Out of the way until it is wanted.
+
+     Moved rather than hidden: `display: none` and `visibility: hidden` both
+     take an element out of the focus order, which would make this a link
+     nobody can ever reach — the precise opposite of the point. It sits off the
+     top of the screen and comes back on focus. */
+  .skip-link {
+    position: fixed;
+    top: 0;
+    inset-inline-start: 8px;
+    z-index: 100;
+    transform: translateY(-120%);
+    border-radius: 0 0 var(--w-radius-sm) var(--w-radius-sm);
+    background: var(--w-brand);
+    padding: 10px 16px;
+    font-size: var(--w-font-caption);
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--w-on-brand);
+  }
+  .skip-link:focus-visible {
+    transform: translateY(0);
+    /* The shared focus ring is brand-coloured, and this control's own fill is
+       the brand — a ring nobody can see on the one element that exists to be
+       seen when focused. */
+    outline-color: var(--w-on-brand);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .skip-link {
+      transition: transform var(--w-duration-fast) ease;
+    }
+  }
+
+  /* Reduced motion keeps what is not movement: fades (capped short), colour
+     change, the spinner. Every transform below is scaled by --w-motion-distance
+     and --w-motion-scale, so zeroing them removes slides and dips at once. */
+  :root {
+    --dir: 1;
+    --w-motion-distance: 1;
+    --w-motion-scale: 1;
+  }
+  [dir='rtl'] {
+    --dir: -1;
+  }
+}
+
+@layer components {
+  /* ─────────────────────────────────────────────────────────────
+     The shell: a rail, a top bar, a canvas, and on a narrow screen
+     a bottom bar in the rail's place.
+     ───────────────────────────────────────────────────────────── */
+
+  .app {
+    min-height: 100%;
+    background: var(--w-bg);
+  }
+
+  .app-shell {
+    display: grid;
+    min-height: 100vh;
+    grid-template-columns: 256px 1fr;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    white-space: nowrap;
+    font-size: var(--w-font-heading);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--w-text);
+  }
+
+  /*
+     The app's mark, on the app's field.
+
+     `--w-brand-solid` rather than `--w-brand` or the brand gradient: it is the
+     one purple with the same value in both themes, which is what the launcher
+     icon, the adaptive icon and the splash all carry (`infra/art/README.md`).
+     A logo that changes colour when the machine goes dark is two logos, and a
+     gradient one is a third. */
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    border-radius: 9px;
+    background: var(--w-brand-solid);
+    color: var(--w-on-brand);
+  }
+  /* The mark is drawn on its own 512 canvas and sits inside it exactly as it
+     sits inside the launcher icon, so the chip is the icon rather than a
+     smaller drawing pasted into a square. */
+  .brand-mark > svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    height: 100vh;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 0 16px;
+    /* The admin console's light rail: the surface colour, a hairline on the
+       inline-end edge, no dark ground. */
+    background: var(--w-bg);
+    border-inline-end: 1px solid var(--w-border);
+    overflow-y: auto;
+  }
+
+  .side-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 64px;
+    flex: none;
+    margin-bottom: 8px;
+    padding-inline: 20px;
+    white-space: nowrap;
+    font-size: var(--w-font-heading);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--w-text);
+  }
+
+  .side-nav {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .side-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 20px;
+    font-size: var(--w-font-caption);
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--w-text-muted);
+    transition: color var(--w-duration-fast) ease;
+  }
+  /* The admin rail's whole idea of "you are here": a 4px bar on the inline
+     start edge (mirrors in RTL), plus brand colour and weight as a second cue
+     so the state is not carried by the bar alone. */
+  .side-link::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 4px;
+    background: var(--w-brand-solid);
+    display: none;
+  }
+  .side-link:hover {
+    color: var(--w-brand);
+    background: var(--w-surface-muted);
+  }
+  .side-link:hover::before,
+  .side-link[aria-current]::before {
+    display: block;
+  }
+  .side-link[aria-current] {
+    color: var(--w-brand);
+    font-weight: 700;
+  }
+
+  /* An icon inherits the row's colour and sits on the icon scale, so the rail
+     is one object rather than a column of little pictures. */
+  .side-ico {
+    display: grid;
+    place-items: center;
+    width: var(--w-icon-lg);
+    height: var(--w-icon-lg);
+    flex: none;
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     The account, and its menu. It sits in the top bar rather than the
+     foot of the rail, because the rail is gone below 1024px and one
+     menu that works at every width beats two that each work at one.
+     ───────────────────────────────────────────────────────────── */
+
+  .acct {
+    position: relative;
+    flex: none;
+  }
+  .acct-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    padding: 2px;
+  }
+  .acct-button:hover {
+    background: var(--w-surface-muted);
+  }
+  .acct-menu {
+    position: absolute;
+    inset-inline-end: 0;
+    top: calc(100% + 8px);
+    z-index: 40;
+    min-width: 208px;
+    border: 1px solid var(--w-border);
+    border-radius: var(--w-radius-md);
+    background: var(--w-surface);
+    padding: 6px;
+    box-shadow: var(--w-shadow-menu);
+  }
+  .acct-who {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    border-bottom: 1px solid var(--w-border);
+    margin-bottom: 4px;
+    padding: 8px 10px 10px;
+  }
+  .acct-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--w-font-caption);
+    font-weight: 700;
+    color: var(--w-text);
+  }
+  .acct-role {
+    font-size: var(--w-font-micro);
+    color: var(--w-text-muted);
+  }
+  .acct-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    padding: 9px 10px;
+    text-align: start;
+    text-decoration: none;
+    font-size: var(--w-font-caption);
+    font-weight: 600;
+    color: var(--w-text);
+  }
+  .acct-item:hover {
+    background: var(--w-surface-muted);
+  }
+  .acct-item svg {
+    flex: none;
+    color: var(--w-text-faint);
+  }
+
+  /* Rail destinations that the bottom bar has no room for. Shown only once
+     the rail itself is gone, so nothing is unreachable at any width. */
+  .only-narrow {
+    display: none;
+  }
+
+  .main-col {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+  /* The landmark is a wrapper, and a wrapper in a flex column is a box the
+     chain did not have. `.app-body` carries `flex: 1` and was a direct child
+     of `.main-col`; without this it would size to its content instead of the
+     column, and every page would stop filling the height. Passing the flex
+     through keeps the landmark free of layout consequences. */
+  .main-col > main {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  /*
+     The canvas — and the hole this sheet had in it.
+
+     Two kinds of page hang off that landmark. A page that wants the detail
+     column renders `.app-body`, a grid of canvas and aside, and each half
+     brings its own padding because the rule between them has to run the full
+     height. Every *other* page — and that is about twenty of them, the whole of
+     Settings, most of a group, the person search — hands `main` a plain div.
+     Those had no padding at all: the heading started hard against the rail and
+     directly under the bar, which is what "the design overlaps the menu" was.
+     Nobody had noticed because the pages that do use `.app-body` look right,
+     and they are the ones anybody opens first.
+
+     The padding goes here rather than into twenty page files, and is withheld
+     from the pages that already pad themselves. */
+  .main-col > main:not(:has(.app-body)) {
+    width: 100%;
+    /* The same measure `.app-main` keeps, so a page does not change width
+       depending on which of the two layouts it happens to use. */
+    max-width: 1180px;
+    padding: 24px 28px 48px;
+  }
+  /* The banner sets its own inset for the full-bleed case; inside a padded
+     canvas it would be indented twice. */
+  .main-col > main:not(:has(.app-body)) > .guest-banner {
+    padding: 0 0 18px;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid var(--w-border);
+    min-height: 64px;
+    padding: 10px 28px;
+    /* Opaque, like the admin bar: the page does not show through it. */
+    background: var(--w-bg);
+  }
+
+  .topbar-title {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--w-font-heading);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--w-text);
+  }
+
+  /* The actions, as one group at the end of the bar.
+
+     They were four loose children after the search box, so a flex row put them
+     all at the start and left the right half of a desktop bar empty — with the
+     search pinned at 200px and clipping its own placeholder two words in. The
+     group takes the end, and the search takes what is left. */
+  .topbar-tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    margin-inline-start: auto;
+  }
+  .topbar-action {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .search {
+    display: flex;
+    min-width: 0;
+    /* Enough to hold the placeholder whole, and no more: a search box the width
+       of a 27-inch monitor is not a better search box. */
+    max-width: 420px;
+    flex: 1 1 280px;
+    align-items: center;
+    gap: 8px;
+    border-radius: var(--w-radius-pill);
+    border: 1px solid var(--w-border);
+    background: var(--w-bg);
+    padding: 0 16px;
+    color: var(--w-text-muted);
+    transition: border-color var(--w-duration-fast) ease;
+  }
+  .search:focus-within {
+    border-color: var(--w-brand);
+  }
+  /* The input drops its own outline (it sits inside a pill), so a keyboard
+     user gets the ring on the pill instead of a 1px border change. */
+  .search:has(input:focus-visible) {
+    outline: 2px solid var(--w-brand);
+    outline-offset: 2px;
+  }
+  /* `min-width: 0` is the whole reason the bar fits on a phone.
+
+     A flex item's automatic minimum is its min-content width, and for an
+     `<input>` that is its `size` attribute — about twenty characters, whatever
+     the box around it is told. So the search box had a 200-odd pixel floor no
+     rule on `.search` could get under, the top bar's min-content came out wider
+     than a 390px screen, and the *document* grew to fit it: the page scrolled
+     sideways, the rail walked off the left edge, and the last tab of the bottom
+     bar walked off the right. */
+  .search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    padding: 8px 0;
+    font-size: var(--w-font-caption);
+    color: var(--w-text);
+  }
+  .search input:focus {
+    outline: none;
+  }
+
+  /* Figures line up in a column; the admin console sets this on every cell. */
+  th,
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    font-size: var(--w-font-caption);
+    font-weight: 600;
+    color: var(--w-text-muted);
+  }
+
+  /* A round avatar, because a person is round on the phone and a person who
+     changes shape between two clients is two people. */
+  .avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    overflow: hidden;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: var(--w-brand-solid);
+    font-size: var(--w-font-caption);
+    font-weight: 700;
+    color: #fff;
+  }
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .app-body {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .app-main {
+    min-width: 0;
+    width: 100%;
+    /* Wide enough for a dense table, narrow enough that a list of names does
+       not run the width of a 27-inch monitor. */
+    max-width: 1180px;
+    padding: 24px 28px 48px;
+  }
+
+  .detail {
+    border-inline-start: 1px solid var(--w-border);
+    padding: 24px 20px 48px;
+  }
+
+  /* Most pages render `<aside className="detail" />` and put nothing in it.
+     Empty, it should take no column beside the canvas and — once the tiers
+     stack it — leave no bordered strip of padding under the page either. */
+  .detail:empty {
+    display: none;
+  }
+  .app-body:has(> .detail:empty) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The page says its own name. The old file hid every `h1` in favour of a word
+     in the top bar, which left each page arriving flat and gave a screen reader
+     nothing to land on. */
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    margin-bottom: 20px;
+  }
+  .page-head h1 {
+    font-size: var(--w-font-title);
+    line-height: var(--w-leading-title);
+  }
+  .page-head .sub {
+    font-size: var(--w-font-caption);
+    color: var(--w-text-muted);
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     Widgets
+     ───────────────────────────────────────────────────────────── */
+
+  /* Company figures: one ruled strip, not a row of boxes. */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    margin-bottom: 18px;
+    border-block: 1px solid var(--w-border);
+  }
+  .stat-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  a.stat-cell {
+    color: inherit;
+    text-decoration: none;
+  }
+  a.stat-cell:hover {
+    background: var(--w-surface-muted);
+  }
+  .home-greet {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .home-greet .pill-badge {
+    margin-inline-start: 0;
+  }
+  .quick-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    overflow-x: auto;
+  }
+  .quick-row .chip {
+    flex: none;
+    text-decoration: none;
+  }
+  .home-chips {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .home-chips .chip {
+    flex: 1;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .home-task {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid var(--w-border);
+    padding: 8px 0;
+  }
+  .home-task input {
+    width: auto;
+    flex: none;
+  }
+  .home-task-end {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .home-task-end .pill-badge {
+    margin-inline-start: 0;
+  }
+  .home-two {
+    display: grid;
+    gap: 0 18px;
+  }
+  @media (min-width: 960px) {
+    .home-two {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+  .stat-cell + .stat-cell {
+    border-inline-start: 1px solid var(--w-border);
+  }
+  .stat-cell strong {
+    font-size: var(--w-font-subheading);
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(178px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .stat {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 6px;
+    border: 1px solid var(--w-border);
+    border-radius: var(--w-radius-md);
+    background: var(--w-surface);
+    padding: 12px 14px;
+    color: var(--w-text);
+  }
+
+  .stat-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--w-font-micro);
+    font-weight: 600;
+    color: var(--w-text-muted);
+  }
+
+  /* The tint colours the badge, not the card. A row of white cards each with a
+     dab of colour reads as a set; six full-bleed pastels read as a paint chart. */
+  .stat-badge {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    flex: none;
+    border-radius: 8px;
+    background: var(--w-surface-muted);
+    color: var(--w-text-muted);
+  }
+  .stat.tint-peach .stat-badge {
+    background: var(--w-tint-peach);
+    color: var(--w-tint-peach-ink);
+  }
+  .stat.tint-sky .stat-badge {
+    background: var(--w-tint-sky);
+    color: var(--w-tint-sky-ink);
+  }
+  .stat.tint-lilac .stat-badge {
+    background: var(--w-tint-lilac);
+    color: var(--w-tint-lilac-ink);
+  }
+  .stat.tint-rose .stat-badge,
+  .stat.tint-pink .stat-badge {
+    background: var(--w-tint-pink);
+    color: var(--w-tint-pink-ink);
+  }
+  .stat.tint-mint .stat-badge {
+    background: var(--w-tint-mint);
+    color: var(--w-tint-mint-ink);
+  }
+  .stat.tint-coral .stat-badge {
+    background: var(--w-tint-coral);
+    color: var(--w-tint-coral-ink);
+  }
+  /* The old sheet had an amber tint the design system does not carry; it maps
+     onto peach, which is the warm pastel the phone actually uses. */
+  .stat.tint-amber .stat-badge {
+    background: var(--w-tint-peach);
+    color: var(--w-tint-peach-ink);
+  }
+
+  .stat-value {
+    font-size: 27px;
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-sub {
+    font-size: var(--w-font-caption);
+    color: var(--w-text-muted);
+  }
+  .stat-extra {
+    font-size: var(--w-font-micro);
+    color: var(--w-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * The dashboard's headline: are you up, down, or square. Set on the page, not
+   * in a coloured slab; the amount alone wears the money colour when there is a
+   * debt to point at, and plain ink when everything is settled.
+   */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 18px;
+    border: 1px solid var(--w-border);
+    border-radius: var(--w-radius-md);
+    background: var(--w-surface);
+    box-shadow: var(--w-shadow-soft);
+    padding: 16px 20px;
+    color: var(--w-text);
+  }
+
+  /* The phone's scenic header: a photo band behind the title and balance card,
+     fading into the page background so the cards float over it. */
+  .app-body:has(> .scenic) {
+    position: relative;
+  }
+  .scenic {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 200px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .scenic img {
+    object-fit: cover;
+  }
+  .scenic-night {
+    display: none;
+  }
+  /* Top scrim behind the title, as on the phone, so white ink clears AA on the sky. */
+  .scenic::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0.6) 60px, transparent 130px);
+  }
+  .scenic::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(to bottom, transparent 40%, var(--w-bg));
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .scenic-day {
+      display: none;
+    }
+    :root:not([data-theme='light']) .scenic-night {
+      display: block;
+    }
+  }
+  :root[data-theme='dark'] .scenic-day {
+    display: none;
+  }
+  :root[data-theme='dark'] .scenic-night {
+    display: block;
+  }
+  .app-body:has(> .scenic) > .app-main {
+    position: relative;
+  }
+  .app-body:has(> .scenic) .page-head h1 {
+    color: white; /* the phone's HERO_WHITE over the photo */
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+  }
+  .hero-owed .hero-amount {
+    color: var(--w-positive);
+  }
+  .hero-owe .hero-amount {
+    color: var(--w-owe-text);
+  }
+  .hero-label {
+    font-size: var(--w-font-caption);
+    font-weight: 500;
+    color: var(--w-text-muted);
+  }
+  .hero-amount {
+    font-size: clamp(28px, 4vw, 36px);
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--w-text);
+  }
+  .hero-flat-line {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--w-text);
+  }
+  .hero-extra {
+    font-size: var(--w-font-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--w-text-muted);
+  }
+
+  .panel {
+    margin-bottom: 18px;
+    border: 1px solid var(--w-border);
+    border-radius: var(--w-radius-md);
+    background: var(--w-surface);
+    padding: 14px 18px;
+    box-shadow: var(--w-shadow-hairline);
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--w-border);
+    padding-bottom: 10px;
+  }
+  .panel-head h2 {
+    font-size: var(--w-font-subheading);
+    font-weight: 700;
+  }
+  /* A panel's one secondary action ("See all"). The vertical
+     padding is what carries it over the 24px a finger needs — at 13px with no
+     padding the box is 21px tall, which is a miss on a phone. */
+  .panel-head .link {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    min-height: 24px;
+    border: 0;
+    background: none;
+    padding: 2px 0;
+    font-size: var(--w-font-caption);
+    font-weight: 600;
+    color: var(--w-brand);
+    text-decoration: none;
+  }
+  /* On a touch screen, give the small text actions a full 44px target. */
+  @media (pointer: coarse) {
+    .panel-head .link,
+    .comment-actions .linklike {
+      min-height: 44px;
+    }
+  }
+  .panel-head .link:hover {
+    color: var(--w-brand-pressed);
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     Segmented tabs — three readings of one set of rows.
+     ───────────────────────────────────────────────────────────── */
+
+  .tabs {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 16px;
+    padding: 3px;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-radius: calc(var(--w-radius-sm) + 2px);
+    background: color-mix(in srgb, var(--w-text) 7%, transparent);
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+    border: 0;
+    border-radius: var(--w-radius-sm);
+    background: transparent;
+    padding: 6px 14px;
+    font-size: var(--w-font-caption);
+    font-weight: 600;
+    color: var(--w-text-muted);
+    white-space: nowrap;
+    transition:
+      background var(--w-duration-fast) ease,
+      color var(--w-duration-fast) ease;
+  }
+  .tab:hover {
+    color: var(--w-text);
+  }
+  .tab[aria-selected='true'] {
+    background: var(--w-surface);
+    color: var(--w-text);
+    font-weight: 700;
+  }
+  .tab-count {
+    border-radius: 999px;
+    background: var(--w-surface-muted);
+    padding: 1px 7px;
+    font-size: var(--w-font-micro);
+    font-variant-numeric: tabular-nums;
+  }
+  .tab[aria-selected='true'] .tab-count {
+    background: color-mix(in srgb, var(--w-brand) 18%, transparent);
+  }
+
+  /* A month's worth of the ledger. Quiet — it separates, it does not compete
+     with the rows under it. */
+  .month-head {
+    margin: 14px 0 2px;
+    padding-inline: 8px;
+    font-size: var(--w-font-micro);
+    font-weight: 700;
+    color: var(--w-text-muted);
+  }
+  .list:first-of-type + .month-head,
+  .panel > div:first-child > .month-head {
+    margin-top: 4px;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    padding: 11px 8px;
+    text-align: start;
+    color: inherit;
+    text-decoration: none;
+  }
+  .item:hover,
+  .item[aria-pressed='true'] {
+    background: var(--w-surface-muted);
+  }
+  /* A settings row used as a radio — Appearance, and anything else that is a
+     list of exclusive choices rather than a list of destinations. The chosen
+     row is tinted, and the row also draws a mark: tint alone is a colour, and a
+     colour is not an answer to "which one is on". */
+  .item[aria-checked='true'] {
+    background: var(--w-brand-soft);
+  }
+  .item + .item {
+    border-top: 1px solid var(--w-border);
+  }
+  .item-pair {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-inline-end: 8px;
+  }
+  /* A row with two destinations is a row and a button, and `.item` is 100%
+     wide — so the button had nowhere to sit but past the right edge, which is
+     where "Settle up" and "View bill" both ended up on a phone. The row takes
+     what is left instead, and gives up and wraps under only when what is left
+     would be unreadably narrow. */
+  .item-pair > .item {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 200px;
+  }
+  .item-pair + .item-pair {
+    border-top: 1px solid var(--w-border);
+  }
+  .item .grow {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+  .item .title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--w-font-body);
+    font-weight: 600;
+    color: var(--w-text);
+  }
+  /* A row whose title is a sentence rather than a label — "You pay {name}".
+     Truncating it puts the ellipsis through somebody's name, which is the one
+     thing the row exists to tell you, so it wraps to a second line instead.
+     The phone learned this the same way. */
+  .item .title.sentence {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    /* Wrapping only happens where there is somewhere to wrap, and a name is
+       whatever somebody typed — one long unbroken run of letters would sit
+       across the amount beside it. This breaks inside the word rather than
+       letting it escape the row. */
+    overflow-wrap: anywhere;
+    font-weight: 500;
+    line-height: var(--w-leading-body);
+  }
+  .item .meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--w-font-caption);
+    color: var(--w-text-muted);
+  }
+  .item-go {
+    flex: none;
+    display: grid;
+    place-items: center;
+    color: var(--w-text-faint);
+  }
+
+  /* An expense row's right-hand column: the reader's own stake, and under it
+     the direction in words with the day. Fixed rather than flexible, so a long
+     payer name ellipsizes in the middle and the date always survives. */
+  .row-right {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    text-align: end;
+  }
+  .row-meta {
+    font-size: var(--w-font-micro);
+    color: var(--w-text-muted);
+    white-space: nowrap;
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     The bill behind an expense (E2/A44). Tiles that open a viewer.
+     ───────────────────────────────────────────────────────────── */
+
+  .receipt-grid {
+    display: grid;
+    /* Auto-fit rather than a fixed count: one bill fills the row on a phone
+       and sits beside its attachments on a desktop, with no breakpoint. */
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 10px;
+    padding-block: 4px 2px;
+  }
+
+  .receipt-tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    /* A receipt is taller than it is wide. The box is fixed so the grid does
+       not reflow as each image resolves at its own size. */
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border: 1px solid var(--w-border);
+    border-radius: var(--w-radius-sm);
+    background: var(--w-surface-muted);
+    padding: 0;
+    cursor: pointer;
+  }
+  .receipt-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Anchored to the top, because a bill's useful half is its top half — the
+       merchant and the first lines. Centred, a tall receipt crops to the middle
+       of the items and the tile says nothing about which bill it is. */
+    object-position: top;
+    display: block;
+  }
+  .receipt-tile:hover img {
+    opacity: 0.92;
+  }
+
+  /* The label rides over the foot of the image on a wash dark enough to hold
+     white whatever the photograph underneath happens to be. */
+  .receipt-tile-label {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 14px 8px 6px;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.66));
+    font-size: var(--w-font-micro);
+    font-weight: 600;
+    color: #fff;
+    text-align: start;
+  }
+
+  .receipt-tile.is-missing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    cursor: default;
+    font-size: var(--w-font-micro);
+    line-height: 1.4;
+    text-align: center;
+    color: var(--w-text-muted);
+  }
+
+  .receipt-share {
+    margin-top: 10px;
+  }
+
+  /* Choosing images before save, and removing a kept one. */
+  .receipt-picker {
+    display: grid;
+    gap: 10px;
+    padding: 10px;
+    border: 1px dashed var(--w-border);
+    border-radius: var(--w-radius-sm);
+  }
+  .receipt-picker[data-over] {
+    border-color: var(--w-brand);
+  }
+  .receipt-cell {
+    position: relative;
+  }
+  .receipt-picker .receipt-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .receipt-tile .btn,
+  .receipt-tile-remove {
+    position: absolute;
+    top: 6px;
+    inset-inline-end: 6px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 4px;
+  }
+
+  /* ── The viewer ──
+     A dark room around one image. Fixed to the viewport, above everything,
+     and padded clear of the phone's own bars. */
+  .viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 12px
+      calc(12px + env(safe-area-inset-bottom, 0px));
+    background: rgb(8 8 14 / 0.92);
+    backdrop-filter: blur(4px);
+  }
+  .viewer-panel {
+    position: relative;
+    display: flex;
+    max-width: 100%;
+    max-height: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .viewer-bar {
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .viewer-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: var(--w-radius-sm);
+    background: rgb(255 255 255 / 0.1);
+    padding: 7px 12px;
+    font-size: var(--w-font-caption);
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .viewer-button:hover {
+    background: rgb(255 255 255 / 0.2);
+  }
+  .viewer-button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .viewer-image {
+    max-width: 100%;
+    /* Room for the bar above it, so a tall bill is never cropped by the
+       controls or pushed off the bottom of a short window. */
+    max-height: calc(100vh - 110px);
+    max-height: calc(100dvh - 110px);
+    object-fit: contain;
+    border-radius: var(--w-radius-sm);
+    background: #000;
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     Spending charts (M5). Drawn in CSS: a bar is a filled track, a
+     column is a box with a height. No charting library.
+     ───────────────────────────────────────────────────────────── */
+
+  .bars {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .bar-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: var(--w-font-caption);
+  }
+  .bar-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .bar-value {
+    flex: none;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar-track {
+    display: block;
+    height: 8px;
+    border-radius: var(--w-radius-pill);
+    background: var(--w-surface-muted);
+    overflow: hidden;
+  }
+  .bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: var(--w-radius-pill);
+  }
+
+  /* The columns scroll rather than squeeze: six months at 320px would be
+     36px each, which is narrower than the figure above them. */
+  .columns {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .column {
+    display: flex;
+    flex: 1 0 64px;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    border-radius: var(--w-radius-md);
+    padding: 8px 4px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .column:hover {
+    background: var(--w-surface-muted);
+  }
+  .column:focus-visible {
+    outline: 2px solid var(--w-brand);
+    outline-offset: 2px;
+  }
+  .column-value {
+    font-size: var(--w-font-micro);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* The track is the full height every column is measured against, so the
+     bars share one baseline instead of each filling its own box. */
+  .column-track {
+    display: flex;
+    width: 100%;
+    height: 96px;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .column-fill {
+    display: block;
+    width: 100%;
+    max-width: 38px;
+    border-radius: var(--w-radius-sm) var(--w-radius-sm) 2px 2px;
+    background: var(--w-gradient-brand);
+  }
+  .column-label {
+    font-size: var(--w-font-micro);
+    color: var(--w-text-muted);
+    white-space: nowrap;
+  }
+
+  /* One person's standing in a group: the figure, what it means, and what
+     they are. Centred, because the page is about them and nothing else. */
+  .member-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 0 14px;
+    text-align: center;
+  }
+  /* The big figure on a plain panel — a person's standing, a month's total.
+     Its own class rather than `.hero-amount`, which belongs to the dashboard's
+     gradient card and paints itself white for it: reusing the name put white
+     text on a white panel, and the only reason it ever read was that the
+     callers happened to add a tone class that came later in this file. This one
+     states its own colour, and the tones still win on specificity. */
+  .standing-amount {
+    font-size: var(--w-font-display);
+    line-height: var(--w-leading-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--w-text);
+  }
+  .member-hero .badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  /* A link that reads as the text around it — the row's own affordance is the
+     row, and a second blue underline inside it would compete with it. */
+  .plain-link {
+    color: inherit;
+    text-decoration: none;
+  }
+  .plain-link:hover {
+    text-decoration: underline;
+  }
+
+  /* The answers to a pending settlement, beside its amount. They wrap under
+     the row on a phone rather than squeezing the figure they are about. */
+  .pending-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-inline-start: 10px;
+  }
+  .pending-actions .faint {
+    text-align: end;
+  }
+  /* A row carrying answers is taller than one that does not, and on a small
+     phone the buttons cannot share a line with the figure they are about. They
+     take a line of their own instead of squeezing it. */
+  .item:has(> .pending-actions) {
+    flex-wrap: wrap;
+  }
+  @media (max-width: 420px) {
+    .pending-actions {
+      flex-basis: 100%;
+      justify-content: flex-start;
+      margin-inline-start: 0;
+    }
+    .pending-actions .faint {
+      text-align: start;
+    }
+  }
+
+  /* A heading inside a list, separating one run of rows from the next —
+     "your payments" from everybody else's. Quiet, because the rows below
+     it already say whose they are; it only has to mark the seam. */
+  .row-heading {
+    margin: 14px 0 2px;
+    font-size: var(--w-font-micro);
+    font-weight: 600;
+    color: var(--w-text-muted);
+  }
+  .list > .row-heading:first-child {
+    margin-top: 2px;
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     Splitting a bill line by line (ADR-008 §3.1). Each row is a
+     thing somebody ordered and the people who had it.
+     ───────────────────────────────────────────────────────────── */
+
+  .lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .line {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid var(--w-border);
+    border-radius: var(--w-radius-md);
+    padding: 10px;
+    background: var(--w-surface);
+  }
+
+  .line-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  /* The label takes the room, the amount takes what it needs. Both shrink
+     rather than pushing the delete button off a narrow screen. */
+  .line-label {
+    flex: 1;
+    min-width: 0;
+  }
+  .line-amount {
+    flex: none;
+    width: 7.5rem;
+    max-width: 40%;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .line .icon-btn {
+    flex: none;
+  }
+
+  /* Tax, service, tip and discount. Four small fields that sit in a row on a
+     desktop and stack into two columns on a phone. */
+  .extras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .extras .field {
+    margin: 0;
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     The history of an expense (ADR-004 + A46). A timeline: each edit
+     is a node with the fields it moved listed underneath, and the
+     image audit rides the same line.
+     ───────────────────────────────────────────────────────────── */
+
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .timeline-row {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    padding-block: 12px;
+  }
+  .timeline-row + .timeline-row {
+    border-top: 1px solid var(--w-border);
+  }
+
+  /* The dot is the timeline. A rule down the middle of the column joins
+     one node to the next, stopping at the last so the line does not run
+     off the end of the list. */
+  .timeline-row::before {
+    content: '';
+    position: absolute;
+    top: 42px;
+    bottom: -12px;
+    inset-inline-start: 15px;
+    width: 1px;
+    background: var(--w-border);
+  }
+  .timeline-row:last-child::before {
+    display: none;
+  }
+
+  .timeline-dot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 31px;
+    height: 31px;
+    border-radius: 50%;
+    background: var(--w-surface-muted);
+    color: var(--w-text-muted);
+  }
+  /* Four kinds of event, four quiet washes — enough to tell a creation
+     from an edit from a removal at a glance, not enough to shout. */
+  .timeline-dot.tone-made {
+    background: var(--w-tint-mint);
+    color: var(--w-tint-mint-ink);
+  }
+  .timeline-dot.tone-edited {
+    background: var(--w-tint-sky);
+    color: var(--w-tint-sky-ink);
+  }
+  .timeline-dot.tone-added {
+    background: var(--w-tint-lilac);
+    color: var(--w-tint-lilac-ink);
+  }
+  .timeline-dot.tone-removed {
+    background: var(--w-tint-coral);
+    color: var(--w-tint-coral-ink);
+  }
+
+  .timeline-body {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .timeline-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .timeline-title {
+    min-width: 0;
+    font-size: var(--w-font-body);
+  }
+  .timeline-head .amount {
+    flex: none;
+    font-size: var(--w-font-caption);
+  }
+
+  /* One "was → is" line per field. The label sits above its pair so a
+     long value wraps under its own heading instead of shoving the next
+     field off the row. */
+  .diff {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 6px 0 0;
+  }
+  .diff-line dt {
+    font-size: var(--w-font-micro);
+    font-weight: 600;
+    color: var(--w-text-muted);
+  }
+  /* Text flow, not a flex row. Two payers with their amounts is a long
+     value, and as flex items the arrow between them becomes a third item
+     that wraps onto a line of its own — a lone → under a struck-through
+     sentence. Flowing as text, the wrap happens inside the values and the
+     arrow stays where it belongs, between them. */
+  .diff-line dd {
+    margin: 2px 0 0;
+    font-size: var(--w-font-caption);
+    line-height: var(--w-leading-caption);
+  }
+  .diff-was {
+    color: var(--w-text-muted);
+    /* Wrapping rather than clipping: a payer line naming four people is
+       long, and the whole point of the audit is that it is readable. */
+    overflow-wrap: anywhere;
+  }
+  .diff-arrow {
+    margin-inline: 6px;
+    color: var(--w-text-faint);
+  }
+  .diff-now {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .diff-now.pos {
+    color: var(--w-positive);
+  }
+  .diff-now.neg {
+    color: var(--w-negative-text);
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     Comments on an expense (A46). A thread, not a list of rows: each
+     one is a block of prose with a quiet head above it and its
+     actions underneath, so a paragraph reads as a paragraph.
+     ───────────────────────────────────────────────────────────── */
+
+  .comments {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .comment {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 10px;
+    padding: 10px 8px 8px;
+  }
+  .comment + .comment {
+    border-top: 1px solid var(--w-border);
+  }
+  /* A reported comment stays readable — it is flagged for attention, not
+     hidden — but wears the warning tint so it is findable at a glance.
+     Everything inside it takes the tint's own inks: the ordinary faint grey
+     sits at about 3:1 on this background in either theme, and the row where
+     somebody most needs to act is the wrong row to make people squint at. Its
+     controls also skip the quiet-until-hovered rule for the same reason. */
+  .comment.is-flagged {
+    background: var(--w-warning-soft);
+    color: var(--w-tint-peach-ink);
+  }
+  .comment.is-flagged .comment-who,
+  .comment.is-flagged .comment-body {
+    color: var(--w-tint-peach-ink);
+  }
+  .comment.is-flagged .comment-when {
+    color: var(--w-tint-peach-ink-muted);
+  }
+  .comment.is-flagged .comment-body code {
+    background: rgb(0 0 0 / 0.08);
+  }
+  .comment.is-flagged .comment-actions .linklike {
+    color: var(--w-tint-peach-ink);
+    opacity: 1;
+  }
+
+  .comment-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .comment-who {
+    font-size: var(--w-font-caption);
+    font-weight: 700;
+    color: var(--w-text);
+  }
+  .comment-when {
+    font-size: var(--w-font-micro);
+    color: var(--w-text-muted);
+  }
+
+  /* The rendered Markdown. Paragraphs, bullets and four inline marks —
+     see CommentMarkdown, which builds elements and never sets HTML. */
+  .comment-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: var(--w-font-body);
+    line-height: 1.55;
+    color: var(--w-text);
+    overflow-wrap: anywhere;
+  }
+  .comment-body p {
+    color: inherit;
+  }
+  .comment-body code {
+    border-radius: 5px;
+    background: var(--w-surface-muted);
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92em;
+  }
+  .comment-list {
+    margin: 0;
+    padding-inline-start: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .comment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 2px;
+  }
+  /* The row's own controls are quiet until the row is under the pointer or
+     holds focus — a thread of ten comments should not be forty buttons.
+     The padding is not decoration: without it the box is 21px tall, under the
+     24px a finger needs, and these are the controls most likely to be used on
+     a phone. */
+  .comment-actions .linklike {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 24px;
+    margin: 0;
+    padding-block: 4px;
+    font-size: var(--w-font-micro);
+    text-decoration: none;
+    color: var(--w-text-muted);
+    opacity: 0.85;
+  }
+  .comment:hover .comment-actions .linklike,
+  .comment:focus-within .comment-actions .linklike {
+    color: var(--w-text-muted);
+    opacity: 1;
+  }
+  /* A touch screen has no hover, so quiet-until-hovered would mean quiet
+     forever — and these would be the faintest thing on the page on the device
+     most likely to be reading it. On a coarse pointer they simply start
+     legible, and the row spaces them further apart to match. */
+  @media (hover: none) {
+    .comment-actions .linklike {
+      color: var(--w-text-muted);
+      opacity: 1;
+    }
+    .comment-actions {
+      gap: 18px;
+    }
+  }
+  .comment-actions .linklike:hover {
+    color: var(--w-brand);
+    text-decoration: underline;
+  }
+  .comment-actions .linklike.danger:hover {
+    color: var(--w-negative-text);
+  }
+  .comment-actions .linklike[aria-pressed='true'] {
+    color: var(--w-warning);
+  }
+
+  .comment-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .composer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1px solid var(--w-border);
+    margin-top: 12px;
+    padding-top: 14px;
+  }
+  .composer-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* An activity line is a sentence, so it wraps where a title would not. */
+  .item .title.wrap {
+    overflow: visible;
+    white-space: normal;
+    font-weight: 500;
+  }
+
+  /* Money. Tabular figures so a column lines up on the decimal, and the two
+     semantic colours — never anything else. */
+  .amount,
+  .money {
+    white-space: nowrap;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .amount {
+    font-size: var(--w-font-body);
+  }
+  .amount.pos,
+  .money.owed {
+    color: var(--w-positive);
+  }
+  .amount.neg,
+  .money.owe {
+    color: var(--w-owe-text);
+  }
+  .amount.zero {
+    font-weight: 600;
+    color: var(--w-text-muted);
+  }
+
+  /* A row's leading tile. Holds a group's own emoji, which is content and stays
+     an emoji — or an icon, which takes the row's quiet ink. */
+  .tile-emoji {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: none;
+    place-items: center;
+    border-radius: 11px;
+    background: var(--w-surface-muted);
+    font-size: 18px;
+    color: var(--w-text-muted);
+  }
+
+  /* The colour a member picked behind a group's icon (`groups.cover_color`, a
+     palette key from @waves/core). Mirrors the app's tones; no attribute, or a
+     key not listed here, keeps the tile's own background. */
+  [data-cover='lilac'] {
+    background: #dcd9fb;
+  }
+  [data-cover='pink'] {
+    background: #f8d7da;
+  }
+  [data-cover='peach'] {
+    background: #fbe0c4;
+  }
+  [data-cover='coral'] {
+    background: #ffc5c5;
+  }
+  [data-cover='butter'] {
+    background: #fff1b8;
+  }
+  [data-cover='mint'] {
+    background: #dce1ff;
+  }
+  [data-cover='sage'] {
+    background: #ddebd3;
+  }
+  [data-cover='sky'] {
+    background: #cfe6fa;
+  }
+  [data-cover='indigo'] {
+    background: #4f46e5;
+  }
+  [data-cover='teal'] {
+    background: #0f9d94;
+  }
+  [data-cover='berry'] {
+    background: #c2417a;
+  }
+  [data-cover='slate'] {
+    background: #475569;
+  }
+  /* Dark tiles follow the theme the viewer chose, not only the OS: an explicit
+     light choice keeps the pastels on a dark OS, an explicit dark one gets
+     these on a light OS (the same three states tokens.css handles). */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) [data-cover='lilac'] {
+      background: #2e2a57;
+    }
+    :root:not([data-theme='light']) [data-cover='pink'] {
+      background: #4a2a31;
+    }
+    :root:not([data-theme='light']) [data-cover='peach'] {
+      background: #463020;
+    }
+    :root:not([data-theme='light']) [data-cover='coral'] {
+      background: #4c2a28;
+    }
+    :root:not([data-theme='light']) [data-cover='butter'] {
+      background: #4a3f14;
+    }
+    :root:not([data-theme='light']) [data-cover='mint'] {
+      background: #26306b;
+    }
+    :root:not([data-theme='light']) [data-cover='sage'] {
+      background: #28402a;
+    }
+    :root:not([data-theme='light']) [data-cover='sky'] {
+      background: #1b3a52;
+    }
+    :root:not([data-theme='light']) [data-cover='indigo'] {
+      background: #3b3799;
+    }
+    :root:not([data-theme='light']) [data-cover='teal'] {
+      background: #0b5f5a;
+    }
+    :root:not([data-theme='light']) [data-cover='berry'] {
+      background: #7a2a52;
+    }
+    :root:not([data-theme='light']) [data-cover='slate'] {
+      background: #334155;
+    }
+  }
+  :root[data-theme='dark'] [data-cover='lilac'] {
+    background: #2e2a57;
+  }
+  :root[data-theme='dark'] [data-cover='pink'] {
+    background: #4a2a31;
+  }
+  :root[data-theme='dark'] [data-cover='peach'] {
+    background: #463020;
+  }
+  :root[data-theme='dark'] [data-cover='coral'] {
+    background: #4c2a28;
+  }
+  :root[data-theme='dark'] [data-cover='butter'] {
+    background: #4a3f14;
+  }
+  :root[data-theme='dark'] [data-cover='mint'] {
+    background: #26306b;
+  }
+  :root[data-theme='dark'] [data-cover='sage'] {
+    background: #28402a;
+  }
+  :root[data-theme='dark'] [data-cover='sky'] {
+    background: #1b3a52;
+  }
+  :root[data-theme='dark'] [data-cover='indigo'] {
+    background: #3b3799;
+  }
+  :root[data-theme='dark'] [data-cover='teal'] {
+    background: #0b5f5a;
+  }
+  :root[data-theme='dark'] [data-cover='berry'] {
+    background: #7a2a52;
+  }
+  :root[data-theme='dark'] [data-cover='slate'] {
+    background: #334155;
+  }
+
+  /* "A pays B" — two names with the direction drawn between them, so the row
+     still reads correctly when the page runs right to left. */
+  .transfer {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 500;
+  }
+  .transfer-arrow {
+    flex: none;
+    color: var(--w-text-faint);
+  }
+  [dir='rtl'] .transfer-arrow {
+    transform: scaleX(-1);
+  }
+
+  .unread-dot {
+    margin-inline-start: 8px;
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border-radius: 999px;
+    background: var(--w-brand);
+  }
+
+  .pill-badge {
+    display: inline-block;
+    margin-inline-start: 10px;
+    border-radius: 999px;
+    background: var(--w-surface-muted);
+    padding: 3px 9px;
+    vertical-align: middle;
+    font-size: var(--w-font-micro);
+    font-weight: 600;
+    color: var(--w-text-muted);
+  }
+  .pill-badge.warn {
+    background: var(--w-warning-soft);
+    color: var(--w-tint-peach-ink);
+  }
+
+  .banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    border-radius: var(--w-radius-md);
+    background: var(--w-warning-soft);
+    padding: 14px 16px;
+    color: var(--w-tint-peach-ink);
+  }
+  .banner .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .banner .b-title {
+    font-size: var(--w-font-body);
+    font-weight: 700;
+  }
+  .banner .b-body {
+    font-size: var(--w-font-caption);
+    color: var(--w-tint-peach-ink-muted);
+  }
+
+  /* The guest's ceiling, stated above the page rather than inside it. */
+  .guest-banner {
+    padding: 18px 28px 0;
+  }
+
+  .dispute-note {
+    margin-top: 12px;
+    border: 1px solid var(--w-border);
+    border-radius: var(--w-radius-sm);
+    background: var(--w-surface-muted);
+    padding: 12px;
+  }
+  .dispute-note .who {
+    font-size: var(--w-font-caption);
+    font-weight: 700;
+    color: var(--w-text);
+  }
+  .dispute-note .why {
+    margin-top: 4px;
+    font-size: var(--w-font-caption);
+    color: var(--w-text-muted);
+  }
+
+  .settle-form {
+    margin: 4px 6px 12px;
+    border: 1px solid var(--w-border);
+    border-radius: var(--w-radius-md);
+    background: var(--w-surface-muted);
+    padding: 14px 16px;
+  }
+
+  /* A page with nothing on it yet is a designed state, not an accident. */
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 40px 24px;
+    text-align: center;
+  }
+  .empty-mark {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    background: var(--w-surface-muted);
+    color: var(--w-text-faint);
+  }
+  .empty h3 {
+    color: var(--w-text);
+  }
+  .empty p {
+    max-width: 44ch;
+    font-size: var(--w-font-caption);
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     The detail column
+     ───────────────────────────────────────────────────────────── */
+
+  .detail-empty {
+    margin-top: 40px;
+    text-align: center;
+    font-size: var(--w-font-caption);
+    color: var(--w-text-muted);
+  }
+  .detail-hero {
+    padding: 8px 0 16px;
+    text-align: center;
+  }
+  .detail-hero .avatar {
+    margin: 0 auto 12px;
+    width: 84px;
+    height: 84px;
+    font-size: 30px;
+  }
+  .detail-hero h3 {
+    margin: 0;
+    font-size: var(--w-font-heading);
+    color: var(--w-text);
+  }
+  .detail-hero .role {
+    margin-top: 2px;
+    font-size: var(--w-font-caption);
+    color: var(--w-text-muted);
+  }
+  .detail-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid var(--w-border);
+    padding: 11px 0;
+    font-size: var(--w-font-caption);
+  }
+  .detail-field .k {
+    color: var(--w-text-muted);
+  }
+  .detail-field .v {
+    text-align: end;
+    font-weight: 600;
+    color: var(--w-text);
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     The trip plan. Planned and spent read side by side and are never
+     added together — so the totals strip carries a pair per currency
+     rather than one figure, and a day's own rows keep the plan above
+     the ledger.
+     ───────────────────────────────────────────────────────────── */
+
+  .plan-total {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    padding: 4px 0;
+  }
+  .plan-total + .plan-total {
+    border-top: 1px solid var(--w-border);
+    margin-top: 10px;
+    padding-top: 12px;
+  }
+  .plan-total-pair {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .plan-total-pair .k {
+    font-size: var(--w-font-micro);
+    font-weight: 600;
+    color: var(--w-text-muted);
+  }
+  .plan-total-pair .v {
+    font-size: var(--w-font-body);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--w-text);
+  }
+
+  /* A budget, and how far into it the trip is. The bar stops at full, so the
+     signed gap beneath it is what carries an overrun — a bar cannot say "25%
+     over". */
+  .budget-row + .budget-row,
+  .budget-row + .budget,
+  .budget + .budget {
+    border-top: 1px solid var(--w-border);
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+  .budget {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .budget-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+  }
+  .budget-label {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+    overflow-wrap: anywhere;
+    font-size: var(--w-font-caption);
+    font-weight: 600;
+  }
+  .budget-figures {
+    flex: none;
+    font-size: var(--w-font-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--w-text-muted);
+  }
+  .budget-track {
+    display: block;
+    overflow: hidden;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--w-border);
+  }
+  .budget-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--w-positive);
+  }
+  .budget-fill.over {
+    background: var(--w-negative);
+  }
+  .budget-gap {
+    font-size: var(--w-font-micro);
+    font-variant-numeric: tabular-nums;
+    color: var(--w-text-muted);
+  }
+  .budget-gap.over {
+    color: var(--w-negative-text);
+  }
+  .budget-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 6px;
+  }
+  /* `.linklike` carries a bottom margin for the places it grew up in; in a row
+     of actions that margin is a gap under the row. */
+  .budget-actions .linklike {
+    margin-bottom: 0;
+  }
+  .budget-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  /* Wide enough that the visibility checkbox drops to its own line on a phone
+     rather than being squeezed against the panel edge. */
+  .budget-form .split-input {
+    min-width: 0;
+    flex: 1 1 180px;
+  }
+  .budget-form .split-input.bad {
+    border-color: var(--w-negative);
+  }
+  /* The code this amount is in. A budget need not share the group default. */
+  .budget-denom {
+    flex: none;
+    font-size: var(--w-font-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--w-text-muted);
+  }
+  .budget-share {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--w-font-caption);
+    cursor: pointer;
+  }
+  .budget-form-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .budget-note {
+    margin-top: 12px;
+    border-top: 1px solid var(--w-border);
+    padding-top: 4px;
+  }
+  .budget-note .meta {
+    display: block;
+  }
+  .tone-negative {
+    color: var(--w-negative-text);
+  }
+  .tone-brand {
+    color: var(--w-brand);
+  }
+  /* `.plan-total-pair .v` sets its own colour and outranks a bare class, so the
+     over-budget figure needs to say so at the same weight or it silently loses
+     the cascade and reads as plain ink. */
+  .plan-total-pair .v.tone-negative {
+    color: var(--w-negative-text);
+  }
+
+  /* A word beside a budget's name — "Only me". Quieter than `.chip`, which is a
+     pill built for a list of filters and swamps a label. */
+  .budget-badge {
+    flex: none;
+    border-radius: var(--w-radius-sm);
+    background: var(--w-surface-muted);
+    padding: 1px 6px;
+    font-size: var(--w-font-micro);
+    font-weight: 600;
+    color: var(--w-text-muted);
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     The category catalog: one ordered list of the built-ins and this
+     person's own tags, each row carrying its own controls.
+     ───────────────────────────────────────────────────────────── */
+
+  /* The panel that holds something irreversible. A red edge and nothing else:
+     the warning is the words inside it, and a fully red card would shout over
+     the sentences somebody needs to read. */
+  .panel.danger {
+    border-color: var(--w-negative);
+  }
+  .panel.danger .panel-head h2 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--w-negative-text);
+  }
+
+  /* A switch whose label carries a line of explanation under it. `.grow` only
+     stacks inside `.item`, so without this the title and its hint run together
+     into one sentence that says neither. */
+  .row-field .grow {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .row-field .grow .meta {
+    font-size: var(--w-font-micro);
+    color: var(--w-text-muted);
+  }
+
+  /* The answer to a redeemed code: a glyph, what was granted, and until when. */
+  .promo-result {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    border-radius: var(--w-radius-sm);
+    background: var(--w-surface-muted);
+    padding: 12px;
+  }
+  .promo-result .grow {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .promo-result .meta {
+    font-size: var(--w-font-micro);
+    color: var(--w-text-muted);
+  }
+  /* A code is machine text: capitals, spaced, and never reordered by a
+     right-to-left page. */
+  .split-input.code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: 0.08em;
+    direction: ltr;
+  }
+  /* A license identifier is machine text too: SPDX strings read the same way
+     in every locale, so they do not get reordered by a right-to-left page. */
+  .meta.code {
+    flex: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    direction: ltr;
+  }
+  /* An address or a number is Latin text whatever the interface language is,
+     so it keeps its own direction on an Arabic page — both in the box somebody
+     types it into and where it is shown back to them. */
+  .ltr {
+    direction: ltr;
+    text-align: start;
+  }
+  /* The found-person row wraps rather than crushes: at phone width the badge
+     drops to its own line under the name instead of eating it. */
+  .item .pill-badge.shared {
+    margin-inline-start: 0;
+  }
+  @media (max-width: 480px) {
+    .item:has(> .pill-badge.shared) {
+      flex-wrap: wrap;
+    }
+    .item .pill-badge.shared {
+      flex-basis: 100%;
+    }
+  }
+
+  /* The rating row. A star is the one control here nobody has to touch, so the
+     empty ones take the muted ink rather than the faint one: at 3:1 they read
+     as a choice not yet made, and at less they read as broken. */
+  .stars {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 0;
+  }
+  .star {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    border-radius: var(--w-radius-sm);
+    background: none;
+    color: var(--w-text-muted);
+    cursor: pointer;
+  }
+  .star:hover:not(:disabled) {
+    background: var(--w-surface-muted);
+  }
+  .star.on {
+    color: var(--w-brand);
+  }
+  .star:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+  /* Right-aligned under the box it counts, and only once there is something to
+     count. */
+  .count {
+    margin-top: 4px;
+    text-align: end;
+  }
+
+  /* What "sent" looks like: the confirmation is the only thing on the screen at
+     that moment, so it occupies it rather than sitting stranded above a page of
+     nothing. The mark is brand, never the money colours. */
+  .sent-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 32px 16px;
+    text-align: center;
+  }
+  .sent-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--w-brand-soft);
+    color: var(--w-brand);
+  }
+
+  /* One signed-in phone: the glyph, what it is, and when it was last seen —
+     and, once revoked, a badge saying so. An unlabelled row here would read as
+     still signed in. */
+  .device-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 0;
+  }
+  .device-row + .device-row {
+    border-top: 1px solid var(--w-border);
+  }
+  .device-row .grow {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+  .device-row .meta {
+    overflow-wrap: anywhere;
+    font-size: var(--w-font-micro);
+    color: var(--w-text-muted);
+  }
+
+  /* What erasure would leave behind, counted. A list, because each line is a
+     separate fact somebody may want to go and check. */
+  .erasure-counts {
+    margin: 10px 0 0;
+    padding-inline-start: 18px;
+    font-size: var(--w-font-caption);
+    color: var(--w-text-muted);
+  }
+  .erasure-counts li {
+    list-style: disc;
+    padding: 2px 0;
+  }
+
+  /* A page-head action that is the screen's own primary one, with nothing in
+     the top bar standing in for it. Deliberately not `.people`: that container
+     drops its brand button at phone width, because on the group page the bar
+     already carries "Add an expense" — and borrowing it here would delete the
+     only way to make a tag on a phone. */
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 10px 0;
+  }
+  /* A badge under the name, not a second line of it. */
+  .tag-row .meta {
+    font-size: var(--w-font-micro);
+    color: var(--w-text-muted);
+  }
+  .tag-row .title {
+    overflow-wrap: anywhere;
+  }
+  .tag-row + .tag-row,
+  .list > div + div > .tag-row {
+    border-top: 1px solid var(--w-border);
+  }
+  .tag-row .grow {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 140px;
+    flex-direction: column;
+  }
+  /* The tag's colour, said as a colour. It is the only place the tint appears
+     on this screen, so it is a swatch rather than decoration on a badge. */
+  .tag-dot {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--w-border);
+  }
+  .tag-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .tag-actions .linklike {
+    margin-bottom: 0;
+  }
+
+  .tag-editor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid var(--w-border);
+    padding: 12px 0 4px;
+  }
+  .tag-editor .split-input {
+    min-width: 0;
+    flex: 1 1 180px;
+  }
+  .tag-editor .split-input.bad {
+    border-color: var(--w-negative);
+  }
+  .tag-editor .error {
+    flex: 1 1 100%;
+  }
+  .tag-editor-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tint-row {
+    display: flex;
+    flex: none;
+    gap: 6px;
+  }
+  .tint-swatch {
+    width: 26px;
+    height: 26px;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  /* The ring, not a tick: a tick in the middle of a pale swatch is unreadable
+     on three of the six, and the ring reads at any colour. */
+  .tint-swatch.on {
+    border-color: var(--w-text);
+    outline: 2px solid var(--w-surface);
+    outline-offset: -4px;
+  }
+
+  .tint-lilac {
+    background: var(--w-tint-lilac);
+  }
+  .tint-pink {
+    background: var(--w-tint-pink);
+  }
+  .tint-mint {
+    background: var(--w-tint-mint);
+  }
+  .tint-peach {
+    background: var(--w-tint-peach);
+  }
+  .tint-sky {
+    background: var(--w-tint-sky);
+  }
+  .tint-coral {
+    background: var(--w-tint-coral);
+  }
+
+  /* The four languages, each naming itself. Laid out as a wrapping row of
+     chips rather than a list of radios: four short words read faster side by
+     side, and a language nobody can read is easier to spot by its script. */
+  .lang-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .lang-option {
+    border: 1px solid var(--w-border-strong);
+    border-radius: var(--w-radius-sm);
+    background: var(--w-surface);
+    padding: 8px 14px;
+    font-size: var(--w-font-caption);
+    font-weight: 600;
+    color: var(--w-text);
+    cursor: pointer;
+  }
+  .lang-option:hover:not(:disabled) {
+    background: var(--w-surface-muted);
+  }
+  .lang-option.on {
+    border-color: var(--w-brand);
+    background: var(--w-brand-soft);
+    color: var(--w-brand);
+  }
+  .lang-option:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .plan-day-today {
+    color: var(--w-brand);
+  }
+  .plan-day-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .plan-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+  }
+  .plan-row + .plan-row {
+    border-top: 1px solid var(--w-border);
+  }
+  /* What the ledger recorded that day, under what was planned for it: quieter,
+     because it is the answer rather than the intention.
+
+     Indented by the width of the tick and its gap, so the receipt glyph does
+     not land in the checkbox column. A small bordered mark at the head of a row
+     in a list of checkboxes reads as an unticked box, whatever shape it is —
+     and a bill that looks like an unfinished plan is a bill somebody will try
+     to tick. */
+  .plan-row.spent {
+    padding-inline-start: 29px;
+    color: var(--w-text-muted);
+    font-size: var(--w-font-caption);
+  }
+  .plan-row.spent .grow {
+    overflow: hidden;
+    min-width: 0;
+    flex: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A real checkbox, visually hidden and left where the keyboard can reach it;
+     the box beside it is what gets painted. Focus is drawn on the box, because
+     the input itself has no size to draw a ring around. */
+  .plan-tick {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .plan-tick input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .plan-tick-box {
+    display: inline-grid;
+    width: 19px;
+    height: 19px;
+    flex: none;
+    margin-top: 1px;
+    place-items: center;
+    border: 1.5px solid var(--w-border-strong);
+    border-radius: 6px;
+    background: var(--w-surface);
+    color: var(--w-surface);
+    transition:
+      background var(--w-duration-fast) ease,
+      border-color var(--w-duration-fast) ease;
+  }
+  .plan-tick input:checked + .plan-tick-box {
+    border-color: var(--w-positive);
+    background: var(--w-positive);
+  }
+  .plan-tick input:focus-visible + .plan-tick-box {
+    outline: 2px solid var(--w-brand);
+    outline-offset: 2px;
+  }
+
+  .plan-title {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1px;
+    overflow-wrap: anywhere;
+  }
+  /* Done is faded, not struck through: a line through the text is harder to
+     read at exactly the moment somebody is checking what they did. */
+  .plan-title.done {
+    color: var(--w-text-muted);
+  }
+  /* The time and the title are one sentence, so they share a line. */
+  .plan-line {
+    display: block;
+  }
+  .plan-time {
+    margin-inline-end: 7px;
+    font-variant-numeric: tabular-nums;
+    color: var(--w-text-muted);
+  }
+
+  .plan-add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0 2px;
+  }
+  .plan-add .split-input {
+    min-width: 0;
+    flex: 1 1 180px;
+  }
+  .plan-add-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* A recap line's left half: the question, and under it what the answer was
+     about. The subject belongs with its label rather than beside the figure —
+     "Biggest bill / the houseboat" reads as one thing, and a long restaurant
+     name then wraps in its own column instead of shoving the money off the end
+     of the row. */
+  .recap-key {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .recap-detail {
+    overflow-wrap: anywhere;
+    color: var(--w-text);
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     Buttons. Primary is ink, not purple: the design system reserves the
+     purple for links, glyphs and the active nav row, and puts a near-black
+     under the one action a screen is asking for.
+     ───────────────────────────────────────────────────────────── */
+
+  .btn {
+    display: inline-flex;
+    width: auto;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    appearance: none;
+    border: 1px solid var(--w-button-primary-border);
+    border-radius: var(--w-radius-sm);
+    background: var(--w-button-primary);
+    padding: 10px 18px;
+    font-size: var(--w-font-caption);
+    font-weight: 700;
+    color: var(--w-on-button-primary);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background var(--w-duration-fast) ease,
+      opacity var(--w-duration-fast) ease;
+  }
+  .btn:hover {
+    background: var(--w-button-primary-pressed);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .btn.block {
+    width: 100%;
+  }
+  .btn.lg {
+    padding: 13px 22px;
+    font-size: var(--w-font-subheading);
+  }
+  /* The one action a page exists for, when it should carry the brand rather
+     than disappear into the ink — the top bar's Add, chiefly. */
+  .btn.brand {
+    border-color: var(--w-brand-solid);
+    background: var(--w-brand-solid);
+    color: var(--w-on-brand);
+  }
+  .btn.brand:hover {
+    border-color: var(--w-brand-solid-hover);
+    background: var(--w-brand-solid-hover);
+  }
+  .btn.soft {
+    background: var(--w-surface-muted);
+    color: var(--w-text);
+    border: 1px solid var(--w-border);
+  }
+  .btn.soft:hover {
+    background: var(--w-brand-soft);
+    border-color: var(--w-brand-soft);
+  }
+  .btn.ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--w-brand);
+  }
+  .btn.ghost:hover {
+    background: var(--w-brand-soft);
+  }
+  .btn.danger {
+    border-color: var(--w-negative);
+    background: var(--w-negative);
+    color: #fff;
+  }
+  .btn.danger:hover {
+    opacity: 0.9;
+    background: var(--w-negative);
+  }
+  /* Google's button and Apple's are theirs, at their colours, by their
+     guidelines. They keep the shared geometry so the stack stays even. */
+  .btn.google {
+    border: 1px solid #dadce0;
+    background: #fff;
+    color: #1f1f1f;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .btn.google:hover {
+    background: #f7f8f8;
+  }
+  .btn.apple {
+    border: 1px solid #000;
+    background: #000;
+    color: #fff;
+  }
+  .btn.apple:hover {
+    background: #1a1a1a;
+  }
+
+  /* A square, quiet button that holds one icon — the theme switch, a row's
+     overflow, a close. */
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border: 1px solid var(--w-border-strong);
+    border-radius: var(--w-radius-sm);
+    background: var(--w-surface);
+    color: var(--w-text-muted);
+    cursor: pointer;
+    transition:
+      color var(--w-duration-fast) ease,
+      background var(--w-duration-fast) ease;
+  }
+  .icon-btn:hover {
+    background: var(--w-surface-muted);
+    color: var(--w-text);
+  }
+
+  .linklike {
+    margin-bottom: 6px;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-size: var(--w-font-caption);
+    font-weight: 600;
+    color: var(--w-brand);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .linklike:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     Forms
+     ───────────────────────────────────────────────────────────── */
+
+  .field {
+    display: block;
+    margin-bottom: 14px;
+  }
+  .field-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: var(--w-font-micro);
+    font-weight: 700;
+    color: var(--w-text-muted);
+  }
+  .row-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .row-field > input:not([type='checkbox']):not([type='radio']),
+  .row-field > select {
+    flex: 1;
+  }
+  .textarea {
+    min-height: 88px;
+    font-family: inherit;
+    resize: vertical;
+  }
+
+  .split-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid var(--w-border);
+    padding: 8px 0;
+  }
+  .split-input .grow {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--w-font-body);
+    color: var(--w-text);
+  }
+  .split-input input {
+    width: 104px;
+    flex: none;
+    padding: 7px 10px;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .split-input .unit {
+    width: 34px;
+    text-align: end;
+    font-size: var(--w-font-caption);
+    color: var(--w-text-muted);
+  }
+
+  .chip {
+    display: inline-flex;
+    width: auto;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--w-border-strong);
+    border-radius: var(--w-radius-sm);
+    background: var(--w-surface);
+    padding: 6px 12px;
+    font-size: var(--w-font-caption);
+    font-weight: 600;
+    color: var(--w-text);
+    cursor: pointer;
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--w-brand);
+    background: var(--w-brand-soft);
+    color: var(--w-brand-pressed);
+  }
+  .people {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Machine text: a token, a client id, a redirect address. Always
+     left-to-right — in Arabic the page runs the other way and a credential
+     that reorders itself is a credential somebody mistypes. */
+  .code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: var(--w-font-caption);
+    color: var(--w-text-muted);
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  .secret {
+    display: block;
+    margin-top: 8px;
+    width: 100%;
+    user-select: all;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--w-border-strong);
+    border-radius: var(--w-radius-sm);
+    background: var(--w-surface-muted);
+    padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: var(--w-font-caption);
+    color: var(--w-text);
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     Loading. A shimmer, not a spinner: each block stands in for a real
+     element at its real size, so nothing jumps when the data lands.
+     ───────────────────────────────────────────────────────────── */
+
+  .sk {
+    display: block;
+    border-radius: 7px;
+    background: linear-gradient(
+      90deg,
+      var(--w-skeleton) 25%,
+      var(--w-border) 37%,
+      var(--w-skeleton) 63%
+    );
+    background-size: 200% 100%;
+    animation: sk-shimmer 1.3s ease-in-out infinite;
+  }
+  @keyframes sk-shimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sk {
+      animation: none;
+    }
+  }
+  .sk-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+  .sk-emoji {
+    width: 38px;
+    height: 38px;
+    flex: none;
+    border-radius: 11px;
+  }
+  .sk-sub {
+    width: 120px;
+    height: 14px;
+  }
+  .sk-value {
+    margin-top: 4px;
+    width: 96px;
+    height: 24px;
+  }
+  .sk-title {
+    margin-bottom: 7px;
+    width: 55%;
+    height: 13px;
+  }
+  .sk-meta {
+    width: 34%;
+    height: 11px;
+  }
+  .sk-amount {
+    width: 64px;
+    height: 15px;
+    flex: none;
+  }
+  .sk-head {
+    width: 128px;
+    height: 14px;
+  }
+  .sk-avatar {
+    margin: 0 auto 12px;
+    width: 84px;
+    height: 84px;
+    border-radius: 999px;
+  }
+  .sk-line {
+    height: 13px;
+  }
+
+  .spinner-page {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    background: var(--w-bg);
+    color: var(--w-text-faint);
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     Signed out. One column on the brand wash — the same wash the
+     dashboard's balance wears, so the app is recognisable before
+     anybody has signed into it.
+     ───────────────────────────────────────────────────────────── */
+
+  /* The front door.
+     One column on a phone — the name and the sentence, then the ways in.
+     Two from 900px, because a 400px card centred in a 1280px field of brand
+     colour is a login box rather than a product, and the space beside it is
+     where the page gets to say what it is. `align-items: center` rather than
+     stretch: the two halves are different heights and neither should grow to
+     match the other. */
+  /* ── The door ──────────────────────────────────────────────────────────
+     Two panels: a quiet illustrated one that says what this is, and a plain
+     one holding the ways in. Below 960px the illustration is dropped entirely
+     rather than stacked — on a phone it would push the fields under the fold,
+     and a picture is not worth a scroll before somebody can type.
+
+     Every length here is logical (`inline`/`block`, `start`/`end`), so Arabic
+     mirrors without a second rule. */
+  .signin-wrap {
+    position: relative;
+    display: grid;
+    /* `minmax(0, 1fr)` and not the implicit `auto` track.
+       An `auto` track is floored at its content's *min-content* width, and a
+       `.btn` is `white-space: nowrap` — so the longest label ("Email me a
+       sign-in link instead") set a floor wider than a 360px phone and the whole
+       column grew past the viewport, which is a sideways scrollbar on the one
+       screen that can least afford one. It only showed where the web font was
+       missing and a wider fallback was substituted, which is every CI box and
+       no machine here: 362px against a 360px viewport. */
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100vh;
+    /* `100dvh` where it is understood: on a phone the browser's own chrome
+       eats a slice of `100vh`, which put the last button under the bar. */
+    min-height: 100dvh;
+    background: var(--w-surface);
+  }
+  @media (min-width: 960px) {
+    .signin-wrap {
+      /* The picture gets the larger half and the form a fixed, comfortable
+         column — a fraction each would stretch the fields to 700px at 1600px
+         wide, and a 700px-wide text input looks broken however correct it is. */
+      grid-template-columns: minmax(0, 1fr) minmax(420px, 34rem);
+    }
+  }
+
+  .door-art {
+    display: none;
+  }
+  @media (min-width: 960px) {
+    .door-art {
+      position: relative;
+      display: flex;
+      overflow: hidden;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px;
+      /* The one tinted ground in the app. Faint on purpose: the form is what
+         somebody came to use, and a saturated half would pull the eye away
+         from it every time. */
+      background: var(--w-brand-soft);
+    }
+  }
+  /* On a phone: above the card, centred, in the normal flow. */
+  .door-brand {
+    justify-content: center;
+    padding-block-start: 32px;
+    font-size: var(--w-font-title);
+  }
+  @media (min-width: 960px) {
+    .door-brand {
+      /* At desktop width: lifted out of the flow and placed over the picture,
+         which is why `.signin-wrap` is a positioning context. */
+      position: absolute;
+      z-index: 1;
+      inset-block-start: 40px;
+      inset-inline-start: 48px;
+      padding-block-start: 0;
+    }
+  }
+  .door-tagline {
+    margin-block-start: 44px;
+    max-width: 24ch;
+    font-size: 26px;
+    line-height: 1.35;
+    color: var(--w-text);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* The drawn picture. Two floating cards and a soft disc behind them — the
+     app's own furniture, not a stock illustration, and cheap enough to be CSS
+     rather than an image nobody can translate or recolour. */
+  .door-stage {
+    position: relative;
+    display: block;
+    /* Sized in `em` of its own font so the whole picture scales with the
+       panel rather than needing a media query per part. */
+    block-size: 19rem;
+    inline-size: min(26rem, 100%);
+  }
+  .door-orb {
+    position: absolute;
+    inset-block-start: 12%;
+    inset-inline-start: 14%;
+    display: block;
+    block-size: 15rem;
+    inline-size: 15rem;
+    border-radius: 50%;
+    background: var(--w-surface);
+    opacity: 0.55;
+  }
+  .door-tile {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border: 1px solid var(--w-border);
+    border-radius: var(--w-radius-lg);
+    background: var(--w-surface);
+    padding: 14px;
+  }
+  .door-tile-a {
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 11rem;
+  }
+  .door-tile-b {
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    inline-size: 12rem;
+  }
+  .door-tile-num {
+    font-size: 24px;
+    font-weight: 650;
+    color: var(--w-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .door-tile-bars {
+    display: flex;
+    block-size: 3.5rem;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .door-tile-bars i {
+    display: block;
+    flex: 1;
+    border-radius: 3px;
+    background: var(--w-brand);
+    opacity: 0.85;
+  }
+  .door-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .door-dot {
+    display: block;
+    block-size: 1.5rem;
+    inline-size: 1.5rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--w-tint-lilac);
+  }
+  .door-dot-2 {
+    background: var(--w-tint-mint);
+  }
+  .door-dot-3 {
+    background: var(--w-tint-peach);
+  }
+  .door-line {
+    display: block;
+    block-size: 0.5rem;
+    inline-size: 68%;
+    border-radius: 4px;
+    background: var(--w-border);
+  }
+  .door-line-2 {
+    inline-size: 52%;
+  }
+  .door-line-3 {
+    inline-size: 60%;
+  }
+
+  /* The form half. Centred in its column, with the card's own chrome dropped
+     at desktop width: a bordered, shadowed card inside a panel that is already
+     a panel is two boxes saying the same thing. */
+  .door-form {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+  }
+  .door-head {
+    font-size: 28px;
+    font-weight: 650;
+    line-height: 1.25;
+    color: var(--w-text);
+    text-wrap: balance;
+  }
+  .door-sub {
+    margin-block-start: 8px;
+    font-size: var(--w-font-body);
+    color: var(--w-text-muted);
+  }
+  .door-fields {
+    margin-block-start: 26px;
+  }
+  /* The sign-in code: wide-tracked digits, like the mail it came from. */
+  .door-code {
+    font-variant-numeric: tabular-nums;
+    font-size: 24px;
+    letter-spacing: 0.4em;
+    text-align: center;
+  }
+  .door-label {
+    display: block;
+    margin-block-end: 6px;
+    font-size: var(--w-font-caption);
+    font-weight: 550;
+    color: var(--w-text);
+  }
+  /* The field and its eye are one box. `relative` on the wrapper and the
+     button positioned to the logical end, so the icon mirrors with the field
+     in Arabic instead of sitting over the first letter. */
+  .door-secret {
+    position: relative;
+  }
+  .door-secret input {
+    /* Room for the eye, on whichever side the direction puts it. */
+    padding-inline-end: 44px;
+  }
+  .door-eye {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    display: flex;
+    /* Matches the input's own height, so the two cannot drift apart when the
+       field's padding changes. */
+    block-size: 100%;
+    inline-size: 44px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--w-radius-md);
+    background: none;
+    color: var(--w-text-muted);
+    cursor: pointer;
+  }
+  .door-eye:hover {
+    color: var(--w-text);
+  }
+  .door-swap {
+    margin-block-start: 14px;
+    text-align: center;
+    font-size: var(--w-font-caption);
+  }
+  .door-foot {
+    margin-block-start: 18px;
+    text-align: center;
+    font-size: var(--w-font-micro);
+    color: var(--w-text-muted);
+  }
+
+  .signin-card {
+    width: 100%;
+    max-width: 404px;
+    border: 1px solid var(--w-border);
+    border-radius: var(--w-radius-xl);
+    background: var(--w-surface);
+    padding: 28px 24px;
+    text-align: start;
+  }
+  @media (min-width: 960px) {
+    .signin-card {
+      /* Inside its own panel the card needs no second frame. */
+      max-width: 26rem;
+      border: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+  }
+  .signin-card .btn {
+    margin-block-end: 10px;
+    width: 100%;
+    padding: 12px 18px;
+    font-size: var(--w-font-body);
+    /* These labels are sentences, not verbs — "Email me a sign-in link
+       instead" — and the shared `.btn` forbids wrapping, which is right for a
+       toolbar and wrong for a full-width button on a phone. Let them wrap
+       rather than push the page wider than the screen. */
+    white-space: normal;
+  }
+  .signin-card input {
+    margin-block-end: 14px;
+    text-align: start;
+  }
+  .signin-card .door-secret input {
+    margin-block-end: 14px;
+  }
+  /* A word with a rule either side, rather than a small word alone against the
+     start edge — which is what it had been, and read as a stray label rather
+     than a separator between two ways in. `flex` with the rules as flexible
+     children keeps it centred at any width and in either direction. */
+  .signin-or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-block: 18px;
+    font-size: var(--w-font-caption);
+    color: var(--w-text-muted);
+    text-align: center;
+  }
+  .signin-or::before,
+  .signin-or::after {
+    block-size: 1px;
+    flex: 1;
+    background: var(--w-border);
+    content: '';
+  }
+
+  /* The guest-link pages — a join link opened by somebody with no account.
+     One column, no shell. */
+  main.guest {
+    margin: 0 auto;
+    display: flex;
+    max-width: 520px;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px 20px 64px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border: 1px solid var(--w-border);
+    border-radius: var(--w-radius-lg);
+    background: var(--w-surface);
+    padding: 20px;
+    box-shadow: var(--w-shadow-hairline);
+  }
+  .muted {
+    font-size: var(--w-font-caption);
+    color: var(--w-text-muted);
+  }
+  .faint {
+    font-size: var(--w-font-caption);
+    color: var(--w-text-muted);
+  }
+  /* The sentence somebody most needs to read is the one that says what went
+     wrong, so it takes the ink made for text rather than the money red. The
+     raspberry stays on amounts, where weight and size clear the 3:1 a mark
+     needs; at caption size on a white surface it reads 3.75:1, under the 4.5
+     a sentence needs. `--w-tint-pink-ink` is the same family a rung down and
+     clears 5.8:1 light, 11.7:1 dark. */
+  .error {
+    font-size: var(--w-font-caption);
+    color: var(--w-tint-pink-ink);
+  }
+  .toast {
+    position: fixed;
+    inset-block-end: 16px;
+    inset-inline: 16px;
+    margin-inline: auto;
+    max-inline-size: 420px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--w-selected-fill);
+    color: var(--w-on-selected-fill);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .row + .row {
+    border-top: 1px solid var(--w-border);
+    padding-top: 12px;
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     The bottom bar. Hidden until the rail goes; it carries the same
+     destinations the phone's tab bar carries, in the same order.
+     ───────────────────────────────────────────────────────────── */
+
+  .bottombar {
+    display: none;
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 30;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 2px;
+    border-top: 1px solid var(--w-border);
+    background: var(--w-surface);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .tab-link {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    padding: 7px 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--w-text-muted);
+  }
+  .tab-link span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+  .tab-link[aria-current] {
+    color: var(--w-brand);
+    font-weight: 700;
+  }
+}
+
+/*
+ * ─────────────────────────────────────────────────────────────────
+ * Three layout tiers.
+ *
+ *   ≥1280  rail · canvas · detail
+ *   1024–1279  rail · canvas, the detail folding under the canvas
+ *   <1024  canvas alone, the rail replaced by a bottom tab bar
+ *
+ * The old sheet folded the rail into a horizontally-scrolling strip at 900px
+ * and kept the 320px detail column all the way down to it, which is exactly
+ * the width band where the column crushes the table beside it.
+ * ─────────────────────────────────────────────────────────────────
+ */
+
+@media (max-width: 1279px) {
+  .app-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detail {
+    border-inline-start: 0;
+    border-top: 1px solid var(--w-border);
+    padding-inline: 28px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sidebar {
+    display: none;
+  }
+  .bottombar {
+    display: flex;
+  }
+  .only-narrow {
+    display: flex;
+  }
+  /* Clear of the bar, and of the phone's own home indicator beneath it. */
+  .app-body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+  .topbar {
+    top: env(safe-area-inset-top, 0px);
+    padding: 10px 18px;
+  }
+  .app-main {
+    padding: 20px 18px 36px;
+  }
+  .main-col > main:not(:has(.app-body)) {
+    padding: 20px 18px calc(36px + 64px + env(safe-area-inset-bottom, 0px));
+  }
+  .guest-banner {
+    padding: 16px 18px 0;
+  }
+  .detail {
+    padding-inline: 18px;
+  }
+}
+
+@media (max-width: 599px) {
+  .topbar {
+    gap: 10px;
+    padding: 10px 16px;
+  }
+  .topbar-title {
+    font-size: var(--w-font-subheading);
+  }
+  .search {
+    flex: 1 1 0;
+  }
+  .topbar-tools {
+    gap: 8px;
+  }
+  .app-main {
+    padding: 16px 16px 32px;
+  }
+  .main-col > main:not(:has(.app-body)) {
+    padding: 16px 16px calc(32px + 64px + env(safe-area-inset-bottom, 0px));
+  }
+  .detail {
+    padding-inline: 16px;
+  }
+  .stat-value {
+    font-size: 23px;
+  }
+  /* The bar is tight: an action keeps its glyph and sheds its label, and the
+     pill squares up around it so the search still has a box to type in. The
+     name survives as the button's `aria-label`, so what goes is the drawing of
+     the word and not the word. */
+  .topbar-action-label {
+    display: none;
+  }
+  .topbar-action {
+    padding: 9px;
+  }
+  /* At this width the page's own primary action would be the second "Add an
+     expense" within a thumb's reach of the one in the bar. The bar keeps it. */
+  .page-head .people .btn.brand {
+    display: none;
+  }
+  .btn {
+    padding: 10px 14px;
+  }
+  /* The viewer keeps both controls but drops the wordier one's label — at this
+     width the image is the point and the bar should cost it as little as
+     possible. */
+  .viewer-button span {
+    display: none;
+  }
+}
+
+/*
+ * Where Google draws its own button.
+ *
+ * GIS renders an iframe it styles itself, so this sets position and nothing
+ * else: centred, and given the same bottom margin the pills beside it carry so
+ * the stack keeps its rhythm whichever of the two is showing. It is `hidden`
+ * until Google has drawn, and `[hidden]` must win over the flex display.
+ */
+.gsi-host {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.gsi-host[hidden] {
+  display: none;
+}
+
+/*
+ * ─────────────────────────────────────────────────────────────────
+ * Motion. One language, from the tokens: press answers in 90ms and
+ * releases in 140ms, rows enter in 200ms, dialogs in 320ms. Only
+ * transform, opacity and colour move. Declared last so it wins over
+ * the per-component transitions above.
+ * ─────────────────────────────────────────────────────────────────
+ */
+@layer components {
+  .btn,
+  .item,
+  .tab-link,
+  .side-link,
+  .icon-btn {
+    transition:
+      transform var(--w-duration-fast) var(--w-ease-out),
+      background-color var(--w-duration-instant) ease,
+      color var(--w-duration-instant) ease,
+      opacity var(--w-duration-fast) ease;
+  }
+  .btn:active:not(:disabled),
+  .icon-btn:active:not(:disabled),
+  .tab-link:active {
+    transform: scale(calc(1 - 0.03 * var(--w-motion-scale)));
+    transition-duration: var(--w-duration-instant);
+  }
+  .item:active,
+  a.card:active,
+  button.card:active {
+    transform: scale(calc(1 - 0.01 * var(--w-motion-scale)));
+    transition-duration: var(--w-duration-instant);
+  }
+  a.card,
+  button.card {
+    transition: transform var(--w-duration-fast) var(--w-ease-out);
+  }
+  /* A saving button keeps its width and shows a spinner (status, so it keeps turning). */
+  .btn[aria-busy='true'] {
+    position: relative;
+    color: transparent;
+    pointer-events: none;
+  }
+  .btn[aria-busy='true']::after {
+    content: '';
+    position: absolute;
+    inline-size: 14px;
+    block-size: 14px;
+    border: 2px solid var(--w-on-button-primary);
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: w-spin 700ms linear infinite;
+  }
+  @keyframes w-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  /* List rows enter (first 8 staggered 24ms); a row leaves via <ViewTransition>. */
+  .item {
+    animation: w-row-in 200ms var(--w-ease-out) backwards;
+  }
+  .list > .item:nth-child(2) {
+    animation-delay: 24ms;
+  }
+  .list > .item:nth-child(3) {
+    animation-delay: 48ms;
+  }
+  .list > .item:nth-child(4) {
+    animation-delay: 72ms;
+  }
+  .list > .item:nth-child(5) {
+    animation-delay: 96ms;
+  }
+  .list > .item:nth-child(6) {
+    animation-delay: 120ms;
+  }
+  .list > .item:nth-child(7) {
+    animation-delay: 144ms;
+  }
+  .list > .item:nth-child(8) {
+    animation-delay: 168ms;
+  }
+  @keyframes w-row-in {
+    from {
+      opacity: 0;
+      transform: translateY(calc(6px * var(--w-motion-distance)));
+    }
+  }
+  @keyframes w-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes w-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  ::view-transition-old(.row-exit) {
+    animation: 180ms var(--w-ease-in) both w-row-out;
+  }
+  ::view-transition-new(.row-enter) {
+    animation: 200ms var(--w-ease-out) both w-row-in;
+  }
+  ::view-transition-group(.row-move) {
+    animation-duration: var(--w-duration-normal);
+    animation-timing-function: var(--w-ease-in-out);
+  }
+  @keyframes w-row-out {
+    to {
+      opacity: 0;
+      transform: scale(calc(1 - 0.02 * var(--w-motion-scale)));
+    }
+  }
+
+  /* Skeletons: held back 150ms so a fast load never flashes one, and the real
+     rows fade in over the same geometry. */
+  .sk-list {
+    animation: w-fade-in var(--w-duration-fast) var(--w-ease-out) 150ms backwards;
+  }
+  .sk-list > .item {
+    animation: none;
+  }
+
+  /* Page transition: the canvas cross-fades; the shell is outside it. */
+  ::view-transition-old(.page) {
+    animation: 120ms var(--w-ease-in) both w-fade-out;
+  }
+  ::view-transition-new(.page) {
+    animation: 200ms var(--w-ease-out) 60ms both w-fade-in;
+  }
+
+  /* Number roll (ValueTick): the new figure rises into place. */
+  .vt {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+  }
+  .vt[data-roll='up'] {
+    animation: w-roll-up var(--w-duration-slow) var(--w-ease-out);
+  }
+  .vt[data-roll='down'] {
+    animation: w-roll-down var(--w-duration-slow) var(--w-ease-out);
+  }
+  @keyframes w-roll-up {
+    from {
+      opacity: 0;
+      transform: translateY(calc(8px * var(--w-motion-distance)));
+    }
+  }
+  @keyframes w-roll-down {
+    from {
+      opacity: 0;
+      transform: translateY(calc(-8px * var(--w-motion-distance)));
+    }
+  }
+
+  /* Toast */
+  .toast {
+    animation: w-toast-in var(--w-duration-normal) var(--w-ease-out);
+  }
+  .toast[data-leaving] {
+    animation: w-toast-out var(--w-duration-fast) var(--w-ease-in) forwards;
+  }
+  @keyframes w-toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(calc(12px * var(--w-motion-distance)));
+    }
+  }
+  @keyframes w-toast-out {
+    to {
+      opacity: 0;
+      transform: translateY(calc(4px * var(--w-motion-distance)));
+    }
+  }
+
+  /* Dialog: modal on a wide screen, bottom sheet under 1024px, or a side panel.
+     Closed is the "from" state; the discrete transitions keep it painted while
+     it leaves (Chrome 117, Safari 17.5, Firefox 129; older just snaps). */
+  dialog.dlg {
+    inline-size: min(480px, calc(100vw - 32px));
+    max-block-size: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--w-border);
+    border-radius: var(--w-radius-lg);
+    background: var(--w-surface);
+    color: var(--w-text);
+    box-shadow: var(--w-shadow-lifted);
+    opacity: 0;
+    transform: translateY(calc(8px * var(--w-motion-distance)))
+      scale(calc(1 - 0.04 * var(--w-motion-scale)));
+    transition:
+      opacity var(--w-duration-fast) var(--w-ease-in),
+      transform var(--w-duration-fast) var(--w-ease-in),
+      overlay var(--w-duration-fast) allow-discrete,
+      display var(--w-duration-fast) allow-discrete;
+  }
+  dialog.dlg[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--w-duration-slow);
+    transition-timing-function: var(--w-ease-out);
+  }
+  dialog.dlg::backdrop {
+    background: rgb(14 14 26 / 0.45);
+    opacity: 0;
+    transition:
+      opacity var(--w-duration-fast) ease,
+      overlay var(--w-duration-fast) allow-discrete,
+      display var(--w-duration-fast) allow-discrete;
+  }
+  dialog.dlg[open]::backdrop {
+    opacity: 1;
+    transition-duration: var(--w-duration-normal);
+  }
+  @starting-style {
+    dialog.dlg[open] {
+      opacity: 0;
+      transform: translateY(calc(8px * var(--w-motion-distance)))
+        scale(calc(1 - 0.04 * var(--w-motion-scale)));
+    }
+    dialog.dlg[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  dialog.dlg.side {
+    margin-inline: auto 0;
+    margin-block: 0;
+    inline-size: min(440px, 100vw);
+    block-size: 100dvh;
+    max-block-size: none;
+    border-radius: 0;
+    transform: translateX(calc(var(--dir) * 24px * var(--w-motion-distance)));
+    transition-timing-function: var(--w-ease-in);
+  }
+  dialog.dlg.side[open] {
+    transform: none;
+    transition-timing-function: var(--w-ease-sheet);
+  }
+  @starting-style {
+    dialog.dlg.side[open] {
+      transform: translateX(calc(var(--dir) * 24px * var(--w-motion-distance)));
+    }
+  }
+  @media (max-width: 1023px) {
+    dialog.dlg:not(.side) {
+      inline-size: 100%;
+      max-inline-size: none;
+      margin-block: auto 0;
+      margin-inline: 0;
+      border-radius: var(--w-radius-lg) var(--w-radius-lg) 0 0;
+      padding-block-end: env(safe-area-inset-bottom, 0px);
+      transform: translateY(calc(100% * var(--w-motion-distance)));
+    }
+    dialog.dlg:not(.side)[open] {
+      transform: none;
+      transition-duration: var(--w-duration-sheet);
+      transition-timing-function: var(--w-ease-sheet);
+    }
+    @starting-style {
+      dialog.dlg:not(.side)[open] {
+        transform: translateY(calc(100% * var(--w-motion-distance)));
+      }
+    }
+  }
+  .dlg-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+  }
+  .dlg-body h2 {
+    margin: 0;
+  }
+  .dlg-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
+/* Reduced motion, unlayered and last so it beats the tokens and every layer. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --w-duration-normal: 120ms;
+    --w-duration-slow: 140ms;
+    --w-duration-sheet: 140ms;
+    --w-motion-distance: 0;
+    --w-motion-scale: 0;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 120ms;
+  }
+  ::view-transition-group(.row-move) {
+    animation: none;
+  }
+}
+
+/*
+ * App shell (batch 2): collapsible rail, command palette, group tab bar and
+ * side panels. Tiers: ≥1280 open rail + panel, 1024–1279 icon rail with the
+ * panel folded away, <1024 bottom bar.
+ */
+@layer components {
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Rail */
+  .side-brand {
+    text-decoration: none;
+  }
+  .side-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .side-recent {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin-top: 14px;
+  }
+  .side-label {
+    padding: 4px 20px 6px;
+    font-size: var(--w-font-micro);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--w-text-muted);
+  }
+  .side-group {
+    min-height: 36px;
+  }
+  .side-emoji {
+    font-size: 16px;
+  }
+  .side-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 8px;
+    border-top: 1px solid var(--w-border);
+    padding-top: 8px;
+  }
+  .side-toggle {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: start;
+    cursor: pointer;
+  }
+  .app-shell {
+    transition: grid-template-columns var(--w-duration-normal) var(--w-ease-out);
+  }
+  .app[data-rail='collapsed'] .app-shell {
+    grid-template-columns: 68px minmax(0, 1fr);
+  }
+  .app[data-rail='collapsed'] .side-text,
+  .app[data-rail='collapsed'] .side-label {
+    display: none;
+  }
+  .app[data-rail='collapsed'] .side-link,
+  .app[data-rail='collapsed'] .side-brand {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .app-shell,
+    .app[data-rail='open'] .app-shell {
+      grid-template-columns: 68px minmax(0, 1fr);
+    }
+    .side-text,
+    .side-label,
+    .side-toggle {
+      display: none;
+    }
+    .side-link,
+    .side-brand {
+      justify-content: center;
+      padding-inline: 0;
+    }
+  }
+
+  /* Top bar search trigger */
+  .search-trigger {
+    cursor: pointer;
+    height: 38px;
+    text-align: start;
+    font: inherit;
+    font-size: var(--w-font-caption);
+  }
+  .search-trigger:hover {
+    border-color: var(--w-border-strong);
+    color: var(--w-text);
+  }
+  .search-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  kbd {
+    direction: ltr;
+    unicode-bidi: isolate;
+    border: 1px solid var(--w-border-strong);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    background: var(--w-surface);
+    padding: 1px 6px;
+    font: inherit;
+    font-size: var(--w-font-micro);
+    font-weight: 600;
+    color: var(--w-text-muted);
+  }
+  .only-wide {
+    display: inline-grid;
+  }
+
+  /* Page header */
+  .page-head-text {
+    min-width: 0;
+  }
+  .page-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Group tab bar: tabs, two destinations and the ⋮ in one row */
+  .tabbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .tabbar .tabs {
+    margin-bottom: 0;
+    min-width: 0;
+  }
+  .tabs-inner {
+    display: flex;
+    flex: none;
+    gap: 2px;
+  }
+  .tabs > a.tab {
+    text-decoration: none;
+    color: var(--w-text-muted);
+  }
+  .tabs > a.tab:hover {
+    color: var(--w-text);
+  }
+  .tabbar-end {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-inline-start: auto;
+  }
+  .tabbar-end .acct-menu {
+    min-width: 200px;
+  }
+  /* Side panels */
+  .group-panel,
+  .home-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    background: var(--w-bg);
+  }
+  .gp-head {
+    margin: 0 0 8px;
+    font-size: var(--w-font-micro);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--w-text-muted);
+  }
+  .gp-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gp-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    border-top: 1px solid var(--w-border);
+    padding: 9px 0;
+    font-size: var(--w-font-caption);
+  }
+  .gp-row:first-child {
+    border-top: 0;
+  }
+  .gp-square {
+    margin: 0;
+    font-size: var(--w-font-caption);
+  }
+  .gp-settle {
+    width: 100%;
+    margin-top: 12px;
+    justify-content: center;
+  }
+  .gp-link {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: var(--w-font-caption);
+    font-weight: 600;
+    color: var(--w-brand);
+  }
+  .home-panel .panel {
+    max-width: none;
+  }
+  /* Under 1280 the panel gives way to a one-line strip inside the page. */
+  .gp-inline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: -6px 0 14px;
+    font-size: var(--w-font-caption);
+  }
+  .gp-inline .btn {
+    flex: none;
+  }
+  @media (min-width: 1280px) {
+    .gp-inline {
+      display: none;
+    }
+  }
+  @media (max-width: 1279px) {
+    .group-panel {
+      display: none;
+    }
+  }
+  .home-panel .tile-emoji {
+    display: none;
+  }
+
+  /* Home: the photo is a contained banner holding the title, not a layer behind the cards */
+  .scenic {
+    inset-block-start: 24px;
+    inset-inline: 28px;
+    height: 96px;
+    border-radius: var(--w-radius-xxl);
+  }
+  @media (min-width: 1280px) {
+    .scenic {
+      inset-inline-end: calc(320px + 28px);
+    }
+  }
+  @media (max-width: 1023px) {
+    .scenic {
+      inset-inline: 18px;
+      inset-block-start: 20px;
+    }
+  }
+  @media (max-width: 599px) {
+    .scenic {
+      inset-inline: 16px;
+      inset-block-start: 16px;
+    }
+  }
+  .scenic::before {
+    background: linear-gradient(to top, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.1));
+  }
+  .scenic::after {
+    display: none;
+  }
+  .app-body:has(> .scenic) .page-head {
+    display: flex;
+    align-items: flex-end;
+    height: 96px;
+    margin-bottom: 18px;
+    padding: 0 20px 14px;
+  }
+
+  /* Command palette */
+  dialog.dlg.palette {
+    margin-block: 12vh auto;
+    inline-size: min(640px, calc(100vw - 32px));
+  }
+  dialog.dlg.palette .dlg-body {
+    display: block;
+    padding: 0;
+  }
+  dialog.dlg.palette h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .palette-input {
+    box-sizing: border-box;
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--w-border);
+    background: transparent;
+    padding: 16px 18px;
+    font-size: 16px;
+    color: var(--w-text);
+  }
+  .palette-input:focus-visible {
+    outline: none;
+    box-shadow: inset 0 -2px 0 var(--w-brand);
+  }
+  .palette-list {
+    max-height: min(52dvh, 420px);
+    overflow-y: auto;
+    padding: 6px 8px 10px;
+  }
+  .palette-head {
+    padding: 10px 10px 4px;
+    font-size: var(--w-font-micro);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--w-text-muted);
+  }
+  .palette-opt {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    border-radius: var(--w-radius-sm);
+    padding: 9px 10px;
+    font-size: var(--w-font-caption);
+    cursor: pointer;
+  }
+  .palette-opt[data-active] {
+    background: var(--w-brand-soft);
+  }
+  .palette-hint {
+    flex: none;
+    color: var(--w-text-muted);
+  }
+  .palette-empty {
+    padding: 18px 10px;
+    text-align: center;
+  }
+  @media (max-width: 1023px) {
+    dialog.dlg.palette {
+      margin-block: auto 0;
+    }
+  }
+
+  /* Shortcuts sheet */
+  .sc-list {
+    margin: 0;
+  }
+  .sc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-top: 1px solid var(--w-border);
+    padding: 9px 0;
+    font-size: var(--w-font-caption);
+  }
+  .sc-row:first-child {
+    border-top: 0;
+  }
+  .sc-row dt {
+    display: flex;
+    gap: 4px;
+    order: 2;
+  }
+  .sc-row dd {
+    margin: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .only-wide {
+    display: none;
+  }
+}
+
+@layer components {
+  .dlg-close {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+  }
+}

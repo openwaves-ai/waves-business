@@ -1,0 +1,285 @@
+/**
+ * Manage your expense tags (extends TDR §8).
+ *
+ * One ordered list of everything the pickers show: the ten built-ins and the
+ * tags you have made yourself. From here you can make a new tag, edit or delete
+ * your own, hide a built-in you never use, and drag any of them up or down so
+ * the ones you reach for sit first.
+ *
+ * The order and the hidden state live on the same per-user `category_tags` rows
+ * the tags themselves do — a built-in you touch here quietly gains an override
+ * row carrying just its place and whether it is hidden; its label stays in the
+ * app's own string table.
+ */
+
+import { useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Pressable, View } from 'react-native';
+import DraggableFlatList, {
+  ScaleDecorator,
+  type RenderItemParams,
+} from 'react-native-draggable-flatlist';
+
+import type { CatalogEntry } from '@waves/core';
+import {
+  Card,
+  directionalIcon,
+  IconButton,
+  iconSize,
+  Row,
+  Screen,
+  Text,
+  Toggle,
+  useTabBarClearance,
+  useTheme,
+} from '@waves/ui';
+
+import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
+import { PlainHeader } from '@/components/standard/PlainHeader';
+import { CategoryBadge, useLabelledCategoryCatalog } from '@/components/Category';
+import { TagEditorSheet } from '@/components/TagEditorSheet';
+import { useUpsertTag, type TagUpsertInput } from '@/data/hooks';
+import { useStrings } from '@/i18n';
+import { router } from '@/lib/navigation';
+import { useToast } from '@/lib/toast';
+
+export default function CategoriesSettingsScreen() {
+  const theme = useTheme();
+  const clearance = useTabBarClearance();
+  const { t } = useStrings();
+  const toast = useToast();
+  const upsertTag = useUpsertTag();
+  const [collapseRef, collapse] = useCollapsingTitle();
+
+  // Stable across renders, so the order resync below runs only when the
+  // catalog really changes (see useLabelledCategoryCatalog).
+  const { all } = useLabelledCategoryCatalog();
+
+  // The editor sheet: an entry to edit, or the "new tag" flag.
+  const [editing, setEditing] = useState<CatalogEntry | null>(null);
+  const [creating, setCreating] = useState(false);
+
+  // The list drives its own order while a drag is in flight, then commits and
+  // lets the catalog read (the source of truth) flow back in. When the catalog
+  // itself changes (a tag added, hidden, a reorder synced) we resnap to it —
+  // done during render off a remembered reference, the sanctioned alternative to
+  // a setState-in-effect sync.
+  const [order, setOrder] = useState<CatalogEntry[]>(() => [...all]);
+  const [catalogRef, setCatalogRef] = useState(all);
+  if (catalogRef !== all) {
+    setCatalogRef(all);
+    setOrder([...all]);
+  }
+
+  // One drag settles at a time. A reorder that touches a built-in with no
+  // override row yet mints a fresh row for it; letting a second drag start
+  // before the first's rows have landed in the queue could mint a duplicate for
+  // the same built-in and trip the (owner, builtin_id) unique index at sync.
+  const [savingOrder, setSavingOrder] = useState(false);
+
+  // The upsert payload for one entry, with a field or two overridden. A custom
+  // tag carries its whole display so a re-save never blanks it; a built-in
+  // carries only its place and hidden flag (its label is in the string table).
+  const payloadFor = (
+    entry: CatalogEntry,
+    over: { sortOrder?: number; hidden?: boolean },
+  ): TagUpsertInput =>
+    entry.custom
+      ? {
+          tagId: entry.tagId ?? undefined,
+          label: entry.label,
+          icon: entry.icon,
+          tint: entry.tint,
+          sortOrder: over.sortOrder ?? entry.sortOrder,
+          hidden: over.hidden ?? entry.hidden,
+        }
+      : {
+          tagId: entry.tagId ?? undefined,
+          builtinId: entry.builtinId,
+          sortOrder: over.sortOrder ?? entry.sortOrder,
+          hidden: over.hidden ?? entry.hidden,
+        };
+
+  const persist = (entry: CatalogEntry, over: { sortOrder?: number; hidden?: boolean }): void => {
+    upsertTag.mutate(payloadFor(entry, over));
+  };
+
+  // Commit a dropped order. Each entry's new place is its index in the list, so
+  // the stored `sort_order` (an integer) matches what the eye sees. Only the
+  // rows whose place actually changed are written — after one full pass the
+  // orders are already 0..n-1, so a later single drag touches just the span it
+  // crossed. Each built-in is written at most once per drop, so no two writes
+  // race for the same override row.
+  const commitOrder = async (next: CatalogEntry[]): Promise<void> => {
+    const changed = next
+      .map((entry, index) => ({ entry, index }))
+      .filter(({ entry, index }) => entry.sortOrder !== index);
+    if (changed.length === 0) return;
+    setSavingOrder(true);
+    try {
+      for (const { entry, index } of changed) {
+        await upsertTag.mutateAsync(payloadFor(entry, { sortOrder: index }));
+      }
+    } catch {
+      setOrder([...all]); // snap back to what is actually saved
+      toast.show(t.couldNotSave, 'negative');
+    } finally {
+      setSavingOrder(false);
+    }
+  };
+
+  const renderItem = ({ item: entry, drag, isActive }: RenderItemParams<CatalogEntry>) => (
+    <ScaleDecorator>
+      <Card
+        padded={false}
+        style={{
+          paddingHorizontal: theme.spacing.md,
+          paddingVertical: theme.spacing.sm,
+          marginBottom: theme.spacing.sm,
+          // The lifted row reads as picked-up: a touch brighter, a touch raised.
+          ...(isActive ? { borderColor: theme.color.brand, elevation: 4, opacity: 0.97 } : null),
+        }}
+      >
+        <Row style={{ alignItems: 'center', gap: theme.spacing.sm }}>
+          {/* The grip is the one thing that starts a drag: press and hold it,
+              then move. Disabled while a previous reorder is still saving so two
+              drops can't race to mint the same built-in's override row. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${entry.label} — ${t.tags.dragHandle}`}
+            accessibilityState={{ disabled: savingOrder }}
+            disabled={savingOrder || isActive}
+            onLongPress={drag}
+            delayLongPress={120}
+            hitSlop={theme.spacing.md}
+            style={({ pressed }) => ({
+              paddingVertical: theme.spacing.xs,
+              paddingRight: theme.spacing.xs,
+              opacity: savingOrder ? 0.4 : pressed ? 0.5 : 1,
+            })}
+          >
+            <Ionicons name="reorder-three" size={iconSize.lg} color={theme.color.textMuted} />
+          </Pressable>
+
+          <CategoryBadge
+            category={entry.key}
+            meta={entry.custom ? { label: entry.label, icon: entry.icon, tint: entry.tint } : null}
+            size={32}
+          />
+
+          <Text
+            variant="body"
+            numberOfLines={1}
+            style={{ flex: 1, opacity: entry.hidden ? 0.5 : 1 }}
+          >
+            {entry.label}
+          </Text>
+
+          {/* A custom tag is edited (and deleted) in the sheet; a built-in is
+              only ever hidden or shown. Hiding a built-in also mints its override
+              row, so it is held while a reorder is still saving — same reason the
+              grip is — so the two can't race to create the one built-in's row. */}
+          {entry.custom ? (
+            <IconButton label={t.common.edit} onPress={() => setEditing(entry)}>
+              <Ionicons name="pencil" size={iconSize.md} color={theme.color.textMuted} />
+            </IconButton>
+          ) : (
+            <Toggle
+              value={!entry.hidden}
+              onValueChange={(shown) => persist(entry, { hidden: !shown })}
+              disabled={savingOrder}
+              accessibilityLabel={`${entry.hidden ? t.tags.show : t.tags.hide}, ${entry.label}`}
+            />
+          )}
+        </Row>
+      </Card>
+    </ScaleDecorator>
+  );
+
+  return (
+    <Screen edges={[]}>
+      <View style={{ flex: 1 }}>
+        {/* The nav header is a fixed sibling above the drag list, so only the
+            tags scroll under it. Padded to line up with the rows below. */}
+        <PlainHeader
+          title={t.tags.manageTitle}
+          collapse={collapse}
+          trailing={
+            <IconButton label={t.tags.newTag} onPress={() => setCreating(true)}>
+              <Ionicons name="add" size={iconSize.xxl} color={theme.color.brand} />
+            </IconButton>
+          }
+        />
+        <DraggableFlatList
+          ref={collapseRef}
+          data={order}
+          keyExtractor={(entry) => entry.key}
+          renderItem={renderItem}
+          onDragEnd={({ data }) => {
+            setOrder(data);
+            void commitOrder(data);
+          }}
+          containerStyle={{ flex: 1 }}
+          contentContainerStyle={{
+            paddingHorizontal: theme.spacing.xl,
+            paddingBottom: clearance,
+          }}
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <>
+              <LargeTitle collapse={collapse} title={t.tags.manageTitle} />
+              {/* Hugs the title rather than sitting a full gap below it, so the intro
+                  reads as a subtitle of the title above. */}
+              <Text
+                variant="caption"
+                tone="muted"
+                align="center"
+                style={{ marginTop: theme.spacing.sm, marginBottom: theme.spacing.lg }}
+              >
+                {t.tags.manageSubtitle}
+              </Text>
+            </>
+          }
+          ListFooterComponent={
+            <View style={{ gap: theme.spacing.xl, marginTop: theme.spacing.md }}>
+              {order.length > 0 ? (
+                <Text variant="micro" tone="muted" align="center">
+                  {t.tags.reorderHint}
+                </Text>
+              ) : null}
+              {/* The shelf. Here rather than in a menu of its own because this is
+                  the screen somebody is on when they discover the built-in ten
+                  are not the words they use. */}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t.packs.browse}
+                onPress={() => router.push('/settings/packs')}
+                style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+              >
+                <Card>
+                  <Row style={{ gap: theme.spacing.md, alignItems: 'center' }}>
+                    <Ionicons name="cube-outline" size={iconSize.lg} color={theme.color.brand} />
+                    <View style={{ flex: 1 }}>
+                      <Text variant="body">{t.packs.browse}</Text>
+                      <Text variant="micro" tone="muted">
+                        {t.packs.browseHint}
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name={directionalIcon('chevron-forward')}
+                      size={iconSize.md}
+                      color={theme.color.textFaint}
+                    />
+                  </Row>
+                </Card>
+              </Pressable>
+            </View>
+          }
+        />
+      </View>
+
+      <TagEditorSheet open={creating} onClose={() => setCreating(false)} />
+      <TagEditorSheet open={editing !== null} editing={editing} onClose={() => setEditing(null)} />
+    </Screen>
+  );
+}

@@ -1,0 +1,30 @@
+node_modules
+dist
+.expo
+# Written by expo start, ignored by apps/business/.gitignore — but Prettier only
+# reads the .gitignore next to where it runs, so it would otherwise report a
+# generated file as a style violation nobody can fix for good.
+apps/business/expo-env.d.ts
+packages/db/generated
+packages/db/prisma/migrations
+pnpm-lock.yaml
+.next
+out
+# The docs site's build output, and the API reference it generates from the
+# OpenAPI document. Both are machine-written and neither is committed, but
+# Prettier walks the filesystem rather than the index, so a local build would
+# otherwise fail `format:check` on files nobody wrote.
+apps/docs/build
+apps/docs/.docusaurus
+apps/docs/.openapi
+apps/docs/docs/api/reference
+
+# Written by infra/art/render-splash-mark.py, which is where the mark's geometry
+# is decided. Prettier would reformat it on every check and the renderer would
+# undo that on every run — and the file is mostly a 99-point polyline that reads
+# better as the renderer lays it out than as one number per line.
+apps/business/assets/brand/wave-mark.json
+
+
+# Written by apps/business-web/scripts/generate-tokens.mjs.
+apps/business-web/src/app/tokens.css

@@ -1,0 +1,181 @@
+'use client';
+
+/**
+ * Who is looking at the page.
+ *
+ * One source of truth for the session, shared by the shell, the sign-in
+ * screen and every data page. The session is read once and then kept live by
+ * `onAuthChange`, so signing in on the callback route or out from the avatar
+ * menu re-renders the whole app without a reload.
+ *
+ * `isGuest` is the ceiling that matters (ADR-006): a bare anonymous session
+ * may read everything it joined but its writes are gated. The UI reads this to
+ * decide whether to prompt the upgrade; the server enforces it regardless.
+ */
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import type { Session } from '@supabase/supabase-js';
+
+import { waves } from '@/lib/waves';
+import { rememberProvider } from '@/lib/guestSwitch';
+import { markSignedIn } from '@/lib/signedInHint';
+
+interface AuthValue {
+  session: Session | null;
+  profileId: string | null;
+  isGuest: boolean;
+  loading: boolean;
+  signInWithGoogle: () => Promise<void>;
+  /** Exchange an identity token from Google's own sheet; never navigates. */
+  signInWithGoogleCredential: (idToken: string, nonce: string) => Promise<void>;
+  signInWithApple: () => Promise<void>;
+  signInWithEmail: (email: string) => Promise<void>;
+  /** The six digits from the sign-in mail. */
+  verifyEmailCode: (email: string, code: string, kind?: 'email' | 'signup') => Promise<void>;
+  withPassword: (
+    email: string,
+    password: string,
+    intent: 'sign_in' | 'sign_up',
+  ) => Promise<{ confirmEmail: boolean }>;
+  signOut: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthValue | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    // `onAuthChange` is authoritative once it has spoken. The initial read may
+    // resolve after it and would otherwise reinstate a stale session.
+    let fromSubscription = false;
+    void waves.session().then((next) => {
+      if (!active || fromSubscription) return;
+      setSession(next);
+      setLoading(false);
+    });
+    const unsubscribe = waves.onAuthChange((next) => {
+      fromSubscription = true;
+      setSession(next);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!loading) markSignedIn(session !== null);
+  }, [loading, session]);
+
+  const signInWithGoogle = useCallback(async () => {
+    // Back to the callback route with the code in the URL; it finishes there.
+    rememberProvider('google');
+    await waves.signInWithGoogle(`${window.location.origin}/auth/callback`);
+  }, []);
+
+  const signInWithGoogleCredential = useCallback(async (idToken: string, nonce: string) => {
+    // No `redirectTo`: the session lands in this tab, and `onAuthChange`
+    // re-renders the app where it stands.
+    await waves.signInWithGoogleCredential(idToken, nonce);
+  }, []);
+
+  const signInWithApple = useCallback(async () => {
+    // Apple's own round trip is `form_post` to Supabase, not to us, so by the
+    // time the browser is handed back it looks exactly like Google's: the same
+    // callback route, the same one-time code. Nothing here is Apple-shaped.
+    rememberProvider('apple');
+    await waves.signInWithApple(`${window.location.origin}/auth/callback`);
+  }, []);
+
+  const signInWithEmail = useCallback(async (email: string) => {
+    // The mail carries a code, not a link; the redirect is only a fallback.
+    await waves.signInWithEmail(email, `${window.location.origin}/auth/callback`);
+  }, []);
+
+  const verifyEmailCode = useCallback(
+    async (email: string, code: string, kind: 'email' | 'signup' = 'email') => {
+      await waves.verifyEmailCode(email, code, kind);
+    },
+    [],
+  );
+
+  const withPassword = useCallback(
+    async (email: string, password: string, intent: 'sign_in' | 'sign_up') => {
+      // The one correct call (sign up, sign in, or upgrade-in-place) is chosen
+      // by @waves/core inside the client — never guessed here.
+      return waves.withPassword(email, password, intent);
+    },
+    [],
+  );
+
+  const signOut = useCallback(async () => {
+    await waves.signOut();
+  }, []);
+
+  const value = useMemo<AuthValue>(
+    () => ({
+      session,
+      profileId: session?.user.id ?? null,
+      isGuest: session?.user.is_anonymous === true,
+      loading,
+      signInWithGoogle,
+      signInWithGoogleCredential,
+      signInWithApple,
+      signInWithEmail,
+      verifyEmailCode,
+      withPassword,
+      signOut,
+    }),
+    [
+      session,
+      loading,
+      signInWithGoogle,
+      signInWithGoogleCredential,
+      signInWithApple,
+      signInWithEmail,
+      verifyEmailCode,
+      withPassword,
+      signOut,
+    ],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthValue {
+  const value = useContext(AuthContext);
+  if (!value) throw new Error('useAuth must be used inside AuthProvider');
+  return value;
+}
+
+/**
+ * What to call the person and which photo to show — the name Google gave,
+ * else the email, else "Guest". Derived here so the shell and every page agree
+ * rather than each digging through `user_metadata` its own way.
+ */
+export function useAccount(guestLabel: string): { userName: string; avatarUrl: string | null } {
+  const { session, isGuest } = useAuth();
+  const meta = (session?.user.user_metadata ?? {}) as Record<string, unknown>;
+  const userName =
+    (typeof meta.full_name === 'string' && meta.full_name) ||
+    (typeof meta.name === 'string' && meta.name) ||
+    (typeof session?.user.email === 'string' && session.user.email) ||
+    (isGuest ? guestLabel : 'You');
+  const avatarUrl =
+    (typeof meta.avatar_url === 'string' && meta.avatar_url) ||
+    (typeof meta.picture === 'string' && meta.picture) ||
+    null;
+  return { userName, avatarUrl };
+}

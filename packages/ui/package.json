@@ -1,0 +1,36 @@
+{
+  "name": "@waves/ui",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens": "./src/tokens.ts",
+    "./themes": "./src/themes.ts",
+    "./curve": "./src/curve.ts",
+    "./press": "./src/press.ts",
+    "./useSingleAction": "./src/useSingleAction.ts",
+    "./initials": "./src/initials.ts",
+    "./reducedMotion": "./src/reducedMotion.tsx",
+    "./haptics": "./src/haptics.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@waves/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*",
+    "react-native-safe-area-context": "*"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.3",
+    "react": "19.3.1",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "typescript": "~5.9.2"
+  }
+}

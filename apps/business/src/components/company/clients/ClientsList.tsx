@@ -1,0 +1,466 @@
+import { useMemo, useRef, useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { SearchToggle } from '@/components/SearchToggle';
+import { ScrollView, View } from 'react-native';
+
+import { docNumberLabel } from '@waves/core';
+import { Button, ChipRow, iconSize, Row, Screen, Sheet, Text, useTheme } from '@waves/ui';
+
+import { DashBody, IconButton, useMoney } from '@/components/company/dashboard/parts';
+import { useCompanyRefresh } from '@/components/company/useCompanyRefresh';
+import { OverflowMenu, type OverflowMenuItem } from '@/components/OverflowMenu';
+import { type MenuAnchor } from '@/components/SortMenu';
+import { RowMenu } from '@/components/company/listParts';
+import {
+  EmptyCard,
+  ListCard,
+  ListItem,
+  PlainHeader,
+  RowTile,
+  SegmentedPills,
+  StandardCard,
+} from '@/components/standard';
+import { useCompanyClients, useFollowUps } from '@/data/companyClients';
+import { useCompanyDocs } from '@/data/companyDocuments';
+import { useCompanySuspended } from '@/data/companyEntries';
+import { useCompanyTickets } from '@/data/companyTickets';
+import { todayIso } from '@/data/personal';
+import { fill, useStrings } from '@/i18n';
+import { useBottomClearance } from '@/lib/clearance';
+import { useFavorites } from '@/lib/favorites';
+import {
+  buildClientRows,
+  clientLook,
+  lookCounts,
+  followUpTag,
+  nextFollowUpDays,
+  daysAgo,
+  listClientRows,
+  tabCounts,
+  type ClientSort,
+  type ClientStatus,
+  type ClientTab,
+  type DateRange,
+} from '@/lib/clientRows';
+import { measureAnchor } from '@/lib/measureAnchor';
+import { router, useGoBack } from '@/lib/navigation';
+import { companyInk } from '@/components/company/ink';
+import { dateTimeFormat } from '@/lib/dateTimeFormat';
+
+const FILTER_STATUSES: readonly ClientStatus[] = [
+  'inquiry',
+  'quoted',
+  'unpaid',
+  'part_paid',
+  'paid',
+  'rejected',
+  'lost',
+];
+
+/** Clients and inquiries: KPI tiles, tabs with counts, a sort and filter row, and one divided card of clients. */
+export function ClientsList({ groupId }: { groupId: string }) {
+  const theme = useTheme();
+  const ci = companyInk(theme);
+  const { t, locale } = useStrings();
+  const s = t.companyClients;
+  const clearance = useBottomClearance();
+  const refresh = useCompanyRefresh();
+  const goBack = useGoBack(`/group/${groupId}`);
+  const view = useCompanyClients(groupId);
+  const suspended = useCompanySuspended(groupId);
+  const { docs, canUse: canDocs } = useCompanyDocs(groupId);
+  const tickets = useCompanyTickets(groupId);
+  const [tab, setTab] = useState<ClientTab>('all');
+  const [status, setStatus] = useState<ClientStatus | null>(null);
+  const [range, setRange] = useState<DateRange>('all');
+  const [sort, setSort] = useState<ClientSort>('recent');
+  const [query, setQuery] = useState('');
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [menu, setMenu] = useState<'sort' | null>(null);
+  const [anchor, setAnchor] = useState<MenuAnchor | null>(null);
+  const sortRef = useRef<View>(null);
+  const today = todayIso();
+  const fmt = useMoney(view.currency);
+  const followUps = useFollowUps(groupId);
+  const nextDays = useMemo(() => nextFollowUpDays(followUps.all), [followUps.all]);
+  const all = useMemo(
+    () => buildClientRows(view.clients, docs, view.notes, nextDays, view.inquiries),
+    [view.clients, docs, view.notes, nextDays, view.inquiries],
+  );
+  const counts = tabCounts(all);
+  const look = clientLook;
+  const tally = lookCounts(all);
+  // Subtitle for a client with an open follow-up: today, overdue, weekday or date.
+  const fuText = (day: string | null): string | null => {
+    if (!day) return null;
+    const tag = followUpTag(day, today);
+    return tag.kind === 'today'
+      ? s.fuSubToday
+      : tag.kind === 'overdue'
+        ? fill(s.fuSubOverdue, { n: tag.n })
+        : fill(s.fuSubOn, {
+            when: tag.weekday
+              ? dateTimeFormat(locale, { weekday: 'short' }).format(new Date(`${day}T12:00:00`))
+              : dateTimeFormat(locale, {
+                  day: 'numeric',
+                  month: 'short',
+                }).format(new Date(`${day}T12:00:00`)),
+          });
+  };
+  // Client stars share the device-local favourites set with group stars (ids never collide).
+  const fav = useFavorites();
+  const rows = listClientRows(all, { tab, status, range, sort, query, today }).sort(
+    (a, b) => Number(fav.isFavorite(b.client.id)) - Number(fav.isFavorite(a.client.id)),
+  );
+  const filtered = status !== null || range !== 'all';
+  const clearAll = () => {
+    setStatus(null);
+    setRange('all');
+    setTab('all');
+    setQuery('');
+  };
+  const canAdd = view.canAdd && !suspended;
+  const openSort = () =>
+    measureAnchor(sortRef, (a) => {
+      setAnchor(a);
+      setMenu('sort');
+    });
+  const sortName = { recent: s.sortUpdated, amount: s.sortAmount, name: s.sortName }[sort];
+  const items: OverflowMenuItem[] = [
+    { icon: 'time-outline', label: s.sortUpdated, onPress: () => setSort('recent') },
+    { icon: 'cash-outline', label: s.sortAmount, onPress: () => setSort('amount') },
+    { icon: 'text-outline', label: s.sortName, onPress: () => setSort('name') },
+  ];
+  // The header ⋮ holds every add action (client, import, quote, invoice); there is no floating button.
+  const addItems: OverflowMenuItem[] = [
+    {
+      icon: 'person-add-outline',
+      label: s.addClient,
+      onPress: () => router.push(`/group/${groupId}/company-client-add`),
+    },
+    {
+      icon: 'cloud-upload-outline',
+      label: t.companyImport.menuRow,
+      onPress: () => router.push(`/group/${groupId}/company-import?entity=client`),
+    },
+    ...(canDocs
+      ? ([
+          {
+            icon: 'document-text-outline',
+            label: s.createQuote,
+            onPress: () => router.push(`/group/${groupId}/company-bill-form?type=estimate`),
+          },
+          {
+            icon: 'receipt-outline',
+            label: s.createInvoice,
+            onPress: () => router.push(`/group/${groupId}/company-bill-form?type=bill`),
+          },
+        ] as const)
+      : []),
+  ];
+  // Complaints open from this ⋮ for anyone who can log them, even when they cannot add clients.
+  const menuItems: OverflowMenuItem[] = [
+    ...(canAdd ? addItems : []),
+    {
+      icon: 'checkbox-outline' as const,
+      label:
+        followUps.overdue + followUps.dueToday
+          ? `${s.fuTitle} (${followUps.overdue + followUps.dueToday})`
+          : s.fuTitle,
+      onPress: () => router.push(`/group/${groupId}/company-followups`),
+    },
+    ...(tickets.canAdd
+      ? [
+          {
+            icon: 'chatbubbles-outline' as const,
+            label: t.companyTickets.title,
+            onPress: () => router.push(`/group/${groupId}/company-tickets`),
+          },
+        ]
+      : []),
+  ];
+  const pill = (st: ClientStatus) => {
+    const c = theme.color;
+    return {
+      inquiry: { label: s.docInquiry, fg: ci.blue, bg: ci.blueSoft },
+      quoted: { label: s.stQuoted, fg: c.warning, bg: c.warningSoft },
+      unpaid: { label: s.stUnpaid, fg: c.negative, bg: c.negativeSoft },
+      part_paid: { label: s.stPartPaid, fg: c.warning, bg: c.warningSoft },
+      paid: { label: `✓ ${s.stPaid}`, fg: c.positive, bg: c.positiveSoft },
+      client: { label: s.stClient, fg: c.positive, bg: c.positiveSoft },
+      rejected: { label: s.inqStRejected, fg: c.negative, bg: c.negativeSoft },
+      lost: { label: s.stLost, fg: c.textMuted, bg: c.surfaceMuted },
+    }[st];
+  };
+  const statusLabel = (st: ClientStatus) => pill(st).label.replace('✓ ', '');
+  return (
+    <Screen edges={[]}>
+      <PlainHeader
+        title={s.title}
+        onBack={goBack}
+        trailing={<RowMenu icon="add" label={s.addClient} items={menuItems} />}
+      />
+      <ScrollView
+        refreshControl={refresh}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingBottom: clearance + theme.spacing.lg }}
+      >
+        <DashBody>
+          <SegmentedPills
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'all' as const, label: fill(s.tAll, { n: counts.all }) },
+              { value: 'inquiry' as const, label: fill(s.tInquiries, { n: counts.inquiry }) },
+              { value: 'quote' as const, label: fill(s.tQuotes, { n: counts.quote }) },
+              { value: 'invoice' as const, label: fill(s.tInvoices, { n: counts.invoice }) },
+            ]}
+            filled
+          />
+          <StandardCard style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View
+              accessible
+              accessibilityLabel={`${s.title} ${tally.all}`}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: theme.spacing.md,
+                paddingEnd: theme.spacing.md,
+                borderEndWidth: 1,
+                borderEndColor: theme.color.border,
+              }}
+            >
+              <Ionicons name="people-outline" size={iconSize.lg} color={ci.blue} />
+              <View>
+                <Text variant="caption" tone="muted">
+                  {s.title}
+                </Text>
+                <Text
+                  tabular
+                  style={{ fontSize: 30, lineHeight: 34, fontWeight: '800', color: ci.blue }}
+                >
+                  {tally.all}
+                </Text>
+              </View>
+            </View>
+            <View style={{ flex: 1, paddingStart: theme.spacing.md }}>
+              {(
+                [
+                  ['active', s.statActive, ci.green],
+                  ['followup', s.statFollowUp, ci.amber],
+                  ['inactive', s.statInactive, ci.muted],
+                ] as const
+              ).map(([k, label, dot], i) => (
+                <Row
+                  key={k}
+                  accessible
+                  accessibilityLabel={`${tally[k]} ${label}`}
+                  style={{
+                    alignItems: 'center',
+                    gap: theme.spacing.sm,
+                    paddingVertical: theme.spacing.xs,
+                    borderTopWidth: i ? 1 : 0,
+                    borderTopColor: theme.color.border,
+                  }}
+                >
+                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot }} />
+                  <Text style={{ flex: 1 }}>{label}</Text>
+                  <Text tabular style={{ fontWeight: '700' }}>
+                    {tally[k]}
+                  </Text>
+                </Row>
+              ))}
+            </View>
+          </StandardCard>
+          <Row style={{ alignItems: 'center', gap: theme.spacing.sm }}>
+            <SearchToggle
+              value={query}
+              onChange={setQuery}
+              placeholder={s.search}
+              containerStyle={{ flex: 1 }}
+            />
+            <IconButton
+              round
+              buttonRef={sortRef}
+              icon="swap-vertical"
+              label={fill(s.sortBy, { by: sortName })}
+              onPress={openSort}
+            />
+            <IconButton
+              round
+              icon="filter"
+              badge={filtered ? 1 : 0}
+              label={s.filterTitle}
+              onPress={() => setFilterOpen(true)}
+            />
+          </Row>
+          {all.length === 0 ? (
+            <EmptyCard
+              icon="clipboard-outline"
+              title={s.emptyTitle}
+              helper={s.emptyBody}
+              action={
+                canAdd
+                  ? {
+                      label: s.addClient,
+                      onPress: () => router.push(`/group/${groupId}/company-client-add`),
+                    }
+                  : undefined
+              }
+            />
+          ) : rows.length === 0 ? (
+            <EmptyCard
+              icon="search-outline"
+              title={s.noMatches}
+              action={
+                filtered || query || tab !== 'all'
+                  ? { label: s.fClear, onPress: clearAll }
+                  : undefined
+              }
+            />
+          ) : (
+            <ListCard>
+              {rows.map((r, index) => {
+                const c = r.client;
+                const k = look(r);
+                const st = {
+                  active: {
+                    label: s.statActive,
+                    fg: theme.color.positive,
+                    bg: theme.color.positiveSoft,
+                  },
+                  followup: {
+                    label: s.statFollowUp,
+                    fg: theme.color.warning,
+                    bg: theme.color.warningSoft,
+                  },
+                  inactive: {
+                    label: s.statInactive,
+                    fg: theme.color.textMuted,
+                    bg: theme.color.surfaceMuted,
+                  },
+                }[k];
+                const go = () => router.push(`/group/${groupId}/company-client?clientId=${c.id}`);
+                const word = r.latest?.type === 'bill' ? s.docInvoice : s.docQuote;
+                const doc = r.latest
+                  ? r.latest.number == null
+                    ? word
+                    : `${word} #${docNumberLabel(r.latest.type, r.latest.number)}`
+                  : r.status === 'quoted'
+                    ? s.docQuote
+                    : s.docInquiry;
+                const days = daysAgo(r.lastDay, today);
+                const sub =
+                  fuText(r.nextFollowUp) ??
+                  `${doc} · ${days === 0 ? s.today : fill(s.daysAgo, { n: days })}`;
+                return (
+                  <ListItem
+                    key={c.id}
+                    divider={index > 0}
+                    title={c.name}
+                    accessibilityLabel={`${c.name}, ${sub}`}
+                    subtitle={
+                      <Text
+                        variant="caption"
+                        tone={r.nextFollowUp && r.nextFollowUp < today ? 'negative' : 'muted'}
+                        numberOfLines={1}
+                      >
+                        {sub}
+                      </Text>
+                    }
+                    leading={
+                      <RowTile tint={theme.color.brandSoft}>
+                        <Ionicons
+                          name="business-outline"
+                          size={iconSize.md}
+                          color={theme.color.brand}
+                        />
+                      </RowTile>
+                    }
+                    amount={
+                      r.amountMinor == null ? undefined : (
+                        <Text
+                          tabular
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                          minimumFontScale={0.75}
+                          style={{ fontWeight: '700' }}
+                        >
+                          {fmt(r.amountMinor)}
+                        </Text>
+                      )
+                    }
+                    caption={
+                      <View
+                        style={{
+                          backgroundColor: st.bg,
+                          borderRadius: theme.radius.sm,
+                          paddingHorizontal: theme.spacing.sm,
+                          paddingVertical: 2,
+                        }}
+                      >
+                        <Text variant="micro" style={{ color: st.fg, fontWeight: '700' }}>
+                          {st.label}
+                        </Text>
+                      </View>
+                    }
+                    onPress={go}
+                  />
+                );
+              })}
+            </ListCard>
+          )}
+        </DashBody>
+      </ScrollView>
+      <OverflowMenu
+        visible={menu !== null}
+        onClose={() => setMenu(null)}
+        items={items}
+        anchor={anchor}
+      />
+      <Sheet visible={filterOpen} onClose={() => setFilterOpen(false)} closeLabel={t.common.close}>
+        <View style={{ gap: theme.spacing.md }}>
+          <Text variant="title">{s.filterTitle}</Text>
+          <Text variant="caption" tone="muted">
+            {s.fStatus}
+          </Text>
+          <ChipRow
+            wrap
+            variant="brand"
+            value={status ?? 'all'}
+            onChange={(v) => setStatus(v === 'all' ? null : v)}
+            options={[
+              { value: 'all' as const, label: s.rAll },
+              ...FILTER_STATUSES.map((st) => ({ value: st, label: statusLabel(st) })),
+            ]}
+          />
+          <Text variant="caption" tone="muted">
+            {s.fDate}
+          </Text>
+          <ChipRow
+            wrap
+            variant="brand"
+            value={range}
+            onChange={setRange}
+            options={[
+              { value: 'all' as const, label: s.rAll },
+              { value: 'month' as const, label: s.rMonth },
+              { value: 'quarter' as const, label: s.rQuarter },
+            ]}
+          />
+          <Row style={{ gap: theme.spacing.sm }}>
+            <Button
+              label={s.fClear}
+              variant="secondary"
+              onPress={() => {
+                setStatus(null);
+                setRange('all');
+              }}
+            />
+            <Button label={t.common.done} variant="brand" onPress={() => setFilterOpen(false)} />
+          </Row>
+        </View>
+      </Sheet>
+    </Screen>
+  );
+}
