@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/openwaves-ai/waves-business/blob/main/SECURITY.md
+    about: Please do not open a public issue for security problems. Follow SECURITY.md.
+  - name: Database or edge function problem
+    url: https://github.com/dmadan86/waves/issues
+    about: The schema, migrations and edge functions live in the Waves repo.

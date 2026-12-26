@@ -29,18 +29,6 @@ import { describe, expect, it } from 'vitest';
 const SRC = join(__dirname, '../src');
 const source = (relativePath: string): string => readFileSync(join(SRC, relativePath), 'utf8');
 
-// Every screen and shared row component this conversion touched: the ones
-// that used to import `SettingRow` or `FieldRow` from `SheetOverlay`, and now
-// import `DetailRow` from `DetailRows` instead.
-const CONVERTED = [
-  'app/capture.tsx',
-  'app/group/[id]/add-expense.tsx',
-  'app/personal/entry.tsx',
-  'app/personal/loans.tsx',
-  'components/Category.tsx',
-  'components/PaymentMethodPicker.tsx',
-];
-
 describe('a filed fact reads the same way everywhere it is stated', () => {
   it('SheetOverlay no longer defines the rows it handed off', () => {
     const text = source('components/expense/SheetOverlay.tsx');

@@ -5,7 +5,6 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { redirectSystemPath } from '@/app/+native-intent';
 import {
   campaignFromInstallReferrer,
   captureInstallReferrer,
