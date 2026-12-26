@@ -5,6 +5,9 @@ app. New work goes under `## Unreleased` until the release is cut.
 
 ## Unreleased
 
+- Orders to a vendor who does not use the app: the business can mark them received.
+- "Paid this month" now counts what was paid to vendors, not only wages and claims. Payments shows it
+  on its own line.
 - Adding a worker on the phone is one short form: name, daily wage and phone. The rest is under
   More details, and money owed between friends no longer shows on the team list.
 - A new business on the phone starts with the same four first steps as on the web.
