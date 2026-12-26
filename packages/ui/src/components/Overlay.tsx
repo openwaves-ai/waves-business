@@ -358,8 +358,12 @@ export function resolveSheetHeight(
  *
  * `will` events on iOS so the lift runs with the keyboard rather than after it;
  * Android only emits the `did` pair, and emits them early enough to look right.
+ *
+ * Android's height leaves out the navigation bar under the keyboard, and these overlays draw behind
+ * that bar, so it is added back. Without it the foot of a sheet, its Save button, sat covered.
  */
 function useKeyboardInset(): number {
+  const navigationBar = useSafeAreaInsets().bottom;
   const [inset, setInset] = useState(0);
   useEffect(() => {
     const ios = Platform.OS === 'ios';
@@ -374,7 +378,7 @@ function useKeyboardInset(): number {
       hide.remove();
     };
   }, []);
-  return inset;
+  return inset > 0 && Platform.OS === 'android' ? inset + navigationBar : inset;
 }
 
 /**

@@ -47,8 +47,6 @@ function ownHeader(text: string): boolean {
 const EXCEPTION =
   'not a list row: a form, editor, wizard, summary or hero card that matches the heuristic';
 const PARTIAL = 'partly migrated: the rest needs a ListItem radio role, dimming or tint support';
-const HEADER =
-  'own header on purpose: a photo/hero header, a wizard stepper or a full-screen flow with no back bar';
 
 const RULES: GuardRules = {
   'per-row cards (use ListCard + ListItem)': {
