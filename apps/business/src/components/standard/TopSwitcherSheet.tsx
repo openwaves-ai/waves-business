@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MODAL_ORIENTATIONS, Text, iconSize, useTheme } from '@waves/ui';
 
+import { isTabletWindow, RAIL_WIDTH } from '@/lib/tabletLayout';
 import { useReducedMotion } from '@/lib/reducedMotion';
 import { sheetLayout, type SwitcherRow } from '@/lib/topSwitcher';
 
@@ -171,6 +172,8 @@ export function TopSwitcherAdd({ label, onPress }: { label: string; onPress: () 
   );
 }
 
+const TABLET_WIDTH = 460;
+
 export function TopSwitcherSheet({
   visible,
   onClose,
@@ -199,7 +202,8 @@ export function TopSwitcherSheet({
 }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { height: screenHeight } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const tablet = isTabletWindow(screenWidth, screenHeight);
   const [mounted, setMounted] = useState(visible);
   const [progress] = useState(() => new Animated.Value(0));
   const [drag] = useState(() => new Animated.Value(0));
@@ -300,6 +304,8 @@ export function TopSwitcherSheet({
             style={{
               transform: [{ translateY }],
               maxHeight,
+              // Under the name that opened it, beside the tablet's side bar.
+              ...(tablet ? { width: TABLET_WIDTH, marginStart: RAIL_WIDTH } : null),
               paddingTop,
               paddingHorizontal: 16,
               // Hangs from the header: square top (no gap against it), rounded bottom.

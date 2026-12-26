@@ -56,6 +56,7 @@ import { isDemoGroupId } from '@/demo/ids';
 import { AnimatedSplash, SplashField } from '@/components/AnimatedSplash';
 import { HomeSkeleton, SkeletonCover } from '@/components/Skeletons';
 import { AppTabBar } from '@/components/AppTabBar';
+import { PageColumn } from '@/components/PageColumn';
 import { LanguageRestartPrompt } from '@/components/LanguageRestartPrompt';
 import { TransferProgressBar } from '@/components/TransferProgressBar';
 import { CampaignPopup } from '@/components/CampaignPopup';
@@ -882,20 +883,21 @@ function AuthGate() {
       {/* Same place, same reason: a widget-heard sentence the router never showed
           (lock, intro, sign-in, or a remount at Home) is re-opened here, never lost. */}
       {!showIntro && <PendingLinkReplay />}
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          // Paint the app background on the sliding card. A transparent card
-          // lets the bare window (white) show through mid-transition, which
-          // read as a white flash while a screen slid in. The heroes still
-          // paint their own gradient over this, so nothing else changes.
-          contentStyle: { backgroundColor: theme.color.bg },
-          animation: push,
-          animationDuration: reduceMotion ? 0 : NAV_TRANSITION_MS,
-          gestureEnabled: true,
-        }}
-      >
-        {/* The doors, and only the doors.
+      <PageColumn>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            // Paint the app background on the sliding card. A transparent card
+            // lets the bare window (white) show through mid-transition, which
+            // read as a white flash while a screen slid in. The heroes still
+            // paint their own gradient over this, so nothing else changes.
+            contentStyle: { backgroundColor: theme.color.bg },
+            animation: push,
+            animationDuration: reduceMotion ? 0 : NAV_TRANSITION_MS,
+            gestureEnabled: true,
+          }}
+        >
+          {/* The doors, and only the doors.
               `Stack.Protected` is not decoration here: when a guard flips from
               true to false, expo-router *removes every history entry* for the
               screens inside it. That is the whole fix for "sign in, land on the
@@ -911,137 +913,138 @@ function AuthGate() {
               This group must stay FIRST — a signed-out person on a guarded app
               screen falls back to the first screen still available, and that
               should be `welcome`. */}
-        <Stack.Protected guard={!session}>
-          {/* Signing in and out replaces the whole tree; sliding it would suggest a
+          <Stack.Protected guard={!session}>
+            {/* Signing in and out replaces the whole tree; sliding it would suggest a
             place to go back to, and there is not one. */}
-          <Stack.Screen name="welcome" options={{ animation: 'none' }} />
-          {/* From the door, sign-in cross-fades rather than cutting: the two
+            <Stack.Screen name="welcome" options={{ animation: 'none' }} />
+            {/* From the door, sign-in cross-fades rather than cutting: the two
               share the terrace, the friends and the wordmark, so a fade reads
               as the door opening onto the card. A slide would drag the whole
               picture sideways. (Arriving here after signing out it fades the
               same way, which suggests no place to go back to.) */}
-          <Stack.Screen
-            name="sign-in"
-            options={{
-              animation: reduceMotion ? 'none' : 'fade',
-              animationDuration: reduceMotion ? 0 : 260,
-            }}
-          />
-          {/* The sign-up page slides in from the login screen and back out, so it
+            <Stack.Screen
+              name="sign-in"
+              options={{
+                animation: reduceMotion ? 'none' : 'fade',
+                animationDuration: reduceMotion ? 0 : 260,
+              }}
+            />
+            {/* The sign-up page slides in from the login screen and back out, so it
               keeps a normal push — unlike sign-in, which replaces the whole tree. */}
-          <Stack.Screen name="sign-up" />
-          <Stack.Screen name="phone" />
-          <Stack.Screen name="verify-email" />
-        </Stack.Protected>
-        {/* Everything behind the door. Guarded for the mirror-image reason:
+            <Stack.Screen name="sign-up" />
+            <Stack.Screen name="phone" />
+            <Stack.Screen name="verify-email" />
+          </Stack.Protected>
+          {/* Everything behind the door. Guarded for the mirror-image reason:
               signing out erases this history, so back cannot re-enter a screen
               belonging to the account that just left. */}
-        <Stack.Protected guard={Boolean(session)}>
-          <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
-          {/* Settings. A screen on this stack, not a fifth member of the tab
+          <Stack.Protected guard={Boolean(session)}>
+            <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
+            {/* Settings. A screen on this stack, not a fifth member of the tab
               group it used to live in: it is reached by a push (the header
               avatar, the overflow menu), never by the bottom bar, and inside
               the tab navigator it inherited that navigator's instant switch —
               so it appeared in one frame while every other pushed screen slid.
               Here it pushes like the rest, and back pops back to where it was
               opened from. */}
-          <Stack.Screen name="profile" options={slide} />
-          <Stack.Screen name="link-requests" options={slide} />
-          <Stack.Screen name="companies" options={slide} />
-          <Stack.Screen name="new-company" options={slide} />
-          {/* The paywall is an unwired placeholder, so it stays unreachable
+            <Stack.Screen name="profile" options={slide} />
+            <Stack.Screen name="link-requests" options={slide} />
+            <Stack.Screen name="companies" options={slide} />
+            <Stack.Screen name="new-company" options={slide} />
+            {/* The paywall is an unwired placeholder, so it stays unreachable
                 until its flag is on — a nested guard rather than a conditional,
                 because a `null` child is not a screen and the navigator warns
                 about one. */}
-          <Stack.Protected guard={paywallEnabled}>
-            <Stack.Screen name="paywall" options={slide} />
+            <Stack.Protected guard={paywallEnabled}>
+              <Stack.Screen name="paywall" options={slide} />
+            </Stack.Protected>
+            <Stack.Screen
+              name="group/[id]/index"
+              options={({ route }) => {
+                // `nav` is set by the company bar: a tab switch cuts, a Back-replace pops.
+                const nav = (route.params as { nav?: string } | undefined)?.nav;
+                // Bar switches cut, like every other tab: a fade here cross-faded Home against its siblings.
+                if (nav === 'launch' || nav === 'tab') return { animation: 'none' };
+                if (nav === 'back') return { animation: push, animationTypeForReplace: 'pop' };
+                return slide;
+              }}
+            />
+            <Stack.Screen name="group/[id]/settings" />
+            <Stack.Screen name="group/[id]/members" />
+            <Stack.Screen name="group/[id]/member/[memberId]" />
+            <Stack.Screen name="group/[id]/photo-viewer" options={slide} />
+            <Stack.Screen name="group/[id]/invite" options={slide} />
+            <Stack.Screen name="group/[id]/export" options={slide} />
+            <Stack.Screen name="group/[id]/company-entry" />
+            <Stack.Screen name="group/[id]/company-statement" />
+            <Stack.Screen name="group/[id]/company-wages" />
+            <Stack.Screen name="group/[id]/company-attendance" />
+            <Stack.Screen name="group/[id]/company-calendar" />
+            <Stack.Screen name="group/[id]/company-upcoming" />
+            <Stack.Screen name="group/[id]/company-work" />
+            <Stack.Screen name="group/[id]/company-team" options={{ animation: 'none' }} />
+            <Stack.Screen name="group/[id]/company-people" options={{ animation: 'none' }} />
+            <Stack.Screen name="group/[id]/company-pending" options={{ animation: 'none' }} />
+            <Stack.Screen name="group/[id]/company-payments" options={{ animation: 'none' }} />
+            <Stack.Screen name="group/[id]/company-vendors" options={{ animation: 'none' }} />
+            <Stack.Screen name="group/[id]/company-more" options={{ animation: 'none' }} />
+            <Stack.Screen name="group/[id]/company-clients" options={{ animation: 'none' }} />
+            <Stack.Screen name="group/[id]/company-client" />
+            <Stack.Screen name="group/[id]/company-client-add" />
+            <Stack.Screen name="group/[id]/company-inquiry" />
+            <Stack.Screen name="group/[id]/company-followups" />
+            <Stack.Screen name="group/[id]/company-budgets" />
+            <Stack.Screen name="group/[id]/company-departments" />
+            <Stack.Screen name="group/[id]/company-entry-view" />
+            <Stack.Screen name="contact-picker" options={slide} />
+            <Stack.Screen name="country" options={slide} />
+            <Stack.Screen name="scan" options={slide} />
+            <Stack.Screen name="settings/notifications" />
+            <Stack.Screen name="settings/data" />
+            <Stack.Screen name="settings/export" />
+            <Stack.Screen name="settings/import" />
+            <Stack.Screen name="settings/lock" />
+            <Stack.Screen name="settings/devices" />
+            <Stack.Screen name="settings/connected-apps" />
+            <Stack.Screen name="settings/voice-recorder" />
+            <Stack.Screen name="settings/sync" />
+            <Stack.Screen name="settings/archived" />
+            <Stack.Screen name="settings/blocked" />
+            <Stack.Screen name="settings/scene" />
+            <Stack.Screen name="settings/storage" />
+            <Stack.Screen name="settings/theme" />
+            <Stack.Screen name="settings/dollar" />
+            <Stack.Screen name="settings/categories" />
+            <Stack.Screen name="settings/language" />
+            <Stack.Screen name="settings/packs" />
+            <Stack.Screen name="settings/packs/[slug]" />
+            <Stack.Screen name="settings/paying" />
+            <Stack.Screen name="settings/upgrade" />
+            <Stack.Screen name="settings/purchases" />
+            <Stack.Screen name="settings/redeem" />
+            <Stack.Screen name="settings/invite" />
+            <Stack.Screen name="settings/account" />
+            <Stack.Screen name="settings/feedback" />
+            <Stack.Screen name="settings/delete-account" />
+            <Stack.Screen name="voice" options={slide} />
           </Stack.Protected>
-          <Stack.Screen
-            name="group/[id]/index"
-            options={({ route }) => {
-              // `nav` is set by the company bar: a tab switch cuts, a Back-replace pops.
-              const nav = (route.params as { nav?: string } | undefined)?.nav;
-              // Bar switches cut, like every other tab: a fade here cross-faded Home against its siblings.
-              if (nav === 'launch' || nav === 'tab') return { animation: 'none' };
-              if (nav === 'back') return { animation: push, animationTypeForReplace: 'pop' };
-              return slide;
-            }}
-          />
-          <Stack.Screen name="group/[id]/settings" />
-          <Stack.Screen name="group/[id]/members" />
-          <Stack.Screen name="group/[id]/member/[memberId]" />
-          <Stack.Screen name="group/[id]/photo-viewer" options={slide} />
-          <Stack.Screen name="group/[id]/invite" options={slide} />
-          <Stack.Screen name="group/[id]/export" options={slide} />
-          <Stack.Screen name="group/[id]/company-entry" />
-          <Stack.Screen name="group/[id]/company-statement" />
-          <Stack.Screen name="group/[id]/company-wages" />
-          <Stack.Screen name="group/[id]/company-attendance" />
-          <Stack.Screen name="group/[id]/company-calendar" />
-          <Stack.Screen name="group/[id]/company-upcoming" />
-          <Stack.Screen name="group/[id]/company-work" />
-          <Stack.Screen name="group/[id]/company-team" options={{ animation: 'none' }} />
-          <Stack.Screen name="group/[id]/company-people" options={{ animation: 'none' }} />
-          <Stack.Screen name="group/[id]/company-pending" options={{ animation: 'none' }} />
-          <Stack.Screen name="group/[id]/company-payments" options={{ animation: 'none' }} />
-          <Stack.Screen name="group/[id]/company-vendors" options={{ animation: 'none' }} />
-          <Stack.Screen name="group/[id]/company-more" options={{ animation: 'none' }} />
-          <Stack.Screen name="group/[id]/company-clients" options={{ animation: 'none' }} />
-          <Stack.Screen name="group/[id]/company-client" />
-          <Stack.Screen name="group/[id]/company-client-add" />
-          <Stack.Screen name="group/[id]/company-inquiry" />
-          <Stack.Screen name="group/[id]/company-followups" />
-          <Stack.Screen name="group/[id]/company-budgets" />
-          <Stack.Screen name="group/[id]/company-departments" />
-          <Stack.Screen name="group/[id]/company-entry-view" />
-          <Stack.Screen name="contact-picker" options={slide} />
-          <Stack.Screen name="country" options={slide} />
-          <Stack.Screen name="scan" options={slide} />
-          <Stack.Screen name="settings/notifications" />
-          <Stack.Screen name="settings/data" />
-          <Stack.Screen name="settings/export" />
-          <Stack.Screen name="settings/import" />
-          <Stack.Screen name="settings/lock" />
-          <Stack.Screen name="settings/devices" />
-          <Stack.Screen name="settings/connected-apps" />
-          <Stack.Screen name="settings/voice-recorder" />
-          <Stack.Screen name="settings/sync" />
-          <Stack.Screen name="settings/archived" />
-          <Stack.Screen name="settings/blocked" />
-          <Stack.Screen name="settings/scene" />
-          <Stack.Screen name="settings/storage" />
-          <Stack.Screen name="settings/theme" />
-          <Stack.Screen name="settings/dollar" />
-          <Stack.Screen name="settings/categories" />
-          <Stack.Screen name="settings/language" />
-          <Stack.Screen name="settings/packs" />
-          <Stack.Screen name="settings/packs/[slug]" />
-          <Stack.Screen name="settings/paying" />
-          <Stack.Screen name="settings/upgrade" />
-          <Stack.Screen name="settings/purchases" />
-          <Stack.Screen name="settings/redeem" />
-          <Stack.Screen name="settings/invite" />
-          <Stack.Screen name="settings/account" />
-          <Stack.Screen name="settings/feedback" />
-          <Stack.Screen name="settings/delete-account" />
-          <Stack.Screen name="voice" options={slide} />
-        </Stack.Protected>
-        {/* Reachable with or without a session, so they belong to neither
+          {/* Reachable with or without a session, so they belong to neither
               group: the language picker is offered on the welcome screen, and
               `join`/`settings/privacy` are opened from links and policy lines
               that may arrive before anybody has an account. They sit last on
               purpose — a guard flipping falls back to the first screen still
               available, and that should be `welcome` signed out and the tabs
               signed in, never the language picker. */}
-        <Stack.Screen name="language" />
-        <Stack.Screen name="join" />
-        <Stack.Screen name="settings/privacy" />
-        <Stack.Screen name="settings/network-activity" />
-        <Stack.Screen name="settings/licenses" />
-        {/* Dev-only screen, and deliberately still reachable after sign-out so
+          <Stack.Screen name="language" />
+          <Stack.Screen name="join" />
+          <Stack.Screen name="settings/privacy" />
+          <Stack.Screen name="settings/network-activity" />
+          <Stack.Screen name="settings/licenses" />
+          {/* Dev-only screen, and deliberately still reachable after sign-out so
               the e2e suite can prove private local state was removed. */}
-        <Stack.Protected guard={__DEV__}></Stack.Protected>
-      </Stack>
+          <Stack.Protected guard={__DEV__}></Stack.Protected>
+        </Stack>
+      </PageColumn>
       {/* One bar over the whole stack, so every screen keeps it — it hides
           itself on the modals and the camera. */}
       <AppTabBar />

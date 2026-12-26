@@ -13,6 +13,7 @@ import { monthCounts } from '@/data/employeeDetail';
 import { useAttendance } from '@/data/companyWorkday';
 import { fill, plural, useStrings } from '@/i18n';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
+import { usePageWidth } from '@/lib/usePageWidth';
 
 export type EmployeeTab = 'overview' | 'attendance' | 'tasks' | 'expenses' | 'details';
 
@@ -288,7 +289,8 @@ export function OverviewTab({
 }) {
   const theme = useTheme();
   const { t, locale } = useStrings();
-  const { width, fontScale } = useWindowDimensions();
+  const { fontScale } = useWindowDimensions();
+  const width = usePageWidth();
   const marks = useAttendance(groupId);
   const counts = monthCounts(marks, memberId, month);
   const days = counts.present + counts.half / 2;

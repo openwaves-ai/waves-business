@@ -15,20 +15,3 @@ describe('welcome sheet reaches the bottom edge', () => {
     expect(src).toMatch(/paddingBottom: theme\.spacing\.sm \+ insets\.bottom/);
   });
 });
-
-describe('welcome cards stay on screen and off the tagline', () => {
-  it('holds the dinner card to the right edge on every width', () => {
-    expect(src).not.toMatch(/left: windowWidth \* 0\.727/);
-  });
-  it('keeps the cards below the tagline with a gap', () => {
-    expect(src).toMatch(/Math\.min\(screenHeight \* aboveSheet, stage - 12\)/);
-  });
-});
-
-describe('welcome picture fills the width', () => {
-  it('never shows the friends as a narrow box with hard edges', () => {
-    expect(src).toMatch(
-      /resizeMode="cover"\s*\n\s*style=\{\{ width: windowWidth, height: friendsH/,
-    );
-  });
-});

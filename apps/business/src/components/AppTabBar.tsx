@@ -3,17 +3,18 @@
  *
  * Rendered once at the root, over the whole navigation stack, so it stays put on every screen of
  * a company. It shows for an owner or manager inside their own company and hides on the full
- * screen forms and pickers (`resolveTabBar`). The company list, settings and employees have none.
+ * screen forms and pickers (`resolveTabBar`), and stands down the side on a tablet (`SideRail`). The company list, settings and employees have none.
  */
 
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useGlobalSearchParams, useSegments } from 'expo-router';
-import { BackHandler, View } from 'react-native';
+import { BackHandler, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BAR_HEIGHT, iconSize, PillTabBar, type PillTabItem } from '@waves/ui';
+import { BAR_HEIGHT, iconSize, PillTabBar, setTabBarAtSide, type PillTabItem } from '@waves/ui';
 
+import { SideRail } from '@/components/SideRail';
 import { UpdateBar } from '@/components/UpdateBar';
 import { useStrings } from '@/i18n';
 import { useAuth } from '@/lib/auth';
@@ -31,6 +32,7 @@ import { useReducedMotion } from '@/lib/reducedMotion';
 import { installTabBack, type TabBackDeps } from '@/lib/tabBack';
 import { resolveTabBar } from '@/lib/tabBar';
 import { useTabBarSuppressed } from '@/lib/tabBarSuppress';
+import { isTabletWindow } from '@/lib/tabletLayout';
 import { useViewerCompanyIds, useViewerRole } from '@/lib/useCompanyTab';
 import { useFollowSpace } from '@/lib/useSpaces';
 
@@ -114,7 +116,24 @@ export function AppTabBar() {
     [companyBack, segments],
   );
 
-  if (!company || hidden || suppressed) return null;
+  const { width, height } = useWindowDimensions();
+  const shown = company && !hidden && !suppressed;
+  const rail = shown && isTabletWindow(width, height);
+  // The page beside the rail makes room for it (`PageColumn`).
+  useLayoutEffect(() => {
+    setTabBarAtSide(rail);
+    return () => setTabBarAtSide(false);
+  }, [rail]);
+
+  if (!shown) return null;
+  if (rail) {
+    return (
+      <>
+        <UpdateBar />
+        <SideRail items={items} activeKey={activeKey} onSelect={go} />
+      </>
+    );
+  }
 
   return (
     <>
