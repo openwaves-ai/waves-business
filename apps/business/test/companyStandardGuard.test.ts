@@ -39,7 +39,8 @@ const RULES: GuardRules = {
   'per-row cards (use ListCard + ListItem)': {
     test: perRowCard,
     legacy: {
-      'app/group/[id]/company-market.tsx': 'an editable request form, and quotes with their own action',
+      'app/group/[id]/company-market.tsx':
+        'an editable request form, and quotes with their own action',
       'app/group/[id]/company-vendor-order.tsx': 'an editable order form, not a list',
       'components/company/CompanySettingsTop.tsx': 'a grid of stat tiles, not a list',
       'components/company/work/TaskStatTiles.tsx': 'a grid of stat tiles, not a list',
