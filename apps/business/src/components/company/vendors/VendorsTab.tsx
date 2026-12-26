@@ -10,10 +10,18 @@ import { RowMenu } from '@/components/company/listParts';
 import { useVendorFormat } from '@/components/company/vendors/parts';
 import { OverflowMenu, type OverflowMenuItem } from '@/components/OverflowMenu';
 import { SearchField } from '@/components/SearchToggle';
-import { EmptyCard, ListCard, ListItem, RowTile, SummaryCard } from '@/components/standard';
+import {
+  EmptyCard,
+  ListCard,
+  ListItem,
+  PillButton,
+  RowTile,
+  SummaryCard,
+} from '@/components/standard';
 import { type MenuAnchor } from '@/components/SortMenu';
-import { useCompanySuspended } from '@/data/companyEntries';
+import { useCompanyEntries, useCompanySuspended } from '@/data/companyEntries';
 import { useCompanyVendors } from '@/data/companyVendors';
+import { MARKET_ENABLED, useMarketStrings } from '@/data/market';
 import { todayIso } from '@/data/personal';
 import { fill, useStrings } from '@/i18n';
 import { measureAnchor } from '@/lib/measureAnchor';
@@ -49,6 +57,8 @@ export function VendorsTab({
   const c = t.companyClients; // the shared Active / Inactive words
   const raw = useCompanyVendors(groupId);
   const suspended = useCompanySuspended(groupId);
+  const { isOwner } = useCompanyEntries(groupId);
+  const market = useMarketStrings().s;
   const canAdd = raw.canManage && !suspended;
   const money = useVendorFormat(raw.currency).money;
   const [filter, setFilter] = useState<VendorFilter>('all');
@@ -130,6 +140,16 @@ export function VendorsTab({
   );
   const rest = (
     <>
+      {MARKET_ENABLED && isOwner ? (
+        <Row>
+          <PillButton
+            label={market.open}
+            icon="cart-outline"
+            chevron={false}
+            onPress={() => router.push(`/group/${groupId}/company-market`)}
+          />
+        </Row>
+      ) : null}
       <Row style={{ alignItems: 'center', justifyContent: 'space-around' }}>
         {strip.map(([dot, n, label], i) => (
           <Row

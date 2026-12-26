@@ -5,6 +5,8 @@ app. New work goes under `## Unreleased` until the release is cut.
 
 ## Unreleased
 
+- Buy materials (not switched on yet): the owner asks for prices, compares what sellers on cnote
+  quote and accepts one, which becomes a normal vendor order. On the phone and the web.
 - Orders to a vendor who does not use the app: the business can mark them received.
 - "Paid this month" now counts what was paid to vendors, not only wages and claims. Payments shows it
   on its own line.

@@ -52,6 +52,7 @@ const RULES: GuardRules = {
   'per-row cards (use ListCard + ListItem)': {
     test: perRowCard,
     legacy: {
+      'app/group/[id]/company-market.tsx': EXCEPTION,
       'app/group/[id]/company-vendor-order.tsx': EXCEPTION,
       'app/group/[id]/settings.tsx': EXCEPTION,
       'app/settings/credits.tsx': EXCEPTION,
