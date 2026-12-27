@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams } from 'expo-router';
 import {
   ActivityIndicator,
-  Image,
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
@@ -18,9 +17,6 @@ import {
   Button,
   Callout,
   Card,
-  Chip,
-  ChipRow,
-  directionalIcon,
   iconSize,
   MoneyText,
   Row,
@@ -31,7 +27,6 @@ import {
 
 import {
   canManageDependent,
-  EMPLOYEE_ID_MAX,
   fallbackCurrency,
   hasFamilyRelationships,
   hasHouseholdHome,
@@ -53,9 +48,7 @@ import { balanceWord, directionForViewer } from '@/lib/groupBalanceList';
 import { useFlagEnabled } from '@/lib/flags';
 import { type PickedContact } from '@/components/ContactPicker';
 import {
-  useAddCompanyPastPeople,
   useAddGhostMember,
-  useCompanyPastPeople,
   useDecideMemberClaim,
   useGroup,
   useGroupLedger,
@@ -65,13 +58,6 @@ import {
 import { inviteLabel, inviteStatusByMember } from '@/lib/groupInvite';
 import { useBlockedUsers } from '@/data/blocked';
 import { useCompanyVendors } from '@/data/companyVendors';
-import {
-  useAssignCompanyMember,
-  useEmployeeIdTaken,
-  useSetEmployeeId,
-  useCompanyProjects,
-  useSetMemberProjects,
-} from '@/data/companyEntries';
 import {
   displayName,
   groupLabel,
@@ -86,11 +72,12 @@ import { deviceSupportsUpi, fill, plural, useStrings, withDialCode } from '@/i18
 import { useAuth } from '@/lib/auth';
 import { useToast } from '@/lib/toast';
 import { requestContacts } from '@/lib/contactPickerBridge';
-import { foldPastPeople, searchPastPeople } from '@/lib/companyPastPeople';
 import { friendlyError } from '@/lib/errors';
 import { router } from '@/lib/navigation';
 import { isPhoneCountryError } from '@/lib/phone';
 import { useBottomClearance } from '@/lib/clearance';
+import { AddPersonCard } from '@/components/company/AddPersonCard';
+import { AddTile, Field } from '@/components/AddPersonParts';
 import { PersonAvatar } from '@/components/PersonAvatar';
 import { AddMemberSheet } from '@/components/family/AddMemberSheet';
 import { DependentSheet } from '@/components/family/FamilySheets';
@@ -103,8 +90,6 @@ import {
 } from '@/data/familyDependents';
 import { relationshipLabel, withRelationship } from '@/lib/familyPeople';
 import { isFamilyType } from '@/lib/familyMembers';
-
-const TEAM = require('../../../../assets/images/company/team.webp') as number;
 
 function MembersScreen() {
   const theme = useTheme();
@@ -129,11 +114,6 @@ function MembersScreen() {
   const { group, members } = useGroup(groupId);
   const ledger = useGroupLedger(groupId, profile?.id ?? null);
   const { blockedIds } = useBlockedUsers();
-  const setEmployeeId = useSetEmployeeId(groupId);
-  const isTaken = useEmployeeIdTaken(groupId, members.data ?? []);
-  const [employeeId, setEmployeeIdDraft] = useState('');
-  const [employeeIdError, setEmployeeIdError] = useState<string | null>(null);
-  const [checkingId, setCheckingId] = useState(false);
   const addGhost = useAddGhostMember(groupId);
   // Who has been asked to join (Invited · waiting) or said no (Declined).
   const inviteStates = inviteStatusByMember(useGroupInvites(groupId).data);
@@ -143,20 +123,8 @@ function MembersScreen() {
   const claims = useMemberClaims(groupId);
   const decide = useDecideMemberClaim(groupId);
 
-  const addPast = useAddCompanyPastPeople(groupId);
-  const assign = useAssignCompanyMember(groupId);
-  const setSites = useSetMemberProjects(groupId);
-  const sites = useCompanyProjects(groupId).filter((p) => !p.archived_at);
-  // Where the new person reports ('' = the owners) and which sites they are on.
-  const [reportsTo, setReportsTo] = useState('');
-  const [siteIds, setSiteIds] = useState<string[]>([]);
-
-  const [pastOpen, setPastOpen] = useState(false);
-  const [pastQuery, setPastQuery] = useState('');
-  const [pastPicked, setPastPicked] = useState<ReadonlySet<string>>(new Set());
   const [ghostName, setGhostName] = useState('');
   const [ghostContact, setGhostContact] = useState('');
-  const [ghostEmail, setGhostEmail] = useState('');
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [claimError, setClaimError] = useState<string | null>(null);
@@ -222,28 +190,6 @@ function MembersScreen() {
         dismissed,
         (m) => isViewer(m, profile?.id) || isBlockedMember(m, blockedIds),
       );
-  const companyManagers = (members.data ?? []).filter(
-    (member) => member.role === 'manager' && !member.left_at,
-  );
-  const past = useCompanyPastPeople(groupId, isCompany && iAmAdmin && pastOpen);
-  const pastPeople = useMemo(() => foldPastPeople(past.data ?? []), [past.data]);
-  const pastShown = useMemo(() => searchPastPeople(pastPeople, pastQuery), [pastPeople, pastQuery]);
-  const addPastPicked = (): void => {
-    setError(null);
-    // Keyed by a stable source id, so a refetch can never shift a tick onto someone else.
-    const ids = pastPeople
-      .filter((person) => pastPicked.has(person.sourceMemberIds[0]!))
-      .flatMap((person) => person.sourceMemberIds);
-    addPast.mutate(ids, {
-      onSuccess: () => {
-        setPastPicked(new Set());
-        setPastOpen(false);
-      },
-      onError: (caught) =>
-        setError(friendlyError(caught, t.misc.couldNotAddGeneric, 'members.addPastPeople')),
-    });
-  };
-
   /**
    * Answering a claim (ADR-006).
    *
@@ -288,47 +234,19 @@ function MembersScreen() {
     return trimmed.includes('@') ? { email: trimmed } : { phone: trimmed };
   };
 
-  // Queued behind the add with the id chosen here, so offline it lands in order. A manager's hire
-  // is on their own team already (the server forces it); only an owner picks the reporting line.
-  const placeNewPerson = (memberId: string): void => {
-    if (!isCompany) return;
-    if (iAmAdmin && reportsTo) assign.mutate({ memberId, managerId: reportsTo, reason: '' });
-    if (siteIds.length > 0) setSites.mutate({ memberId, projectIds: siteIds });
-  };
-
-  const add = async (): Promise<void> => {
-    if (checkingId || addGhost.isPending) return;
+  const add = (): void => {
+    if (addGhost.isPending) return;
     const name = ghostName.trim();
-    // A company asks phone and email in their own fields; other groups keep the one address field.
-    const contact = isCompany
-      ? { phone: ghostContact.trim() || undefined, email: ghostEmail.trim() || undefined }
-      : contactOf(ghostContact);
-    if (isCompany ? !name : !name && !contact.email && !contact.phone) return;
+    const contact = contactOf(ghostContact);
+    if (!name && !contact.email && !contact.phone) return;
     setError(null);
-    const trimmedId = isCompany ? employeeId.trim() : '';
-    setEmployeeIdError(null);
-    if (trimmedId) {
-      setCheckingId(true);
-      const taken = await isTaken(trimmedId);
-      setCheckingId(false);
-      if (taken) {
-        setEmployeeIdError(t.company.employeeIdTaken);
-        return;
-      }
-    }
     addGhost.mutate(
       { name, ...contact },
       {
-        onSuccess: (memberId) => {
-          placeNewPerson(memberId);
+        onSuccess: () => {
           toast.show(fill(t.activityScreen.group.memberAdded, { name }));
-          if (trimmedId) setEmployeeId.mutate({ memberId, employeeId: trimmedId });
-          setEmployeeIdDraft('');
-          setReportsTo('');
-          setSiteIds([]);
           setGhostName('');
           setGhostContact('');
-          setGhostEmail('');
         },
         onError: (caught) =>
           setError(
@@ -359,13 +277,11 @@ function MembersScreen() {
     let reason: string | null = null;
     for (const person of people) {
       try {
-        placeNewPerson(
-          await addGhost.mutateAsync({
-            name: person.name,
-            email: person.email,
-            phone: person.phone,
-          }),
-        );
+        await addGhost.mutateAsync({
+          name: person.name,
+          email: person.email,
+          phone: person.phone,
+        });
       } catch (caught) {
         failed.push(person.name);
         // Report every refusal (friendlyError's side effect sends each to
@@ -539,6 +455,17 @@ function MembersScreen() {
             </Card>
           ) : null}
 
+          {isCompany && canAdd && members.data ? (
+            <AddPersonCard
+              groupId={groupId}
+              members={members.data}
+              owner={iAmAdmin}
+              busy={adding}
+              error={error}
+              onContacts={openContactPicker}
+            />
+          ) : null}
+
           {members.isLoading ? (
             <SkeletonList />
           ) : (
@@ -612,28 +539,34 @@ function MembersScreen() {
                       ) : null}
                     </Row>
                   }
-                  caption={balanceWord(
-                    ledger.balances.get(member.id) ?? 0n,
-                    member.id === ledger.myMemberId,
-                    {
-                      youAreOwed: t.youAreOwed,
-                      youOwe: t.youOwe,
-                      isOwed: t.misc.balanceIsOwed,
-                      owes: t.misc.balanceOwes,
-                      allSquare: t.tabs.allSquare,
-                    },
-                  )}
+                  caption={
+                    isCompany
+                      ? undefined
+                      : balanceWord(
+                          ledger.balances.get(member.id) ?? 0n,
+                          member.id === ledger.myMemberId,
+                          {
+                            youAreOwed: t.youAreOwed,
+                            youOwe: t.youOwe,
+                            isOwed: t.misc.balanceIsOwed,
+                            owes: t.misc.balanceOwes,
+                            allSquare: t.tabs.allSquare,
+                          },
+                        )
+                  }
                   amount={
-                    <MoneyText
-                      amount={ledger.balances.get(member.id) ?? 0n}
-                      currency={currency}
-                      locale={locale}
-                      mode="balance"
-                      direction={directionForViewer(
-                        ledger.balances.get(member.id) ?? 0n,
-                        member.id === ledger.myMemberId,
-                      )}
-                    />
+                    isCompany ? undefined : (
+                      <MoneyText
+                        amount={ledger.balances.get(member.id) ?? 0n}
+                        currency={currency}
+                        locale={locale}
+                        mode="balance"
+                        direction={directionForViewer(
+                          ledger.balances.get(member.id) ?? 0n,
+                          member.id === ledger.myMemberId,
+                        )}
+                      />
+                    )
                   }
                   chevron
                 />
@@ -642,7 +575,8 @@ function MembersScreen() {
           )}
           {members.data &&
           members.data.filter((member) => !member.left_at).length <= 1 &&
-          canAdd ? (
+          canAdd &&
+          !isCompany ? (
             <EmptyCard
               icon="people-outline"
               title={t.people.aloneTitle}
@@ -759,123 +693,33 @@ function MembersScreen() {
                 chevron
               />
             </ListCard>
-          ) : canAdd ? (
+          ) : canAdd && !isCompany ? (
             <Card style={{ gap: theme.spacing.md, padding: 14 }}>
               <Row style={{ alignItems: 'center', gap: theme.spacing.sm }}>
                 <View style={{ flex: 1 }}>
-                  <Text variant="subheading">
-                    {isCompany ? t.company.addEmployee : t.people.addSomeone}
-                  </Text>
+                  <Text variant="subheading">{t.people.addSomeone}</Text>
                   <Text variant="caption" tone="muted">
-                    {isCompany ? t.company.addEmployeeBody : t.people.addSomeoneBody}
+                    {t.people.addSomeoneBody}
                   </Text>
                 </View>
-                {isCompany ? (
-                  <Image
-                    source={TEAM}
-                    accessibilityIgnoresInvertColors
-                    fadeDuration={0}
-                    style={{ width: 100, height: 62, borderRadius: 10 }}
-                  />
-                ) : null}
               </Row>
 
               <Row style={{ gap: theme.spacing.sm, alignItems: 'stretch' }}>
                 <AddTile
                   icon="people-outline"
-                  label={isCompany ? t.company.fromContacts : t.people.browseContacts}
-                  body={isCompany ? t.company.fromContactsBody : t.people.browseContactsBody}
+                  label={t.people.browseContacts}
+                  body={t.people.browseContactsBody}
                   onPress={openContactPicker}
                   tone="violet"
                 />
-                {isCompany ? (
-                  <AddTile
-                    icon="business-outline"
-                    label={t.company.fromPastCompany}
-                    body={t.company.fromPastCompanyBody}
-                    onPress={() => setPastOpen((open) => !open)}
-                    tone="blue"
-                  />
-                ) : (
-                  <AddTile
-                    icon="link-outline"
-                    label={t.people.shareInvite}
-                    body={t.people.shareInviteBody}
-                    onPress={() => router.push(`/group/${groupId}/invite`)}
-                    tone="violet"
-                  />
-                )}
+                <AddTile
+                  icon="link-outline"
+                  label={t.people.shareInvite}
+                  body={t.people.shareInviteBody}
+                  onPress={() => router.push(`/group/${groupId}/invite`)}
+                  tone="violet"
+                />
               </Row>
-
-              {isCompany && pastOpen ? (
-                <View style={{ gap: theme.spacing.sm }}>
-                  <Field icon="search-outline">
-                    <TextInput
-                      value={pastQuery}
-                      onChangeText={setPastQuery}
-                      placeholder={t.company.pastSearch}
-                      placeholderTextColor={theme.color.textFaint}
-                      accessibilityLabel={t.company.pastSearch}
-                      style={{
-                        flex: 1,
-                        fontSize: 16,
-                        color: theme.color.text,
-                        paddingVertical: theme.spacing.sm,
-                      }}
-                    />
-                  </Field>
-                  {past.isLoading ? <ActivityIndicator color={theme.color.brand} /> : null}
-                  {past.isError ? (
-                    <Callout tone="negative">{t.company.pastLoadFailed}</Callout>
-                  ) : null}
-                  {past.data && pastShown.length === 0 ? (
-                    <Text variant="caption" tone="muted">
-                      {t.company.pastEmpty}
-                    </Text>
-                  ) : null}
-                  {pastShown.map((person) => {
-                    const key = person.sourceMemberIds[0]!;
-                    const on = pastPicked.has(key);
-                    return (
-                      <Pressable
-                        key={person.sourceMemberIds[0]}
-                        accessibilityRole="checkbox"
-                        accessibilityState={{ checked: on }}
-                        onPress={() =>
-                          setPastPicked((prev) => {
-                            const next = new Set(prev);
-                            if (on) next.delete(key);
-                            else next.add(key);
-                            return next;
-                          })
-                        }
-                      >
-                        <Row style={{ gap: theme.spacing.md, alignItems: 'center' }}>
-                          <PersonAvatar name={person.name} ghost />
-                          <View style={{ flex: 1 }}>
-                            <Text variant="body" numberOfLines={1}>
-                              {person.name}
-                            </Text>
-                            <Text variant="micro" tone="muted" numberOfLines={1}>
-                              {fill(t.company.pastFrom, { companies: person.companies.join(', ') })}
-                            </Text>
-                          </View>
-                          <Ionicons
-                            name={on ? 'checkbox' : 'square-outline'}
-                            size={iconSize.lg}
-                            color={on ? theme.color.brand : theme.color.textMuted}
-                          />
-                        </Row>
-                      </Pressable>
-                    );
-                  })}
-                  <Button
-                    label={fill(t.company.pastAddSelected, { n: String(pastPicked.size) })}
-                    disabled={pastPicked.size === 0 || addPast.isPending}
-                    onPress={addPastPicked}
-                  />
-                </View>
-              ) : null}
 
               {/* A rule with the alternative written into it, so the fields below
               read as the other way rather than as the only way. */}
@@ -892,7 +736,7 @@ function MembersScreen() {
                   <TextInput
                     value={ghostName}
                     onChangeText={setGhostName}
-                    placeholder={isCompany ? t.company.fullNameRequired : t.people.namePlaceholder}
+                    placeholder={t.people.namePlaceholder}
                     placeholderTextColor={theme.color.textFaint}
                     accessibilityLabel={t.common.name}
                     onSubmitEditing={add}
@@ -900,121 +744,20 @@ function MembersScreen() {
                     style={inputStyle}
                   />
                 </Field>
-                {isCompany ? <Helper>{t.people.namePlaceholder}</Helper> : null}
-                {isCompany ? (
-                  <>
-                    <Field icon="id-card-outline">
-                      <TextInput
-                        value={employeeId}
-                        onChangeText={(next) => {
-                          setEmployeeIdDraft(next);
-                          setEmployeeIdError(null);
-                        }}
-                        maxLength={EMPLOYEE_ID_MAX}
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        placeholder={t.company.employeeIdOptional}
-                        accessibilityLabel={t.company.employeeIdOptional}
-                        placeholderTextColor={theme.color.textFaint}
-                        style={inputStyle}
-                      />
-                    </Field>
-                    {employeeIdError ? <Callout tone="negative">{employeeIdError}</Callout> : null}
-                  </>
-                ) : null}
-                {isCompany ? (
-                  <>
-                    <Field icon="call-outline">
-                      <TextInput
-                        value={ghostContact}
-                        onChangeText={setGhostContact}
-                        keyboardType="phone-pad"
-                        placeholder={t.company.phoneOptional}
-                        placeholderTextColor={theme.color.textFaint}
-                        accessibilityLabel={t.company.phoneOptional}
-                        returnKeyType="next"
-                        style={inputStyle}
-                      />
-                    </Field>
-                    <Helper>{t.company.phoneHelper}</Helper>
-                    <Field icon="mail-outline">
-                      <TextInput
-                        value={ghostEmail}
-                        onChangeText={setGhostEmail}
-                        autoCapitalize="none"
-                        keyboardType="email-address"
-                        placeholder={t.company.emailOptional}
-                        placeholderTextColor={theme.color.textFaint}
-                        accessibilityLabel={t.company.emailOptional}
-                        onSubmitEditing={add}
-                        returnKeyType="done"
-                        style={inputStyle}
-                      />
-                    </Field>
-                    <Helper>{t.company.emailHelper}</Helper>
-                    {iAmAdmin && companyManagers.length > 0 ? (
-                      <View style={{ gap: theme.spacing.xs }}>
-                        <Text variant="caption" tone="muted">
-                          {t.company.reportsTo}
-                        </Text>
-                        <ChipRow
-                          wrap
-                          options={[
-                            { value: '', label: t.company.owners },
-                            ...companyManagers.map((m) => ({
-                              value: m.id as string,
-                              label: displayName(m, null, null, t.misc.someone),
-                            })),
-                          ]}
-                          value={reportsTo}
-                          onChange={setReportsTo}
-                        />
-                      </View>
-                    ) : null}
-                    {sites.length > 0 ? (
-                      <View style={{ gap: theme.spacing.xs }}>
-                        <Text variant="caption" tone="muted">
-                          {t.company.sites}
-                        </Text>
-                        <View
-                          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}
-                        >
-                          {sites.map((site) => {
-                            const on = siteIds.includes(site.id);
-                            return (
-                              <Chip
-                                key={site.id}
-                                label={site.name}
-                                selected={on}
-                                repeatable
-                                onPress={() =>
-                                  setSiteIds((cur) =>
-                                    on ? cur.filter((id) => id !== site.id) : [...cur, site.id],
-                                  )
-                                }
-                              />
-                            );
-                          })}
-                        </View>
-                      </View>
-                    ) : null}
-                  </>
-                ) : (
-                  <Field icon="at-outline">
-                    <TextInput
-                      value={ghostContact}
-                      onChangeText={setGhostContact}
-                      autoCapitalize="none"
-                      keyboardType="email-address"
-                      placeholder={t.people.contactOptional}
-                      placeholderTextColor={theme.color.textFaint}
-                      accessibilityLabel={t.common.emailOrPhone}
-                      onSubmitEditing={add}
-                      returnKeyType="done"
-                      style={inputStyle}
-                    />
-                  </Field>
-                )}
+                <Field icon="at-outline">
+                  <TextInput
+                    value={ghostContact}
+                    onChangeText={setGhostContact}
+                    autoCapitalize="none"
+                    keyboardType="email-address"
+                    placeholder={t.people.contactOptional}
+                    placeholderTextColor={theme.color.textFaint}
+                    accessibilityLabel={t.common.emailOrPhone}
+                    onSubmitEditing={add}
+                    returnKeyType="done"
+                    style={inputStyle}
+                  />
+                </Field>
                 <Row
                   style={{
                     alignItems: 'flex-start',
@@ -1034,22 +777,18 @@ function MembersScreen() {
                     tone="muted"
                     style={{ flex: 1, fontSize: 12, lineHeight: 16 }}
                   >
-                    {isCompany ? t.company.nameAloneBody : t.misc.nameAloneBody}
+                    {t.misc.nameAloneBody}
                   </Text>
                 </Row>
                 <Button
-                  label={isCompany ? t.company.qaAddEmployee : t.people.addToGroupButton}
+                  label={t.people.addToGroupButton}
                   fullWidth
-                  disabled={
-                    (isCompany ? !ghostName.trim() : !ghostName.trim() && !ghostContact.trim()) ||
-                    addGhost.isPending ||
-                    checkingId
-                  }
+                  disabled={(!ghostName.trim() && !ghostContact.trim()) || addGhost.isPending}
                   onPress={add}
                 />
               </View>
 
-              {addGhost.isPending || adding || addPast.isPending ? (
+              {addGhost.isPending || adding ? (
                 <ActivityIndicator color={theme.color.brand} />
               ) : null}
               {error ? <Callout tone="negative">{error}</Callout> : null}
@@ -1111,117 +850,6 @@ function MembersScreen() {
         />
       ) : null}
     </Screen>
-  );
-}
-
-/**
- * One of the ways in, as a tile rather than a line of text.
- *
- * Half the width each and the same weight as each other, because they are two
- * answers to one question and neither is the recommended one — which is the
- * shape the reference boards all use for this row. A glyph over a label, so the
- * pair reads as a choice at a glance instead of two sentences to compare.
- */
-function AddTile({
-  icon,
-  label,
-  body,
-  onPress,
-  tone,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  label: string;
-  body: string;
-  onPress: () => void;
-  tone: 'violet' | 'blue';
-}) {
-  const theme = useTheme();
-  const blue = tone === 'blue' && theme.scheme !== 'dark';
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label}, ${body}`}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        flex: 1,
-        gap: 2,
-        padding: 10,
-        borderRadius: theme.radius.lg,
-        backgroundColor: blue ? theme.tint.sky.bg : theme.color.brandSoft,
-        opacity: pressed ? 0.7 : 1,
-      })}
-    >
-      <Row style={{ justifyContent: 'space-between' }}>
-        <View
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: 14,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: theme.color.surface,
-          }}
-        >
-          <Ionicons
-            name={icon}
-            size={iconSize.md}
-            color={blue ? theme.tint.sky.ink : theme.color.brand}
-          />
-        </View>
-        <View
-          style={{
-            width: 20,
-            height: 20,
-            borderRadius: 10,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: theme.color.surface,
-          }}
-        >
-          <Ionicons
-            name={directionalIcon('chevron-forward')}
-            size={12}
-            color={blue ? theme.tint.sky.ink : theme.color.brand}
-          />
-        </View>
-      </Row>
-      <Text variant="body" style={{ fontWeight: '700', fontSize: 14 }}>
-        {label}
-      </Text>
-      <Text variant="micro" tone="muted" numberOfLines={2} style={{ fontSize: 12, lineHeight: 15 }}>
-        {body}
-      </Text>
-    </Pressable>
-  );
-}
-
-/** A bordered input row with a leading glyph. */
-function Field({ icon, children }: { icon: keyof typeof Ionicons.glyphMap; children: ReactNode }) {
-  const theme = useTheme();
-  return (
-    <Row
-      style={{
-        alignItems: 'center',
-        gap: theme.spacing.sm,
-        height: 44,
-        borderWidth: 1,
-        borderColor: theme.color.border,
-        borderRadius: theme.radius.lg,
-        paddingHorizontal: theme.spacing.md,
-      }}
-    >
-      <Ionicons name={icon} size={iconSize.md} color={theme.color.textMuted} />
-      {children}
-    </Row>
-  );
-}
-
-/** A muted helper line under a field, inset to line up with the text. */
-function Helper({ children }: { children: ReactNode }) {
-  return (
-    <Text variant="micro" tone="muted" style={{ marginTop: -4, marginStart: 36, fontSize: 12 }}>
-      {children}
-    </Text>
   );
 }
 

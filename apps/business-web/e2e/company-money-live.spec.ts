@@ -26,7 +26,7 @@ const expect = baseExpect.configure({ timeout: 30_000 });
  *  - "he raises a bill and it is settled": the employee raises an expense CLAIM,
  *    the owner approves it, then "Mark as reimbursed" settles it net of the advance.
  *  - "salary is separate": a Wages entry, which never moves the claim balance.
- *  - "company expenses are separate": an expense "Paid by: Company paid directly".
+ *  - "company expenses are separate": an expense "Paid by: Business paid directly".
  *  - "client": estimates/bills are owner-side records for a customer; a client has
  *    no login role, so the client step asserts the account sees nothing.
  *
@@ -182,7 +182,7 @@ test.describe.serial('company money, one browser per person', () => {
     await page.goto(`/c/${groupId}/entry/new`);
     await page
       .getByRole('combobox', { name: 'Paid by' })
-      .selectOption({ label: 'Company paid directly' });
+      .selectOption({ label: 'Business paid directly' });
     await saveEntry(page, '3000');
     await page.close();
 
@@ -253,12 +253,12 @@ test.describe.serial('company money, one browser per person', () => {
     const own = await ownerCtx.newPage();
     await own.goto(`/c/${groupId}/pending`);
     await expect(own.getByText('Claims awaiting approval')).toBeVisible();
-    await own.getByRole('button', { name: /^approve$/i }).click();
+    await own.getByRole('button', { name: /^approve(:|$)/i }).click();
     await expect.poll(() => statusOf(claim.id)).toBe('approved');
 
     // Payments: 1,200 claim less the 500 advance = 700 to pay.
     await own.goto(`/c/${groupId}/payments`);
-    await expect(own.getByText(/^Total/)).toContainText(inr(700));
+    await expect(own.getByText(/^Total\s*₹/)).toContainText(inr(700));
     await own.getByRole('button', { name: 'Mark as reimbursed' }).click();
     await expect.poll(() => statusOf(claim.id)).toBe('reimbursed');
     const paid = await ofKind('reimbursement');

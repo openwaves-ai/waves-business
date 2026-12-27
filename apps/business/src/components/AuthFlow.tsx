@@ -34,7 +34,6 @@ import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   ActivityIndicator,
-  Image,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -51,6 +50,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { Callout, directionalIcon, Row, Screen, Text, useTheme } from '@waves/ui';
 import { useReducedMotion } from '../lib/reducedMotion';
 
+import { BusinessMark } from '@/components/BusinessMark';
 import { AppleMark, GoogleMark } from '@/components/SocialTile';
 import { useStrings, type UiStrings } from '@/i18n';
 import { useAuth } from '@/lib/auth';
@@ -73,14 +73,12 @@ enum Stage {
   Code = 'code',
 }
 
+/** The band of decoration between the header and the card. */
+const HERO_HEIGHT = 96;
 const RESEND_SECONDS = 60;
 
 const DISPLAY = 'PlusJakartaSans-ExtraBold';
 const BODY = 'PlusJakartaSans-Medium';
-
-const SCENE = require('../../assets/images/welcome-scene.webp') as number;
-const FRIENDS = require('../../assets/images/welcome-friends.webp') as number;
-const WORDMARK = require('../../assets/images/wordmark-script.webp') as number;
 
 export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
   const theme = useTheme();
@@ -148,7 +146,7 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
   const [error, setError] = useState<string | null>(null);
   useClearAuthErrorOnForeground(() => setError(null), busy);
 
-  const { width: windowWidth, height: screenHeight } = useWindowDimensions();
+  const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
   // Whether the keyboard is up, so the scatter band above the title can stand
@@ -319,26 +317,13 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
       ? t.signIn.signupSubline
       : t.signIn.loginSubline;
 
-  // The composition, measured rather than assumed, so it holds on any Android
-  // height: the card starts at 44% of the page, unless its own content needs
-  // more room, and the hero — bubbles and friends — takes what is above it.
+  // Measured rather than assumed, so it holds on any height: a short band of decoration, then the
+  // card, which scrolls only when its own content needs more room than is left.
   const [pageH, setPageH] = useState(0);
   const [headerH, setHeaderH] = useState(56);
   const [cardH, setCardH] = useState(0);
-  const OVERLAP = 26;
-  const cardTop = keyboardOpen
-    ? headerH + 8
-    : Math.max(headerH + 120, Math.min(pageH * 0.44, pageH - cardH));
+  const cardTop = keyboardOpen ? headerH + 8 : headerH + HERO_HEIGHT;
   const heroSpace = cardTop - headerH;
-  // The friends' table is hidden under the card: the picture's lower fifth
-  // tucks behind it, which leaves the four faces well clear of the card edge.
-  const HIDDEN = 0.2;
-  const friendsH = Math.max(
-    80,
-    Math.min(windowWidth * (614 / 1200), (heroSpace - 46) / (1 - HIDDEN)),
-  );
-  const friendsW = friendsH * (1200 / 614);
-
   const form =
     stage === Stage.Form ? (
       <Animated.View key="form" entering={reduceMotion ? undefined : FadeIn.duration(160)}>
@@ -531,35 +516,7 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
     );
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.color.bg }}>
-      {/* The door's terrace, quietened: a lavender-white wash that is almost
-          solid across the top — where the logo, the controls and the bubbles
-          are — and thins toward the card, so the place is felt rather than
-          competing with the page. */}
-      <Image
-        source={SCENE}
-        resizeMode="cover"
-        blurRadius={2}
-        style={{
-          position: 'absolute',
-          top: 0,
-          bottom: 0,
-          right: 0,
-          width: Math.max(windowWidth, screenHeight * (849 / 1852)),
-        }}
-      />
-      <View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(246,242,255,0.75)',
-        }}
-      />
-
+    <View style={{ flex: 1, backgroundColor: theme.color.brandSoft }}>
       <Screen edges={['top']} style={{ backgroundColor: 'transparent' }}>
         {/* Padding on Android too: the app draws edge to edge, so the window no longer
             resizes for the keyboard and it sat over the Sign in button. */}
@@ -585,16 +542,7 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
                 onPress={goBack}
               />
               <View style={{ flex: 1, alignItems: 'center' }}>
-                <Image
-                  source={WORDMARK}
-                  accessibilityLabel={t.common.appName}
-                  resizeMode="contain"
-                  style={{
-                    width: windowWidth * 0.26,
-                    height: windowWidth * 0.26 * (256 / 720),
-                    tintColor: theme.color.brand,
-                  }}
-                />
+                <BusinessMark height={34} />
               </View>
               <HeaderGlyph
                 label={t.language}
@@ -603,9 +551,7 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
               />
             </View>
 
-            {/* The hero: bubbles strung above the friends, the friends standing
-                behind the card with their table tucked out of sight. Stands down
-                while the keyboard is up. */}
+            {/* The hero: what the app keeps, strung on a line. Stands down while the keyboard is up. */}
             {keyboardOpen || pageH === 0 ? null : (
               <View
                 pointerEvents="none"
@@ -616,7 +562,7 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
                   top: headerH,
                   left: 0,
                   right: 0,
-                  height: heroSpace + OVERLAP + friendsH * HIDDEN,
+                  height: heroSpace,
                 }}
               >
                 <Svg width={windowWidth} height={60} style={{ position: 'absolute', top: 4 }}>
@@ -629,29 +575,18 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
                 </Svg>
                 <Bubble icon="receipt-outline" fg="#B98A4A" bg="#FBEBD6" left={0.08} top={12} />
                 <Bubble
-                  icon="cafe-outline"
+                  icon="calendar-outline"
                   fg={theme.color.brand}
-                  bg={theme.color.brandSoft}
+                  bg={theme.color.surface}
                   left={0.27}
                   top={30}
                 />
                 <Bubble icon="card-outline" fg="#D15C8B" bg="#FBE4EC" left={0.62} top={28} />
                 <Bubble icon="people-outline" fg="#4C7FE0" bg="#E2ECFC" left={0.8} top={6} />
-                <Image
-                  source={FRIENDS}
-                  resizeMode="contain"
-                  style={{
-                    position: 'absolute',
-                    bottom: 0,
-                    alignSelf: 'center',
-                    width: friendsW,
-                    height: friendsH,
-                  }}
-                />
               </View>
             )}
 
-            {/* The card: a floating bottom sheet over the friends' feet. */}
+            {/* The card: a floating bottom sheet over the page's foot. */}
             <View
               style={{
                 position: 'absolute',
@@ -677,6 +612,8 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
                 }}
               >
                 <View
+                  // Fields stretched across a tablet are hard to read as a form.
+                  style={{ width: '100%', maxWidth: 480, alignSelf: 'center' }}
                   onLayout={(event) =>
                     setCardH(event.nativeEvent.layout.height + 42 + insets.bottom)
                   }

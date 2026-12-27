@@ -354,8 +354,8 @@ test.describe.serial('company manager, one browser per person', () => {
     const page = await managerCtx.newPage();
     await page.goto(`/c/${groupId}/pending`);
     await expect(page.getByText('Claims awaiting approval')).toBeVisible();
-    await expect(page.getByRole('button', { name: /^approve$/i })).toHaveCount(1);
-    await page.getByRole('button', { name: /^approve$/i }).click();
+    await expect(page.getByRole('button', { name: /^approve(:|$)/i })).toHaveCount(1);
+    await page.getByRole('button', { name: /^approve(:|$)/i }).click();
     await expect.poll(() => statusOf(mine.id)).toBe('approved');
     expect(await statusOf(theirs.id)).toBe('submitted');
     await page.close();
@@ -374,7 +374,7 @@ test.describe.serial('company manager, one browser per person', () => {
   test('manager reimburses the approved claim, net of the 500 advance', async () => {
     const page = await managerCtx.newPage();
     await page.goto(`/c/${groupId}/payments`);
-    await expect(page.getByText(/^Total/)).toContainText(inr(700));
+    await expect(page.getByText(/^Total\s*₹/)).toContainText(inr(700));
     await page.getByRole('button', { name: 'Mark as reimbursed' }).click();
     await expect
       .poll(async () => (await ofKind('reimbursement')).map((e) => Number(e.amount)))
@@ -403,6 +403,12 @@ test.describe.serial('company manager, one browser per person', () => {
     };
     const mineId = crypto.randomUUID();
     const theirsId = crypto.randomUUID();
+    // Somebody who joins after the 15th earns no leave that month, so without an earlier joining
+    // date this only passed in the first half of a month.
+    const dated = await admin
+      .from('company_member_dates')
+      .insert({ group_id: groupId, member_id: empMemberId, joined_on: inDays(-60) });
+    expect(dated.error).toBeNull();
     await ask(employee, empMemberId, mineId, inDays(5));
     await ask(other, otherMemberId, theirsId, inDays(6));
 
@@ -410,8 +416,8 @@ test.describe.serial('company manager, one browser per person', () => {
     const page = await managerCtx.newPage();
     await page.goto(`/c/${groupId}/pending`);
     await expect(page.getByText('Leave requests')).toBeVisible();
-    await expect(page.getByRole('button', { name: /^approve$/i })).toHaveCount(1);
-    await page.getByRole('button', { name: /^approve$/i }).click();
+    await expect(page.getByRole('button', { name: /^approve(:|$)/i })).toHaveCount(1);
+    await page.getByRole('button', { name: /^approve(:|$)/i }).click();
     const leaveStatus = async (id: string) =>
       (await admin.from('company_leave').select('status').eq('id', id).single()).data?.status;
     await expect.poll(() => leaveStatus(mineId)).toBe('approved');
@@ -425,7 +431,7 @@ test.describe.serial('company manager, one browser per person', () => {
     await own.goto(`/c/${groupId}/entry/new`);
     await own
       .getByRole('combobox', { name: 'Paid by' })
-      .selectOption({ label: 'Company paid directly' });
+      .selectOption({ label: 'Business paid directly' });
     await saveEntry(own, '3000');
     await own.close();
 

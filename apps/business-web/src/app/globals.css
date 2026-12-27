@@ -664,12 +664,13 @@
     padding: 24px 20px 48px;
   }
 
-  /* Most pages render `<aside className="detail" />` and put nothing in it.
+  /* Most pages have no `.detail`, or render one and put nothing in it.
      Empty, it should take no column beside the canvas and — once the tiers
      stack it — leave no bordered strip of padding under the page either. */
   .detail:empty {
     display: none;
   }
+  .app-body:not(:has(> .detail)),
   .app-body:has(> .detail:empty) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -740,6 +741,7 @@
   }
   .home-chips {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
     margin-bottom: 12px;
   }
@@ -770,11 +772,12 @@
   }
   .home-two {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0 18px;
   }
   @media (min-width: 960px) {
     .home-two {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: start;
     }
   }
@@ -3056,6 +3059,37 @@
   .field {
     display: block;
     margin-bottom: 14px;
+  }
+  .first-steps {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+  }
+  .first-steps .grow {
+    display: flex;
+    flex-direction: column;
+  }
+  .first-steps-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--w-surface-muted);
+    font-size: var(--w-font-caption);
+    font-weight: 700;
+    color: var(--w-text-muted);
+  }
+  .first-steps-mark[data-done] {
+    background: var(--w-brand-solid);
+    color: var(--w-on-brand);
+  }
+  /* Short fields side by side, one per line once they no longer fit. */
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 0 12px;
   }
   .field-label {
     display: block;

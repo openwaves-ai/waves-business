@@ -7,7 +7,7 @@
  * the halfway point.
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import Animated, {
   runOnJS,
   useAnimatedProps,
@@ -25,6 +25,7 @@ import { HOME_HERO_PHOTOS } from '@/components/home/HomeHeroBackground';
 import { useHomeHero } from '@/lib/useHomeHero';
 import { useReducedMotion } from '@/lib/reducedMotion';
 import { collapseProgress, foldOpacity, heroFrame, snapOffset } from './collapseMath';
+import { usePageWidth } from '@/lib/usePageWidth';
 
 /** The slim bar's height below the status bar. */
 const SLIM_BODY = 56;
@@ -96,7 +97,7 @@ export function CollapsingHero({
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
-  const { width: windowW } = useWindowDimensions();
+  const windowW = usePageWidth();
   const hero = useHomeHero();
   const [full, setFull] = useState(0);
   const slimH = insets.top + SLIM_BODY;

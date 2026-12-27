@@ -244,8 +244,8 @@ test.describe.serial('company leave policies, one browser per person', () => {
   test('manager approves on the web Pending screen: balance drops by 1, employee is told', async () => {
     const page = await managerCtx.newPage();
     await page.goto(`/c/${groupId}/pending`);
-    await expect(page.getByRole('button', { name: /^approve$/i })).toHaveCount(1);
-    await page.getByRole('button', { name: /^approve$/i }).click();
+    await expect(page.getByRole('button', { name: /^approve(:|$)/i })).toHaveCount(1);
+    await page.getByRole('button', { name: /^approve(:|$)/i }).click();
     await expect.poll(() => statusOf(sickRequest)).toBe('approved');
     expect(await balance(empMemberId, sickId)).toBe(0);
     expect(await balance(empMemberId, casualId)).toBe(1); // other types untouched

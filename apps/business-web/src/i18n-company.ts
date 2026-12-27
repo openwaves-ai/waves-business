@@ -226,8 +226,8 @@ export const companyEn = {
     vendorPayment: '{actor} recorded a payment to {vendor}',
     vendorAdvance: '{actor} gave {vendor} an advance',
     vendorReceived: '{actor} marked a delivery from {vendor} received',
-    estimateCreated: '{actor} created estimate {number} for {client}',
-    billCreated: '{actor} created bill {number} for {client}',
+    estimateCreated: '{actor} created estimate {number} for {customer}',
+    billCreated: '{actor} created bill {number} for {customer}',
     billPaid: 'Bill {number} was paid',
   },
   more: {

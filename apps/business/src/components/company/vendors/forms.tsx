@@ -49,11 +49,13 @@ export function VendorField({
   value,
   onChange,
   maxLength = 120,
+  keyboardType,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   maxLength?: number;
+  keyboardType?: 'number-pad';
 }) {
   const theme = useTheme();
   const { locale } = useStrings();
@@ -65,6 +67,7 @@ export function VendorField({
         value={value}
         onChangeText={onChange}
         maxLength={maxLength}
+        keyboardType={keyboardType}
         style={{
           color: theme.color.text,
           fontSize: 16,

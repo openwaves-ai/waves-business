@@ -32,7 +32,7 @@ export function ActivityRows({
       {events.map((event) => (
         <Link key={event.id} href={webHref(groupId, event.href)} className="item">
           <span className="grow">
-            <span className="title">{activityText(t.company.activity, event)}</span>
+            <span className="title sentence">{activityText(t.company.activity, event)}</span>
             <span className="meta">{new Date(event.at).toLocaleString(locale)}</span>
           </span>
           {event.amount ? (
