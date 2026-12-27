@@ -21,6 +21,7 @@ import { directionalIcon, iconSize, Row, Text, useTheme } from '@waves/ui';
 import { useHeroStatusBar } from '@/components/ScreenHero';
 import { useStrings } from '@/i18n';
 import { router } from '@/lib/navigation';
+import { usePageWidth } from '@/lib/usePageWidth';
 
 const SCENE = require('../../../assets/images/voice-scene.webp') as number;
 /** The photograph is 849 × 1852. */
@@ -77,7 +78,8 @@ export function PhotoHeader({
   const theme = useTheme();
   const { t } = useStrings();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { height } = useWindowDimensions();
+  const width = usePageWidth();
   const dark = theme.scheme === 'dark';
   useHeroStatusBar(dark ? 'light' : 'dark');
 

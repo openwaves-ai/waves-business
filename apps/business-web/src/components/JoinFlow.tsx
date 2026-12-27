@@ -43,6 +43,13 @@ import { friendlyError } from '@/lib/errors';
 import { APP_STORE_URL, playStoreUrl } from '@/lib/storeLinks';
 import { familyRefusalKind, hasVerifiedPhone, isFamilyType } from '@waves/core';
 
+/**
+ * The invite whose sign-in was started on this page. Signing in changes the account, and the
+ * providers above rebuild everything under them for a new account, this page included, so its own
+ * state cannot carry the choice across. Without this the person is asked to join a second time.
+ */
+let signingInFor: string | null = null;
+
 export function JoinFlow({ token, resume = false }: { token: string; resume?: boolean }) {
   const router = useRouter();
 
@@ -58,6 +65,7 @@ export function JoinFlow({ token, resume = false }: { token: string; resume?: bo
   });
   /** Which door the person chose on this page; null while they are reading the invite. */
   const [authMode, setAuthMode] = useState<null | 'sign_in' | 'sign_up'>(null);
+  const [cameBack] = useState(() => signingInFor === token);
   const attempted = useRef(false);
 
   const [preview, setPreview] = useState<InvitePreview | null>(null);
@@ -207,7 +215,7 @@ export function JoinFlow({ token, resume = false }: { token: string; resume?: bo
       familyUndecided ||
       !shouldAutoJoin({
         gate,
-        resume: resume || authMode !== null,
+        resume: resume || cameBack || authMode !== null,
         claimableCount,
         attempted: attempted.current,
       })
@@ -215,8 +223,19 @@ export function JoinFlow({ token, resume = false }: { token: string; resume?: bo
       return;
     }
     attempted.current = true;
+    signingInFor = null;
     void join(null);
-  }, [preview, gate, resume, authMode, claimableCount, join, familyNeedsPhone, familyUndecided]);
+  }, [
+    preview,
+    gate,
+    resume,
+    cameBack,
+    authMode,
+    claimableCount,
+    join,
+    familyNeedsPhone,
+    familyUndecided,
+  ]);
 
   if (error && !preview) {
     return (
@@ -296,6 +315,7 @@ export function JoinFlow({ token, resume = false }: { token: string; resume?: bo
             label: t.join.backToLink,
             run: () => {
               clearAfterSignIn();
+              signingInFor = null;
               setAuthMode(null);
             },
           }}
@@ -304,6 +324,7 @@ export function JoinFlow({ token, resume = false }: { token: string; resume?: bo
     }
     const choose = (mode: 'sign_in' | 'sign_up') => {
       queueJoinAfterSignIn(token);
+      signingInFor = token;
       setAuthMode(mode);
     };
     return (

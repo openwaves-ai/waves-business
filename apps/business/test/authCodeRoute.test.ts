@@ -74,4 +74,8 @@ describe('where the code link goes', () => {
     // An address with digits in it is still an address.
     expect(codeRouteFor('9876543210@example.com', true)).toBe(CodeRoute.Email);
   });
+
+  it('reads an address with many digits as an address', () => {
+    expect(looksLikePhone('ravi9876543210@example.com')).toBe(false);
+  });
 });

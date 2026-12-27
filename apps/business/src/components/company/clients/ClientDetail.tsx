@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Linking, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
+import { Linking, Pressable, TextInput, View } from 'react-native';
 
 import {
   clientInquiryStats,
@@ -64,6 +64,7 @@ import { router, useGoBack } from '@/lib/navigation';
 import { companyInk } from '@/components/company/ink';
 import { StatusScrollView } from '@/components/standard/StatusScrollView';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
+import { usePageWidth } from '@/lib/usePageWidth';
 
 type Tab = 'activity' | 'bills' | 'docs';
 interface Event {
@@ -83,7 +84,7 @@ export function ClientDetail({ groupId, clientId }: { groupId: string; clientId:
   const { t, locale } = useStrings();
   const s = t.companyClients;
   const clearance = useBottomClearance();
-  const { width } = useWindowDimensions();
+  const width = usePageWidth();
   const { confirm, choose, notify } = useDialog();
   const failed = (caught: unknown) =>
     void notify({

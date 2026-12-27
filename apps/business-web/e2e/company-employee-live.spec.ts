@@ -141,7 +141,7 @@ async function saveEntry(page: Page, amount: string) {
 
 async function addTask(page: Page, title: string, assignee: Person, photo?: boolean) {
   await page.goto(`/c/${groupId}/team?seg=work`);
-  await page.getByRole('button', { name: 'Add task', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Add task' }).first().click();
   await page.getByLabel('Task description').fill(title);
   await page.getByRole('group', { name: 'Assign to' }).getByLabel(assignee.name).check();
   if (photo) {
@@ -425,7 +425,7 @@ test.describe.serial('company as an employee, one browser per person', () => {
     const title = `A's own errand ${stamp}`;
     const page = await aCtx.newPage();
     await page.goto(`/c/${groupId}/team?seg=work`);
-    await page.getByRole('button', { name: 'Add task', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Add task' }).first().click();
     const assignTo = page.getByRole('group', { name: 'Assign to' });
     // Just themself (pre-ticked); B and the owner are not offered.
     await expect(assignTo.getByRole('checkbox')).toHaveCount(1);

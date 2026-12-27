@@ -22,12 +22,14 @@ Want one of these, or something else? Open a feature request.
 ## Later
 
 - Supervisor and accountant roles with limited access.
-- An estimate the client can open and accept, with an optional tax line.
+- An estimate the client can open and accept.
 - Change history on an entry, and a lock on closed periods.
 - Worker check-in that the supervisor confirms.
 - Weekly days off, rates with a start date, attendance per site.
 - Export layouts for Tally, QuickBooks and Xero.
 - Home screen widgets and watch apps.
+- Buy materials through the cnote marketplace: ask for prices, compare quotes, order. Built, and off
+  until cnote is ready ([ADR 0002](docs/adr/0002-buying-through-cnote.md)). Selling comes after.
 
 ## Not planned
 

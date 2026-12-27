@@ -47,13 +47,12 @@ function ownHeader(text: string): boolean {
 const EXCEPTION =
   'not a list row: a form, editor, wizard, summary or hero card that matches the heuristic';
 const PARTIAL = 'partly migrated: the rest needs a ListItem radio role, dimming or tint support';
-const HEADER =
-  'own header on purpose: a photo/hero header, a wizard stepper or a full-screen flow with no back bar';
 
 const RULES: GuardRules = {
   'per-row cards (use ListCard + ListItem)': {
     test: perRowCard,
     legacy: {
+      'app/group/[id]/company-market.tsx': EXCEPTION,
       'app/group/[id]/company-vendor-order.tsx': EXCEPTION,
       'app/group/[id]/settings.tsx': EXCEPTION,
       'app/settings/credits.tsx': EXCEPTION,
@@ -71,21 +70,17 @@ const RULES: GuardRules = {
     legacy: {
       'app/group/[id]/company-client-add.tsx': EXCEPTION,
       'app/group/[id]/company-entry.tsx': EXCEPTION,
-      'app/group/[id]/members.tsx': PARTIAL,
       'app/join.tsx': EXCEPTION,
       'app/new-company.tsx': EXCEPTION,
       'app/phone.tsx': EXCEPTION,
       'app/settings/delete-account.tsx': EXCEPTION,
       'app/settings/invite.tsx': EXCEPTION,
       'app/voice.tsx': EXCEPTION,
-      'app/welcome.tsx': EXCEPTION,
     },
   },
   'own screen header (use the standard header)': {
     test: ownHeader,
-    legacy: {
-      'app/welcome.tsx': HEADER,
-    },
+    legacy: {},
   },
 };
 

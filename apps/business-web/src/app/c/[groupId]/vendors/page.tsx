@@ -16,6 +16,7 @@ import { CompanyFrame } from '@/components/CompanyFrame';
 import { EmptyState } from '@/components/EmptyState';
 import { b58 } from '@/lib/company/b58Strings';
 import { useLocalized } from '@/lib/company/localized';
+import { MARKET_ENABLED, useMarketStrings } from '@/lib/company/market';
 import { categoryLabel, categoryLabels } from '@/lib/company/vendorCategories';
 import { useStrings } from '@/i18n-context';
 import { fill } from '@/i18n';
@@ -59,6 +60,7 @@ function List({ groupId }: { groupId: string }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const b = useLocalized(b58);
+  const m = useMarketStrings().s;
   const dash = useMemo(
     () => vendorDashboard(d.vendors.vendors, d.vendors.lines, todayIso(), period),
     [d.vendors.vendors, d.vendors.lines, period],
@@ -89,6 +91,13 @@ function List({ groupId }: { groupId: string }) {
             <Link className="btn brand" href={`/c/${groupId}/vendors/new`}>
               {s.addVendor}
             </Link>{' '}
+            {MARKET_ENABLED && d.company.isOwner ? (
+              <>
+                <Link className="btn soft" href={`/c/${groupId}/vendors/buy`}>
+                  {m.open}
+                </Link>{' '}
+              </>
+            ) : null}
           </>
         ) : null}
         <Link className="btn soft" href={`/c/${groupId}/details`}>
