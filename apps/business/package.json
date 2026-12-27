@@ -82,7 +82,7 @@
     "react-native-get-sms-android": "^2.1.0",
     "react-native-google-mobile-ads": "17.6.1",
     "react-native-maps": "1.29.11",
-    "react-native-pager-view": "8.0.5",
+    "react-native-pager-view": "10.0.4",
     "react-native-purchases": "11.1.1",
     "react-native-qrcode-styled": "^0.4.0",
     "react-native-qrcode-svg": "^6.3.59",
