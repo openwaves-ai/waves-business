@@ -8568,41 +8568,6 @@ export interface UiStrings {
     couldNotRedeem: string;
   };
   /**
-   * Invite your friends: the personal link and what it has earned. A useful part
-   * of sharing expenses, not a game; days of Pro follow real use, never an
-   * install, a rating or a review.
-   */
-  referral: {
-    row: string;
-    unavailable: string;
-    rowHint: string;
-    title: string;
-    headline: string;
-    body: string;
-    share: string;
-    shareMessage: string;
-    creditsEarned: string;
-    /** "{n} of {cap} friends rewarded" */
-    rewardedCaption: string;
-    pending: PluralForms;
-    capReached: string;
-    loadError: string;
-    haveCode: string;
-    apply: string;
-    /** Label above the user's own invite code. */
-    yourCode: string;
-    /** Accessibility label of the copy button. */
-    copyCode: string;
-    /** Shown briefly after the code was copied. */
-    codeCopied: string;
-    applied: string;
-    unknownCode: string;
-    ownCode: string;
-    alreadyUsed: string;
-    notNew: string;
-    couldNotApply: string;
-  };
-  /**
    * Taking over a place somebody already holds in a group, and an admin
    * agreeing to it (ADR-006). Worded as a request throughout, because that is
    * what it now is: approving hands over every expense filed under that name.
@@ -17905,36 +17870,6 @@ const en: UiStrings = {
     exhausted: 'That code has been used as many times as it allows.',
     alreadyRedeemed: 'You have already used that one.',
     couldNotRedeem: 'The code could not be checked just now. Try again in a moment.',
-  },
-  referral: {
-    row: 'Invite your friends',
-    unavailable: 'Invites are not available right now.',
-    rowHint: 'Earn 50 credits together',
-    title: 'Invite your friends',
-    headline: 'Invite a friend. You both get 50 credits.',
-    body: 'Share Waves Business with someone else who runs a team.',
-    share: 'Share invite link',
-    shareMessage: 'I run my team with Waves Business. Join me:',
-    creditsEarned: '{credits} credits earned',
-    rewardedCaption: '{n} of {cap} friends rewarded',
-    pending: {
-      one: 'Joined, not yet rewarded: {n} friend. You both get 50 credits after their first shared expense.',
-      other:
-        'Joined, not yet rewarded: {n} friends. You both get 50 credits after their first shared expense.',
-    },
-    capReached: "You've reached the 10-friend limit. Thanks for sharing Waves Business!",
-    loadError: 'Could not load your invite. Try again in a moment.',
-    haveCode: 'Got a code from a friend?',
-    apply: 'Apply',
-    yourCode: 'Your code',
-    copyCode: 'Copy code',
-    codeCopied: 'Copied',
-    applied: 'Done. When you record your first shared expense, you both get 50 credits.',
-    unknownCode: 'That code does not match anyone.',
-    ownCode: 'That is your own code.',
-    alreadyUsed: 'You have already used an invite.',
-    notNew: 'Codes only work for new accounts, within 7 days of signing up.',
-    couldNotApply: 'Could not apply the code. Try again in a moment.',
   },
   timeline: {
     fullScreen: 'Full screen map',

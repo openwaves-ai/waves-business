@@ -22,7 +22,6 @@ vi.mock('@/lib/storage', () => ({
 }));
 vi.mock('@/lib/personPrivacy', () => ({ withoutCoMemberEmail: vi.fn() }));
 vi.mock('@/lib/events', () => ({ trackFeature: vi.fn() }));
-vi.mock('@/lib/referral', () => ({ parseClaimOutcome: vi.fn(), parseMyReferral: vi.fn() }));
 vi.mock('@/lib/phone', () => ({ normaliseContactPhone: vi.fn() }));
 vi.mock('@/lib/safeBig', () => ({ safeBig: (v: unknown) => BigInt(v as string) }));
 vi.mock('@/lib/phoneAuth', () => ({ attachPhoneCode: vi.fn(), sendPhoneCode: vi.fn() }));

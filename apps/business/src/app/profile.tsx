@@ -38,7 +38,6 @@ import { useAvatarEditor } from '@/lib/avatarEditor';
 import { profileCompletion, type ProfileItem } from '@/lib/profileCompletion';
 import { buildStamp } from '@/lib/buildIdentity';
 import { loadUpdates } from '@/lib/restart';
-import { useReferralsLive } from '@/lib/useReferralsLive';
 import { r2Enabled } from '@/lib/storage';
 import { describeGrace, useLock } from '@/lib/lock';
 import { SyncNetworkPreference, useSyncNetwork } from '@/lib/syncNetwork';
@@ -122,7 +121,6 @@ function ProfileForm() {
   const clearance = useTabBarClearance();
   const [collapseRef, collapse] = useCollapsingTitle();
   const { t, locale } = useStrings();
-  const referralsLive = useReferralsLive();
   const { profile, isGuest, signOut, session } = useAuth();
   const { isPaid } = useEntitlement();
   const credits = useQuery({
@@ -366,18 +364,6 @@ function ProfileForm() {
                     label: t.purchases.row,
                     hint: t.purchases.rowHint,
                     route: '/settings/purchases' as const,
-                  },
-                ]
-              : []),
-            // Invite-and-earn only where Pro can be bought (the upgrade
-            // screen's `plansLive`): the reward is days of a plan.
-            ...(referralsLive && !isGuest
-              ? [
-                  {
-                    icon: 'gift-outline' as const,
-                    label: t.referral.row,
-                    hint: t.referral.rowHint,
-                    route: '/settings/invite' as const,
                   },
                 ]
               : []),

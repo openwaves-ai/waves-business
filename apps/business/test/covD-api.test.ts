@@ -16,10 +16,6 @@ const phoneAuth = vi.hoisted(() => ({
   attachPhoneCode: vi.fn(async () => undefined),
   sendPhoneCode: vi.fn(async () => undefined),
 }));
-const referral = vi.hoisted(() => ({
-  parseClaimOutcome: vi.fn((d: unknown) => ({ parsed: d })),
-  parseMyReferral: vi.fn((d: unknown) => ({ mine: d })),
-}));
 const events = vi.hoisted(() => ({ trackFeature: vi.fn() }));
 
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'rid' }));
@@ -35,7 +31,6 @@ vi.mock('@/lib/storage', () => ({
 }));
 vi.mock('@/lib/personPrivacy', () => ({ withoutCoMemberEmail: vi.fn() }));
 vi.mock('@/lib/events', () => events);
-vi.mock('@/lib/referral', () => referral);
 vi.mock('@/lib/phone', () => ({ normaliseContactPhone: vi.fn() }));
 vi.mock('@/lib/safeBig', () => ({ safeBig: (v: unknown) => BigInt(v as string) }));
 vi.mock('@/lib/phoneAuth', () => phoneAuth);
@@ -363,18 +358,7 @@ describe('receipt scanning', () => {
   });
 });
 
-describe('referrals, resplit and company employment', () => {
-  it('referral reads go through the parsers and throw errors', async () => {
-    backend.rpc.mockResolvedValueOnce(ok({ code: 'ABC' }));
-    await expect(api.fetchMyReferral()).resolves.toEqual({ mine: { code: 'ABC' } });
-    backend.rpc.mockResolvedValueOnce(ok({ ok: true }));
-    await expect(api.claimReferral('ABC')).resolves.toEqual({ parsed: { ok: true } });
-    expect(backend.rpc).toHaveBeenLastCalledWith('waves_claim_referral', { p_code: 'ABC' });
-    backend.rpc.mockResolvedValueOnce(fail('r1'));
-    await expect(api.fetchMyReferral()).rejects.toThrow('r1');
-    backend.rpc.mockResolvedValueOnce(fail('r2'));
-    await expect(api.claimReferral('x')).rejects.toThrow('r2');
-  });
+describe('resplit and company employment', () => {
   it('resplit and undo unwrap the RPC result', async () => {
     backend.rpc.mockResolvedValueOnce(ok({ batchId: 'b', count: 2 }));
     await expect(api.resplitDeparted('g', 'm', [], 'cm')).resolves.toEqual({

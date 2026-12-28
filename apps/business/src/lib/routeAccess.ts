@@ -25,14 +25,13 @@ export const AUTH_ROUTES = ['welcome', 'sign-in', 'sign-up', 'phone', 'verify-em
 /**
  * Reachable either way, so they belong to neither guard.
  *
- * `join` carries an invite that may arrive before anybody has an account, and
- * `r` is a friend's referral link, which does too.
+ * `join` carries an invite that may arrive before anybody has an account.
  * `language` is offered on the welcome screen. The privacy screen is opened
  * from the Terms & Privacy line on the doorways, and its open-source licenses
  * and network activity screens from rows inside it — a signed-out reader tapping either must not be
  * thrown back to `/welcome`.
  */
-const OPEN_ROUTES = ['join', 'language', 'r'] as const;
+const OPEN_ROUTES = ['join', 'language'] as const;
 
 /** Sub-routes of `settings` that a signed-out person may open. */
 const OPEN_SETTINGS = ['privacy', 'licenses', 'network-activity'] as const;

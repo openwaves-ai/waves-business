@@ -94,7 +94,7 @@ describe('summariseHeard', () => {
 describe('isInviteRoute', () => {
   it('keeps the join screen and short links', () => {
     expect(isInviteRoute('/join')).toBe(true);
-    expect(isInviteRoute('/r/ABC123')).toBe(true);
+    expect(isInviteRoute('/r/ABC123')).toBe(false);
     expect(isInviteRoute('/')).toBe(false);
     expect(isInviteRoute('/joined')).toBe(false);
   });

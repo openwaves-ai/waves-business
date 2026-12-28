@@ -40,7 +40,7 @@ import { waves } from '@/lib/waves';
 import { fill, plural } from '@/i18n';
 import { useStrings } from '@/i18n-context';
 import { friendlyError } from '@/lib/errors';
-import { APP_STORE_URL, playStoreUrl } from '@/lib/storeLinks';
+import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/storeLinks';
 import { familyRefusalKind, hasVerifiedPhone, isFamilyType } from '@waves/core';
 
 /**
@@ -373,13 +373,13 @@ export function JoinFlow({ token, resume = false }: { token: string; resume?: bo
             {APP_STORE_URL ? (
               <>
                 <a href={APP_STORE_URL} rel="noopener noreferrer">
-                  {t.referral.appStore}
+                  {t.stores.appStore}
                 </a>
                 {' · '}
               </>
             ) : null}
-            <a href={playStoreUrl()} rel="noopener noreferrer">
-              {t.referral.googlePlay}
+            <a href={PLAY_STORE_URL} rel="noopener noreferrer">
+              {t.stores.googlePlay}
             </a>
           </p>
         </div>

@@ -78,7 +78,6 @@ describe('isCalmRoute', () => {
     '/verify-email',
     '/welcome',
     '/join',
-    '/r/ABC123',
     '/auth',
     // payment
     '/paywall',

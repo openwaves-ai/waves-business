@@ -62,9 +62,8 @@ const BUSY_ROUTES: readonly string[] = [
   '/auth/*',
   '/oauth',
   '/oauth/*',
-  // One-time links: invites, referrals.
+  // One-time links: invites.
   '/join',
-  '/r/*',
   // Capturing an expense.
   '/voice',
   '/scan',

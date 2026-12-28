@@ -20,18 +20,19 @@ open rather than failed. How to make a build and what it needs: [release.md](rel
 
 ## High risk
 
-| #   | Store | What                                                                                                                                                            | State                                                                                                                              |
-| --- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| 7   | Apple | Same developer, shared code and shared accounts with Waves can read as a duplicate app (4.3)                                                                    | Open. Wording and review notes are drafted. Company-only screenshots are still to make, and Waves still has its own business space |
-| 8   | Both  | Privacy label and Data safety form must match every SDK                                                                                                         | Drafted from the code in [store/](store/). Check them against the built app and a network capture                                  |
-| 9   | Both  | Staff details are entered by an employer, not by the person                                                                                                     | Open. The policy should say who is responsible for staff data (employer) and how an employee asks for a copy or removal            |
-| 10  | Apple | Business spaces, extra storage and Pro are subscriptions; prices and terms must show before buying (3.1.2)                                                      | Not tested: no products exist for this app yet. Test buying and restoring in the sandbox                                           |
-| 11  | Both  | Push notifications from the server do not arrive: there is no Expo project, and the server sends through Expo                                                   | Open, owner decides. The app says so honestly and does not crash. Two ways out: "Push notifications" in [release.md](release.md)   |
-| 12  | Both  | "Invite a friend, you both get 50 credits" cannot come true here: the server pays after a shared Waves expense, and company entries are stored apart from those | Open, owner decides: hide the invite reward in this app (`useReferralsLive.ts`), or let a company entry count, in the Waves repo   |
+| #   | Store | What                                                                                                          | State                                                                                                                              |
+| --- | ----- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 7   | Apple | Same developer, shared code and shared accounts with Waves can read as a duplicate app (4.3)                  | Open. Wording and review notes are drafted. Company-only screenshots are still to make, and Waves still has its own business space |
+| 8   | Both  | Privacy label and Data safety form must match every SDK                                                       | Drafted from the code in [store/](store/). Check them against the built app and a network capture                                  |
+| 9   | Both  | Staff details are entered by an employer, not by the person                                                   | Open. The policy should say who is responsible for staff data (employer) and how an employee asks for a copy or removal            |
+| 10  | Apple | Business spaces, extra storage and Pro are subscriptions; prices and terms must show before buying (3.1.2)    | Not tested: no products exist for this app yet. Test buying and restoring in the sandbox                                           |
+| 11  | Both  | Push notifications from the server do not arrive: there is no Expo project, and the server sends through Expo | Open, owner decides. The app says so honestly and does not crash. Two ways out: "Push notifications" in [release.md](release.md)   |
 
 ## Fixed in the code since 2026-12-26
 
 - Permission texts name Waves Business and say what is collected and why, in all four languages.
+- The "invite a friend, both get 50 credits" reward is gone, with its screen, `/r/` links and texts: a business
+  could never earn it. Inviting staff and clients is unchanged.
 - Microsoft Clarity is gone, with its setting and the voice log that only fed it.
 - A receipt or bill photo is stored and attached, and never sent to an AI service: the functions that could
   are still in `data/api.ts` but nothing calls them. `test/receiptAiConsent.test.ts` fails if something does,

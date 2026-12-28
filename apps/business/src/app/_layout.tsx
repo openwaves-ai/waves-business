@@ -90,7 +90,6 @@ import { RecentCountProvider } from '@/lib/recentCount';
 import { DemoGateHost } from '@/components/demo/DemoGateHost';
 import { GroupRemovedNotice } from '@/lib/GroupRemovedNotice';
 import { PendingInviteResume } from '@/lib/PendingInviteResume';
-import { PendingReferralClaim } from '@/lib/PendingReferralClaim';
 import { TourProvider } from '@/lib/tour';
 import { PromptQueueProvider } from '@/lib/promptQueue';
 import { SyncNetworkProvider } from '@/lib/syncNetwork';
@@ -327,9 +326,6 @@ function RootLayout() {
                                         <PendingInviteResume />
                                         {/* Renders nothing: tells a person an admin removed, and leaves that group. */}
                                         <GroupRemovedNotice />
-                                        {/* Renders nothing: claims a friend's referral code once
-                                      there is a real account to claim it for. */}
-                                        <PendingReferralClaim />
                                         {/* Outside the lock and the auth gate on purpose: a build
                             we have stopped trusting should not be unlocking a
                             ledger or signing anybody in either. */}
@@ -1013,7 +1009,6 @@ function AuthGate() {
             <Stack.Screen name="settings/upgrade" />
             <Stack.Screen name="settings/purchases" />
             <Stack.Screen name="settings/redeem" />
-            <Stack.Screen name="settings/invite" />
             <Stack.Screen name="settings/account" />
             <Stack.Screen name="settings/feedback" />
             <Stack.Screen name="settings/delete-account" />
