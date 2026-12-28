@@ -7,6 +7,8 @@ each finding read by hand against the code. No store build has been made, no bui
 inspected, and nobody has checked the Apple, Google or Firebase consoles, so account items are listed as
 open rather than failed. How to make a build and what it needs: [release.md](release.md).
 
+The owner's checklist, in order and with links: [store/owner-steps.md](store/owner-steps.md).
+
 ## Blockers
 
 | #   | Store | What is wrong                                                                                                                          | What is left to do                                                                           |
