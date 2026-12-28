@@ -490,7 +490,7 @@ function Form({
           {c.subtotal}: {fmt(subtotal)}
         </p>
         <p>
-          {c.discount}: {fmt(discount)}
+          {c.discountLine}: {fmt(discount)}
         </p>
         {tax && tax.bp > 0 ? (
           <p>

@@ -295,7 +295,7 @@ function BillPage() {
           </span>
         </div>
         <div className="row">
-          <span>{c.discount}</span>
+          <span>{c.discountLine}</span>
           <span className="row-right">{fmt(doc.discountMinor)}</span>
         </div>
         {doc.tax ? (

@@ -162,8 +162,8 @@ export const companyEn = {
     siteName: 'Site name',
     siteBudget: 'Budget (optional)',
     archive: 'Archive',
-    none: 'No managers or sites yet',
-    noneBody: 'Add a site or make someone a manager to see budgets here.',
+    none: 'No managers yet',
+    noneBody: 'Make someone a manager to give them a budget.',
   },
   activity: {
     title: 'Business activity',
@@ -405,6 +405,7 @@ export const companyEn = {
       owner: 'the owner',
       save: 'Save',
       log: 'Log complaint',
+      due: 'Due',
       dueIn: 'Due in {t}',
       overdue: 'Overdue {t}',
       escalatedTo: 'Escalated to {name}',

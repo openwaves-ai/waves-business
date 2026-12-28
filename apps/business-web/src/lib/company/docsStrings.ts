@@ -55,6 +55,7 @@ export const docsEn = {
   addItem: 'Add item',
   removeItem: 'Remove item',
   discount: 'Discount (optional)',
+  discountLine: 'Discount',
   notes: 'Notes (optional)',
   subtotal: 'Subtotal',
   total: 'Total',
@@ -231,7 +232,7 @@ export const docsEn = {
     title: 'Storage',
     usedOfQuota: '{used} of {quota}',
     percentUsed: '{percent}% used',
-    note: 'Photos on entries, bills and tasks count here. Nothing is ever deleted.',
+    note: 'Files, and photos on entries, bills and tasks, count here. Nothing is deleted when it is full.',
     full: 'Business storage is full. The owner can add more in Settings.',
     loading: 'Could not load storage. Pull to retry.',
     packElsewhere:
@@ -373,7 +374,7 @@ export const settingsEn = {
   agentsRevoke: 'Revoke',
   agentsTitle: 'AI agents',
   approvalsHint:
-    'New entries wait for an admin to approve them. Only approved entries count towards what is owed.',
+    'New entries wait for an owner or manager to approve them. Only approved entries count towards what is owed.',
   approvalsTitle: 'Require approval',
   bata: 'Daily allowance',
   couldNotSave: 'Could not save. Try again.',

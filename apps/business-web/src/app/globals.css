@@ -1086,7 +1086,8 @@
   .tab:hover {
     color: var(--w-text);
   }
-  .tab[aria-selected='true'] {
+  .tab[aria-selected='true'],
+  .tab[aria-pressed='true'] {
     background: var(--w-surface);
     color: var(--w-text);
     font-weight: 700;
@@ -1100,6 +1101,26 @@
   }
   .tab[aria-selected='true'] .tab-count {
     background: color-mix(in srgb, var(--w-brand) 18%, transparent);
+  }
+
+  progress {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 8px;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--w-surface-muted);
+  }
+  progress::-webkit-progress-bar {
+    background: var(--w-surface-muted);
+  }
+  progress::-webkit-progress-value {
+    background: var(--w-brand);
+  }
+  progress::-moz-progress-bar {
+    background: var(--w-brand);
   }
 
   /* A month's worth of the ledger. Quiet — it separates, it does not compete
@@ -2139,6 +2160,7 @@
 
   .pill-badge {
     display: inline-block;
+    align-self: flex-start;
     margin-inline-start: 10px;
     border-radius: 999px;
     background: var(--w-surface-muted);

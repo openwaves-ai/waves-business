@@ -130,9 +130,7 @@ function Form() {
             </select>
           </label>
           <label className="field">
-            <span className="field-label">
-              {fill(s.dueIn, { t: text.span(Math.max(0, new Date(dueAt).getTime() - now)) })}
-            </span>
+            <span className="field-label">{s.due}</span>
             <select
               value=""
               onChange={(e) =>
@@ -140,7 +138,9 @@ function Form() {
                 setCustomDue(new Date(Date.now() + Number(e.target.value)).toISOString())
               }
             >
-              <option value="">{s.priority}…</option>
+              <option value="">
+                {fill(s.dueIn, { t: text.span(Math.max(0, new Date(dueAt).getTime() - now)) })}
+              </option>
               {DUE_CHOICES.map((ms) => (
                 <option key={ms} value={ms}>
                   {fill(s.dueIn, { t: text.span(ms) })}
