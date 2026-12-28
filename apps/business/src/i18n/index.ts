@@ -33,6 +33,7 @@ import { familyEn, type FamilyStrings } from './family';
 import { claimEn, type ClaimStrings } from './claim';
 import { createContext, useContext } from 'react';
 import type { ActivityText } from '@/lib/companyActivity';
+import type { ChangedThing } from '@/lib/refusedChange';
 import { getLocales } from 'expo-localization';
 
 import {
@@ -621,6 +622,13 @@ export interface UiStrings {
     waitingWifi: string;
     /** Banner while holding the queue for mobile data. */
     waitingCellular: string;
+    /** What the refused change was about, before its name: "Vendor: Sharma Traders". */
+    changed: Record<ChangedThing, string>;
+    /** Before the reason, under the name of the change. */
+    notSaved: string;
+    /** Opens the form again with what the person typed. */
+    openAgain: string;
+    vendorNotSaved: string;
     discardTitle: string;
     discardBody: string;
   };
@@ -4473,8 +4481,31 @@ const en: UiStrings = {
         'Someone on this entry has left the business, so this change was not saved. Discard it, then make it again with the people who are still in.',
       companySlot:
         'An extra business needs its own subscription. Discard this one, then subscribe from Add business.',
-      generic: "This change couldn't be saved. Review it, or discard it.",
+      generic: 'The server did not accept it. Try again, or discard it.',
     },
+    changed: {
+      vendor: 'Vendor',
+      bill: 'Vendor bill',
+      payment: 'Vendor payment',
+      advance: 'Vendor advance',
+      order: 'Material order',
+      client: 'Client',
+      inquiry: 'Inquiry',
+      complaint: 'Complaint',
+      document: 'Estimate or bill',
+      entry: 'Entry',
+      wages: 'Wage payment',
+      attendance: 'Attendance',
+      leave: 'Leave',
+      calendar: 'Calendar',
+      task: 'Task',
+      project: 'Project',
+      staff: 'Staff member',
+      settings: 'Business settings',
+    },
+    notSaved: 'Not saved.',
+    openAgain: 'Open again',
+    vendorNotSaved: 'Not saved yet. Open it again to correct it.',
     title: 'Sync over',
     wifi: 'Wi‑Fi only',
     wifiHint: 'Sync only on Wi‑Fi. Never spends mobile data.',

@@ -29,12 +29,12 @@ import {
   StandardCard,
 } from '@/components/standard';
 import { findPerson } from '@/data/api';
-import { useCompanyVendors, useSetVendor } from '@/data/companyVendors';
+import { useCompanyVendors, useRefusedVendor, useSetVendor } from '@/data/companyVendors';
 import { useStrings } from '@/i18n';
 import { PressableScale } from '@/lib/anim';
 import { useBottomClearance } from '@/lib/clearance';
 import { channelFor } from '@/lib/linkMember';
-import { categoryToKey, VENDOR_CATEGORY_KEYS } from '@/lib/vendorCategories';
+import { categoryLabel, categoryToKey, VENDOR_CATEGORY_KEYS } from '@/lib/vendorCategories';
 import { router } from '@/lib/navigation';
 import { cameraAvailable } from '@/lib/qrScan';
 import { parseVendorShare } from '@/lib/vendorShare';
@@ -146,7 +146,7 @@ function Field({
 }
 
 export default function AddVendorScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, vendorId } = useLocalSearchParams<{ id: string; vendorId?: string }>();
   const groupId = id ?? '';
   const theme = useTheme();
   // The company bar is drawn over this route: a footer without this foot sits under it.
@@ -163,9 +163,6 @@ export default function AddVendorScreen() {
   const [note, setNote] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [picking, setPicking] = useState(false);
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [category, setCategory] = useState('');
   const catLabels = {
     supplier: s.catSupplier,
     contractor: s.catContractor,
@@ -174,6 +171,13 @@ export default function AddVendorScreen() {
     transport: s.catTransport,
     other: s.catOther,
   };
+  // Opened again from the "not saved" banner: what was typed, and the same vendor id to save under.
+  const refused = useRefusedVendor(groupId, vendorId ?? '');
+  const [name, setName] = useState(refused?.name ?? '');
+  const [phone, setPhone] = useState(refused?.phone ?? '');
+  const [category, setCategory] = useState(
+    refused?.category ? categoryLabel(refused.category, catLabels) : '',
+  );
 
   const help = { scan: s.helpScan, link: s.helpLink, id: s.helpId }[mode];
   const apply = (found: { name?: string; phone?: string } | null): void => {
@@ -380,7 +384,12 @@ export default function AddVendorScreen() {
             disabled={!valid}
             onPress={() =>
               save.mutate(
-                { name, phone, category: categoryToKey(category, catLabels) },
+                {
+                  ...(refused && vendorId ? { vendorId } : {}),
+                  name,
+                  phone,
+                  category: categoryToKey(category, catLabels),
+                },
                 {
                   onSuccess: (vendorId) =>
                     router.replace(`/group/${groupId}/company-vendor?vendorId=${vendorId}`),

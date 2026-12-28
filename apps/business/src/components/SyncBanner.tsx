@@ -8,25 +8,30 @@
  */
 
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable,View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import {
-companyError,
-companyErrorText,
-pendingMutations,
-RefusalReason,
-refusalReason,
-SyncTable,
+  companyError,
+  companyErrorText,
+  format as formatMoney,
+  money,
+  MutationKind,
+  pendingMutations,
+  RefusalReason,
+  refusalReason,
+  SyncTable,
+  type CurrencyCode,
 } from '@waves/core';
-import { Card,iconSize,Row,Text,useTheme } from '@waves/ui';
+import { Card, iconSize, Row, Text, useTheme } from '@waves/ui';
 
-import { fill,plural,useStrings,withDialCode } from '@/i18n';
+import { fill, plural, useStrings, withDialCode } from '@/i18n';
 
 import { useDialog } from '@/lib/dialog';
 import { router } from '@/lib/navigation';
 
 import { isPhoneCountryError } from '@/lib/phone';
-import { SyncNetworkPreference,useSyncNetwork } from '@/lib/syncNetwork';
+import { refusedChange } from '@/lib/refusedChange';
+import { SyncNetworkPreference, useSyncNetwork } from '@/lib/syncNetwork';
 import { useSync } from '@/sync';
 
 /**
@@ -35,14 +40,21 @@ import { useSync } from '@/sync';
  * (`stalledHere` in group/[id]/index.tsx), for screens without that ledger: a
  * company, whose own create could be refused with nothing on screen saying so.
  */
-export function StalledSyncBanner({ groupId }: { groupId: string }) {
+export function StalledSyncBanner({
+  groupId,
+  aboutId,
+}: {
+  groupId: string;
+  /** The vendor or line this screen is about: its own refusal is shown before any other. */
+  aboutId?: string;
+}) {
   const { rejected, twoStepRequired } = useSync();
   const stalled =
     twoStepRequired.includes(groupId) || rejected.some((item) => item.groupId === groupId);
-  return stalled ? <SyncBanner groupId={groupId} /> : null;
+  return stalled ? <SyncBanner groupId={groupId} aboutId={aboutId} /> : null;
 }
 
-export function SyncBanner({ groupId }: { groupId?: string }) {
+export function SyncBanner({ groupId, aboutId }: { groupId?: string; aboutId?: string }) {
   const theme = useTheme();
   const { t, locale, language } = useStrings();
   const { status, queue, rejected, retry, discard, mirror, twoStepRequired } = useSync();
@@ -86,7 +98,12 @@ export function SyncBanner({ groupId }: { groupId?: string }) {
 
   // A refused change gets one compact row: what happened, why, Try again, and
   // ✕ to let it go.
-  const stopped = refused[0];
+  const queuedFor = (id: string) => queue.find((item) => item.clientMutationId === id);
+  const isAbout = (id: string) => {
+    const p = queuedFor(id)?.payload as { vendorId?: unknown; entryId?: unknown } | undefined;
+    return !!aboutId && (p?.vendorId === aboutId || p?.entryId === aboutId);
+  };
+  const stopped = refused.find((item) => isAbout(item.clientMutationId)) ?? refused[0];
   if (stopped) {
     // Trying again only helps when the cause can pass; for the rest the one
     // honest action is to let the change go.
@@ -107,6 +124,25 @@ export function SyncBanner({ groupId }: { groupId?: string }) {
     const detail = isPhoneCountryError(stopped)
       ? withDialCode(t.people.phoneNeedsCountryCode)
       : (companyWords ?? t.sync.refusal[reason]);
+    // Say which change it was: it is off the screens, so the banner is the only place naming it.
+    const change = queuedFor(stopped.clientMutationId);
+    const what = change ? refusedChange(change, mirror, queue) : null;
+    const currency = mirror.tables[SyncTable.Groups]?.[stopped.groupId]?.default_currency;
+    const about = what
+      ? [
+          what.name,
+          what.amountMinor !== null && typeof currency === 'string'
+            ? formatMoney(money(what.amountMinor, currency as CurrencyCode), { locale })
+            : null,
+        ].filter(Boolean)
+      : [];
+    const title = what?.thing
+      ? [t.sync.changed[what.thing], about.join(' · ')].filter(Boolean).join(': ')
+      : t.extras.oneChangeFailed;
+    const vendorId =
+      change?.kind === MutationKind.CompanyVendorSet
+        ? (change.payload as { vendorId?: string }).vendorId
+        : undefined;
     const letGo = async () => {
       // ✕ reads as "dismiss", but it drops data only this phone has, so ask once.
       const ok = await confirm({
@@ -132,18 +168,24 @@ export function SyncBanner({ groupId }: { groupId?: string }) {
       >
         <Ionicons name="alert-circle" size={26} color={theme.color.negative} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text variant="body" tone="negative" numberOfLines={1} style={{ fontWeight: '700' }}>
-            {t.extras.oneChangeFailed}
+          <Text variant="body" tone="negative" numberOfLines={2} style={{ fontWeight: '700' }}>
+            {title}
           </Text>
-          <Text variant="caption" tone="muted" numberOfLines={2}>
-            {detail}
+          <Text variant="caption" tone="muted" numberOfLines={5}>
+            {what?.thing ? `${t.sync.notSaved} ${detail}` : detail}
           </Text>
         </View>
-        {canRetry ? (
+        {canRetry || vendorId ? (
           <Pressable
-            onPress={() => void retry(stopped.clientMutationId)}
+            onPress={() =>
+              vendorId
+                ? router.push(
+                    `/group/${stopped.groupId}/company-vendor-add?vendorId=${encodeURIComponent(vendorId)}`,
+                  )
+                : void retry(stopped.clientMutationId)
+            }
             accessibilityRole="button"
-            accessibilityLabel={t.extras.tryAgain}
+            accessibilityLabel={vendorId ? t.sync.openAgain : t.extras.tryAgain}
             hitSlop={6}
             style={({ pressed }) => ({
               paddingHorizontal: 12,
@@ -155,7 +197,7 @@ export function SyncBanner({ groupId }: { groupId?: string }) {
             })}
           >
             <Text variant="caption" tone="brand" style={{ fontWeight: '700' }}>
-              {t.extras.tryAgain}
+              {vendorId ? t.sync.openAgain : t.extras.tryAgain}
             </Text>
           </Pressable>
         ) : null}

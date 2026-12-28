@@ -1,6 +1,6 @@
-import { beforeEach,describe,expect,it,vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { StalledSyncBanner,SyncBanner } from '@/components/SyncBanner';
+import { StalledSyncBanner, SyncBanner } from '@/components/SyncBanner';
 import * as H from './covC-harness';
 import { text } from './render';
 
@@ -11,7 +11,7 @@ vi.mock('react-native', async (orig) =>
 
 const s = vi.hoisted(() => ({
   status: 'idle',
-  queue: [] as { groupId: string; clientMutationId: string }[],
+  queue: [] as { groupId: string; clientMutationId: string; kind?: string; payload?: unknown }[],
   rejected: [] as { groupId: string; code: string; clientMutationId: string }[],
   twoStep: [] as string[],
   confirm: true,
@@ -39,7 +39,7 @@ vi.mock('@/sync', () => ({
     twoStepRequired: s.twoStep,
     retry: async (id: string) => s.calls.push(`retry:${id}`),
     discard: async (id: string) => s.calls.push(`discard:${id}`),
-    mirror: { tables: { groups: { g1: { name: 'Acme' } } } },
+    mirror: { tables: { groups: { g1: { name: 'Acme', default_currency: 'INR' } } } },
   }),
 }));
 vi.mock('@/lib/syncNetwork', () => ({
@@ -89,6 +89,50 @@ describe('SyncBanner', () => {
     H.reset();
     text(<SyncBanner />);
     await H.fire();
+  });
+
+  it('names a refused vendor, says why, and opens its form again', async () => {
+    s.rejected = [
+      { groupId: 'g1', code: 'WHATEVER', clientMutationId: 'm0' },
+      { groupId: 'g1', code: 'INVALID_PHONE', clientMutationId: 'm1' },
+    ];
+    s.queue = [
+      {
+        groupId: 'g1',
+        clientMutationId: 'm1',
+        kind: 'company_vendor.set',
+        payload: { vendorId: 'v1', name: 'Sharma Traders', phone: '12' },
+      },
+    ];
+    // The vendor's own screen shows the vendor's refusal, not the first one in the queue.
+    const shown = text(<StalledSyncBanner groupId="g1" aboutId="v1" />);
+    expect(shown).toContain('Vendor: Sharma Traders');
+    expect(shown).toContain('Not saved. This phone number is not valid.');
+    expect(shown).toContain('Open again');
+    expect(shown).not.toContain('Try again');
+    await H.fire();
+    expect(s.calls).toContain('/group/g1/company-vendor-add?vendorId=v1');
+  });
+
+  it('names a refused payment by vendor and amount', () => {
+    s.rejected = [{ groupId: 'g1', code: 'OVERPAYMENT: too much', clientMutationId: 'm2' }];
+    s.queue = [
+      {
+        groupId: 'g1',
+        clientMutationId: 'm1',
+        kind: 'company_vendor.set',
+        payload: { vendorId: 'v1', name: 'Sharma Traders' },
+      },
+      {
+        groupId: 'g1',
+        clientMutationId: 'm2',
+        kind: 'company_vendor_entry.create',
+        payload: { entryId: 'e1', vendorId: 'v1', kind: 'payment', amountMinor: '1300000' },
+      },
+    ];
+    const shown = text(<SyncBanner groupId="g1" />);
+    expect(shown).toMatch(/Vendor payment: Sharma Traders · .*13,000/);
+    expect(shown).toContain('This is more than is owed.');
   });
 
   it('shows the plain offline, error, metered and syncing lines', () => {

@@ -45,6 +45,7 @@ import {
   useCompanyVendors,
   useRemoveVendor,
   useReviewVendorLine,
+  useRefusedVendor,
 } from '@/data/companyVendors';
 import { fill, useStrings } from '@/i18n';
 import { useBottomClearance } from '@/lib/clearance';
@@ -126,6 +127,7 @@ export function VendorLedger({ groupId, vendorId }: { groupId: string; vendorId:
   const clearance = useBottomClearance();
   const { t } = useStrings();
   const s = t.companyVendors;
+  const refused = useRefusedVendor(groupId, vendorId);
   const catLabels = {
     supplier: s.catSupplier,
     contractor: s.catContractor,
@@ -289,7 +291,7 @@ export function VendorLedger({ groupId, vendorId }: { groupId: string; vendorId:
           {/* A refused payment or review (OVERPAYMENT after someone else paid, say): the plain
               sentence, retry and let-go. The queued line itself is hidden, so without this the
               payment would just vanish from this screen. */}
-          <StalledSyncBanner groupId={groupId} />
+          <StalledSyncBanner groupId={groupId} aboutId={vendorId} />
           {vendor ? (
             <>
               <StandardCard style={{ gap: theme.spacing.md }}>
@@ -516,7 +518,7 @@ export function VendorLedger({ groupId, vendorId }: { groupId: string; vendorId:
               )}
             </>
           ) : (
-            <Text tone="muted">{s.notFound}</Text>
+            <Text tone="muted">{refused ? t.sync.vendorNotSaved : s.notFound}</Text>
           )}
         </ScenicBody>
       </StatusScrollView>

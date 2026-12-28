@@ -36,7 +36,7 @@ export default function CompanyVendorReceiptScreen() {
         <ScenicBody flush>
           {/* Opened right after recording: a refused payment (OVERPAYMENT, say) has no receipt;
               say why rather than only "not found". */}
-          <StalledSyncBanner groupId={id} />
+          <StalledSyncBanner groupId={id} aboutId={entryId} />
           <Text tone="muted">{s.notFound}</Text>
         </ScenicBody>
       </Screen>

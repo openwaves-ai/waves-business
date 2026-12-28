@@ -9,22 +9,21 @@ import { useMutation } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 
 import {
-materialiseVendors,
-pendingVendorBills,
-MutationKind,
-vendorBalance,
-type Vendor,
-type VendorLine,
-type VendorLineKind,
-type VendorPayMethod,
+  materialiseVendors,
+  pendingVendorBills,
+  MutationKind,
+  vendorBalance,
+  type Vendor,
+  type VendorLine,
+  type VendorLineKind,
+  type VendorPayMethod,
 } from '@waves/core';
 
 import { groupJoinLink } from '@/data/api';
-import {
-attachCompanyPhoto,useCompanyEntries
-} from '@/data/companyEntries';
+import { attachCompanyPhoto, useCompanyEntries } from '@/data/companyEntries';
 import { backend } from '@/lib/backend';
 import type { PickedImage } from '@/lib/image';
+import { refusedVendor } from '@/lib/refusedChange';
 import { useSync } from '@/sync';
 
 export interface VendorsView {
@@ -77,6 +76,12 @@ export function useCompanyVendors(groupId: string): VendorsView {
       currency: view.currency,
     };
   }, [mirror, queue, groupId, myId, view.isOwner, view.isManager, view.isVendor, view.currency]);
+}
+
+/** What was typed for a vendor the server refused, so its form can open again. */
+export function useRefusedVendor(groupId: string, vendorId: string) {
+  const { queue } = useSync();
+  return refusedVendor(queue, groupId, vendorId);
 }
 
 /** Add a vendor (a fresh id) or edit one (its id). */
