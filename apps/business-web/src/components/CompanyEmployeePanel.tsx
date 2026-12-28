@@ -34,6 +34,7 @@ import { memberName, todayIso, useCompanyView, type CompanyMember } from '@/lib/
 import { useAttendance, useWorkTasks } from '@/lib/company/workday';
 import { NO_QUEUE, useSync } from '@/lib/sync';
 import { supabase } from '@/lib/waves';
+import { formatDay } from '@/lib/company/dates';
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -238,7 +239,9 @@ export function CompanyEmployeePanel({ groupId, memberId }: { groupId: string; m
             ? `${s.notEmployed}${member.employment_ended_on ? ` ${s.since} ${member.employment_ended_on}` : ''}`
             : s.employed}
         </Row>
-        <Row label={s.joining}>{dates?.joinedOn ?? s.notSet}</Row>
+        <Row label={s.joining}>
+          {dates?.joinedOn ? formatDay(dates.joinedOn, locale) : s.notSet}
+        </Row>
         <Row label={s.birthday}>
           {dates?.birthDay && dates.birthMonth ? `${dates.birthDay}/${dates.birthMonth}` : s.notSet}
         </Row>

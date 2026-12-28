@@ -16,6 +16,8 @@ import {
 } from '@/lib/company/leave';
 import { useProjects } from '@/lib/company/calendarProjects';
 import { friendlyError } from '@/lib/errors';
+import { formatDay } from '@/lib/company/dates';
+import { useStrings } from '@/i18n-context';
 
 const iso = (v: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
@@ -295,6 +297,7 @@ export function LeaveForm({
   mode: 'request' | 'record';
   onClose: () => void;
 }) {
+  const { locale } = useStrings();
   const s = useCalendarStrings();
   const act = useCalendarActions(groupId);
   const access = useCalendarAccess(groupId);
@@ -340,7 +343,7 @@ export function LeaveForm({
         : end > shift(today, 365)
           ? s.errWindow
           : memberId && start < joinedOn
-            ? s.errBeforeJoined.replace('{date}', joinedOn)
+            ? s.errBeforeJoined.replace('{date}', formatDay(joinedOn, locale))
             : overlap
               ? s.errOverlap
               : check && !check.ok
@@ -429,6 +432,7 @@ export function LeaveDecision({
   leave: MirrorLeave;
   onClose: () => void;
 }) {
+  const { locale } = useStrings();
   const s = useCalendarStrings();
   const act = useCalendarActions(groupId);
   const view = useCompanyView(groupId);
@@ -447,7 +451,7 @@ export function LeaveDecision({
       <h2>{s.decisionTitle}</h2>
       {person ? <strong>{memberName(person, s.someone)}</strong> : null}
       <span>
-        {leave.startDay} – {leave.endDay}
+        {formatDay(leave.startDay, locale)} – {formatDay(leave.endDay, locale)}
       </span>
       <span>
         {leave.kind === 'casual'

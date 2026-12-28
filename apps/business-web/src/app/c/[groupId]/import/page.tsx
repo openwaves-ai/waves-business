@@ -269,7 +269,7 @@ export default function CompanyImportPage() {
                 <button
                   key={key}
                   type="button"
-                  className="row"
+                  className="item"
                   onClick={() => {
                     setEntity(key);
                     setStep('source');

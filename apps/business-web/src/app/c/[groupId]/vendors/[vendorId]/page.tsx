@@ -206,7 +206,7 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
             <Pill tone="good">{s.settled}</Pill>
           )}
         </p>
-        <p style={{ fontSize: 28, fontWeight: 800 }}>
+        <p style={{ fontSize: 28, lineHeight: 1.3, fontWeight: 800 }}>
           {f.money(balance < 0n ? -balance : balance)}
         </p>
         {last ? (

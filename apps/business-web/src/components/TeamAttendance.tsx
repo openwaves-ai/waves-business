@@ -9,6 +9,7 @@ import { isOnSite, memberSiteNames, type AttendanceStatus } from '@waves/core';
 
 import { useCalendar, useCalendarAccess, useCalendarActions } from '@/lib/company/calendar';
 import { useDepartments, departmentName } from '@/lib/company/departments';
+import { homeCardStrings } from '@/lib/company/b53Strings';
 import { b58 } from '@/lib/company/b58Strings';
 import { useLocalized } from '@/lib/company/localized';
 import { useAttendanceStrings } from '@/lib/company/useCompanyStrings';
@@ -57,6 +58,7 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
   const calActions = useCalendarActions(groupId);
   const departments = useDepartments(groupId);
   const { sites, siteMembers } = useAttendanceSites(groupId);
+  const home = useLocalized(homeCardStrings);
 
   const today = todayIso();
   const [period, setPeriod] = useState<Period>('daily');
@@ -307,6 +309,7 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
         </div>
         <input
           type="date"
+          aria-label={home.attDate}
           value={date}
           max={today}
           onChange={(e) => e.target.value && go(e.target.value)}
@@ -434,7 +437,7 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
             </button>
           </div>
           {people.length === 0 ? <p className="muted">{S.noOne}</p> : null}
-          <div className="card">
+          <div className="card" hidden={people.length === 0}>
             {people.map((p) => {
               const mark = marks.get(`${p.id}|${date}`);
               const lv = leaveOf(p.id);

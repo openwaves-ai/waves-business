@@ -32,6 +32,7 @@ import { fillText } from '@/lib/company/wagesStrings';
 import { useWagesStrings } from '@/lib/company/useCompanyStrings';
 import { money } from '@/lib/money';
 import { friendlyError } from '@/lib/errors';
+import { formatDay } from '@/lib/company/dates';
 
 const GIVEN = new Set(['advance', 'wages', 'wage_payment', 'allocation']);
 
@@ -56,7 +57,7 @@ export default function CompanyStatementPage() {
   const member = view.members.find((m) => m.id === memberId) ?? null;
   const mine = !!member && view.me?.id === member.id;
   const who = memberName(member ?? undefined, 'Someone');
-  const fmt = (minor: bigint): string => money(minor, view.currency);
+  const fmt = (minor: bigint): string => money(minor, view.currency, locale);
 
   const statement = useMemo(() => {
     const { from, to } = periodRange(period, todayIso());
@@ -249,7 +250,7 @@ export default function CompanyStatementPage() {
                           />
                         ) : null}{' '}
                         <Link href={`/c/${groupId}/entry/${e.id}`}>
-                          {kindLabel(s, e)} · {e.occurredOn} · {fmt(e.amount)}
+                          {kindLabel(s, e)} · {formatDay(e.occurredOn, locale)} · {fmt(e.amount)}
                           {view.receiptEntryIds.has(e.id) ? ` · ${s.receipt}` : ''}
                         </Link>
                       </li>
@@ -312,7 +313,7 @@ export default function CompanyStatementPage() {
                           {fmt(e.amount)} ·{' '}
                           {wage ? s.paidWages : gave ? s.gaveMoney : kindLabel(s, e)}
                           {formula ? ` · ${formula}` : ''}
-                          {e.note ? ` · ${e.note}` : ''} · {e.occurredOn}
+                          {e.note ? ` · ${e.note}` : ''} · {formatDay(e.occurredOn, locale)}
                           {waiting ? ` · ${e.status === 'rejected' ? s.rejected : s.awaiting}` : ''}
                           {view.receiptEntryIds.has(e.id) ? ` · ${s.receipt}` : ''}
                           {runningById.has(e.id)

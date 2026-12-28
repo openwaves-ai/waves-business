@@ -40,7 +40,7 @@ function Inner({ groupId, entryId }: { groupId: string; entryId: string }) {
   if (!entry) return <p>{view.ready ? s.none : s.loading}</p>;
 
   const owner = view.members.find((m) => m.id === entry.memberId);
-  const fmt = (minor: bigint): string => money(minor, view.currency);
+  const fmt = (minor: bigint): string => money(minor, view.currency, locale);
   const mine = entry.memberId === view.me?.id;
   const ownKind = entry.kind === 'expense' || entry.kind === 'allowance';
   const frozen =

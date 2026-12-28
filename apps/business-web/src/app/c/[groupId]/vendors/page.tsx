@@ -106,20 +106,20 @@ function List({ groupId }: { groupId: string }) {
       </p>
       <div className="panel">
         <p className="faint">{s.totalToPay}</p>
-        <p style={{ fontSize: 24, fontWeight: 800 }}>{f.money(dash.totalToPay)}</p>
+        <p style={{ fontSize: 24, lineHeight: 1.3, fontWeight: 800 }}>{f.money(dash.totalToPay)}</p>
         <p>
           <button type="button" className="btn soft" onClick={() => setFilter('toReview')}>
             {dash.billsToReview} {s.pending}
           </button>{' '}
           <button type="button" className="btn soft" onClick={() => setFilter('receipts')}>
-            {dash.receipts} {s.receipts}
+            {fill(dash.receipts === 1 ? s.receiptOne : s.receiptMany, { n: String(dash.receipts) })}
           </button>{' '}
           <button type="button" className="btn soft" onClick={() => setFilter('settled')}>
             {dash.counts.settled} {s.settled}
           </button>
         </p>
       </div>
-      <div className="row-field">
+      <div className="row-field filters">
         <select
           aria-label={s.periodMonth}
           value={period}

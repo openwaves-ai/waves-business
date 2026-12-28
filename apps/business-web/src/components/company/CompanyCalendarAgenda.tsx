@@ -10,6 +10,7 @@ import { useCalendarStrings } from '@/lib/company/useCompanyStrings';
 import { memberName, todayIso, useCompanyView } from '@/lib/company/view';
 import { friendlyError } from '@/lib/errors';
 import { useStrings } from '@/i18n-context';
+import { formatDay } from '@/lib/company/dates';
 
 const kindLabels = (
   s: ReturnType<typeof useCalendarStrings>,
@@ -108,7 +109,7 @@ export function CompanyCalendarAgenda({
           : undefined;
         const sub = [
           kindLabels(s)[item.subKind],
-          item.day,
+          formatDay(item.day, locale),
           item.time,
           person ? memberName(person, s.someone) : null,
           item.status === 'pending'
@@ -133,11 +134,16 @@ export function CompanyCalendarAgenda({
               justifyContent: 'space-between',
             }}
           >
-            <div>
+            <div style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
               {item.route ? (
                 <Link href={`/c/${groupId}/${item.route}`}>{item.title}</Link>
               ) : clickable ? (
-                <button type="button" className="btn soft" onClick={() => open(item)}>
+                <button
+                  type="button"
+                  className="btn soft"
+                  style={{ maxWidth: '100%', whiteSpace: 'normal', textAlign: 'start' }}
+                  onClick={() => open(item)}
+                >
                   {item.title}
                 </button>
               ) : (
@@ -146,7 +152,7 @@ export function CompanyCalendarAgenda({
               <div className="faint">
                 {sub}
                 {item.amountMinor != null && item.currency
-                  ? ` · ${money(item.amountMinor, item.currency)}`
+                  ? ` · ${money(item.amountMinor, item.currency, locale)}`
                   : ''}
               </div>
             </div>

@@ -29,6 +29,7 @@ import {
 } from './clients';
 import { useCompanyWrite } from './useClients';
 import { todayIso } from './view';
+import { formatDay } from '@/lib/company/dates';
 
 export function CompanyPage({
   groupId,
@@ -49,7 +50,9 @@ export function CompanyPage({
         <div className="app-main">
           {back ? (
             <p>
-              <Link href={back.href}>{back.label}</Link>
+              <Link className="back-link" href={back.href}>
+                {back.label}
+              </Link>
             </p>
           ) : null}
           <div className="page-head">
@@ -208,6 +211,7 @@ export function DoneFollowUp({
   view: ClientsView;
   onDone: () => void;
 }) {
+  const { locale } = useStrings();
   const s = useStrings().t.company.clients;
   const { run, busy, error } = useCompanyWrite(groupId);
   const [outcome, setOutcome] = useState<'spoke' | 'no_answer' | 'not_interested' | null>(null);
@@ -266,7 +270,7 @@ export function DoneFollowUp({
                 disabled={busy}
                 onClick={() => void finish(outcome, n.id)}
               >
-                {day ? `${n.label} · ${day}` : n.label}
+                {day ? `${n.label} · ${formatDay(day, locale)}` : n.label}
               </button>
             );
           })}

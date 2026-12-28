@@ -3,6 +3,7 @@
 /** The owner/manager Home body, as on the phone: stat tiles, quick actions, task filter chips and cards, coming up. */
 
 import { useMemo, useState } from 'react';
+import { paidToVendors } from '@waves/core';
 import Link from 'next/link';
 
 import { useMoney } from '@/components/company/Bits';
@@ -72,6 +73,9 @@ export function HomeTop({
   const marks = useAttendance(groupId);
   let toVendors = 0n;
   if (view.isOwner) for (const v of vendors.vendors.balances.values()) if (v > 0n) toVendors += v;
+  // Salaries, advances and vendors together: the same figure as the card below.
+  const paidAll =
+    paidMonth + (view.isOwner ? paidToVendors(vendors.vendors.lines, todayIso()).thisMonth : 0n);
   const ids = new Set(access.assignees.map((m) => m.id));
   const open = tasks.filter((x) => ids.has(x.memberId) && x.status !== 'done').length;
   const hour = new Date().getHours();
@@ -90,7 +94,7 @@ export function HomeTop({
     { label: h.tilePayments, value: fmt(owes + toVendors), href: `${base}/payments` },
     { label: h.tileTasks, value: String(open), href: `${base}/team?seg=work` },
     { label: h.tileAdvances, value: fmt(advances), href: `${base}/team?seg=people` },
-    { label: h.tilePaidMonth, value: fmt(paidMonth), href: `${base}/payments` },
+    { label: h.tilePaidMonth, value: fmt(paidAll), href: `${base}/payments` },
     {
       label: h.tilePresent,
       value: `${present}/${access.people.length}`,

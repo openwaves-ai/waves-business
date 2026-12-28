@@ -306,7 +306,7 @@ function BillPage() {
             {company.isOwner
               ? doc.payments.map((p) => (
                   <div className="row" key={p.id}>
-                    <span>{p.paidOn}</span>
+                    <span>{formatDay(p.paidOn, locale)}</span>
                     <span className="row-right">
                       {fmt(p.amountMinor)}{' '}
                       <button

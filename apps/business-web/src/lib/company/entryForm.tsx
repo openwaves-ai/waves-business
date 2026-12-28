@@ -38,6 +38,7 @@ import { fill } from '@/i18n';
 import { b58 } from './b58Strings';
 import { useLocalized } from './localized';
 import { useSync, NO_QUEUE } from '@/lib/sync';
+import { useStrings } from '@/i18n-context';
 import { money } from '@/lib/money';
 import { memberName, todayIso, useCompanyView } from './view';
 import { useEntryActions } from './entryActions';
@@ -64,6 +65,7 @@ type WagesMode = 'typed' | 'fixed_weekly' | 'fixed_monthly' | 'days_rate';
 
 export function CompanyEntryForm({ groupId, entry }: { groupId: string; entry?: CompanyEntry }) {
   const s = useEntryStrings();
+  const { locale } = useStrings();
   const router = useRouter();
   const params = useSearchParams();
   const { mirror, mutate } = useSync();
@@ -72,7 +74,7 @@ export function CompanyEntryForm({ groupId, entry }: { groupId: string; entry?: 
   const actions = useEntryActions(groupId);
   const currency = view.currency as CurrencyCode;
   const editing = !!entry;
-  const fmt = (minor: bigint): string => money(minor, currency);
+  const fmt = (minor: bigint): string => money(minor, currency, locale);
 
   const projects = materialiseCompanyProjects(mirror, NO_QUEUE, { groupId }).filter(
     (p) => !p.deleted_at && !p.archived_at,

@@ -92,7 +92,9 @@ export function OrderStatusChip({ order }: { order: Pick<VendorOrder, 'status' |
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <p>
-      <Link href={href}>{children}</Link>
+      <Link className="back-link" href={href}>
+        {children}
+      </Link>
     </p>
   );
 }

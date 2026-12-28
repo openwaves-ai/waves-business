@@ -146,14 +146,9 @@ export function LineForm({
         inputMode="decimal"
         maxLength={16}
       />
-      <Field label={`${s.date} (${s.dateHint})`} value={date} onChange={setDate} maxLength={10} />
+      <Field type="date" label={s.date} value={date} onChange={setDate} maxLength={10} />
       {!validIsoDate(date) ? <p className="error">{s.invalidDate}</p> : null}
-      <Field
-        label={`${s.dueDate} (${s.dateHint})`}
-        value={dueOn}
-        onChange={setDueOn}
-        maxLength={10}
-      />
+      <Field type="date" label={s.dueDate} value={dueOn} onChange={setDueOn} maxLength={10} />
       {dueBeforeDate ? <p className="error">{s.dueBeforeDate}</p> : null}
       <Field label={s.invoiceNo} value={invoiceNo} onChange={setInvoiceNo} maxLength={40} />
       <Field label={s.note} value={note} onChange={setNote} maxLength={500} />

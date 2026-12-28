@@ -29,6 +29,7 @@ import { parseCompanyTags } from '@/lib/company/settings';
 import { buildAttendanceReport, buildWorkReport } from '@/lib/company/workExport';
 import { memberName, todayIso, useCompanyView } from '@/lib/company/view';
 import { NO_QUEUE, useSync } from '@/lib/sync';
+import { formatDay } from '@/lib/company/dates';
 
 type Report = 'summary' | 'attendance' | 'payments' | 'tasks';
 type Range = CompanyPeriod | 'custom';
@@ -161,7 +162,7 @@ export default function CompanyExportPage() {
             ? e.periodLast
             : period === 'all'
               ? e.periodAll
-              : `${from} - ${to}`;
+              : `${formatDay(from, locale)} – ${formatDay(to, locale)}`;
       const day = todayIso();
       const entries =
         report === 'payments'

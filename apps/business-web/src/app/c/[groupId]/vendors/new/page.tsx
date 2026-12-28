@@ -51,7 +51,7 @@ function Inner({ groupId }: { groupId: string }) {
 
   if (!d.canManage)
     return (
-      <Page title={s.addVendor}>
+      <Page title={s.addVendor.replace(/^\+\s*/, '')}>
         <p className="faint">{s.notFound}</p>
       </Page>
     );
@@ -98,7 +98,7 @@ function Inner({ groupId }: { groupId: string }) {
   };
 
   return (
-    <Page title={s.addVendor}>
+    <Page title={s.addVendor.replace(/^\+\s*/, '')}>
       <p className="sub">{s.addSubtitle}</p>
       <div className="panel">
         <div className="row-field">
