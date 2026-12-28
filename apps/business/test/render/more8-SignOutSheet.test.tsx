@@ -17,7 +17,6 @@ vi.mock('@/sync', () => ({
   SyncStatus: { Offline: 'offline', Metered: 'metered' },
   useSync: () => ({ mirror: {}, queue: syncState.queue, status: 'online', flush: vi.fn() }),
 }));
-vi.mock('@/lib/receiptQueue', () => ({ usePendingReceipts: () => [] }));
 vi.mock('@/data/hooks', () => ({ useLocalSmsDrafts: () => [] }));
 
 describe('SignOutSheet', () => {

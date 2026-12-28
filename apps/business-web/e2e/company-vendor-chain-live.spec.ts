@@ -98,13 +98,20 @@ async function makePerson(label: string, name: string): Promise<Person> {
     email_confirm: true,
   });
   if (error || !data.user) throw error ?? new Error('no user');
-  const named = await admin.from('profiles').update({ display_name: name }).eq('id', data.user.id);
+  const named = await admin
+    .schema('public')
+    .from('profiles')
+    .update({ display_name: name })
+    .eq('id', data.user.id);
   if (named.error) throw named.error;
   return { id: data.user.id, email, name };
 }
 
 async function apiFor(who: Person): Promise<SupabaseClient> {
-  const api = createClient(url!, anonKey!, { auth: { persistSession: false } });
+  const api = createClient(url!, anonKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
   const signed = await api.auth.signInWithPassword({ email: who.email, password: PASSWORD });
   expect(signed.error).toBeNull();
   return api;
@@ -247,7 +254,10 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 test.describe.serial('company vendors and a vendor chain, one browser per person', () => {
   test.beforeAll(async ({ browser }) => {
-    admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
+    admin = createClient(url!, serviceKey!, {
+      db: { schema: 'business' },
+      auth: { persistSession: false },
+    });
     alice = await makePerson('alice', 'Alice Owner');
     bhavana = await makePerson('bhavana', 'Bhavana Vendor');
     chandra = await makePerson('chandra', 'Chandra Vendor');
@@ -362,14 +372,18 @@ test.describe.serial('company vendors and a vendor chain, one browser per person
     expect(minted.error).toBeNull();
     const token = minted.data as string;
 
-    const joined = await apiB.functions.invoke('invite-accept', { body: { token, mode: 'join' } });
+    const joined = await apiB.functions.invoke('business-invite-accept', {
+      body: { token, mode: 'join' },
+    });
     expect(joined.error).toBeNull();
     const member = await memberOf(groupA, bhavana.id);
     expect(member!.role).toBe('vendor');
     expect((await vendorRow(groupA, VENDOR_B_IN_A))!.member_id).toBe(member!.id);
 
     // Single use: a second account cannot reuse the link.
-    const second = await apiC.functions.invoke('invite-accept', { body: { token, mode: 'join' } });
+    const second = await apiC.functions.invoke('business-invite-accept', {
+      body: { token, mode: 'join' },
+    });
     expect(second.error).not.toBeNull();
     expect(await memberOf(groupA, chandra.id)).toBeUndefined();
 
@@ -584,7 +598,7 @@ test.describe.serial('company vendors and a vendor chain, one browser per person
     vendorCInB = await addVendorViaForm(ctxB, groupB, VENDOR_C_IN_B, '9123456780');
     const token = await apiB.rpc('waves_company_vendor_invite', { p_vendor_id: vendorCInB });
     expect(token.error).toBeNull();
-    const joined = await apiC.functions.invoke('invite-accept', {
+    const joined = await apiC.functions.invoke('business-invite-accept', {
       body: { token: token.data, mode: 'join' },
     });
     expect(joined.error).toBeNull();

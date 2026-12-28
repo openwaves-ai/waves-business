@@ -16,8 +16,6 @@ import {
   PRO_DEVICE_LIMIT,
   PRO_MONTHLY_SCANS,
   PlanTier,
-  VOICE_AGENT_FREE_MONTHLY,
-  VOICE_AGENT_PRO_MONTHLY,
 } from '@waves/core';
 import { iconSize, Row, Screen, Text, useTabBarClearance, useTheme } from '@waves/ui';
 
@@ -26,7 +24,6 @@ import { fill, useStrings } from '@/i18n';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import { PlainHeader } from '@/components/standard/PlainHeader';
 import { RowTile, StandardCard } from '@/components/standard';
-import { quietAdsFor } from '@/lib/adSensitiveMoment';
 import { openLegal } from '@/lib/legal';
 import { router } from '@/lib/navigation';
 import { useTrackPremiumViewed } from '@/lib/premiumViewed';
@@ -60,10 +57,6 @@ type LoadState =
   | { status: 'ready'; offering: PurchasesOffering | null };
 
 export default function UpgradeScreen() {
-  useEffect(() => {
-    quietAdsFor();
-    return () => quietAdsFor();
-  }, []);
   const theme = useTheme();
   const clearance = useTabBarClearance();
   const { t, language } = useStrings();
@@ -195,20 +188,15 @@ export default function UpgradeScreen() {
   const ctaDisabled = isPaid || purchasing || !chosen || !plansLive;
 
   // Free card features
-  const freeFeatures: { text: string; dimmed?: boolean }[] = [
+  const freeFeatures: { text: string }[] = [
     { text: t.planScreen.freeFeatureExpenses },
     { text: t.planScreen.freeFeatureBalances },
     { text: fill(t.planScreen.freeFeatureScans, { scans: FREE_MONTHLY_SCANS }) },
-    { text: fill(t.planScreen.freeFeatureVoice, { commands: VOICE_AGENT_FREE_MONTHLY }) },
-    { text: t.planScreen.freeFeatureAds, dimmed: true },
   ];
 
   // Pro card features
-  const proFeatures: { text: string; aiPill?: boolean }[] = [
-    { text: t.planScreen.proFeatureNoAds },
+  const proFeatures: { text: string }[] = [
     { text: fill(t.planScreen.proFeatureScans, { scans: PRO_MONTHLY_SCANS }) },
-    { text: fill(t.planScreen.proFeatureVoice, { commands: VOICE_AGENT_PRO_MONTHLY }) },
-    { text: t.assistant.planRowTitle, aiPill: true },
     ...(PRO_DEVICE_LIMIT > 1
       ? [{ text: fill(t.planScreen.proFeatureDevices, { devices: PRO_DEVICE_LIMIT }) }]
       : []),
@@ -289,22 +277,18 @@ export default function UpgradeScreen() {
                     width: 20,
                     height: 20,
                     borderRadius: theme.radius.pill,
-                    backgroundColor: feat.dimmed ? theme.color.surfaceMuted : theme.color.brand,
+                    backgroundColor: theme.color.brand,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
-                  <Ionicons
-                    name={feat.dimmed ? 'remove' : 'checkmark'}
-                    size={13}
-                    color={feat.dimmed ? theme.color.textMuted : theme.color.onBrand}
-                  />
+                  <Ionicons name="checkmark" size={13} color={theme.color.onBrand} />
                 </View>
                 <Text
                   variant="caption"
                   style={{
                     flex: 1,
-                    color: feat.dimmed ? theme.color.textMuted : theme.color.text,
+                    color: theme.color.text,
                   }}
                 >
                   {feat.text}
@@ -416,20 +400,6 @@ export default function UpgradeScreen() {
                       <Text variant="caption" style={{ flex: 1 }}>
                         {feat.text}
                       </Text>
-                      {feat.aiPill && t.assistant.planRowPill ? (
-                        <View
-                          style={{
-                            backgroundColor: theme.color.brandSoft,
-                            borderRadius: theme.radius.sm,
-                            paddingHorizontal: 6,
-                            paddingVertical: 1,
-                          }}
-                        >
-                          <Text variant="micro" tone="brand" style={{ fontWeight: '700' }}>
-                            {t.assistant.planRowPill}
-                          </Text>
-                        </View>
-                      ) : null}
                     </View>
                   ))}
                 </View>

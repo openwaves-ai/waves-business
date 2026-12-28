@@ -58,27 +58,11 @@ vi.mock('@/lib/useCompanyTab', () => ({
   useViewerCompanyIds: () => s.companyIds,
   useViewerRole: () => s.role,
 }));
-vi.mock('@/lib/useHouseholdMode', () => ({ useHouseholdMode: () => s.household }));
 vi.mock('@/lib/tabBarSuppress', () => ({ useTabBarSuppressed: () => false }));
 vi.mock('@/lib/fabOverride', () => ({ useFabOverride: () => s.fab }));
 vi.mock('@/lib/useSpaces', () => ({ useFollowSpace: () => {} }));
-vi.mock('@/lib/voiceWarmup', () => ({ useVoiceWarmup: () => {} }));
-vi.mock('@/lib/voiceConsentStore', () => ({
-  useVoiceConsent: () => ({ ready: true, state: 'granted' }),
-}));
 vi.mock('@/lib/reducedMotion', () => ({ useReducedMotion: () => false }));
-vi.mock('@/components/voice/HoldVoiceHost', () => ({
-  HoldVoiceHost: (p: { mode: string; onFinished: () => void }) => (
-    <button aria-label="hold-host" onClick={p.onFinished}>
-      {`hold:${p.mode}`}
-    </button>
-  ),
-}));
 vi.mock('@/components/UpdateBar', () => ({ UpdateBar: () => null }));
-vi.mock('@/lib/holdMic', () => ({
-  holdMicState: () => s.mic,
-  refreshHoldMic: async () => undefined,
-}));
 vi.mock('@/lib/pushToTalk', () => ({
   pushToTalk: {
     begin: s.ptt.begin,

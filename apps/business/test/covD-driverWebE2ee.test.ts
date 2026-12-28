@@ -7,7 +7,7 @@ import { e2ee } from '@waves/core';
 import { createLocalStore } from '../src/sync/driver.web';
 import type { StoredRow } from '../src/sync/store';
 
-const KEY = 'waves:e2ee:store';
+const KEY = 'waves-business:e2ee:store';
 const rec = (groupId: string, id: string) => ({
   groupId,
   id,
@@ -29,25 +29,28 @@ beforeEach(async () => {
 
 describe('web e2ee store', () => {
   it('migrates the old three-key layout once, then drops the old keys', async () => {
-    await AsyncStorage.setItem('waves:e2ee:records', e2ee.encodeJson([rec('g1', 'r1')]));
-    await AsyncStorage.setItem('waves:e2ee:outbox', 'not json{');
-    await AsyncStorage.setItem('waves:e2ee:pending', e2ee.encodeJson([['g1', [{ a: 1 }]]]));
+    await AsyncStorage.setItem('waves-business:e2ee:records', e2ee.encodeJson([rec('g1', 'r1')]));
+    await AsyncStorage.setItem('waves-business:e2ee:outbox', 'not json{');
+    await AsyncStorage.setItem(
+      'waves-business:e2ee:pending',
+      e2ee.encodeJson([['g1', [{ a: 1 }]]]),
+    );
     const store = createLocalStore();
     expect(await store.readE2eeRecords()).toEqual([rec('g1', 'r1')]);
     expect(await store.readE2eeOutbox()).toEqual([]); // unreadable legacy value → empty
     // …but set aside before its key is deleted: the outbox may hold unsent messages.
-    expect(await AsyncStorage.getItem('waves:e2ee:outbox.unreadable')).toBe('not json{');
-    expect(await AsyncStorage.getItem('waves:e2ee:outbox')).toBeNull();
+    expect(await AsyncStorage.getItem('waves-business:e2ee:outbox.unreadable')).toBe('not json{');
+    expect(await AsyncStorage.getItem('waves-business:e2ee:outbox')).toBeNull();
     expect(await store.readE2eePending()).toEqual([['g1', [{ a: 1 }]]]);
-    expect(await AsyncStorage.getItem('waves:e2ee:records')).toBeNull();
+    expect(await AsyncStorage.getItem('waves-business:e2ee:records')).toBeNull();
     expect(await AsyncStorage.getItem(KEY)).not.toBeNull();
 
     // A wipe leaves none of the set-aside raw bytes behind, for any of the three keys.
-    await AsyncStorage.setItem('waves:e2ee:records.unreadable', 'x');
-    await AsyncStorage.setItem('waves:e2ee:pending.unreadable', 'y');
+    await AsyncStorage.setItem('waves-business:e2ee:records.unreadable', 'x');
+    await AsyncStorage.setItem('waves-business:e2ee:pending.unreadable', 'y');
     await store.wipeE2ee();
     for (const key of ['records', 'outbox', 'pending']) {
-      expect(await AsyncStorage.getItem(`waves:e2ee:${key}.unreadable`)).toBeNull();
+      expect(await AsyncStorage.getItem(`waves-business:e2ee:${key}.unreadable`)).toBeNull();
     }
     expect(await AsyncStorage.getItem(KEY)).toBeNull();
   });
@@ -110,7 +113,7 @@ describe('web e2ee store', () => {
     await store.appendQueue!({ clientMutationId: 'm1' } as never);
     await store.appendQueue!({ clientMutationId: 'm2' } as never);
     expect((await store.readQueue()).map((m) => m.clientMutationId)).toEqual(['m1', 'm2']);
-    await AsyncStorage.setItem('waves:cursors', '{bad');
+    await AsyncStorage.setItem('waves-business:cursors', '{bad');
     expect(await store.readCursors()).toEqual({});
   });
 

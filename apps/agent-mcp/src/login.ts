@@ -16,6 +16,7 @@ import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
 
 import { createClient } from '@supabase/supabase-js';
+import { BUSINESS_SCHEMA } from '@waves/core';
 
 import { readStore, writeStore, STORE_PATH } from './store';
 
@@ -52,6 +53,7 @@ function target(): { url: string; anonKey: string } {
 async function main(): Promise<void> {
   const { url, anonKey } = target();
   const client = createClient(url, anonKey, {
+    db: { schema: BUSINESS_SCHEMA },
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 

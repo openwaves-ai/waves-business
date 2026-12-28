@@ -46,15 +46,9 @@ describe('sign-in callback', () => {
 describe('delete account', () => {
   it('shows what would be erased before anything happens', async () => {
     seedGroup();
-    api.handlers.erasurePreview = () => ({
-      groups_count: 7,
-      expenses_authored: 42,
-      settlements_involved: 3,
-      outstanding_currencies: ['INR'],
-    });
+    api.handlers.businessCount = () => 42;
     await open('/settings/delete-account');
     await waitFor(() => expect(document.body.textContent).toContain('42'));
-    expect(document.body.textContent).toContain('INR');
     expect(calls('deleteMyAccount')).toHaveLength(0);
   });
 });

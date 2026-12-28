@@ -1,57 +1,19 @@
-import { useEffect, useState } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { useState } from 'react';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams } from 'expo-router';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 
-import {
-  Badge,
-  Button,
-  Callout,
-  Card,
-  iconSize,
-  MoneyText,
-  Row,
-  Screen,
-  Text,
-  useTheme,
-} from '@waves/ui';
+import { Badge, Button, Callout, Card, Row, Screen, Text, useTheme } from '@waves/ui';
 
-import {
-  canManageDependent,
-  fallbackCurrency,
-  hasFamilyRelationships,
-  hasHouseholdHome,
-} from '@waves/core';
-
-import { HouseholdTabHeader } from '@/components/household/HouseholdTabHeader';
 import { withScenicGroup } from '@/components/ScenicScope';
-import { EmptyCard, LIST_TILE, ListCard, ListItem, PlainHeader } from '@/components/standard';
+import { LIST_TILE, ListCard, ListItem, PlainHeader } from '@/components/standard';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import { SkeletonList } from '@/components/Skeletons';
-import { familyOf } from '@/lib/families';
-import {
-  dismissPair,
-  mergeSuggestion,
-  pairKey,
-  readDismissedPairs,
-} from '@/lib/duplicateMembersPure';
-import { balanceWord, directionForViewer } from '@/lib/groupBalanceList';
-import { useFlagEnabled } from '@/lib/flags';
 import { type PickedContact } from '@/components/ContactPicker';
 import {
   useAddGhostMember,
   useDecideMemberClaim,
   useGroup,
-  useGroupLedger,
   useMemberClaims,
   useGroupInvites,
 } from '@/data/hooks';
@@ -61,7 +23,6 @@ import { useCompanyVendors } from '@/data/companyVendors';
 import {
   displayName,
   groupLabel,
-  GroupType,
   isBlockedMember,
   isGhost,
   isViewer,
@@ -70,49 +31,28 @@ import {
 } from '@/data/types';
 import { deviceSupportsUpi, fill, plural, useStrings, withDialCode } from '@/i18n';
 import { useAuth } from '@/lib/auth';
-import { useToast } from '@/lib/toast';
 import { requestContacts } from '@/lib/contactPickerBridge';
 import { friendlyError } from '@/lib/errors';
 import { router } from '@/lib/navigation';
 import { isPhoneCountryError } from '@/lib/phone';
 import { useBottomClearance } from '@/lib/clearance';
 import { AddPersonCard } from '@/components/company/AddPersonCard';
-import { AddTile, Field } from '@/components/AddPersonParts';
 import { PersonAvatar } from '@/components/PersonAvatar';
-import { AddMemberSheet } from '@/components/family/AddMemberSheet';
-import { DependentSheet } from '@/components/family/FamilySheets';
-import {
-  useDependents,
-  useFamilyViewer,
-  useRemoveDependent,
-  useSaveDependent,
-  type MirrorDependent,
-} from '@/data/familyDependents';
-import { relationshipLabel, withRelationship } from '@/lib/familyPeople';
-import { isFamilyType } from '@/lib/familyMembers';
 
 function MembersScreen() {
   const theme = useTheme();
   const [collapseRef, collapse] = useCollapsingTitle();
-  const inputStyle = {
-    flex: 1,
-    fontSize: 15,
-    color: theme.color.text,
-    paddingVertical: 0,
-  } as const;
   const clearance = useBottomClearance();
   const { t, locale } = useStrings();
-  const { id, addKid } = useLocalSearchParams<{
+  const { id } = useLocalSearchParams<{
     id: string;
     /** `1`: open the add-a-kid form (from "Add a child (no phone)" elsewhere). */
     addKid?: string;
   }>();
   const groupId = id ?? '';
   const { profile, session } = useAuth();
-  const toast = useToast();
 
   const { group, members } = useGroup(groupId);
-  const ledger = useGroupLedger(groupId, profile?.id ?? null);
   const { blockedIds } = useBlockedUsers();
   const addGhost = useAddGhostMember(groupId);
   // Who has been asked to join (Invited · waiting) or said no (Declined).
@@ -122,41 +62,10 @@ function MembersScreen() {
     (iAmAdmin ? t.link.placeholderTap : t.notJoinedYet);
   const claims = useMemberClaims(groupId);
   const decide = useDecideMemberClaim(groupId);
-
-  const [ghostName, setGhostName] = useState('');
-  const [ghostContact, setGhostContact] = useState('');
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [claimError, setClaimError] = useState<string | null>(null);
-
-  const currency = group.data?.default_currency ?? fallbackCurrency();
-  const familiesOn = useFlagEnabled('group_units');
   const ghosts = (members.data ?? []).filter(isGhost);
-
-  // A company's roster is private: only its admins add people (the server
-  // refuses anybody else). Normal groups are unchanged — any member adds.
-  const isCompany = group.data?.type === GroupType.Company;
-  const isFamily = isFamilyType(group.data?.type);
-  // Family ('home') only: relationships and kids with no phone (A87).
-  const hasKids = hasFamilyRelationships(group.data?.type);
-  const dependents = useDependents(groupId);
-  const familyViewer = useFamilyViewer(groupId);
-  const saveDependent = useSaveDependent(groupId);
-  const removeDependent = useRemoveDependent(groupId);
-  /** The add-member sheet (Family). */
-  const [addOpen, setAddOpen] = useState(false);
-  /** The add/edit-a-kid sheet: `null` dependent adds one; absent, the sheet is shut. */
-  const [kidSheet, setKidSheet] = useState<{ dependent: MirrorDependent | null } | null>(null);
-  // Arrived with ?addKid=1: open the form once.
-  const [kidParamUsed, setKidParamUsed] = useState(false);
-  if (addKid === '1' && !kidParamUsed && hasKids) {
-    setKidParamUsed(true);
-    setKidSheet({ dependent: null });
-  }
-  const openAdd = (): void => {
-    if (isFamily) setAddOpen(true);
-    else router.push(`/group/${groupId}/invite`);
-  };
   // A vendor's login has no name of its own: it carries the vendor's.
   const vendorNames = new Map(
     useCompanyVendors(groupId).vendors.flatMap((v) =>
@@ -174,22 +83,8 @@ function MembersScreen() {
   const iAmManager = (members.data ?? []).some(
     (member) => isViewer(member, profile?.id) && member.role === 'manager' && !member.left_at,
   );
-  const canAdd = !isCompany || iAmAdmin || iAmManager;
+  const canAdd = iAmAdmin || iAmManager;
 
-  // "Is Salath Joseph the same person as Joseph?": one card at a time, admins
-  // only (merging is an admin action), and "Not the same" is remembered per group.
-  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
-  useEffect(() => {
-    void readDismissedPairs(AsyncStorage, groupId).then(setDismissed);
-  }, [groupId]);
-  const suggestion = isCompany
-    ? null
-    : mergeSuggestion(
-        members.data ?? [],
-        iAmAdmin,
-        dismissed,
-        (m) => isViewer(m, profile?.id) || isBlockedMember(m, blockedIds),
-      );
   /**
    * Answering a claim (ADR-006).
    *
@@ -219,41 +114,6 @@ function MembersScreen() {
         },
         onError: (caught) =>
           setClaimError(friendlyError(caught, t.claims.decideFailed, 'claims.decide')),
-      },
-    );
-  };
-
-  /**
-   * One field for the address, whichever kind it is. Asking somebody to first
-   * declare "email or phone?" and then type it is a question the text itself
-   * already answers.
-   */
-  const contactOf = (value: string): { email?: string; phone?: string } => {
-    const trimmed = value.trim();
-    if (!trimmed) return {};
-    return trimmed.includes('@') ? { email: trimmed } : { phone: trimmed };
-  };
-
-  const add = (): void => {
-    if (addGhost.isPending) return;
-    const name = ghostName.trim();
-    const contact = contactOf(ghostContact);
-    if (!name && !contact.email && !contact.phone) return;
-    setError(null);
-    addGhost.mutate(
-      { name, ...contact },
-      {
-        onSuccess: () => {
-          toast.show(fill(t.activityScreen.group.memberAdded, { name }));
-          setGhostName('');
-          setGhostContact('');
-        },
-        onError: (caught) =>
-          setError(
-            isPhoneCountryError(caught)
-              ? withDialCode(t.people.phoneNeedsCountryCode)
-              : friendlyError(caught, t.misc.couldNotAddGeneric, 'members.addGhost'),
-          ),
       },
     );
   };
@@ -321,43 +181,11 @@ function MembersScreen() {
 
   return (
     <Screen edges={[]}>
-      {hasHouseholdHome(group.data) ? (
-        <HouseholdTabHeader
-          groupId={groupId}
-          title={t.members}
-          onBack={() => router.back()}
-          actions={
-            canAdd ? (
-              <Pressable
-                hitSlop={{ top: 6, bottom: 6 }}
-                accessibilityRole="button"
-                accessibilityLabel={t.people.invite}
-                onPress={openAdd}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 6,
-                  minHeight: 32,
-                  paddingHorizontal: 12,
-                  borderRadius: theme.radius.pill,
-                  backgroundColor: theme.color.brandSoft,
-                }}
-              >
-                <Ionicons name="share-outline" size={iconSize.md} color={theme.color.brand} />
-                <Text variant="caption" style={{ color: theme.color.brand, fontWeight: '600' }}>
-                  {t.people.invite}
-                </Text>
-              </Pressable>
-            ) : null
-          }
-        />
-      ) : (
-        <PlainHeader
-          title={t.members}
-          subtitle={groupLabel(group.data, members.data ?? [])}
-          collapse={collapse}
-        />
-      )}
+      <PlainHeader
+        title={t.members}
+        subtitle={groupLabel(group.data, members.data ?? [])}
+        collapse={collapse}
+      />
 
       {/* The keyboard lifts the list, as on Add vehicle, so the add-member fields stay in view
           while typing. */}
@@ -376,13 +204,11 @@ function MembersScreen() {
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
-          {hasHouseholdHome(group.data) ? null : (
-            <LargeTitle
-              collapse={collapse}
-              title={t.members}
-              subtitle={groupLabel(group.data, members.data ?? [])}
-            />
-          )}
+          <LargeTitle
+            collapse={collapse}
+            title={t.members}
+            subtitle={groupLabel(group.data, members.data ?? [])}
+          />
           {/* Above the member list, because it is a question and the list is not.
             Only admins ever see anything here: the function returns no rows to
             anybody else, so the screen does not have to know who is one. */}
@@ -421,41 +247,7 @@ function MembersScreen() {
             </Card>
           ) : null}
 
-          {suggestion ? (
-            <Card style={{ gap: theme.spacing.sm }}>
-              <Text variant="body">
-                {fill(t.link.mergeSuggestTitle, {
-                  who: nameOf(suggestion.into),
-                  name: suggestion.placeholder.ghost_name ?? t.misc.unnamed,
-                })}
-              </Text>
-              <Row style={{ gap: theme.spacing.sm }}>
-                <Button
-                  label={t.link.mergeAction}
-                  size="sm"
-                  onPress={() =>
-                    router.push(
-                      `/group/${groupId}/member/${suggestion.placeholder.id}?merge=${suggestion.into.id}`,
-                    )
-                  }
-                />
-                <Button
-                  label={t.link.mergeSuggestNo}
-                  size="sm"
-                  variant="secondary"
-                  onPress={() =>
-                    void dismissPair(
-                      AsyncStorage,
-                      groupId,
-                      pairKey(suggestion.placeholder.id, suggestion.into.id),
-                    ).then(setDismissed)
-                  }
-                />
-              </Row>
-            </Card>
-          ) : null}
-
-          {isCompany && canAdd && members.data ? (
+          {canAdd && members.data ? (
             <AddPersonCard
               groupId={groupId}
               members={members.data}
@@ -478,12 +270,12 @@ function MembersScreen() {
                   subtitle={
                     [
                       // Family: who they are to the family, first ("Wife · …").
-                      hasKids ? relationshipLabel(member.relationship, t.familyPeople) : null,
-                      isCompany ? member.employee_id : null,
-                      isCompany && isViewer(member, profile?.id)
+                      null,
+                      member.employee_id,
+                      isViewer(member, profile?.id)
                         ? // A company roster shows the address, not a payment handle.
                           (session?.user?.email ?? undefined)
-                        : isCompany && !isBlockedMember(member, blockedIds)
+                        : !isBlockedMember(member, blockedIds)
                           ? (member.invite_email ?? member.invite_phone ?? undefined) ||
                             (isGhost(member) ? placeholderLabel(member.id) : undefined)
                           : isGhost(member)
@@ -512,16 +304,9 @@ function MembersScreen() {
                       size={LIST_TILE}
                     />
                   }
-                  onPress={() =>
-                    router.push(
-                      `/group/${groupId}/member/${member.id}${isGhost(member) && !isCompany && iAmAdmin ? '?focus=link' : ''}`,
-                    )
-                  }
+                  onPress={() => router.push(`/group/${groupId}/member/${member.id}`)}
                   titleAccessory={
                     <Row style={{ gap: theme.spacing.xs }}>
-                      {familiesOn && familyOf(group.data?.units, member.id) ? (
-                        <Badge label={familyOf(group.data?.units, member.id)?.name ?? ''} />
-                      ) : null}
                       {member.role === 'manager' ? (
                         <Badge label={t.company.manager} tone="brand" />
                       ) : null}
@@ -539,263 +324,13 @@ function MembersScreen() {
                       ) : null}
                     </Row>
                   }
-                  caption={
-                    isCompany
-                      ? undefined
-                      : balanceWord(
-                          ledger.balances.get(member.id) ?? 0n,
-                          member.id === ledger.myMemberId,
-                          {
-                            youAreOwed: t.youAreOwed,
-                            youOwe: t.youOwe,
-                            isOwed: t.misc.balanceIsOwed,
-                            owes: t.misc.balanceOwes,
-                            allSquare: t.tabs.allSquare,
-                          },
-                        )
-                  }
-                  amount={
-                    isCompany ? undefined : (
-                      <MoneyText
-                        amount={ledger.balances.get(member.id) ?? 0n}
-                        currency={currency}
-                        locale={locale}
-                        mode="balance"
-                        direction={directionForViewer(
-                          ledger.balances.get(member.id) ?? 0n,
-                          member.id === ledger.myMemberId,
-                        )}
-                      />
-                    )
-                  }
                   chevron
                 />
               ))}
             </ListCard>
           )}
-          {members.data &&
-          members.data.filter((member) => !member.left_at).length <= 1 &&
-          canAdd &&
-          !isCompany ? (
-            <EmptyCard
-              icon="people-outline"
-              title={t.people.aloneTitle}
-              helper={t.people.aloneHelper}
-              action={{
-                label: t.people.invite,
-                onPress: openAdd,
-              }}
-            />
-          ) : null}
 
-          {/* Adding somebody, with the two doors first and the typing second.
-            
-            It used to be two bare text fields stacked on top of each other —
-            neither labelled, only placeheld — with a small Add beside the first
-            that also committed the second, and "Browse my contacts" as a ghost
-            button underneath them both. So the fastest way in was the last thing
-            you saw, and the invite link was a text link in a different card
-            further down the page, shown only once a ghost already existed.
-
-            Every add-members screen worth copying puts the doors at the top as
-            a row of tiles — Teams (share link / QR / camera), Discord (share /
-            copy link / Messages / Gmail), GroupMe, Abode. Typing a name is the
-            fallback, under a divider, which is what it actually is: ADR-006
-            says a name alone is enough, not that a name alone is the first
-            thing to reach for.
-
-            Two tiles rather than the three or four those apps show, because our
-            link and our QR are the same screen. A third tile pointing at the
-            same place would be the second door that this app keeps deciding not
-            to build. */}
-          {/* Family and couple: by phone number only — everyone joins with their
-            own Waves account, so the name-only form below is never offered. */}
-          {hasKids ? (
-            <View style={{ gap: theme.spacing.sm }}>
-              <View style={{ gap: 2 }}>
-                <Text variant="subheading" accessibilityRole="header">
-                  {t.familyPeople.dependentsTitle}
-                </Text>
-                <Text variant="caption" tone="muted">
-                  {t.familyPeople.dependentsHint}
-                </Text>
-              </View>
-              <ListCard>
-                {dependents.map((kid, index) => (
-                  <ListItem
-                    key={kid.id}
-                    divider={index > 0}
-                    title={kid.name}
-                    subtitle={withRelationship(
-                      kid.birthYear !== null
-                        ? fill(t.familyPeople.bornIn, { year: String(kid.birthYear) })
-                        : undefined,
-                      kid.relationship,
-                      t.familyPeople,
-                    )}
-                    leading={<PersonAvatar name={kid.name} size={LIST_TILE} />}
-                    onPress={() => router.push(`/group/${groupId}/dependent/${kid.id}`)}
-                    chevron
-                  />
-                ))}
-                <ListItem
-                  divider={dependents.length > 0}
-                  title={t.familyPeople.addDependent}
-                  titleColor={theme.color.brand}
-                  leading={
-                    <View
-                      style={{
-                        width: LIST_TILE,
-                        height: LIST_TILE,
-                        borderRadius: LIST_TILE / 2,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: theme.color.brandSoft,
-                      }}
-                    >
-                      <Ionicons name="add" size={iconSize.md} color={theme.color.brand} />
-                    </View>
-                  }
-                  accessibilityRole="button"
-                  onPress={() => setKidSheet({ dependent: null })}
-                />
-              </ListCard>
-            </View>
-          ) : null}
-
-          {canAdd && isFamily ? (
-            // The add-member sheet (the owner's design) is the one door; this card
-            // is how it is found when the header's Invite is out of mind.
-            <ListCard>
-              <ListItem
-                title={t.familyPeople.sheetTitle}
-                subtitle={t.familyPeople.sheetBody}
-                leading={
-                  <View
-                    style={{
-                      width: LIST_TILE,
-                      height: LIST_TILE,
-                      borderRadius: LIST_TILE / 2,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: theme.color.brandSoft,
-                    }}
-                  >
-                    <Ionicons
-                      name="person-add-outline"
-                      size={iconSize.md}
-                      color={theme.color.brand}
-                    />
-                  </View>
-                }
-                accessibilityRole="button"
-                onPress={() => setAddOpen(true)}
-                chevron
-              />
-            </ListCard>
-          ) : canAdd && !isCompany ? (
-            <Card style={{ gap: theme.spacing.md, padding: 14 }}>
-              <Row style={{ alignItems: 'center', gap: theme.spacing.sm }}>
-                <View style={{ flex: 1 }}>
-                  <Text variant="subheading">{t.people.addSomeone}</Text>
-                  <Text variant="caption" tone="muted">
-                    {t.people.addSomeoneBody}
-                  </Text>
-                </View>
-              </Row>
-
-              <Row style={{ gap: theme.spacing.sm, alignItems: 'stretch' }}>
-                <AddTile
-                  icon="people-outline"
-                  label={t.people.browseContacts}
-                  body={t.people.browseContactsBody}
-                  onPress={openContactPicker}
-                  tone="violet"
-                />
-                <AddTile
-                  icon="link-outline"
-                  label={t.people.shareInvite}
-                  body={t.people.shareInviteBody}
-                  onPress={() => router.push(`/group/${groupId}/invite`)}
-                  tone="violet"
-                />
-              </Row>
-
-              {/* A rule with the alternative written into it, so the fields below
-              read as the other way rather than as the only way. */}
-              <Row style={{ alignItems: 'center', gap: theme.spacing.md }}>
-                <View style={{ flex: 1, height: 1, backgroundColor: theme.color.border }} />
-                <Text variant="micro" tone="faint">
-                  {t.people.orAddManually}
-                </Text>
-                <View style={{ flex: 1, height: 1, backgroundColor: theme.color.border }} />
-              </Row>
-
-              <View style={{ gap: theme.spacing.sm }}>
-                <Field icon="person-outline">
-                  <TextInput
-                    value={ghostName}
-                    onChangeText={setGhostName}
-                    placeholder={t.people.namePlaceholder}
-                    placeholderTextColor={theme.color.textFaint}
-                    accessibilityLabel={t.common.name}
-                    onSubmitEditing={add}
-                    returnKeyType="done"
-                    style={inputStyle}
-                  />
-                </Field>
-                <Field icon="at-outline">
-                  <TextInput
-                    value={ghostContact}
-                    onChangeText={setGhostContact}
-                    autoCapitalize="none"
-                    keyboardType="email-address"
-                    placeholder={t.people.contactOptional}
-                    placeholderTextColor={theme.color.textFaint}
-                    accessibilityLabel={t.common.emailOrPhone}
-                    onSubmitEditing={add}
-                    returnKeyType="done"
-                    style={inputStyle}
-                  />
-                </Field>
-                <Row
-                  style={{
-                    alignItems: 'flex-start',
-                    gap: theme.spacing.sm,
-                    padding: theme.spacing.sm,
-                    borderRadius: theme.radius.lg,
-                    backgroundColor: theme.color.brandSoft,
-                  }}
-                >
-                  <Ionicons
-                    name="information-circle-outline"
-                    size={iconSize.md}
-                    color={theme.color.brand}
-                  />
-                  <Text
-                    variant="caption"
-                    tone="muted"
-                    style={{ flex: 1, fontSize: 12, lineHeight: 16 }}
-                  >
-                    {t.misc.nameAloneBody}
-                  </Text>
-                </Row>
-                <Button
-                  label={t.people.addToGroupButton}
-                  fullWidth
-                  disabled={(!ghostName.trim() && !ghostContact.trim()) || addGhost.isPending}
-                  onPress={add}
-                />
-              </View>
-
-              {addGhost.isPending || adding ? (
-                <ActivityIndicator color={theme.color.brand} />
-              ) : null}
-              {error ? <Callout tone="negative">{error}</Callout> : null}
-            </Card>
-          ) : null}
-
-          {canAdd && !isFamily && ghosts.length > 0 ? (
+          {canAdd && ghosts.length > 0 ? (
             <Row style={{ justifyContent: 'space-between' }}>
               <Badge label={plural(locale, ghosts.length, t.people.yetToJoin)} />
               <Text
@@ -809,46 +344,6 @@ function MembersScreen() {
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
-
-      {isFamily ? (
-        <AddMemberSheet
-          visible={addOpen}
-          groupId={groupId}
-          onAddChild={() => setKidSheet({ dependent: null })}
-          onClose={() => setAddOpen(false)}
-        />
-      ) : null}
-      {hasKids ? (
-        <DependentSheet
-          visible={kidSheet !== null}
-          dependent={kidSheet?.dependent ?? null}
-          saving={saveDependent.isPending}
-          onSave={(value) =>
-            saveDependent.mutate(
-              { ...value, id: kidSheet?.dependent?.id },
-              {
-                onSuccess: () => setKidSheet(null),
-                onError: (caught) =>
-                  toast.show(friendlyError(caught, t.couldNotSave, 'family.kid'), 'negative'),
-              },
-            )
-          }
-          onRemove={
-            kidSheet?.dependent &&
-            canManageDependent({
-              viewerMemberId: familyViewer.meId,
-              viewerIsAdmin: familyViewer.isAdmin,
-              createdBy: kidSheet.dependent.createdBy,
-            })
-              ? () => {
-                  const id = kidSheet.dependent!.id;
-                  removeDependent.mutate(id, { onSuccess: () => setKidSheet(null) });
-                }
-              : undefined
-          }
-          onClose={() => setKidSheet(null)}
-        />
-      ) : null}
     </Screen>
   );
 }

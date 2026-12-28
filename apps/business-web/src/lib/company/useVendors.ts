@@ -2,6 +2,7 @@
 
 /** Hooks over the vendor ports: the viewer's vendors, orders and cards from the sync mirror, and the photo RPCs. */
 import { useCallback, useMemo, useState } from 'react';
+import { SERVER_FUNCTIONS } from '@waves/core';
 
 import { useCompanyView } from '@/lib/company/view';
 import { deriveCompanyCard, deriveVendorCard } from '@/lib/company/details';
@@ -113,7 +114,7 @@ export async function attachVendorPhoto(
   });
   if (error) {
     await supabase.functions
-      .invoke('r2-sign', {
+      .invoke(SERVER_FUNCTIONS.files, {
         body: { action: 'delete', bucket: 'company-entry-images', path, subjectId: entryId },
       })
       .catch(() => undefined);

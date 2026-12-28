@@ -20,13 +20,7 @@ import { AppState } from 'react-native';
 import * as Network from 'expo-network';
 import { randomUUID } from 'expo-crypto';
 
-import {
-  isPoolGroup,
-  materialiseGroup,
-  MutationKind,
-  pendingMutations,
-  poolExpensePayload,
-} from '@waves/core';
+import { MutationKind, pendingMutations } from '@waves/core';
 import type { MutationEnvelope } from '@waves/core';
 
 import { DemoWriteBlockedError, touchesDemo } from '@/demo/guard';
@@ -34,13 +28,9 @@ import { requestDemoGate } from '@/demo/gateStore';
 import { useAuth } from '@/lib/auth';
 import { reportHandled } from '@/lib/observability';
 import { startupMark } from '@/lib/startupMarks';
-import { flushReceiptQueue } from '@/lib/receiptQueue';
 import { clearImageCache } from '@/lib/storage/imageCache';
 import { scheduleThumbPrefetch } from '@/lib/storage/thumbPrefetch';
 import { evictGroupThumbs } from '@/lib/storage/thumbStore';
-
-import { createForegroundPoll } from '@/e2ee/poll';
-import { hasCoupleSpace, startE2ee, stopE2ee, syncE2ee } from '@/e2ee/runtime';
 
 import { syncEngine, type SyncState } from './engine';
 import { clearLocalPrivateData } from './localWipe';
@@ -93,15 +83,15 @@ const LastSyncedContext = createContext<string | null>(null);
  * this only carries the answer out.
  *
  * A deliberate departure is unchanged, deliberately — same wipe, same order,
- * same crypto-erase. What is new is the other branch, which keeps the three
- * things nothing else in the world holds a copy of: the mutation queue, the
- * drafts, and the receipt bytes taken from a bill that is already in the bin.
+ * same crypto-erase. What is new is the other branch, which keeps the two
+ * things nothing else in the world holds a copy of: the mutation queue and the
+ * drafts.
  */
 async function endSession(ownerId: string, reason: SessionEnd): Promise<void> {
   const scope = destroyedBy(reason);
   if (scope.unsent) {
-    // `clearLocalPrivateData` is the whole wipe — queue, drafts, receipts,
-    // credentials, cache and key — and the only path that reaches it.
+    // `clearLocalPrivateData` is the whole wipe — queue, drafts,
+    // cache and key — and the only path that reaches it.
     await clearLocalPrivateData(ownerId);
     return;
   }
@@ -166,34 +156,6 @@ async function sweepExpiredRetention(): Promise<void> {
   await clearLocalPrivateData(retained.ownerId);
 }
 
-/**
- * Send whatever receipt captures are still parked on this device.
- *
- * A receipt is the one thing the app takes from somebody that it cannot re-ask
- * for — the bill is in the bin by the time the upload fails — so an interrupted
- * upload has to finish itself. The bytes and the queue entry are already on
- * disk (see `receiptQueue`); this is what picks them up again, and it lives
- * here rather than on the expense screen because the three moments that matter
- * are the three this provider already listens for: the app launching into a
- * signed-in session, coming back to the foreground, and finding a network. None
- * of them involve the expense being on screen, and the old wiring — a `useEffect`
- * inside the receipts gallery — meant a person who added a receipt and walked
- * away had nothing running to send it.
- *
- * Everything is best-effort and nothing throws into a screen: a capture that
- * cannot be sent stays in the queue, visible as an unsent tile with a retry.
- */
-async function resumeReceiptUploads(): Promise<void> {
-  try {
-    const result = await flushReceiptQueue();
-    // Each upload recorded an attachment row server-side; pull it down so the
-    // optimistic tile is replaced by the real receipt rather than doubling it.
-    if (result.uploadedExpenseIds.length > 0) await syncEngine.flush();
-  } catch (error) {
-    reportHandled(error, 'sync.resumeReceiptUploads');
-  }
-}
-
 export function SyncProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const [state, setState] = useState<SyncState>(() => syncEngine.getState());
@@ -206,7 +168,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const lastOwnerId = useRef<string | null>(ownerId);
   // The in-flight cleanup, if any — the wipe, the retain, or the expiry sweep a
   // signed-out launch runs. Leaving does not block on it, but the next sign-in
-  // must: the receipt queue and image cache are device-global, so a cleanup
+  // must: the image cache is device-global, so a cleanup
   // still deleting when a new account signs in would wipe the new session's
   // freshly-hydrated data. Awaiting it first serialises the two.
   const pendingCleanup = useRef<Promise<void> | null>(null);
@@ -224,8 +186,6 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       if (!next.hydrated || next.lastSyncedAt === null || next.lastSyncedAt === seen) return;
       seen = next.lastSyncedAt;
       scheduleThumbPrefetch(next.mirror);
-      // A sync cycle landed: the couple mailbox is worth a look too.
-      void syncE2ee();
     });
   }, [signedIn]);
 
@@ -255,7 +215,6 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       }
       lastOwnerId.current = null;
       syncEngine.stop();
-      stopE2ee();
       return;
     }
 
@@ -263,7 +222,6 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     // leaving account's cached images and signed URLs are bearer links to its
     // private photos, so the arriving one must not be served them.
     if (lastOwnerId.current !== null && lastOwnerId.current !== ownerId) {
-      stopE2ee();
       clearImageCache();
     }
     lastOwnerId.current = ownerId;
@@ -273,7 +231,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     void (async () => {
       // A prior sign-out's cleanup may still be deleting the device-global
-      // receipt queue / image cache. Let it finish before this session hydrates,
+      // image cache. Let it finish before this session hydrates,
       // or it would delete data the new account just wrote.
       const priorCleanup = pendingCleanup.current;
       if (priorCleanup) {
@@ -300,13 +258,6 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       if (cancelled) return;
       syncEngine.start();
       void syncEngine.flush();
-      // Load the couple space from disk, tell the server about this phone, pick up mail.
-      if (ownerId !== null)
-        void startE2ee(ownerId).catch((error: unknown) => reportHandled(error, 'e2ee.start'));
-      // Launch is the moment an upload the app was killed mid-way through gets
-      // picked back up. It runs after the wipe-then-hydrate dance above, so a
-      // previous account's cleanup can never delete the bytes this one is sending.
-      void resumeReceiptUploads();
     })();
 
     return () => {
@@ -327,31 +278,23 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     // saw: a session that ended while backgrounded took its listener with it,
     // so the 'active' that would have resumed the poll was never heard, and a
     // fresh sign-in would otherwise inherit the pause for the whole session.
-    // A partner's couple-space edit has no push; poll its mailbox while the app is on screen.
-    const couplePoll = createForegroundPoll(syncE2ee, hasCoupleSpace, 10_000);
     if (AppState.currentState === 'background') syncEngine.pause();
     else {
       syncEngine.resume();
-      couplePoll.start();
     }
     const subscription = AppState.addEventListener('change', (next) => {
       if (next === 'active') {
         syncEngine.resume();
-        couplePoll.start();
         void syncEngine.flush();
-        void syncE2ee();
-        void resumeReceiptUploads();
       } else if (next === 'background') {
         // No poll while nobody is looking; the flush above catches up on return.
         // Not on 'inactive' — that is a pulled-down notification shade or an
         // incoming call, and the app is still on screen.
         syncEngine.pause();
-        couplePoll.stop();
       }
     });
     return () => {
       subscription.remove();
-      couplePoll.stop();
     };
   }, [signedIn]);
 
@@ -361,7 +304,6 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     const subscription = Network.addNetworkStateListener((networkState) => {
       if (networkState.isConnected) {
         void syncEngine.flush();
-        void resumeReceiptUploads();
       }
     });
     return () => subscription.remove();
@@ -384,19 +326,6 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         requestDemoGate();
         throw new DemoWriteBlockedError();
       }
-      // Share-it households: every new group expense (add form, voice, quick
-      // add, SMS) pools unless the writer set `splitThisOne`. The one place.
-      let body = payload;
-      if (kind === MutationKind.ExpenseCreate) {
-        const { mirror, queue } = syncEngine.getState();
-        const group = materialiseGroup(mirror, queue, groupId) as
-          { ledger_mode?: string } | undefined;
-        if (isPoolGroup(group)) body = poolExpensePayload(payload);
-        else if ('splitThisOne' in payload) {
-          body = { ...payload };
-          delete body.splitThisOne;
-        }
-      }
       const envelope: MutationEnvelope = {
         clientMutationId: clientMutationId ?? randomUUID(),
         kind,
@@ -404,7 +333,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         clientCreatedAt: new Date().toISOString(),
         // JSON has no bigint: exact split amounts arrive as bigint and go out as decimal strings.
         payload: JSON.parse(
-          JSON.stringify(body, (_key, value: unknown) =>
+          JSON.stringify(payload, (_key, value: unknown) =>
             typeof value === 'bigint' ? value.toString() : value,
           ),
         ) as Record<string, unknown>,
@@ -493,67 +422,4 @@ export function useSync(): SyncContextValue {
   const value = useContext(SyncContext);
   if (!value) throw new Error('useSync must be used inside SyncProvider');
   return value;
-}
-
-/**
- * When this session last synced successfully (server time), or null before the
- * first. Its own context, so only the readers that need the time itself
- * re-render when a poll lands.
- */
-export function useLastSyncedAt(): string | null {
-  return useContext(LastSyncedContext);
-}
-
-/**
- * ADR-005: drafts autosave on every keystroke, so a crash mid-entry costs
- * nothing. Writes are debounced only enough to avoid one disk write per
- * character; the last value always lands.
- */
-export function useDraft<T>(key: string, value: T, options: { enabled?: boolean } = {}): void {
-  const enabled = options.enabled ?? true;
-  // Serialised rather than held in a ref: a form rebuilds its value object on
-  // every render, so depending on the object itself would reset the debounce
-  // timer forever and the draft would never actually be written.
-  const serialised = useMemo(() => JSON.stringify(value), [value]);
-
-  useEffect(() => {
-    if (!enabled) return;
-    if (serialised === undefined) return;
-    const timer = setTimeout(() => {
-      // A draft is a convenience. Losing one to a busy disk is a shame; showing
-      // somebody a crash dialog in the middle of typing an expense is worse.
-      void syncEngine
-        .saveDraft(key, JSON.parse(serialised) as T)
-        .catch((error: unknown) => reportHandled(error, 'sync.saveDraft'));
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [key, serialised, enabled]);
-}
-
-/** Read a saved draft once, on mount. */
-export function useRestoredDraft<T>(key: string): { draft: T | null; loading: boolean } {
-  const [draft, setDraft] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-    void syncEngine
-      .readDraft<T>(key)
-      .then((value) => {
-        if (active) setDraft(value);
-      })
-      .catch((error: unknown) => reportHandled(error, 'sync.readDraft'))
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [key]);
-
-  return { draft, loading };
-}
-
-export function clearDraft(key: string): Promise<void> {
-  return syncEngine.clearDraft(key);
 }

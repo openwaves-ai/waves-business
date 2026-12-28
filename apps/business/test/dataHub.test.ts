@@ -22,19 +22,12 @@ describe('Your data hub screen', () => {
   it('uses yourData i18n keys for title and section headers', () => {
     expect(src).toContain('t.yourData.title');
     expect(src).toContain('t.yourData.exportSection');
-    expect(src).toContain('t.yourData.importSection');
     expect(src).toContain('t.yourData.exportHint');
-    expect(src).toContain('t.yourData.importHint');
   });
 
-  it('reuses exportData.title and account.importSplitwise for row labels', () => {
+  it('links the export row, labelled with exportData.title', () => {
     expect(src).toContain('t.exportData.title');
-    expect(src).toContain('t.account.importSplitwise');
-  });
-
-  it('links export row to /settings/export and import row to /settings/import', () => {
-    expect(src).toContain("router.push('/settings/export')");
-    expect(src).toContain("router.push('/settings/import')");
+    expect(src).toContain('/settings/export');
   });
 
   it('has no standalone action button (rows are the only actions)', () => {

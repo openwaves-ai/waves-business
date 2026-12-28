@@ -12,15 +12,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { NudgeAction, NudgeKind } from '@/lib/captureNudge/plan';
-import {
-  cancelNudges,
-  dismissDeliveredNudges,
-  pendingNudge,
-  scheduleNudge,
-  setNudgeBadge,
-} from '@/lib/captureNudge/schedule';
+import { cancelNudges } from '@/lib/captureNudge/schedule';
 import {
   clearCaptureNudge,
   loadCaptureNudgeEnabled,
@@ -30,7 +22,6 @@ import {
   saveLastSeen,
   savePlannedNudge,
 } from '@/lib/captureNudge/settings';
-import { syncCaptureNudge } from '@/lib/captureNudge/run';
 
 const h = vi.hoisted(() => ({
   pushSupported: true,
@@ -85,7 +76,6 @@ const ours = (id: string, data: Record<string, unknown> = {}) => ({
   identifier: id,
   content: { data: { key: KEY, ...data } },
 });
-const TEXT = { title: 'T', body: 'B' };
 
 beforeEach(async () => {
   h.pushSupported = true;
@@ -166,106 +156,10 @@ describe('settings', () => {
   });
 });
 
-describe('the OS half, where push is not supported (web)', () => {
-  beforeEach(() => {
-    h.pushSupported = false;
-  });
-
-  it('reports nothing pending and schedules nothing', async () => {
-    h.requests = [ours('x')];
-    expect(await pendingNudge()).toBeNull();
-    expect(
-      await scheduleNudge({
-        fireAt: 1,
-        count: 1,
-        locale: 'en',
-        kind: NudgeKind.Captures,
-        text: TEXT,
-      }),
-    ).toBe(false);
-    await setNudgeBadge(3);
-    await dismissDeliveredNudges();
-    await cancelNudges();
-    expect(h.scheduled).toEqual([]);
-    expect(h.cancelled).toEqual([]);
-  });
-});
-
 describe('the OS half, on a device that refuses', () => {
-  it('treats an unreadable schedule as empty', async () => {
-    h.fail.add('list');
-    expect(await pendingNudge()).toBeNull();
-  });
-
-  it('reports a pending reminder it cannot read as one to replace', async () => {
-    h.requests = [ours('x', { fireAt: 'soon', count: 2, locale: 'ta' })];
-    expect(await pendingNudge()).toEqual({
-      fireAt: 0,
-      count: -1,
-      locale: 'ta',
-      kind: NudgeKind.Captures,
-    });
-  });
-
-  it('reads a check-in back as a check-in, and a missing locale as none', async () => {
-    h.requests = [ours('x', { fireAt: 100, count: 0, kind: NudgeKind.CheckIn })];
-    expect(await pendingNudge()).toEqual({
-      fireAt: 100,
-      count: 0,
-      locale: '',
-      kind: NudgeKind.CheckIn,
-    });
-  });
-
   it('keeps cancelling past one that will not cancel', async () => {
     h.requests = [ours('a'), ours('b')];
     h.fail.add('cancel');
     await expect(cancelNudges()).resolves.toBeUndefined();
-  });
-
-  it('never lets a refused badge or shade fail the pass', async () => {
-    h.fail.add('badge');
-    h.fail.add('presented');
-    await expect(setNudgeBadge(-4)).resolves.toBeUndefined();
-    await expect(dismissDeliveredNudges()).resolves.toBeUndefined();
-  });
-
-  it('dismisses only our delivered reminders', async () => {
-    h.presented = [
-      { request: ours('mine') },
-      { request: { identifier: 'invite', content: { data: { key: 'waves.invite' } } } },
-      { request: { identifier: 'bare', content: { data: null } } },
-    ];
-    await dismissDeliveredNudges();
-    expect(h.dismissed).toEqual(['mine']);
-  });
-
-  it('says a refused alarm was not set', async () => {
-    h.fail.add('schedule');
-    expect(
-      await scheduleNudge({
-        fireAt: 1,
-        count: 1,
-        locale: 'en',
-        kind: NudgeKind.Captures,
-        text: TEXT,
-      }),
-    ).toBe(false);
-  });
-});
-
-describe('a pass with nobody signed in', () => {
-  it('keeps whatever is there and reads nothing', async () => {
-    const plan = await syncCaptureNudge({
-      ownerId: '',
-      waitingCount: 3,
-      oldestWaitingAt: 0,
-      locale: 'en',
-      now: 0,
-      hasGroup: true,
-      text: () => TEXT,
-    });
-    expect(plan).toEqual({ action: NudgeAction.Keep });
-    expect(h.scheduled).toEqual([]);
   });
 });

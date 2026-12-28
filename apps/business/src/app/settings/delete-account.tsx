@@ -24,7 +24,7 @@ import {
 
 import { PlainHeader } from '@/components/standard/PlainHeader';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
-import { deleteMyAccount, erasurePreview, lastOwnerCompany } from '@/data/api';
+import { businessCount, deleteMyAccount, lastOwnerCompany } from '@/data/api';
 import { useGroup } from '@/data/hooks';
 import { fill, plural, useStrings } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
@@ -32,8 +32,6 @@ import { useAuth } from '@/lib/auth';
 import { backend } from '@/lib/backend';
 import { router } from '@/lib/navigation';
 import { forgetTours } from '@/lib/onboardingSeen';
-import { wipePersonalPhotos } from '@/lib/personalPhotos';
-import { wipePropertyDocs } from '@/lib/propertyDocs';
 import { reportHandled } from '@/lib/observability';
 import { hasStoreSubscription, manageSubscription, useCustomerTier } from '@/lib/purchases';
 
@@ -69,7 +67,12 @@ export default function DeleteAccountScreen() {
   const [ownedCompany, setOwnedCompany] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
-  const preview = useQuery({ queryKey: ['erasure-preview'], queryFn: erasurePreview });
+  const ownerId = session?.user.id;
+  const preview = useQuery({
+    queryKey: ['business-count', ownerId],
+    queryFn: () => businessCount(ownerId!),
+    enabled: !!ownerId,
+  });
   const { info } = useCustomerTier();
   const subscribed = hasStoreSubscription(info);
   const onManage = () => {
@@ -103,13 +106,7 @@ export default function DeleteAccountScreen() {
       // the one moment it is meaningless — there is no account left to have
       // seen anything — and the last moment we still know the id to look it up
       // by.
-      const ownerId = session?.user.id;
       if (ownerId) await forgetTours(ownerId);
-      // Rental documents exist only on this phone and belong to no account: erasure takes them too
-      // (sign-out keeps them).
-      await wipePropertyDocs();
-      // Personal receipt photos likewise live only on this phone (kept through sign-out).
-      wipePersonalPhotos(ownerId);
     } catch (caught) {
       reportHandled(caught, 'account.delete.tidyUp');
     }
@@ -143,50 +140,24 @@ export default function DeleteAccountScreen() {
     );
   }
 
-  const data = preview.data;
+  const count = preview.data;
   const stats: {
     icon: keyof typeof Ionicons.glyphMap;
     tint: 'lilac' | 'mint' | 'peach' | 'pink';
     value: string;
     label: string;
     detail?: string;
-  }[] = data
-    ? [
-        {
-          icon: 'people-outline',
-          tint: 'lilac',
-          value: String(data.groups_count),
-          label: t.deleteForm.statGroups,
-        },
-        {
-          icon: 'document-text-outline',
-          tint: 'mint',
-          value: String(data.expenses_authored),
-          label: t.deleteForm.statExpenses,
-        },
-        {
-          icon: 'swap-horizontal',
-          tint: 'peach',
-          value: String(data.settlements_involved),
-          label: t.deleteForm.statSettlements,
-        },
-        ...(data.outstanding_currencies.length > 0
-          ? [
-              {
-                icon: 'cash-outline' as const,
-                tint: 'pink' as const,
-                value: plural(
-                  locale,
-                  data.outstanding_currencies.length,
-                  t.deleteForm.statCurrencies,
-                ),
-                label: t.deleteForm.statUnsettled,
-                detail: data.outstanding_currencies.join(', '),
-              },
-            ]
-          : []),
-      ]
-    : [];
+  }[] =
+    count === undefined
+      ? []
+      : [
+          {
+            icon: 'business-outline',
+            tint: 'lilac',
+            value: String(count),
+            label: t.deleteForm.statGroups,
+          },
+        ];
 
   return (
     <Screen edges={[]}>
@@ -220,6 +191,9 @@ export default function DeleteAccountScreen() {
               </Text>
               <Text variant="caption" tone="muted" style={{ lineHeight: 19 }}>
                 {t.privacy.deleteIntro}
+              </Text>
+              <Text variant="caption" style={{ lineHeight: 19 }}>
+                {t.privacy.deleteShared}
               </Text>
             </View>
             <BasketArt />

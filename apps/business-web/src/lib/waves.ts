@@ -3,6 +3,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 import { createWavesClient, type WavesClient } from '@waves/api-client';
+import { BUSINESS_SCHEMA } from '@waves/core';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -24,6 +25,8 @@ if (!url || !anonKey) {
  * upgrade to a real login keep their history (ADR-006).
  */
 export const supabase = createClient(url, anonKey, {
+  // Business data only. The shared account is reached with accountDb(supabase).
+  db: { schema: BUSINESS_SCHEMA },
   auth: {
     persistSession: true,
     autoRefreshToken: true,
@@ -36,12 +39,4 @@ export const supabase = createClient(url, anonKey, {
   },
 });
 
-/**
- * Where images live (A44). Off is the old Supabase Storage path, which is what
- * production still runs — the flag exists so the browser starts resolving from
- * R2 the day the phone does, without a second seam growing here in the
- * meantime.
- */
-const r2Enabled = process.env.NEXT_PUBLIC_R2_ENABLED === 'true';
-
-export const waves: WavesClient = createWavesClient({ supabase, r2Enabled });
+export const waves: WavesClient = createWavesClient({ supabase });

@@ -1,12 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PendingLinkReplay } from '@/components/PendingLinkReplay';
-import { SettleInCurrencyRow } from '@/components/SettleInCurrencyRow';
 import { TransferProgressBar } from '@/components/TransferProgressBar';
-import { DEMO_GROUP_ID } from '@/demo/ids';
-import { STRINGS_BY_LANGUAGE } from '@/i18n';
 import * as H from './covC-harness';
-import { html, text } from './render';
+import { html } from './render';
 
 vi.mock('react', async (orig) => (await import('./covC-harness')).patchReact(await orig()));
 vi.mock('react-native', async (orig) =>
@@ -90,82 +87,6 @@ describe('PendingLinkReplay', () => {
     for (const c of cleanups) if (typeof c === 'function') c();
     vi.useRealTimers();
     m.session = null;
-  });
-});
-
-describe('SettleInCurrencyRow', () => {
-  beforeEach(() => H.reset());
-
-  it('hides on a demo group', () => {
-    expect(
-      html(
-        <SettleInCurrencyRow
-          groupId={DEMO_GROUP_ID}
-          currency="USD"
-          on
-          isAdmin
-          settlementCount={0}
-        />,
-      ),
-    ).toBe('');
-  });
-
-  it('explains what blocks the switch and toggles it', async () => {
-    const toggle = () => H.captured.find((c) => c.kind === 'Switch')?.props;
-    // Two EUR bills without a rate: the switch says why and stays off.
-    m.readiness = {
-      data: [{ currency: 'EUR', missing_rates: 2, foreign_settlements: 0 }],
-      isError: false,
-      isFetching: false,
-      refetch: vi.fn(),
-    };
-    const blocked = text(
-      <SettleInCurrencyRow groupId="g1" currency="USD" on={false} isAdmin settlementCount={0} />,
-    );
-    expect(blocked).toContain(
-      STRINGS_BY_LANGUAGE.en.fx.convertNeedsRates.other
-        .replace('{n}', '2')
-        .replace('{currency}', 'EUR'),
-    );
-    expect(toggle()?.disabled).toBe(true);
-
-    // Ready: the switch is live, and flipping it asks the server.
-    H.reset();
-    m.mutate.mockClear();
-    m.readiness = {
-      data: [{ currency: 'EUR', missing_rates: 0, foreign_settlements: 0 }],
-      isError: false,
-      isFetching: false,
-      refetch: vi.fn(),
-    };
-    const out = text(
-      <SettleInCurrencyRow groupId="g1" currency="USD" on={false} isAdmin settlementCount={0} />,
-    );
-    expect(out).toContain('USD');
-    expect(toggle()?.disabled).toBe(false);
-    m.mutate.mockImplementation((_n: boolean, o: { onError: (e: unknown) => void }) =>
-      o.onError(new Error('x')),
-    );
-    await H.fire();
-    expect(m.mutate).toHaveBeenCalledWith(true, expect.anything());
-    for (const props of [
-      { on: true, isAdmin: false, settlementCount: 0 },
-      { on: true, isAdmin: true, settlementCount: 3 },
-      { on: false, isAdmin: false, settlementCount: 0 },
-    ])
-      text(<SettleInCurrencyRow groupId="g1" currency="INR" tile {...props} />);
-  });
-
-  it('offers a retry when readiness could not load, and shows a save error', async () => {
-    const refetch = vi.fn();
-    m.readiness = { data: undefined, isError: true, isFetching: false, refetch };
-    H.stateRules.push((init) => (init === null ? 'Could not save' : H.NONE));
-    const out = text(
-      <SettleInCurrencyRow groupId="g1" currency="USD" on={false} isAdmin settlementCount={0} />,
-    );
-    expect(out).toContain('Could not save');
-    await H.fire();
-    expect(refetch).toHaveBeenCalled();
   });
 });
 

@@ -46,15 +46,14 @@ export function accountDefaultCurrency(
 }
 
 /** The profile patch to write, or null. Country fills when null; currency only
- *  while still the untouched default, with no groups or personal records yet, and when the region's differs. */
+ *  while still the untouched default, with no businesses yet, and when the region's differs. */
 export function regionSeed(input: {
   countryCode: string | null | undefined;
   currency: string | null | undefined;
   accountCreatedAt: string | null | undefined;
   now: number;
-  /** Groups (and so their expenses) and personal records (transactions, budgets, recurring) held. */
+  /** Businesses held. */
   groupCount: number;
-  personalCount: number;
   deviceCountry: string | null;
   deviceCurrency: string | null;
 }): { country_code?: string; default_currency?: string } | null {
@@ -66,7 +65,6 @@ export function regionSeed(input: {
   };
   if (
     input.groupCount === 0 &&
-    input.personalCount === 0 &&
     input.deviceCurrency &&
     (input.currency ?? UNTOUCHED).toUpperCase() === UNTOUCHED &&
     input.deviceCurrency.toUpperCase() !== UNTOUCHED

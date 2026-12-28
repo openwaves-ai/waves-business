@@ -11,11 +11,14 @@
  *
  * The backend is a recording fake: every `from()` chain is logged as a list of
  * `[method, args]` and resolves to `h.result`; `rpc`, `functions.invoke` and the
- * two auth calls are plain mocks. `writeExpense` and `fetchSettledTotals` are
- * covered in apiSettledAndWrite.test.ts and not repeated here.
+ * two auth calls are plain mocks.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { SERVER_FUNCTIONS } from '@waves/core';
+
+import { STRINGS_BY_LANGUAGE } from '@/i18n';
 
 type Op = [string, unknown[]];
 type Result = { data: unknown; error: { message: string } | null };
@@ -44,11 +47,6 @@ vi.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }]
 vi.mock('@/lib/phoneAuth', () => ({
   attachPhoneCode: h.attachPhoneCode,
   sendPhoneCode: h.sendPhoneCode,
-}));
-const queue = vi.hoisted(() => ({ permits: true, enqueue: vi.fn() }));
-vi.mock('@/lib/receiptQueue', () => ({
-  networkPermits: async () => queue.permits,
-  enqueueReceipt: queue.enqueue,
 }));
 vi.mock('@/lib/storage', () => ({
   imageUrl: h.imageUrl,
@@ -80,6 +78,7 @@ vi.mock('@/lib/backend', () => {
   return {
     backendConfigured: true,
     authedRpc: (name: string, ...args: unknown[]) => h.rpc(name, ...args),
+    authedAccountRpc: (name: string, ...args: unknown[]) => h.rpc(name, ...args),
     authedMyProfile: (columns: string, id: string, mode: 'single' | 'maybe') => {
       const b = from('waves_my_profile') as Record<string, (...a: unknown[]) => unknown>;
       b.select!(columns);
@@ -87,6 +86,9 @@ vi.mock('@/lib/backend', () => {
       return b[mode === 'single' ? 'single' : 'maybeSingle']!();
     },
     backend: {
+      schema() {
+        return this;
+      },
       from,
       rpc: (name: string, ...args: unknown[]) =>
         name === 'waves_my_profile' ? from(name) : h.rpc(name, ...args),
@@ -97,7 +99,6 @@ vi.mock('@/lib/backend', () => {
 });
 
 const api = await import('@/data/api');
-const { STRINGS_BY_LANGUAGE, withDialCode } = await import('@/i18n');
 const { StaleFxRateError } = await import('@/lib/fxStale');
 const en = STRINGS_BY_LANGUAGE.en;
 
@@ -135,79 +136,6 @@ beforeEach(() => {
   h.invoke.mockResolvedValue(ok(null));
   h.updateUser.mockResolvedValue({ error: null });
   h.verifyOtp.mockResolvedValue({ error: null });
-});
-
-// ───────────────────────────────────────────────────────────── reads ──
-
-describe('fetchGroups', () => {
-  it('reads live, unarchived groups newest first', async () => {
-    h.result = ok([{ id: 'g1' }]);
-
-    const groups = await api.fetchGroups();
-
-    expect(groups).toEqual([{ id: 'g1' }]);
-    const { table, ops } = onlyChain();
-    expect(table).toBe('groups');
-    expect(ops.filter(([n]) => n === 'is').map(([, a]) => a)).toEqual([
-      ['archived_at', null],
-      ['deleted_at', null],
-    ]);
-    expect(op(ops, 'order')).toEqual(['created_at', { ascending: false }]);
-  });
-
-  it('throws the server message on an error', async () => {
-    h.result = fail('permission denied');
-    await expect(api.fetchGroups()).rejects.toThrow('permission denied');
-  });
-
-  it('throws rather than returning null when no rows object came back', async () => {
-    h.result = ok(null);
-    await expect(api.fetchGroups()).rejects.toThrow('No data returned');
-  });
-});
-
-describe('fetchMembers', () => {
-  it('reads current members of one group, oldest first', async () => {
-    h.result = ok([{ id: 'm1' }, { id: 'm2' }]);
-
-    expect(await api.fetchMembers('g1')).toEqual([{ id: 'm1' }, { id: 'm2' }]);
-
-    const { table, ops } = onlyChain();
-    expect(table).toBe('group_members');
-    expect(op(ops, 'eq')).toEqual(['group_id', 'g1']);
-    expect(op(ops, 'is')).toEqual(['left_at', null]);
-    expect(op(ops, 'order')).toEqual(['created_at', { ascending: true }]);
-  });
-});
-
-describe('fetchBalances', () => {
-  it('reads the server’s trigger-maintained balances for one group', async () => {
-    h.result = ok([{ group_id: 'g1', member_id: 'm1', currency: 'INR', balance: '100' }]);
-
-    const rows = await api.fetchBalances('g1');
-
-    expect(rows).toHaveLength(1);
-    const { table, ops } = onlyChain();
-    expect(table).toBe('group_balances');
-    expect(op(ops, 'select')).toEqual(['group_id, member_id, currency, balance']);
-    expect(op(ops, 'eq')).toEqual(['group_id', 'g1']);
-  });
-});
-
-describe('fetchExpenseVersions', () => {
-  it('reads every version of one expense, newest first, with payers and shares', async () => {
-    h.result = ok([{ id: 'v2', version_no: 2 }]);
-
-    expect(await api.fetchExpenseVersions('e1')).toEqual([{ id: 'v2', version_no: 2 }]);
-
-    const { table, ops } = onlyChain();
-    expect(table).toBe('expense_versions');
-    const select = String(op(ops, 'select')?.[0]);
-    expect(select).toContain('payers:expense_payers ( member_id, amount )');
-    expect(select).toContain('shares:expense_shares ( member_id, amount )');
-    expect(op(ops, 'eq')).toEqual(['expense_id', 'e1']);
-    expect(op(ops, 'order')).toEqual(['version_no', { ascending: false }]);
-  });
 });
 
 describe('fetchNotificationPrefs', () => {
@@ -314,35 +242,6 @@ describe('discovery settings', () => {
   });
 });
 
-describe('fetchReleasePolicy', () => {
-  it('reads at most one row for the platform', async () => {
-    const row = {
-      platform: 'android',
-      latest_version: '2.0.0',
-      minimum_version: '1.0.0',
-      store_url: 'https://play',
-      message: null,
-    };
-    h.result = ok(row);
-
-    expect(await api.fetchReleasePolicy('android')).toEqual(row);
-    const { table, ops } = onlyChain();
-    expect(table).toBe('app_releases');
-    expect(op(ops, 'eq')).toEqual(['platform', 'android']);
-    expect(opNames(ops)).toContain('maybeSingle');
-  });
-
-  it('is null when there is no policy for the platform', async () => {
-    h.result = ok(null);
-    expect(await api.fetchReleasePolicy('ios')).toBeNull();
-  });
-
-  it('throws on an error', async () => {
-    h.result = fail('down');
-    await expect(api.fetchReleasePolicy('ios')).rejects.toThrow('down');
-  });
-});
-
 describe('fetchAppNotices', () => {
   it('reads the newest twenty notices raw, with no time filter', async () => {
     h.result = ok([{ id: 'n1', body: 'x' }]);
@@ -364,28 +263,6 @@ describe('fetchAppNotices', () => {
   it('throws on an error', async () => {
     h.result = fail('down');
     await expect(api.fetchAppNotices()).rejects.toThrow('down');
-  });
-});
-
-describe('fetchReceipt', () => {
-  it('reads one scanned bill by id', async () => {
-    h.result = ok({ id: 'r1', group_id: 'g1', parsed: null });
-
-    expect(await api.fetchReceipt('r1')).toEqual({ id: 'r1', group_id: 'g1', parsed: null });
-    const { table, ops } = onlyChain();
-    expect(table).toBe('receipts');
-    expect(op(ops, 'eq')).toEqual(['id', 'r1']);
-    expect(opNames(ops)).toContain('maybeSingle');
-  });
-
-  it('is null for a bill that is not visible', async () => {
-    h.result = ok(null);
-    expect(await api.fetchReceipt('r1')).toBeNull();
-  });
-
-  it('throws on an error', async () => {
-    h.result = fail('rls');
-    await expect(api.fetchReceipt('r1')).rejects.toThrow('rls');
   });
 });
 
@@ -457,12 +334,6 @@ describe('plain table updates', () => {
   });
 });
 
-// ─────────────────────────────────────────────────────── RPCs ──
-
-/**
- * Every RPC wrapper that forwards its arguments and returns the data as-is.
- * `[name, call, rpc, params, data, expected]`.
- */
 const rpcCases: [string, () => Promise<unknown>, string, unknown, unknown, unknown][] = [
   [
     'canUploadGroupPhoto',
@@ -471,46 +342,6 @@ const rpcCases: [string, () => Promise<unknown>, string, unknown, unknown, unkno
     { p_group_id: null },
     true,
     true,
-  ],
-  [
-    'canAddReceipt',
-    () => api.canAddReceipt('g1'),
-    'waves_can_add_receipt',
-    { p_group_id: 'g1' },
-    true,
-    true,
-  ],
-  [
-    'canAddExpenseAttachment',
-    () => api.canAddExpenseAttachment('e1'),
-    'waves_can_add_expense_attachment',
-    { p_expense_id: 'e1' },
-    true,
-    true,
-  ],
-  [
-    'deleteExpense',
-    () => api.deleteExpense('e1'),
-    'waves_delete_expense',
-    { p_expense_id: 'e1' },
-    null,
-    undefined,
-  ],
-  [
-    'restoreExpense',
-    () => api.restoreExpense('e1'),
-    'waves_restore_expense',
-    { p_expense_id: 'e1' },
-    null,
-    undefined,
-  ],
-  [
-    'confirmSettlement',
-    () => api.confirmSettlement('s1'),
-    'waves_confirm_settlement',
-    { p_settlement_id: 's1' },
-    null,
-    undefined,
   ],
   [
     'setMemberRole',
@@ -545,52 +376,12 @@ const rpcCases: [string, () => Promise<unknown>, string, unknown, unknown, unkno
     'tok',
   ],
   [
-    'fetchPersonGroupBalances',
-    () => api.fetchPersonGroupBalances('pk'),
-    'waves_person_group_balances',
-    { p_person_key: 'pk' },
-    [{ group_id: 'g1' }],
-    [{ group_id: 'g1' }],
-  ],
-  [
-    'fetchPersonProfile',
-    () => api.fetchPersonProfile('pk'),
-    'waves_person_profile',
-    { p_person_key: 'pk' },
-    [{ person_key: 'pk' }, { person_key: 'other' }],
-    { person_key: 'pk', email: null },
-  ],
-  [
     'findPerson',
     () => api.findPerson('email', 'a@b.co'),
     'waves_find_person',
     { p_channel: 'email', p_value: 'a@b.co' },
     [{ profile_id: 'p2' }],
     { profile_id: 'p2' },
-  ],
-  [
-    'mergeGhosts',
-    () => api.mergeGhosts(['m1', 'm2'], 'Ravi'),
-    'waves_merge_ghosts',
-    { p_member_ids: ['m1', 'm2'], p_name: 'Ravi' },
-    null,
-    undefined,
-  ],
-  [
-    'mergeGhosts keeping a phone and clearing the email',
-    () => api.mergeGhosts(['m1', 'm2'], 'Ravi', { phone: '+919876543210', email: '' }),
-    'waves_merge_ghosts',
-    { p_member_ids: ['m1', 'm2'], p_name: 'Ravi', p_phone: '+919876543210', p_email: '' },
-    null,
-    undefined,
-  ],
-  [
-    'mergeMemberInto',
-    () => api.mergeMemberInto('ghost-1', 'm2'),
-    'waves_merge_member_into',
-    { p_member_id: 'ghost-1', p_into_member_id: 'm2' },
-    { ok: true, member_id: 'm2', bills: 3 },
-    { ok: true, member_id: 'm2', bills: 3 },
   ],
   [
     'requestMemberLink',
@@ -641,54 +432,6 @@ const rpcCases: [string, () => Promise<unknown>, string, unknown, unknown, unkno
     [{ profile_id: 'p9', display_name: 'Arun' }],
   ],
   [
-    'nudgeToSettle',
-    () => api.nudgeToSettle({ groupId: 'g1', toMemberId: 'm2', currency: 'INR' }),
-    'waves_nudge_to_settle',
-    { p_group_id: 'g1', p_to_member_id: 'm2', p_currency: 'INR' },
-    null,
-    undefined,
-  ],
-  [
-    'fetchItemClaims',
-    () => api.fetchItemClaims('r1'),
-    'waves_item_claims',
-    { p_receipt_id: 'r1' },
-    [{ item_index: 0, member_id: 'm1', revision: 1 }],
-    [{ item_index: 0, member_id: 'm1', revision: 1 }],
-  ],
-  [
-    'setItemClaim (own line)',
-    () => api.setItemClaim({ receiptId: 'r1', itemIndex: 2, claimed: true }),
-    'waves_set_item_claim',
-    { p_receipt_id: 'r1', p_item_index: 2, p_claimed: true, p_for_member_id: null },
-    null,
-    undefined,
-  ],
-  [
-    'setItemClaim (for a ghost)',
-    () => api.setItemClaim({ receiptId: 'r1', itemIndex: 0, claimed: false, forMemberId: 'm9' }),
-    'waves_set_item_claim',
-    { p_receipt_id: 'r1', p_item_index: 0, p_claimed: false, p_for_member_id: 'm9' },
-    null,
-    undefined,
-  ],
-  [
-    'fetchOpenReceipts',
-    () => api.fetchOpenReceipts('g1'),
-    'waves_open_receipts',
-    { p_group_id: 'g1' },
-    [{ id: 'r1' }],
-    [{ id: 'r1' }],
-  ],
-  [
-    'publishReceiptItems',
-    () => api.publishReceiptItems('r1', [{ label: 'Dosa', total: 120 }]),
-    'waves_publish_receipt_items',
-    { p_receipt_id: 'r1', p_items: [{ label: 'Dosa', total: 120 }] },
-    null,
-    undefined,
-  ],
-  [
     'redeemPromoCode',
     () => api.redeemPromoCode('WAVES'),
     'waves_redeem_promo',
@@ -718,14 +461,6 @@ const rpcCases: [string, () => Promise<unknown>, string, unknown, unknown, unkno
     },
     null,
     undefined,
-  ],
-  [
-    'erasurePreview',
-    () => api.erasurePreview(),
-    'waves_my_erasure_preview',
-    undefined,
-    [{ groups_count: 3 }],
-    { groups_count: 3 },
   ],
   [
     'registerDevice',
@@ -774,39 +509,6 @@ describe.each(rpcCases)('%s', (_label, call, rpcName, params, data, expected) =>
   it('throws the server message on an error', async () => {
     h.rpc.mockResolvedValue(fail(`${rpcName} refused`));
     await expect(call()).rejects.toThrow(`${rpcName} refused`);
-  });
-});
-
-describe('RPC answers that come back empty', () => {
-  it.each([
-    ['canUploadGroupPhoto', () => api.canUploadGroupPhoto('g1'), false],
-    ['canAddReceipt', () => api.canAddReceipt('g1'), false],
-    ['canAddExpenseAttachment', () => api.canAddExpenseAttachment('e1'), false],
-    ['fetchMemberClaims', () => api.fetchMemberClaims('g1'), []],
-    ['decideMemberClaim', () => api.decideMemberClaim('c1', false), { ok: false }],
-    ['mergeMemberInto', () => api.mergeMemberInto('ghost-1', 'm2'), { ok: false }],
-    ['requestMemberLink', () => api.requestMemberLink('ghost-1', 'p9'), { ok: false }],
-    ['decideMemberLink', () => api.decideMemberLink('r1', true), { ok: false }],
-    ['cancelMemberLink', () => api.cancelMemberLink('r1'), { ok: false }],
-    ['fetchGroupMemberLinks', () => api.fetchGroupMemberLinks('g1'), []],
-    ['fetchMyMemberLinks', () => api.fetchMyMemberLinks(), []],
-    ['fetchMemberLinkCandidates', () => api.fetchMemberLinkCandidates('g1'), []],
-    ['fetchPersonGroupBalances', () => api.fetchPersonGroupBalances('pk'), []],
-    ['fetchPersonProfile', () => api.fetchPersonProfile('pk'), null],
-    ['findPerson', () => api.findPerson('phone', '+919876543210'), null],
-    ['fetchItemClaims', () => api.fetchItemClaims('r1'), []],
-    ['fetchOpenReceipts', () => api.fetchOpenReceipts('g1'), []],
-    ['erasurePreview', () => api.erasurePreview(), null],
-    ['fetchDevices', () => api.fetchDevices(), []],
-    ['signOutOtherDevices', () => api.signOutOtherDevices('d1'), 0],
-  ])('%s reads null data as its empty value', async (_name, call, empty) => {
-    h.rpc.mockResolvedValue(ok(null));
-    await expect(call()).resolves.toEqual(empty);
-  });
-
-  it('a permission check is only true for a literal true, never a truthy string', async () => {
-    h.rpc.mockResolvedValue(ok('true'));
-    expect(await api.canAddReceipt('g1')).toBe(false);
   });
 });
 
@@ -885,117 +587,6 @@ describe('createGroup', () => {
   });
 });
 
-describe('addGhostMember', () => {
-  it('trims the name and email, and normalises the phone in the caller’s region', async () => {
-    h.rpc.mockResolvedValue(ok('m-ghost'));
-
-    const id = await api.addGhostMember(
-      'g1',
-      '  Ravi ',
-      { email: ' ravi@example.com ', phone: '98765 43210' },
-      'IN',
-    );
-
-    expect(id).toBe('m-ghost');
-    expect(h.rpc).toHaveBeenCalledWith('waves_add_ghost_member', {
-      p_group_id: 'g1',
-      p_name: 'Ravi',
-      p_member_id: null,
-      p_email: 'ravi@example.com',
-      p_phone: '+919876543210',
-    });
-  });
-
-  it('sends nulls for a blank name and no contact', async () => {
-    h.rpc.mockResolvedValue(ok('m2'));
-
-    await api.addGhostMember('g1', ' ');
-
-    expect(h.rpc.mock.calls[0]![1]).toEqual({
-      p_group_id: 'g1',
-      p_name: null,
-      p_member_id: null,
-      p_email: null,
-      p_phone: null,
-    });
-  });
-
-  it('refuses a bare local number with no region, in words, before calling the server', async () => {
-    await expect(api.addGhostMember('g1', 'Ravi', { phone: '9876543210' })).rejects.toThrow(
-      withDialCode(en.people.phoneNeedsCountryCode),
-    );
-    expect(h.rpc).not.toHaveBeenCalled();
-  });
-
-  it('turns the server’s coded refusals into sentences', async () => {
-    h.rpc.mockResolvedValueOnce(fail('PHONE_NEEDS_COUNTRY_CODE: bare number'));
-    await expect(api.addGhostMember('g1', 'Ravi')).rejects.toThrow(
-      withDialCode(en.people.phoneNeedsCountryCode),
-    );
-
-    h.rpc.mockResolvedValueOnce(fail('NOTHING_TO_ADD: empty'));
-    await expect(api.addGhostMember('g1', '')).rejects.toThrow('Give a name, an email or a number');
-  });
-
-  it('passes any other refusal through unchanged', async () => {
-    h.rpc.mockResolvedValue(fail('NOT_A_MEMBER: not in group'));
-    await expect(api.addGhostMember('g1', 'Ravi')).rejects.toThrow('NOT_A_MEMBER: not in group');
-  });
-});
-
-describe('recordSettlement', () => {
-  const base = { groupId: 'g1', fromMemberId: 'm1', toMemberId: 'm2', amount: 12_345n };
-
-  it('sends the amount and allocations as strings and keeps a known rail as the method', async () => {
-    h.rpc.mockResolvedValue(ok('s1'));
-
-    const id = await api.recordSettlement({
-      ...base,
-      rail: 'upi',
-      currency: 'INR',
-      note: 'dinner',
-      allocations: [{ expenseId: 'e1', amount: 5_000n }],
-      clientMutationId: 'cm-1',
-    });
-
-    expect(id).toBe('s1');
-    expect(h.rpc).toHaveBeenCalledWith('waves_record_settlement', {
-      p_group_id: 'g1',
-      p_from_member_id: 'm1',
-      p_to_member_id: 'm2',
-      p_amount: '12345',
-      p_method: 'upi',
-      p_rail: 'upi',
-      p_currency: 'INR',
-      p_note: 'dinner',
-      p_allocations: [{ expenseId: 'e1', amount: '5000' }],
-      p_client_mutation_id: 'cm-1',
-    });
-  });
-
-  it('files a rail the enum does not know as method "other", keeping the rail itself', async () => {
-    h.rpc.mockResolvedValue(ok('s2'));
-
-    await api.recordSettlement({ ...base, rail: 'pix' });
-
-    const sent = h.rpc.mock.calls[0]![1] as Record<string, unknown>;
-    expect(sent.p_method).toBe('other');
-    expect(sent.p_rail).toBe('pix');
-    expect(sent.p_currency).toBeNull();
-    expect(sent.p_note).toBeNull();
-    expect(sent.p_allocations).toEqual([]);
-    // A fresh idempotency key when the caller did not bring one.
-    expect(sent.p_client_mutation_id).toBe('uuid-1');
-  });
-
-  it('throws on an error', async () => {
-    h.rpc.mockResolvedValue(fail('SELF_SETTLEMENT'));
-    await expect(api.recordSettlement({ ...base, rail: 'cash' })).rejects.toThrow(
-      'SELF_SETTLEMENT',
-    );
-  });
-});
-
 describe('deleteGroup', () => {
   it('calls the tombstone RPC', async () => {
     await api.deleteGroup('g1');
@@ -1024,315 +615,6 @@ describe('deleteGroup', () => {
   });
 });
 
-describe('importLedger', () => {
-  it('sends every minor-unit amount as a string and defaults the origin to splitwise', async () => {
-    h.rpc.mockResolvedValue(ok({ groupId: 'g1', expenses: 1, ghosts: 1, members: {} }));
-
-    const result = await api.importLedger({
-      groupId: 'g1',
-      people: [{ name: 'Ravi', memberId: null }],
-      expenses: [
-        {
-          clientMutationId: 'x1',
-          description: 'Taxi',
-          category: null,
-          date: '2026-01-02',
-          currency: 'INR',
-          amount: 90_071_992_547_409_931n,
-          payers: { Ravi: 90_071_992_547_409_931n },
-          shares: { Ravi: 1n, Me: 90_071_992_547_409_930n },
-        },
-      ],
-    });
-
-    expect(result.expenses).toBe(1);
-    const [name, sent] = h.rpc.mock.calls[0]! as [string, Record<string, unknown>];
-    expect(name).toBe('waves_import_ledger');
-    expect(sent.p_origin).toBe('splitwise');
-    expect(sent.p_settlements).toEqual([]);
-    expect(sent.p_people).toEqual([{ name: 'Ravi', memberId: null }]);
-    // Beyond 2^53 on purpose: a JSON number would have lost the last digits.
-    expect(sent.p_expenses).toEqual([
-      {
-        clientMutationId: 'x1',
-        description: 'Taxi',
-        category: null,
-        date: '2026-01-02',
-        currency: 'INR',
-        amount: '90071992547409931',
-        payers: { Ravi: '90071992547409931' },
-        shares: { Ravi: '1', Me: '90071992547409930' },
-      },
-    ]);
-  });
-
-  it('carries a Waves export’s settlements, with a missing note as null', async () => {
-    h.rpc.mockResolvedValue(ok({ groupId: 'g1', expenses: 0, ghosts: 0, members: {} }));
-
-    await api.importLedger({
-      groupId: 'g1',
-      people: [],
-      expenses: [],
-      origin: 'waves',
-      settlements: [
-        {
-          clientMutationId: 's1',
-          from: 'Ravi',
-          to: 'Me',
-          currency: 'INR',
-          amount: 500n,
-          method: 'cash',
-          status: 'confirmed',
-          at: '2026-01-03T00:00:00Z',
-        },
-      ],
-    });
-
-    const sent = h.rpc.mock.calls[0]![1] as Record<string, unknown>;
-    expect(sent.p_origin).toBe('waves');
-    expect(sent.p_settlements).toEqual([
-      {
-        clientMutationId: 's1',
-        from: 'Ravi',
-        to: 'Me',
-        currency: 'INR',
-        amount: '500',
-        method: 'cash',
-        status: 'confirmed',
-        note: null,
-        at: '2026-01-03T00:00:00Z',
-      },
-    ]);
-  });
-
-  it.each([
-    ['NOT_A_MEMBER: x', 'You are not in that group'],
-    ['NO_PEOPLE: x', 'That file named nobody to import'],
-    ['something else', 'something else'],
-  ])('maps the refusal %j to %j', async (message, expected) => {
-    h.rpc.mockResolvedValue(fail(message));
-    await expect(api.importLedger({ groupId: 'g1', people: [], expenses: [] })).rejects.toThrow(
-      expected,
-    );
-  });
-});
-
-describe('importIntoGroup', () => {
-  const expenseRow = (n: number) => ({
-    clientMutationId: `m${n}`,
-    description: `Row ${n}`,
-    category: null,
-    date: '2026-01-02',
-    currency: 'INR',
-    amount: 100n,
-    payers: { Ravi: 100n },
-    shares: { Ravi: 50n, Me: 50n },
-  });
-  const settlementRow = (n: number) => ({
-    clientMutationId: `s${n}`,
-    from: 'Ravi',
-    to: 'Me',
-    currency: 'INR',
-    amount: 10n,
-    method: 'cash',
-    status: 'confirmed',
-    at: '2026-01-03T00:00:00Z',
-  });
-  const reply = (expenses: number, settlements = 0) =>
-    ok({
-      groupId: 'g1',
-      batchId: 'b1',
-      expenses,
-      ghosts: 0,
-      settlements,
-      settlementsPending: 0,
-      members: { Ravi: 'm-ravi' },
-      totals: { expenses, settlements, ghosts: 0 },
-    });
-
-  it('sends 250 rows per call under one batch id, and only the last call is final', async () => {
-    h.rpc.mockResolvedValue(reply(250));
-    const progress: number[] = [];
-
-    await api.importIntoGroup({
-      groupId: 'g1',
-      batchId: 'b1',
-      source: 'csv',
-      people: [{ name: 'Ravi', memberId: null }],
-      expenses: Array.from({ length: 600 }, (_, n) => expenseRow(n)),
-      onChunk: (p) => progress.push(p.done),
-    });
-
-    expect(h.rpc).toHaveBeenCalledTimes(3);
-    const sent = h.rpc.mock.calls.map(([name, args]) => ({
-      name,
-      args: args as Record<string, unknown>,
-    }));
-    expect(sent.every((call) => call.name === 'waves_import_into_group')).toBe(true);
-    expect(sent.map((call) => (call.args.p_expenses as unknown[]).length)).toEqual([250, 250, 100]);
-    expect(sent.map((call) => call.args.p_final)).toEqual([false, false, true]);
-    for (const call of sent) {
-      expect(call.args).toMatchObject({
-        p_group_id: 'g1',
-        p_batch_id: 'b1',
-        p_source: 'csv',
-        p_people: [{ name: 'Ravi', memberId: null }],
-      });
-    }
-    // Every row once, in order, with the id the caller chose.
-    const ids = sent.flatMap((call) =>
-      (call.args.p_expenses as { clientMutationId: string }[]).map((row) => row.clientMutationId),
-    );
-    expect(ids).toEqual(Array.from({ length: 600 }, (_, n) => `m${n}`));
-    expect(progress).toEqual([250, 500, 600]);
-  });
-
-  it('puts the settlements after the expenses, splitting a chunk between them', async () => {
-    h.rpc.mockResolvedValue(reply(1));
-
-    await api.importIntoGroup({
-      groupId: 'g1',
-      batchId: 'b1',
-      source: 'waves_json',
-      people: [],
-      expenses: [expenseRow(1), expenseRow(2), expenseRow(3)],
-      settlements: [settlementRow(1), settlementRow(2), settlementRow(3)],
-      chunkSize: 4,
-    });
-
-    const sent = h.rpc.mock.calls.map(([, args]) => args as Record<string, unknown[]>);
-    expect(sent).toHaveLength(2);
-    expect(sent[0]!.p_expenses).toHaveLength(3);
-    expect(sent[0]!.p_settlements).toHaveLength(1);
-    expect(sent[1]!.p_expenses).toHaveLength(0);
-    expect(sent[1]!.p_settlements).toHaveLength(2);
-    expect(sent[1]!.p_settlements[0]).toMatchObject({ clientMutationId: 's2', amount: '10' });
-  });
-
-  it('sends amounts as strings and carries an equal-split hint only when there is one', async () => {
-    h.rpc.mockResolvedValue(reply(2));
-
-    await api.importIntoGroup({
-      groupId: 'g1',
-      batchId: 'b1',
-      source: 'xlsx',
-      people: [],
-      expenses: [
-        { ...expenseRow(1), amount: 90_071_992_547_409_931n, splitHint: 'equal' },
-        expenseRow(2),
-      ],
-    });
-
-    const rows = (h.rpc.mock.calls[0]![1] as { p_expenses: Record<string, unknown>[] }).p_expenses;
-    expect(rows[0]).toMatchObject({ amount: '90071992547409931', splitHint: 'equal' });
-    expect(rows[1]).not.toHaveProperty('splitHint');
-  });
-
-  it('returns the last chunk, with the running totals', async () => {
-    h.rpc
-      .mockResolvedValueOnce(reply(1))
-      .mockResolvedValueOnce(
-        ok({ ...(reply(1).data as object), totals: { expenses: 2, settlements: 0, ghosts: 1 } }),
-      );
-
-    const result = await api.importIntoGroup({
-      groupId: 'g1',
-      batchId: 'b1',
-      source: 'csv',
-      people: [],
-      expenses: [expenseRow(1), expenseRow(2)],
-      chunkSize: 1,
-    });
-
-    expect(result.totals).toEqual({ expenses: 2, settlements: 0, ghosts: 1 });
-  });
-
-  it('says how far it got when a chunk fails, with the server’s code', async () => {
-    h.rpc
-      .mockResolvedValueOnce(reply(250))
-      .mockResolvedValueOnce(fail('TOO_MANY_ROWS: send at most 500 rows per call'));
-
-    const caught = (await api
-      .importIntoGroup({
-        groupId: 'g1',
-        batchId: 'b1',
-        source: 'csv',
-        people: [],
-        expenses: Array.from({ length: 300 }, (_, n) => expenseRow(n)),
-      })
-      .catch((error: unknown) => error)) as InstanceType<typeof api.ImportChunkError>;
-
-    expect(caught).toBeInstanceOf(api.ImportChunkError);
-    expect(caught.code).toBe('TOO_MANY_ROWS');
-    expect(caught.done).toBe(250);
-    expect(caught.total).toBe(300);
-    expect(caught.message).toBe('That is too many rows to import in one go');
-  });
-
-  it('keeps an unknown refusal’s own words', async () => {
-    h.rpc.mockResolvedValue(fail('connection reset'));
-    await expect(
-      api.importIntoGroup({
-        groupId: 'g1',
-        batchId: 'b1',
-        source: 'csv',
-        people: [],
-        expenses: [expenseRow(1)],
-      }),
-    ).rejects.toThrow('connection reset');
-  });
-});
-
-describe('undoImport', () => {
-  it('asks for the batch and hands back what was reversed', async () => {
-    h.rpc.mockResolvedValue(
-      ok({
-        batchId: 'b1',
-        undone: true,
-        replayed: false,
-        expenses: 12,
-        settlements: 2,
-        ghostsRemoved: 1,
-        ghostsKept: 0,
-      }),
-    );
-
-    const result = await api.undoImport('b1');
-
-    expect(h.rpc).toHaveBeenCalledWith('waves_undo_import', { p_batch_id: 'b1' });
-    expect(result).toEqual({
-      batchId: 'b1',
-      replayed: false,
-      expenses: 12,
-      settlements: 2,
-      ghostsRemoved: 1,
-      ghostsKept: 0,
-    });
-  });
-
-  it('reads a replay (already undone) as a success that did nothing', async () => {
-    h.rpc.mockResolvedValue(ok({ batchId: 'b1', undone: true, replayed: true }));
-    expect(await api.undoImport('b1')).toMatchObject({
-      replayed: true,
-      expenses: 0,
-      settlements: 0,
-    });
-  });
-
-  it.each([
-    ['IMPORT_EDITED: x', 'IMPORT_EDITED'],
-    ['IMPORT_UNDO_EXPIRED: x', 'IMPORT_UNDO_EXPIRED'],
-    ['NOT_ALLOWED: x', 'NOT_ALLOWED'],
-  ])('carries the code of the refusal %j', async (message, code) => {
-    h.rpc.mockResolvedValue(fail(message));
-    const caught = (await api.undoImport('b1').catch((error: unknown) => error)) as Error & {
-      code?: string;
-    };
-    expect(caught.code).toBe(code);
-    expect(caught.message).not.toMatch(/^[A-Z_]+:/);
-  });
-});
-
 // ───────────────────────────────────────────── edge functions ──
 
 /** A non-2xx from an edge function, as supabase-js wraps it. */
@@ -1347,7 +629,7 @@ describe('edge-function wrappers', () => {
     h.invoke.mockResolvedValue(ok(preview));
 
     expect(await api.previewInvite('tok')).toEqual(preview);
-    expect(h.invoke).toHaveBeenCalledWith('invite-accept', {
+    expect(h.invoke).toHaveBeenCalledWith(SERVER_FUNCTIONS.inviteAccept, {
       body: { token: 'tok', mode: 'preview' },
     });
   });
@@ -1365,7 +647,7 @@ describe('edge-function wrappers', () => {
     h.invoke.mockResolvedValue(ok(accepted));
 
     expect(await api.acceptInvite({ token: 'tok', claimMemberId: 'm-ghost' })).toEqual(accepted);
-    expect(h.invoke).toHaveBeenCalledWith('invite-accept', {
+    expect(h.invoke).toHaveBeenCalledWith(SERVER_FUNCTIONS.inviteAccept, {
       body: { token: 'tok', claimMemberId: 'm-ghost', mode: 'join' },
     });
   });
@@ -1375,28 +657,8 @@ describe('edge-function wrappers', () => {
     h.invoke.mockResolvedValue(ok(file));
 
     expect(await api.exportData({ groupId: 'g1', format: 'csv', csvSeparator: ';' })).toEqual(file);
-    expect(h.invoke).toHaveBeenCalledWith('export-data', {
+    expect(h.invoke).toHaveBeenCalledWith(SERVER_FUNCTIONS.exportData, {
       body: { groupId: 'g1', format: 'csv', csvSeparator: ';' },
-    });
-  });
-
-  it('scanReceiptText sends the pasted text as a text_paste in the fallback currency by default', async () => {
-    h.invoke.mockResolvedValue(ok({ receiptId: 'r1' }));
-
-    await api.scanReceiptText({ groupId: 'g1', rawText: 'Dosa 120' });
-
-    expect(h.invoke).toHaveBeenCalledWith('receipt-parse', {
-      body: { groupId: 'g1', rawText: 'Dosa 120', source: 'text_paste', currency: 'USD' },
-    });
-  });
-
-  it('scanReceiptText keeps the caller’s source and currency', async () => {
-    h.invoke.mockResolvedValue(ok({ receiptId: 'r1' }));
-
-    await api.scanReceiptText({ groupId: 'g1', rawText: 'x', source: 'camera', currency: 'EUR' });
-
-    expect(h.invoke.mock.calls[0]![1]).toEqual({
-      body: { groupId: 'g1', rawText: 'x', source: 'camera', currency: 'EUR' },
     });
   });
 
@@ -1458,21 +720,6 @@ describe('edge-function wrappers', () => {
 
     h.invoke.mockResolvedValueOnce(ok(null));
     expect(await api.deleteMyAccount(null)).toEqual({});
-  });
-
-  it.each([
-    ['previewInvite', () => api.previewInvite('tok')],
-    ['acceptInvite', () => api.acceptInvite({ token: 'tok' })],
-    ['exportData', () => api.exportData({ format: 'json' })],
-    ['scanReceiptText', () => api.scanReceiptText({ groupId: 'g1', rawText: 'x' })],
-    ['fetchFxRate', () => api.fetchFxRate('EUR', 'INR')],
-    ['deleteMyAccount', () => api.deleteMyAccount(null)],
-  ])('%s surfaces the function’s own code and message on a refusal', async (_name, call) => {
-    h.invoke.mockResolvedValue({
-      data: null,
-      error: functionError({ code: 'INVITE_EXPIRED', message: 'That link has expired' }),
-    });
-    await expect(call()).rejects.toThrow('INVITE_EXPIRED: That link has expired');
   });
 
   it('a refusal body with a message but no code surfaces the bare message', async () => {
@@ -1567,103 +814,6 @@ describe('group photos', () => {
   });
 });
 
-describe('capture photos', () => {
-  it('uploads to <owner>/<capture>.<ext> against the owner’s own ceiling', async () => {
-    const path = await api.uploadCapturePhoto({
-      ownerUserId: 'u1',
-      captureId: 'c1',
-      base64: 'B',
-      mimeType: 'image/webp',
-    });
-
-    expect(path).toBe('u1/c1.webp');
-    // No groupId: a capture belongs to nobody's group yet.
-    expect(h.putImage).toHaveBeenCalledWith({
-      bucket: 'captures',
-      path: 'u1/c1.webp',
-      base64: 'B',
-      contentType: 'image/webp',
-    });
-    expect(h.chains).toHaveLength(0);
-  });
-
-  it('resolves a capture photo from its own bucket', async () => {
-    h.imageUrl.mockResolvedValue(null);
-    expect(await api.capturePhotoUrl(null)).toBeNull();
-    expect(h.imageUrl).toHaveBeenCalledWith('captures', null);
-  });
-});
-
-describe('kept expense bills', () => {
-  it('lives at a path derived from the two ids alone', () => {
-    expect(api.expenseReceiptPath('g1', 'e1')).toBe('g1/e1.jpg');
-  });
-
-  it('uploads as .jpg with the real content type and logs an "added" audit line', async () => {
-    const path = await api.uploadExpenseReceipt({
-      groupId: 'g1',
-      expenseId: 'e1',
-      base64: 'C',
-      mimeType: 'image/png',
-    });
-
-    expect(path).toBe('g1/e1.jpg');
-    expect(h.putImage).toHaveBeenCalledWith({
-      bucket: 'receipts',
-      path: 'g1/e1.jpg',
-      base64: 'C',
-      contentType: 'image/png',
-      groupId: 'g1',
-    });
-    expect(h.rpc).toHaveBeenCalledWith('waves_log_receipt_event', {
-      p_event_id: 'uuid-1',
-      p_group_id: 'g1',
-      p_expense_id: 'e1',
-      p_action: 'added',
-    });
-  });
-
-  it('parks the bill in the receipt queue instead of uploading when Wi-Fi only blocks it', async () => {
-    queue.permits = false;
-    try {
-      const path = await api.uploadExpenseReceipt({ groupId: 'g1', expenseId: 'e1', base64: 'C' });
-      expect(path).toBe('g1/e1.jpg');
-      expect(h.putImage).not.toHaveBeenCalled();
-      expect(queue.enqueue).toHaveBeenCalledWith(
-        expect.objectContaining({ groupId: 'g1', expenseId: 'e1', base64: 'C' }),
-      );
-    } finally {
-      queue.permits = true;
-    }
-  });
-
-  it('keeps the bill even when the audit line fails to write', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    h.rpc.mockResolvedValue(fail('audit down'));
-    try {
-      await expect(
-        api.uploadExpenseReceipt({ groupId: 'g1', expenseId: 'e1', base64: 'C' }),
-      ).resolves.toBe('g1/e1.jpg');
-      expect(warn).toHaveBeenCalledWith('receipt audit log failed', 'audit down');
-    } finally {
-      warn.mockRestore();
-    }
-  });
-
-  it('removes the object and logs a "removed" audit line', async () => {
-    await api.removeExpenseReceipt('g1', 'e1');
-
-    expect(h.removeImage).toHaveBeenCalledWith('receipts', 'g1/e1.jpg');
-    expect(h.rpc.mock.calls[0]![1]).toMatchObject({ p_action: 'removed', p_expense_id: 'e1' });
-  });
-
-  it('resolves the kept bill from the receipts bucket', async () => {
-    h.imageUrl.mockResolvedValue('https://bill');
-    expect(await api.expenseReceiptUrl('g1', 'e1')).toBe('https://bill');
-    expect(h.imageUrl).toHaveBeenCalledWith('receipts', 'g1/e1.jpg');
-  });
-});
-
 describe('avatars', () => {
   // Each upload is versioned by time: pin it, so the path is predictable (1000 → "rs").
   beforeEach(() => {
@@ -1733,42 +883,6 @@ describe('avatars', () => {
   it('throws when clearing the column fails', async () => {
     h.result = fail('rls');
     await expect(api.removeAvatar('p1', null)).rejects.toThrow('rls');
-  });
-});
-
-describe('scanReceipt', () => {
-  it('stores the photo under a fresh receipt id, then has receipt-parse read it', async () => {
-    h.invoke.mockResolvedValue(ok({ receiptId: 'uuid-1', status: 'parsed' }));
-
-    const result = await api.scanReceipt({ groupId: 'g1', base64: 'E', mimeType: 'image/png' });
-
-    expect(result).toEqual({ receiptId: 'uuid-1', status: 'parsed' });
-    expect(h.putImage).toHaveBeenCalledWith({
-      bucket: 'receipts',
-      path: 'g1/uuid-1.png',
-      base64: 'E',
-      contentType: 'image/png',
-      groupId: 'g1',
-    });
-    expect(h.invoke).toHaveBeenCalledWith('receipt-parse', {
-      body: {
-        groupId: 'g1',
-        receiptId: 'uuid-1',
-        storagePath: 'g1/uuid-1.png',
-        source: 'camera',
-        currency: 'USD',
-      },
-    });
-  });
-
-  it('throws the function’s refusal', async () => {
-    h.invoke.mockResolvedValue({
-      data: null,
-      error: functionError({ code: 'QUOTA', message: 'No scans left' }),
-    });
-    await expect(api.scanReceipt({ groupId: 'g1', base64: 'E', currency: 'EUR' })).rejects.toThrow(
-      'QUOTA: No scans left',
-    );
   });
 });
 

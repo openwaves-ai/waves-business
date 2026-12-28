@@ -28,13 +28,11 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle } from 'lucide-react';
 
-import type { ErasurePreview } from '@waves/api-client';
-
 import { AppFrame } from '@/components/AppFrame';
 import { Section } from '@/components/Shell';
 import { SkeletonRows } from '@/components/Skeleton';
 import { useStrings } from '@/i18n-context';
-import { fill, plural } from '@/i18n';
+import { plural } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { saveFile } from '@/lib/download';
 import { friendlyError } from '@/lib/errors';
@@ -48,7 +46,7 @@ function DeleteAccount() {
   const { t, locale } = useStrings();
   const { signOut } = useAuth();
 
-  const [preview, setPreview] = useState<ErasurePreview | null>(null);
+  const [businesses, setBusinesses] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
   const [reason, setReason] = useState('');
   const [typed, setTyped] = useState('');
@@ -60,8 +58,8 @@ function DeleteAccount() {
     let active = true;
     void (async () => {
       try {
-        const rows = await waves.erasurePreview();
-        if (active) setPreview(rows);
+        const count = await waves.businessCount();
+        if (active) setBusinesses(count);
       } catch {
         // The counts are context, not a gate. Failing to fetch them is not a
         // reason to refuse somebody their own deletion.
@@ -146,20 +144,9 @@ function DeleteAccount() {
           <h2>{t.privacy.deleteStaysTitle}</h2>
         </div>
         <p className="meta">{t.privacy.deleteStaysBody}</p>
-        {preview ? (
+        {businesses ? (
           <ul className="erasure-counts">
-            <li>{plural(locale, preview.groups_count, t.privacy.previewGroups)}</li>
-            <li>{plural(locale, preview.expenses_authored, t.privacy.previewExpenses)}</li>
-            <li>{plural(locale, preview.settlements_involved, t.privacy.previewSettlements)}</li>
-            {preview.outstanding_currencies.length > 0 ? (
-              // An unsettled balance is not a reason to refuse, but somebody
-              // owed money by a person about to become unnamed should know.
-              <li className="tone-negative">
-                {fill(t.privacy.previewOutstanding, {
-                  list: preview.outstanding_currencies.join(', '),
-                })}
-              </li>
-            ) : null}
+            <li>{plural(locale, businesses, t.privacy.previewGroups)}</li>
           </ul>
         ) : null}
       </section>
@@ -169,6 +156,7 @@ function DeleteAccount() {
           <h2>{t.privacy.deleteGoesTitle}</h2>
         </div>
         <p className="meta">{t.privacy.deleteGoesBody}</p>
+        <p className="meta">{t.privacy.deleteShared}</p>
       </section>
 
       <section className="panel">

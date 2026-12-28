@@ -41,6 +41,7 @@ import {
   type QueuedMutation,
   type SyncChange,
   type SyncRejectionCode,
+  SERVER_FUNCTIONS,
 } from '@waves/core';
 
 import { reportHandled } from '@/lib/observability';
@@ -804,7 +805,7 @@ export class SyncEngine {
 
     try {
       const { data, error } = await withTimeout(
-        backend.functions.invoke('sync', {
+        backend.functions.invoke(SERVER_FUNCTIONS.sync, {
           body: {
             deviceId: 'mobile',
             caps: SYNC_CAPS,

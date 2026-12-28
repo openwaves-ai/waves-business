@@ -37,6 +37,7 @@ import { serveMcpOverHttp } from '@waves/agent-mcp/http';
 import { bearerToken, challengeHeader, metadataUrlFor } from '@waves/agent-mcp/oauth';
 import { checkAgentSession, refusalResponse } from '@waves/agent-mcp/session';
 import { buildBusinessServer } from '@waves/agent-mcp/tools';
+import { BUSINESS_SCHEMA } from '@waves/core';
 
 // The transport speaks Web Request/Response, but the tools reach Supabase over
 // ordinary fetch and the SDK is a Node package; nodejs is the runtime this is
@@ -94,6 +95,7 @@ export async function POST(request: Request): Promise<Response> {
   // Every read and write from here carries this person's JWT, so the database
   // decides what the agent may do, exactly as it does for the app.
   const supabase = createClient(SUPABASE_URL, ANON_KEY, {
+    db: { schema: BUSINESS_SCHEMA },
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { headers: { Authorization: `Bearer ${token}` } },
   });

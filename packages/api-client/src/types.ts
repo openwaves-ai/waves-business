@@ -7,7 +7,6 @@
  */
 
 import type {
-  FamilyInviteAnswer,
   CategoryMeta,
   ExpenseLocation,
   FxRecord,
@@ -115,48 +114,6 @@ export interface Settlement {
   allocations?: { expense_id: string; amount: string }[];
 }
 
-/** A payment screenshot on a settlement (`settlement_proofs`). */
-export interface SettlementProof {
-  id: string;
-  settlement_id: string;
-  group_id: string;
-  uploader_member_id: string;
-  storage_path: string;
-  created_at: string;
-}
-
-/** A pending "this is me" claim, as an admin sees it. */
-export interface PendingClaim {
-  id: string;
-  member_id: string;
-  ghost_name: string | null;
-  requester_name: string | null;
-  requested_name: string | null;
-  created_at: string;
-}
-
-/**
- * What `waves_invite_family_by_phone` answers: a verdict, never a throw for an
- * ordinary refusal (`reason`: NOT_FAMILY, SELF, COUPLE_FULL, TOO_MANY_PENDING,
- * PHONE_NEEDS_COUNTRY_CODE, NOT_A_MEMBER).
- */
-export type FamilyInviteResult = FamilyInviteAnswer;
-
-/** A phone number a Family or Couple group is waiting on. */
-export interface GroupFamilyInvite {
-  id: string;
-  phone: string;
-  invited_by_name: string | null;
-  created_at: string;
-}
-
-/** The answer a claim call gives: `ok`, or a reason (`HAS_HISTORY`, `ALREADY_CLAIMED`, ...) a screen can word. */
-export interface ClaimVerdict {
-  ok: boolean;
-  reason?: string;
-  status?: string;
-}
-
 /** What a link shows before anybody has committed to joining. */
 export interface InvitePreview {
   group: {
@@ -203,23 +160,4 @@ export function nameOf(member: Member): string {
 export function pastNameOf(member: Member, leftLabel: string): string {
   const name = nameOf(member);
   return member.left_at ? `${name} ${leftLabel}` : name;
-}
-
-/** JSON-safe arguments for one version in a departed-member re-split. */
-export interface ResplitItem {
-  expense_id: string;
-  base_version_no: number;
-  split_type: 'equal' | 'exact';
-  split_params: Record<string, unknown>;
-  shares: { member_id: string; amount_minor: string }[];
-}
-export interface ResplitResult {
-  batchId: string;
-  count: number;
-  amount: string;
-  replayed: boolean;
-}
-export interface UndoResplitResult {
-  restored: number;
-  skipped: number;
 }

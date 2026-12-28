@@ -10,7 +10,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { PersonalBudget, PersonalTxn } from '@waves/core';
 
-import { findAll, textOf } from './support/fakeReact';
 import type { AnswerContext, AnswerGroupInput } from '../src/lib/assistantAnswers';
 
 vi.mock('react', async () => (await import('./support/fakeReact')).reactModule());
@@ -34,11 +33,7 @@ vi.mock('@waves/ui', () => ({
   }),
 }));
 vi.mock('@/lib/navigation', () => ({ router: { push: vi.fn() } }));
-vi.mock('@/lib/useAssistantAnswerer', () => ({ useAssistantAnswerer: () => ({}) }));
 vi.mock('@/data/personal', () => ({ usePersonalLedger: () => ({ txns: [] }) }));
-vi.mock('@/components/assistant/inline/InlineSpendingList', () => ({
-  InlineSpendingList: 'InlineSpendingList',
-}));
 
 const { STRINGS_BY_LANGUAGE, LANGUAGES, fill } = await import('../src/i18n');
 const {
@@ -48,7 +43,6 @@ const {
   groupExpensesForViewer,
   parseMoneyQuestion,
 } = await import('../src/lib/assistantAnswers');
-const { AssistantAnswerCard } = await import('../src/components/AssistantAnswerCard');
 
 const TODAY = '2026-10-19';
 
@@ -402,60 +396,5 @@ describe('strings in every language', () => {
       expect(voice.sqSumAll).not.toBe(en.sqSumAll);
       expect(fill(voice.sqNoGroup!, { group: 'X' })).toContain('X');
     }
-  });
-});
-
-describe('AssistantAnswerCard', () => {
-  const link = {
-    kind: 'spending' as const,
-    label: 'Show in Spending',
-    pathname: '/personal/transactions' as const,
-    params: { category: 'food', from: '2026-10-01', to: '2026-10-31' },
-  };
-
-  it('SQ-24 renders the sentence and a Show in Spending link with {category, from, to}', () => {
-    const onLink = vi.fn();
-    const tree = AssistantAnswerCard({
-      text: 'You spent ₹2,400 on Food & drink this month',
-      chips: [{ key: 'thisMonth', label: 'This month', selected: true }],
-      link,
-      onChip: vi.fn(),
-      onLink,
-    });
-    expect(textOf(tree)).toContain('You spent ₹2,400 on Food & drink this month');
-    const [pressable] = findAll(tree, (n) => n.props.accessibilityRole === 'link');
-    expect(pressable?.props.accessibilityLabel).toBe('Show in Spending');
-    (pressable!.props.onPress as () => void)();
-    expect(onLink).toHaveBeenCalledWith(link);
-    expect(onLink.mock.calls[0]![0].params).toEqual({
-      category: 'food',
-      from: '2026-10-01',
-      to: '2026-10-31',
-    });
-  });
-
-  it('SQ-24 shows the period chip selected and the other one tappable', () => {
-    const onChip = vi.fn();
-    const chips = [
-      { key: 'lastMonth' as const, label: 'Last month', selected: false },
-      { key: 'thisMonth' as const, label: 'This month', selected: true },
-    ];
-    const tree = AssistantAnswerCard({ text: 'x', chips, link: null, onChip, onLink: vi.fn() });
-    const buttons = findAll(tree, (n) => n.props.accessibilityRole === 'button');
-    expect(buttons.map((b) => b.props.accessibilityLabel)).toEqual(['Last month', 'This month']);
-    expect(buttons[1]!.props.disabled).toBe(true);
-    (buttons[0]!.props.onPress as () => void)();
-    expect(onChip).toHaveBeenCalledWith(chips[0]);
-  });
-
-  it('SQ-24 shows no link row when there is nothing to link to', () => {
-    const tree = AssistantAnswerCard({
-      text: 'Nothing on food this month',
-      chips: [],
-      link: null,
-      onChip: vi.fn(),
-      onLink: vi.fn(),
-    });
-    expect(findAll(tree, (n) => n.props.accessibilityRole === 'link')).toEqual([]);
   });
 });

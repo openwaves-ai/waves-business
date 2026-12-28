@@ -8,10 +8,8 @@ export { SCENIC_OVERLAP, ScenicBody, ScenicHeader, useScenicOverlap } from './Sc
 export { PlainHeader } from './PlainHeader';
 export { LargeTitle, useCollapsingTitle, type TitleCollapse } from './CollapsingTitle';
 export { EmptyCard } from './EmptyCard';
-export { MonthSwitcher } from './MonthSwitcher';
 export { RowTile } from './RowTile';
 export { Checkbox } from './Checkbox';
-export { SheetHeader } from './SheetHeader';
 export { SummaryCard } from './SummaryCard';
 export { ValueTick } from './ValueTick';
 export { DoneMoment, SaveMomentButton, SaveMorph, useSaveMoment } from './DoneMoment';
@@ -28,7 +26,6 @@ export {
   useGlass,
 } from './parts';
 export { TopSwitcherAdd, TopSwitcherRow, TopSwitcherSheet } from './TopSwitcherSheet';
-export { CollapsingHeader, CollapsingHero, useCollapsingScroll } from './CollapsingHero';
 export { ListPresence } from './ListPresence';
 export {
   ACTION_GAP,

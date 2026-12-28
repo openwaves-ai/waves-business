@@ -10,7 +10,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { BusinessClient } from './client';
 import { describe, expect, it } from 'vitest';
 
 import { buildBusinessServer } from './tools';
@@ -70,18 +70,18 @@ function fake(
       return { data: opts.rpcResult?.[fn] ?? [], error: null };
     },
     auth: { getUser: async () => ({ data: { user: null } }) },
-  } as unknown as SupabaseClient;
+  } as unknown as BusinessClient;
   return { client, log, rpcs };
 }
 
-async function connect(supabase: SupabaseClient, readOnly = false) {
+async function connect(supabase: BusinessClient, readOnly = false) {
   const server = buildBusinessServer(supabase, 'me', readOnly);
   const [a, b] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'test', version: '0.0.0' });
   await Promise.all([server.connect(b), client.connect(a)]);
   return client;
 }
-async function call(supabase: SupabaseClient, name: string, args: Record<string, unknown>) {
+async function call(supabase: BusinessClient, name: string, args: Record<string, unknown>) {
   const client = await connect(supabase);
   const result = await client.callTool({ name, arguments: args });
   await client.close();

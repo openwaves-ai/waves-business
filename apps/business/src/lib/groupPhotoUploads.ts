@@ -21,7 +21,7 @@ import * as Network from 'expo-network';
 
 import type { TripPhotoContentType } from '@waves/core';
 
-import { networkPermits } from '@/lib/receiptQueue';
+import { networkPermits } from '@/lib/online';
 import { putImage, StorageCapError } from '@/lib/storage';
 import { cacheImageBytes } from '@/lib/storage/imageCache';
 

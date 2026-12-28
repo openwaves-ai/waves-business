@@ -9,6 +9,7 @@
  */
 
 import { httpUrl } from './safeUrl';
+import { accountDb, type ACCOUNT_SCHEMA } from '@waves/core';
 
 /** The slice of `supabase.auth.oauth` this feature uses. */
 export interface OAuthGrantsApi {
@@ -70,31 +71,38 @@ export async function disconnectApp(api: OAuthGrantsApi, clientId: string): Prom
   if (error) throw new Error(error.message);
 }
 
-/** The client ids this person made view-only (`agent_client_modes`; the MCP server reads the same row). */
-export async function listViewOnlyClients(db: {
-  from(table: 'agent_client_modes'): {
-    select(columns: string): PromiseLike<{
-      data: { client_id: string; read_only: boolean }[] | null;
-      error: { message: string } | null;
-    }>;
+type AccountError = { error: { message: string } | null };
+
+/** The client, as far as the shared account tables below are concerned. */
+export interface AccountClient {
+  schema(name: typeof ACCOUNT_SCHEMA): {
+    from(table: 'agent_client_modes'): {
+      select(
+        columns: string,
+      ): PromiseLike<AccountError & { data: { client_id: string; read_only: boolean }[] | null }>;
+    };
+    rpc(
+      fn: 'waves_set_agent_read_only',
+      args: { p_client_id: string; p_read_only: boolean },
+    ): PromiseLike<AccountError>;
   };
-}): Promise<Set<string>> {
-  const { data, error } = await db.from('agent_client_modes').select('client_id, read_only');
+}
+
+/** The client ids this person made view-only (`agent_client_modes`; the MCP server reads the same row). */
+export async function listViewOnlyClients(db: AccountClient): Promise<Set<string>> {
+  const { data, error } = await accountDb(db)
+    .from('agent_client_modes')
+    .select('client_id, read_only');
   if (error) throw new Error(error.message);
   return new Set((data ?? []).filter((r) => r.read_only).map((r) => r.client_id));
 }
 
 export async function setViewOnly(
-  db: {
-    rpc(
-      fn: 'waves_set_agent_read_only',
-      args: { p_client_id: string; p_read_only: boolean },
-    ): PromiseLike<{ error: { message: string } | null }>;
-  },
+  db: AccountClient,
   clientId: string,
   viewOnly: boolean,
 ): Promise<void> {
-  const { error } = await db.rpc('waves_set_agent_read_only', {
+  const { error } = await accountDb(db).rpc('waves_set_agent_read_only', {
     p_client_id: clientId,
     p_read_only: viewOnly,
   });

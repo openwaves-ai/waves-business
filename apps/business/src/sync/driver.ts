@@ -19,7 +19,7 @@ import { startupMark } from '@/lib/startupMarks';
 
 import { DEFERRED_TABLES } from './deferredTables';
 import { mapYielding } from './hydrateChunk';
-import { DATABASE_NAME, migrateLegacyDatabaseFile } from './legacyDatabase';
+import { DATABASE_NAME, removeOldDatabaseFiles } from './databaseFile';
 import {
   destroyE2eeKey,
   destroyKey,
@@ -241,10 +241,8 @@ class SqliteStore implements LocalStore {
   private async db(): Promise<SQLite.SQLiteDatabase> {
     if (this.database) return this.database;
     this.opening ??= (async () => {
-      // Before the open, never after: opening first would create an empty
-      // `waves.db` and leave the real one stranded under its old name.
       startupMark('dbOpenStart');
-      await migrateLegacyDatabaseFile();
+      void removeOldDatabaseFiles();
       const database = await SQLite.openDatabaseAsync(DATABASE_NAME);
       startupMark('dbOpened');
       await database.execAsync(SCHEMA);

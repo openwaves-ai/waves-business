@@ -12,7 +12,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 
-import { isPaidTier } from '@waves/core';
+import { isPaidTier, accountDb } from '@waves/core';
 import {
   Badge,
   Button,
@@ -75,7 +75,7 @@ export default function PurchasesScreen() {
     enabled: viewerId !== null,
     staleTime: 5 * 60_000,
     queryFn: async (): Promise<SubscriptionRow | null> => {
-      const { data, error } = await backend
+      const { data, error } = await accountDb(backend)
         .from('subscriptions')
         .select(
           'tier, period, status, current_period_end, store, store_txn_id, price_minor, currency',

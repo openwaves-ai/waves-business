@@ -15,11 +15,14 @@ export function EmptyCard({
   title,
   helper,
   action,
+  secondary,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
   helper?: string;
   action?: { label: string; onPress: () => void };
+  /** A second way on, under the first. */
+  secondary?: { label: string; onPress: () => void };
 }) {
   const theme = useTheme();
   return (
@@ -48,6 +51,9 @@ export function EmptyCard({
       ) : null}
       {action ? (
         <Button fullWidth label={action.label} variant="secondary" onPress={action.onPress} />
+      ) : null}
+      {secondary ? (
+        <Button fullWidth label={secondary.label} variant="ghost" onPress={secondary.onPress} />
       ) : null}
     </StandardCard>
   );

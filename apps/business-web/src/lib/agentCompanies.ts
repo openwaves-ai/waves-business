@@ -6,14 +6,14 @@
  * all of this again - this list is the courtesy, the RPC is the rule.
  */
 
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { BusinessClient } from '@waves/api-client';
 
 export interface AgentCompany {
   id: string;
   name: string;
 }
 
-export async function loadAgentCompanies(client: SupabaseClient): Promise<AgentCompany[]> {
+export async function loadAgentCompanies(client: BusinessClient): Promise<AgentCompany[]> {
   const { data, error } = await client
     .from('groups')
     .select('id, name')
@@ -28,7 +28,7 @@ export async function loadAgentCompanies(client: SupabaseClient): Promise<AgentC
 
 /** Bind (or, with no company, unbind) the assistant. Must succeed before the authorization is approved. */
 export async function bindAssistant(
-  client: SupabaseClient,
+  client: BusinessClient,
   clientId: string,
   companyId: string | null,
 ): Promise<void> {

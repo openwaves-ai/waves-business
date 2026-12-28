@@ -1,5 +1,5 @@
 /**
- * Move an expense (or company entry) to another space: the same amount, date, note
+ * Move a company entry to another company: the same amount, date, note
  * and bill are re-created there, then the original is removed.
  *
  * Not one server call: the app writes through an offline queue, so this queues the
@@ -11,30 +11,20 @@
 import { randomUUID } from 'expo-crypto';
 import { File, Paths } from 'expo-file-system';
 
-import {
-  COMPANY_EXPENSE_CATEGORIES,
-  computeShares,
-  MutationKind,
-  rowsFor,
-  SyncTable,
-  type SplitParams,
-} from '@waves/core';
+import { COMPANY_EXPENSE_CATEGORIES, MutationKind, rowsFor, SyncTable } from '@waves/core';
 
 import { useAllGroupMembers } from '@/data/hooks';
 import { attachCompanyPhoto } from '@/data/companyEntries';
-import { uploadExpenseReceipt } from '@/data/api';
-import { serialiseExpense } from '@/data/serialiseExpense';
 import { isViewer, type GroupRow } from '@/data/types';
 import { useViewerId } from '@/lib/auth';
 import type { PickedImage } from '@/lib/image';
-import { mapMove, mayRemoveOriginal } from '@/lib/voiceSpace';
+import { mayRemoveOriginal } from '@/lib/voiceSpace';
 import { syncEngine, useSync } from '@/sync';
 
-const EQUAL: SplitParams = { kind: 'equal' };
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 export interface MoveArgs {
-  from: { kind: 'group' | 'company'; groupId: string; id: string };
+  from: { groupId: string; id: string };
   to: GroupRow;
   amount: bigint;
   currency: string;
@@ -44,8 +34,6 @@ export interface MoveArgs {
   category: string | null;
   /** Resolves the bill photos' signed URLs, only called when the move starts. */
   receiptUrls: () => Promise<readonly string[]>;
-  /** Who pays and shares in the target (see `planMove`). */
-  plan: { payerId: string; participantIds: string[] };
   /** The id the new row takes; keep it across retries so nothing is duplicated. */
   newId: string;
 }
@@ -81,16 +69,11 @@ async function created(clientMutationId: string, groupId: string): Promise<boole
 /** Is the new row already on the server, or already queued? A retry then resumes instead of re-creating. */
 function alreadyThere(args: MoveArgs): { landed: boolean; queuedId: string | null } {
   const { mirror, queue } = syncEngine.getState();
-  const table = args.to.type === 'company' ? SyncTable.CompanyEntries : SyncTable.Expenses;
-  if (rowsFor(mirror, table, args.to.id).some((row) => row.id === args.newId))
+  if (rowsFor(mirror, SyncTable.CompanyEntries, args.to.id).some((row) => row.id === args.newId))
     return { landed: true, queuedId: null };
   const queued = queue.find((m) => {
-    const payload = m.payload as { expenseId?: string; entryId?: string };
-    return (
-      m.groupId === args.to.id &&
-      !m.rejection &&
-      (payload.expenseId === args.newId || payload.entryId === args.newId)
-    );
+    const payload = m.payload as { entryId?: string };
+    return m.groupId === args.to.id && !m.rejection && payload.entryId === args.newId;
   });
   return { landed: false, queuedId: queued?.clientMutationId ?? null };
 }
@@ -103,60 +86,28 @@ export function useMoveToSpace(): (args: MoveArgs) => Promise<void> {
     const members = everyMember.filter((m) => m.group_id === args.to.id && !m.left_at);
     const me = members.find((m) => isViewer(m, viewerId));
     if (!me) throw new Error('not a member of the target space');
-    const carried = mapMove(
-      {
-        amount: args.amount,
-        currency: args.currency,
-        date: args.date,
-        note: args.note,
-        category: args.category,
-      },
-      args.to,
-    );
     // A retry after a partial failure resumes: the copy may already be there.
     const there = alreadyThere(args);
     let landed = there.landed;
     if (!landed) {
       let cid = there.queuedId;
-      if (!cid && carried.kind === 'company') {
+      if (!cid) {
         const category = (COMPANY_EXPENSE_CATEGORIES as readonly string[]).includes(
-          carried.category ?? '',
+          args.category ?? '',
         )
-          ? carried.category
+          ? args.category
           : 'other';
         cid = await mutate(MutationKind.CompanyEntryCreate, args.to.id, {
           entryId: args.newId,
           memberId: me.id,
           entryKind: 'expense',
           data: {
-            amount: carried.amount.toString(),
+            amount: args.amount.toString(),
             category,
             calcMode: 'typed',
-            occurredOn: carried.date,
-            note: carried.note,
+            occurredOn: args.date,
+            note: args.note,
           },
-        });
-      } else if (!cid) {
-        const shares = computeShares({
-          amount: carried.amount,
-          currency: carried.currency,
-          params: EQUAL,
-          participants: args.plan.participantIds,
-          seed: args.newId,
-        });
-        cid = await mutate(MutationKind.ExpenseCreate, args.to.id, {
-          ...serialiseExpense({
-            description: carried.note,
-            category: carried.category,
-            expenseDate: carried.date,
-            currency: carried.currency,
-            amount: carried.amount,
-            splitParams: EQUAL,
-            participants: args.plan.participantIds,
-            payers: { [args.plan.payerId]: carried.amount },
-            expectedShares: Object.fromEntries(shares),
-          }),
-          expenseId: args.newId,
         });
       }
       landed = await created(cid, args.to.id);
@@ -166,24 +117,13 @@ export function useMoveToSpace(): (args: MoveArgs) => Promise<void> {
 
     // The bill goes next, to a row the server already has.
     const urls = await args.receiptUrls();
-    for (const [index, url] of urls.entries()) {
-      const picked = await pickedFromUrl(url);
-      if (carried.kind === 'company') await attachCompanyPhoto(args.to.id, args.newId, picked);
-      else if (index === 0)
-        await uploadExpenseReceipt({
-          groupId: args.to.id,
-          expenseId: args.newId,
-          base64: picked.base64,
-          mimeType: picked.mimeType,
-        });
-    }
+    for (const url of urls)
+      await attachCompanyPhoto(args.to.id, args.newId, await pickedFromUrl(url));
 
-    if (args.from.kind === 'company')
-      await mutate(MutationKind.CompanyEntryVoid, args.from.groupId, {
-        entryId: args.from.id,
-        reason: 'moved',
-      });
-    else await mutate(MutationKind.ExpenseDelete, args.from.groupId, { expenseId: args.from.id });
+    await mutate(MutationKind.CompanyEntryVoid, args.from.groupId, {
+      entryId: args.from.id,
+      reason: 'moved',
+    });
     void syncEngine.flush({ groupIds: [args.from.groupId, args.to.id] }).catch(() => undefined);
   };
 }

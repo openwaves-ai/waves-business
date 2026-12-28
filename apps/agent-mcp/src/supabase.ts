@@ -12,7 +12,9 @@
  * person's ledger.
  */
 
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
+import type { BusinessClient } from './client';
+import { BUSINESS_SCHEMA } from '@waves/core';
 
 import { readStore, writeStore, STORE_PATH } from './store';
 
@@ -72,8 +74,9 @@ export function readEnv(): WavesEnv {
  * token expires and then every call returns an auth error — which is the honest
  * failure, not a silent one.
  */
-export async function makeClient(env: WavesEnv): Promise<SupabaseClient> {
+export async function makeClient(env: WavesEnv): Promise<BusinessClient> {
   const client = createClient(env.url, env.anonKey, {
+    db: { schema: BUSINESS_SCHEMA },
     auth: {
       persistSession: false,
       autoRefreshToken: Boolean(env.refreshToken),
@@ -116,7 +119,7 @@ export async function makeClient(env: WavesEnv): Promise<SupabaseClient> {
 }
 
 /** The signed-in user's own id — used to find "me" among a group's members. */
-export async function currentUserId(client: SupabaseClient): Promise<string> {
+export async function currentUserId(client: BusinessClient): Promise<string> {
   const { data, error } = await client.auth.getUser();
   if (error || !data.user) {
     throw new Error(`Not signed in (the session may have expired): ${error?.message ?? 'no user'}`);

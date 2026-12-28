@@ -18,9 +18,9 @@ vi.mock('@/sync/deferredTables', () => ({ DEFERRED_TABLES: [] }));
 vi.mock('@/sync/hydrateChunk', () => ({
   mapYielding: async (items: unknown[], fn: (v: unknown) => unknown) => Promise.all(items.map(fn)),
 }));
-vi.mock('@/sync/legacyDatabase', () => ({
-  DATABASE_NAME: 'waves.db',
-  migrateLegacyDatabaseFile: vi.fn(async () => undefined),
+vi.mock('@/sync/databaseFile', () => ({
+  DATABASE_NAME: 'waves-business.db',
+  removeOldDatabaseFiles: vi.fn(async () => undefined),
 }));
 vi.mock('@/sync/rowCipher', () => ({
   loadKey: vi.fn(async () => new Uint8Array([1])),

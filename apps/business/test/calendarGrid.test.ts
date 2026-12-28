@@ -22,7 +22,6 @@ import {
   startOfDay,
   WEEK_START,
 } from '@/lib/calendarGrid';
-import { readFileSync } from 'node:fs';
 
 describe('firstWeekday', () => {
   it('opens the week on Saturday where the Arab world still does', () => {
@@ -231,10 +230,5 @@ describe('Monday-first weeks', () => {
     const first = monthGrid(dayAt(2026, 10, 1), WEEK_START)[0]!;
     expect(first.slice(0, 6).every((d) => d === null)).toBe(true);
     expect(first[6]?.getDate()).toBe(1);
-  });
-  it.each(['DatesSheetBody', 'RangeCalendar'])('%s uses WEEK_START', (f) => {
-    const src = readFileSync(`src/components/${f}.tsx`, 'utf8');
-    expect(src).toContain('weekStart = WEEK_START');
-    expect(src).not.toMatch(/firstWeekday\(/);
   });
 });

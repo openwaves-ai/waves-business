@@ -62,7 +62,11 @@ async function makePerson(label: string, name: string): Promise<Person> {
     email_confirm: true,
   });
   if (error || !data.user) throw error ?? new Error('no user');
-  const named = await admin.from('profiles').update({ display_name: name }).eq('id', data.user.id);
+  const named = await admin
+    .schema('public')
+    .from('profiles')
+    .update({ display_name: name })
+    .eq('id', data.user.id);
   if (named.error) throw named.error;
   return { id: data.user.id, email, name };
 }
@@ -83,7 +87,10 @@ async function signInForm(browser: Browser, who: Person): Promise<BrowserContext
 async function apiFor(who: Person): Promise<SupabaseClient> {
   const cached = apis.get(who.id);
   if (cached) return cached;
-  const api = createClient(url!, anonKey!, { auth: { persistSession: false } });
+  const api = createClient(url!, anonKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
   const signed = await api.auth.signInWithPassword({ email: who.email, password: PASSWORD });
   expect(signed.error).toBeNull();
   apis.set(who.id, api);
@@ -140,7 +147,10 @@ const heard = async (profileId: string, kind: string) =>
 
 test.describe.serial('company leave policies, one browser per person', () => {
   test.beforeAll(async ({ browser }) => {
-    admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
+    admin = createClient(url!, serviceKey!, {
+      db: { schema: 'business' },
+      auth: { persistSession: false },
+    });
     owner = await makePerson('owner', 'Olivia Owner');
     manager = await makePerson('mgr', 'Mohan Manager');
     employee = await makePerson('emp', 'Ravi Employee');

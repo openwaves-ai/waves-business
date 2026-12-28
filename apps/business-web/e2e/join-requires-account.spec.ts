@@ -35,7 +35,7 @@ const PREVIEW = {
 async function mockServer(page: Page) {
   const joins: unknown[] = [];
   const anonymousSignIns: string[] = [];
-  await page.route('**/functions/v1/invite-accept', async (route) => {
+  await page.route('**/functions/v1/business-invite-accept', async (route) => {
     const request = route.request();
     if (request.method() === 'OPTIONS') {
       return route.fulfill({ status: 204, headers: CORS });
@@ -166,11 +166,14 @@ test.describe('invite link needs an account', () => {
     const server = await mockServer(page);
     await page.goto('/join#tok-123');
     const status = await page.evaluate(async () => {
-      const response = await fetch('https://example.supabase.co/functions/v1/invite-accept', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ token: 'tok-123', mode: 'join' }),
-      });
+      const response = await fetch(
+        'https://example.supabase.co/functions/v1/business-invite-accept',
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ token: 'tok-123', mode: 'join' }),
+        },
+      );
       return { status: response.status, body: (await response.json()) as { code: string } };
     });
     expect(status.status).toBe(403);

@@ -15,7 +15,7 @@
 import { randomUUID } from 'node:crypto';
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { BusinessClient } from './client';
 import { z } from 'zod';
 
 type ToolResult = { content: { type: 'text'; text: string }[]; isError?: boolean };
@@ -47,7 +47,7 @@ const refused = (g: Gated): g is ToolResult => 'content' in g;
 
 export function registerCompanyTools(
   server: McpServer,
-  supabase: SupabaseClient,
+  supabase: BusinessClient,
   readOnly: boolean,
 ): void {
   /** First call of every tool: binding, owner switch, suspension, membership, rate limit. */

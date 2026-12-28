@@ -7,17 +7,6 @@ import {
   voiceAutoAction,
   type VoiceGroupRef,
 } from '@/lib/voiceExpense';
-import { voiceAmountQuestion, voiceCurrencyQuestion } from '@/lib/voiceAmountChoice';
-
-const strings = {
-  amountWhich: 'Was that {a} or {b}?',
-  amountTotalOrEach: '{amount} total or {amount} each?',
-  amountTotal: '{amount} total',
-  amountEach: '{amount} each',
-  whichDollars: 'US or Australian dollars?',
-  dollarNames: { USD: 'US dollars', AUD: 'Australian dollars' },
-};
-const rupees = (major: string): string => `₹${major}`;
 
 describe('the amounts people said that used to go wrong', () => {
   it.each([
@@ -103,43 +92,5 @@ describe('currency', () => {
     });
     expect(doubtful.amount?.ambiguity).toBe('teen-vs-ty');
     expect(voiceAutoAction(doubtful)).toBeNull();
-  });
-});
-
-describe('the review question', () => {
-  it('asks "Was that ₹15 or ₹50?" and answers with the amount', () => {
-    const result = parseVoiceExpenses('fifteen rupees for tea', [], {
-      alternatives: ['fifty rupees for tea'],
-    });
-    const question = voiceAmountQuestion(result.amount, 'INR', null, strings, rupees);
-    expect(question?.prompt).toBe('Was that ₹15 or ₹50?');
-    expect(question?.answers.map((answer) => answer.amount)).toEqual(['15', '50']);
-  });
-
-  it('asks total-or-each and totals the share over the people', () => {
-    const result = parseVoiceExpenses('500 each', []);
-    const question = voiceAmountQuestion(result.amount, 'INR', 4, strings, rupees);
-    expect(question?.prompt).toBe('₹500 total or ₹500 each?');
-    expect(question?.answers.map((answer) => [answer.label, answer.amount])).toEqual([
-      ['₹500 total', '500'],
-      ['₹500 each', '2000'],
-    ]);
-    // Nobody to total over: only the whole-bill answer is offered.
-    expect(voiceAmountQuestion(result.amount, 'INR', null, strings, rupees)?.answers).toHaveLength(
-      1,
-    );
-  });
-
-  it('asks which dollars', () => {
-    const result = parseVoiceExpenses('25 dollars', []);
-    const question = voiceCurrencyQuestion(result.amount, strings);
-    expect(question?.prompt).toBe('US or Australian dollars?');
-    expect(question?.answers.map((answer) => answer.currency)).toEqual(['USD', 'AUD']);
-  });
-
-  it('asks nothing when nothing is in doubt', () => {
-    const result = parseVoiceExpenses('500 rupees for dinner', []);
-    expect(voiceAmountQuestion(result.amount, 'INR', null, strings, rupees)).toBeNull();
-    expect(voiceCurrencyQuestion(result.amount, strings)).toBeNull();
   });
 });

@@ -131,7 +131,6 @@ function Settings() {
     {
       title: t.settings.sectionData,
       rows: [
-        { href: '/settings/categories', title: t.tags.settingsRow, hint: t.tags.subtitle },
         { href: '/settings/export', title: t.exportData.row, hint: t.exportData.rowHint },
         { href: '/settings/privacy', title: t.privacy.row, hint: t.privacy.rowHint },
       ],

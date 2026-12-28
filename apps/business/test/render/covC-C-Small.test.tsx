@@ -2,8 +2,6 @@ import type { ComponentProps } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RateAttribution } from '@/components/RateAttribution';
-import ReceiptCamera from '@/components/ReceiptCamera';
-import { RewardedAdSheet } from '@/components/RewardedAdSheet';
 import ScanInviteAsk from '@/components/ScanInviteAsk';
 import { ZoomableGallery } from '@/components/ZoomableGallery';
 import * as H from './covC-harness';
@@ -49,31 +47,6 @@ vi.mock('@/lib/permissionFlow', () => ({
   ensurePermission: (kind: string, flow: Flow) => ensurePermission(kind, flow),
 }));
 
-describe('ReceiptCamera', () => {
-  beforeEach(() => H.reset());
-  it('asks for the camera once, and falls back when refused', async () => {
-    const onDenied = vi.fn();
-    const props = { onShot: vi.fn(), onLibrary: vi.fn(), onClose: vi.fn(), onDenied };
-    cam.permission = { granted: false, canAskAgain: true };
-    text(<ReceiptCamera {...props} />);
-    await H.runEffects();
-    expect(ensurePermission).toHaveBeenCalled();
-    expect(onDenied).toHaveBeenCalled();
-    H.reset();
-    cam.permission = { granted: false, canAskAgain: false };
-    text(<ReceiptCamera {...props} />);
-    await H.runEffects();
-    H.reset();
-    cam.permission = { granted: true, canAskAgain: true };
-    H.stateRules.push((init) => (init === false ? true : H.NONE));
-    expect(text(<ReceiptCamera {...props} />)).toContain('camera');
-    await H.runEffects();
-    await H.fire();
-    expect(props.onLibrary).toHaveBeenCalled();
-    expect(props.onClose).toHaveBeenCalled();
-  });
-});
-
 describe('ZoomableGallery', () => {
   beforeEach(() => H.reset());
   it('pages through resolved, previewing and pending images', async () => {
@@ -91,56 +64,6 @@ describe('ZoomableGallery', () => {
     );
     await H.fire();
     await H.fireGestures({ scale: 2, translationX: 5, translationY: 5, numberOfPointers: 2 });
-  });
-});
-
-describe('RewardedAdSheet', () => {
-  beforeEach(() => H.reset());
-  const base = {
-    visible: true,
-    amount: 3,
-    onWatch: vi.fn(),
-    onUpgrade: vi.fn(),
-    onClose: vi.fn(),
-    onClosed: vi.fn(),
-  };
-  it('walks ready, busy and result states for each ad kind', async () => {
-    for (const kind of ['voice', 'export', 'scan', 'ask'] as never[]) {
-      text(<RewardedAdSheet {...base} kind={kind} state={{ step: 'ready' }} credits={2} />);
-    }
-    text(
-      <RewardedAdSheet
-        {...base}
-        kind={'voice' as never}
-        state={{ step: 'busy', confirming: true }}
-        capReached
-      />,
-    );
-    text(
-      <RewardedAdSheet
-        {...base}
-        kind={'voice' as never}
-        state={{ step: 'busy', confirming: false }}
-        outOfCredits
-      />,
-    );
-    expect(
-      text(
-        <RewardedAdSheet
-          {...base}
-          kind={'voice' as never}
-          state={{ step: 'result', message: 'Thanks!', tone: 'positive' as never, done: true }}
-        />,
-      ),
-    ).toContain('Thanks!');
-    text(
-      <RewardedAdSheet
-        {...base}
-        kind={'voice' as never}
-        state={{ step: 'result', message: 'Nope', tone: 'negative' as never, done: false }}
-      />,
-    );
-    await H.fire();
   });
 });
 

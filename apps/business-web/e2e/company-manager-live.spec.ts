@@ -80,7 +80,11 @@ async function makePerson(label: string, name: string): Promise<Person> {
   });
   if (error || !data.user) throw error ?? new Error('no user');
   // The profile row is made by the auth trigger; the name is what the app shows.
-  const named = await admin.from('profiles').update({ display_name: name }).eq('id', data.user.id);
+  const named = await admin
+    .schema('public')
+    .from('profiles')
+    .update({ display_name: name })
+    .eq('id', data.user.id);
   if (named.error) throw named.error;
   return { id: data.user.id, email, name };
 }
@@ -98,7 +102,10 @@ async function signInForm(browser: Browser, who: Person): Promise<BrowserContext
 }
 
 async function apiFor(who: Person): Promise<SupabaseClient> {
-  const api = createClient(url!, anonKey!, { auth: { persistSession: false } });
+  const api = createClient(url!, anonKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
   const signed = await api.auth.signInWithPassword({ email: who.email, password: PASSWORD });
   expect(signed.error).toBeNull();
   return api;
@@ -166,7 +173,10 @@ const taskArgs = (memberId: string, title: string) => ({
 
 test.describe.serial('company manager, one browser per person', () => {
   test.beforeAll(async ({ browser }) => {
-    admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
+    admin = createClient(url!, serviceKey!, {
+      db: { schema: 'business' },
+      auth: { persistSession: false },
+    });
     owner = await makePerson('owner', 'Olivia Owner');
     manager = await makePerson('mgr', 'Manoj Manager');
     employee = await makePerson('emp', 'Ravi Managed');

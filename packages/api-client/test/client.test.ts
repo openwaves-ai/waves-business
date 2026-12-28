@@ -5,9 +5,9 @@
  */
 
 import { createClient } from '@supabase/supabase-js';
+import { BUSINESS_SCHEMA, SERVER_FUNCTIONS } from '@waves/core';
 import {
   balanceRows,
-  expenseRow,
   expenseRows,
   fakeSupabase,
   groupRow,
@@ -22,14 +22,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   actorName,
-  computeLedger,
   createWavesClient,
   groupLabel,
   memberName,
   WavesApiError,
-  type Expense,
   type MemberRow,
-  type Settlement,
 } from '../src/index';
 
 const { trip, flat, couple, dinner } = WORLD;
@@ -48,6 +45,7 @@ beforeEach(() => {
     group_balances: groups.flatMap((g) => balanceRows(g)),
   };
   const supabase = createClient(backend.url, 'anon', {
+    db: { schema: BUSINESS_SCHEMA },
     global: { fetch: backend.fetch },
     auth: { persistSession: false },
   });
@@ -59,15 +57,13 @@ beforeEach(() => {
 });
 
 const group = (id: string) => backend.tables.groups!.find((g) => g.id === id)!;
-const sent = (name: string) => backend.callsTo(name).at(-1)!.body as Record<string, unknown>;
 
 describe('a write that matched no row', () => {
   const nobody = testUuid(0x99, 1);
   it.each([
     ['a group', () => waves.updateGroup(nobody, { name: 'x' })],
-    ['a member', () => waves.updateMember(nobody, { ghost_name: 'x' })],
     ['leaving', () => waves.leaveGroup(nobody)],
-    ['a category', () => waves.deleteCategoryTag(nobody)],
+    ['leaving', () => waves.leaveGroup(nobody)],
     ['a profile', () => waves.updateProfile({})],
     [
       'a privacy setting',
@@ -98,92 +94,61 @@ describe('what is shown', () => {
     group(flat.id).archived_at = '2026-10-01T00:00:00.000Z';
     const ids = (rows: { id: string }[]) => rows.map((g) => g.id).sort();
     expect(ids(await waves.myGroups())).toEqual([couple.id, dinner.id]);
-    expect(ids(await waves.allGroups())).toEqual([flat.id, couple.id, dinner.id]);
-    expect(await waves.group(trip.id)).toBeNull();
     expect(await waves.groupRow(trip.id)).toBeNull();
   });
 
-  it('leaves out who has left, except where old bills need their name', async () => {
+  it('leaves out who has left', async () => {
     const gone = backend.tables.group_members!.find((m) => m.id === trip.m.kavin)!;
     gone.left_at = '2026-10-01T00:00:00.000Z';
     const ids = (rows: { id: string }[]) => rows.map((m) => m.id);
     expect(ids(await waves.members(trip.id))).not.toContain(trip.m.kavin);
-    expect(ids(await waves.allMembers(trip.id))).toContain(trip.m.kavin);
     const byGroup = await waves.membersByGroup();
     expect(ids(byGroup.get(trip.id)!)).not.toContain(trip.m.kavin);
     expect(byGroup.get(flat.id)).toHaveLength(flat.members.length);
   });
 
-  it('gives me my own balances only, without the membership used to find them', async () => {
-    const mine = await waves.myBalances(ME.id);
-    expect(mine.length).toBeGreaterThan(1);
-    for (const row of mine) {
-      expect(row.member_id).toBe(trip.m.aiko);
-      expect(row).not.toHaveProperty('member');
-    }
-  });
-
-  it.each([
-    ['trip', trip],
-    ['flat', flat],
-    ['couple', couple],
-    ['dinner', dinner],
-  ])('works out the same balances for the %s as the database', async (_name, g) => {
-    const expenses = (await waves.expenses(g.id)) as Expense[];
-    const settlements = (await waves.settlements(g.id)) as Settlement[];
-    const ledger = computeLedger(expenses, settlements, g.currency);
-    const stored = balanceRows(g).filter((b) => b.currency === g.currency);
-    expect(stored.length).toBeGreaterThan(0);
-    for (const row of stored) {
-      expect(ledger.balances.get(row.member_id)).toBe(BigInt(row.balance));
-    }
-  });
-
   it('fails instead of showing an empty list when the read failed', async () => {
-    backend.refuse.expenses = { error: { message: 'timeout' }, status: 500 };
-    await expect(waves.expenses(trip.id)).rejects.toThrow('timeout');
+    backend.refuse.groups = { error: { message: 'timeout' }, status: 500 };
+    await expect(waves.myGroups()).rejects.toThrow('timeout');
   });
 });
 
-describe('money on the way out', () => {
-  it('is a decimal string, exact beyond what a number can hold', async () => {
-    backend.rpcs.waves_record_settlement = () => ({ data: 'settlement-1' });
-    const expense = expenseRow(trip.expenses[0]!);
-    const id = await waves.recordSettlement({
-      groupId: trip.id,
-      fromMemberId: trip.m.kavin,
-      toMemberId: trip.m.aiko,
-      amount: 9_007_199_254_740_993n,
-      rail: 'paypay',
-      currency: 'JPY',
-      note: '  ありがとう ',
-      allocations: [{ expenseId: expense.id, amount: 1n }],
-      clientMutationId: testUuid(0x98, 1),
-    });
-    expect(id).toBe('settlement-1');
-    expect(sent('waves_record_settlement')).toMatchObject({
-      p_from_member_id: trip.m.kavin,
-      p_to_member_id: trip.m.aiko,
-      p_amount: '9007199254740993',
-      p_method: 'other',
-      p_rail: 'paypay',
-      p_note: 'ありがとう',
-      p_allocations: [{ expenseId: expense.id, amount: '1' }],
-      p_client_mutation_id: testUuid(0x98, 1),
-    });
-  });
+it('counts the businesses I am in, and not the ones I left', async () => {
+  const mine = backend.tables.group_members!.filter((m) => m.profile_id === ME.id);
+  expect(await waves.businessCount()).toBe(mine.length);
+  mine[0]!.left_at = '2026-10-01T00:00:00.000Z';
+  expect(await waves.businessCount()).toBe(mine.length - 1);
+});
 
-  it('tells a budget of nothing from no budget', async () => {
-    backend.rpcs.waves_set_group_budget = () => ({ data: null });
-    await waves.setGroupBudget({ groupId: trip.id, amountMinor: 0n });
-    expect(sent('waves_set_group_budget').p_amount_minor).toBe('0');
-    await waves.setGroupBudget({ groupId: trip.id, amountMinor: null });
-    expect(sent('waves_set_group_budget').p_amount_minor).toBeNull();
+it('asks for business data in the business schema and the account in its own', async () => {
+  backend.rpcs.waves_list_devices = () => ({ data: [] });
+  const seen: [string, string | null][] = [];
+  const supabase = createClient(backend.url, 'anon', {
+    db: { schema: BUSINESS_SCHEMA },
+    global: {
+      fetch: (input, init) => {
+        seen.push([String(input), new Headers(init?.headers).get('content-profile')]);
+        return backend.fetch(input, init);
+      },
+    },
+    auth: { persistSession: false },
   });
+  vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({
+    data: { user: { id: ME.id } },
+    error: null,
+  } as never);
+  const client = createWavesClient({ supabase });
+  await client.updateGroup(trip.id, { name: 'x' });
+  await client.updateProfile({ display_name: 'x' }).catch(() => {});
+  await client.devices();
+  const profileOf = (path: string) => seen.find(([url]) => url.includes(path))?.[1];
+  expect(profileOf('/groups')).toBe('business');
+  expect(profileOf('/profiles')).toBe('public');
+  expect(profileOf('waves_list_devices')).toBe('public');
 });
 
 it('shows a function’s own words, not "non-2xx status code"', async () => {
-  backend.functions['invite-accept'] = () => ({
+  backend.functions[SERVER_FUNCTIONS.inviteAccept] = () => ({
     status: 410,
     body: { code: 'INVITE_EXPIRED', message: 'This invite has expired' },
   });
@@ -191,22 +156,6 @@ it('shows a function’s own words, not "non-2xx status code"', async () => {
     message: 'This invite has expired',
     code: 'INVITE_EXPIRED',
   });
-});
-
-it('muting twice, then unmuting, keeps one row', async () => {
-  await waves.setGroupMuted(trip.id, ME.id, true);
-  await waves.setGroupMuted(trip.id, ME.id, true);
-  expect(await waves.groupMuted(trip.id, ME.id)).toBe(true);
-  await waves.setGroupMuted(trip.id, ME.id, false);
-  expect(await waves.groupMuted(trip.id, ME.id)).toBe(false);
-  expect(backend.tables.group_mutes).toHaveLength(1);
-});
-
-it('does not send a comment with nothing in it', async () => {
-  const input = { groupId: trip.id, expenseId: trip.expenses[0]!.id, commentId: testUuid(0x97, 1) };
-  expect(await waves.addExpenseComment({ ...input, body: '  \n ' })).toBeNull();
-  expect(await waves.editExpenseComment(input.commentId, ' ')).toBe(false);
-  expect(backend.calls).toHaveLength(0);
 });
 
 describe('signing in', () => {
@@ -229,7 +178,7 @@ describe('signing in', () => {
     return calls;
   }
   const client = (calls: ReturnType<typeof auth>, rpc?: unknown) =>
-    createWavesClient({ supabase: { auth: calls, rpc } as never });
+    createWavesClient({ supabase: { auth: calls, schema: () => ({ rpc }) } as never });
 
   it('a guest keeps their account: Google is linked, a password added', async () => {
     const calls = auth({ is_anonymous: true });

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SERVER_FUNCTIONS } from '@waves/core';
+
 const h = vi.hoisted(() => ({
   store: new Map<string, string>(),
   invoke: vi.fn(),
@@ -12,7 +14,14 @@ vi.mock('expo-secure-store', () => ({
   setItemAsync: async (k: string, v: string) => void h.store.set(k, v),
   deleteItemAsync: async (k: string) => void h.store.delete(k),
 }));
-vi.mock('@/lib/backend', () => ({ backend: { functions: { invoke: h.invoke } } }));
+vi.mock('@/lib/backend', () => ({
+  backend: {
+    schema() {
+      return this;
+    },
+    functions: { invoke: h.invoke },
+  },
+}));
 vi.mock('@/lib/appCheck', () => ({ limitedUseAppCheckToken: h.token }));
 
 const { trustThisPhone, codeFor, authenticatorStartBody } = await import('@/lib/twoStep');
@@ -61,7 +70,7 @@ describe('trustThisPhone', () => {
     expect(await trustThisPhone('me', 'dev')).toEqual({ status: 'trusted' });
     expect(h.store.get(KEY)).toBe(SECRET);
     const [name, args] = h.invoke.mock.calls[0];
-    expect(name).toBe('two-step-trust');
+    expect(name).toBe(SERVER_FUNCTIONS.twoStepTrust);
     expect(args.headers['X-Firebase-AppCheck']).toBe('tok');
     expect(args.body).toEqual({ deviceId: 'dev', hasSecret: false });
   });

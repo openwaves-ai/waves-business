@@ -31,6 +31,7 @@ import {
   type MutationKind,
   type QueuedMutation,
   type SyncChange,
+  SERVER_FUNCTIONS,
 } from '@waves/core';
 import { WavesApiError } from '@waves/api-client';
 
@@ -87,7 +88,7 @@ export async function postSync(
   cursors: Readonly<Record<string, number>>,
   mutations: readonly SyncMutation[] = [],
 ): Promise<SyncResponse> {
-  const { data, error } = await supabase.functions.invoke('sync', {
+  const { data, error } = await supabase.functions.invoke(SERVER_FUNCTIONS.sync, {
     body: { deviceId: 'web', caps: SYNC_CAPS, mutations, cursors },
   });
   if (error) throw await describeInvokeError(error);

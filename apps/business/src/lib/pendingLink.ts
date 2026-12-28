@@ -67,14 +67,6 @@ export function parseResumableLink(url: string): Pick<PendingLink, 'path' | 'bas
       if (hn) out.set('hn', hn);
       return { path: `/voice?${out}`, base, key: hn ?? heard };
     }
-    if (base === 'capture') {
-      for (const name of ['scan', 'gallery', 'category']) {
-        const v = flag(name);
-        if (v) out.set(name, v);
-      }
-      const qs = out.toString();
-      return { path: qs ? `/capture?${qs}` : '/capture', base, key: qs || '/capture' };
-    }
     if (base === 'join') {
       const token = q.get('token');
       if (token === null || !SAFE_ID.test(token)) return null;

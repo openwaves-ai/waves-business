@@ -100,16 +100,6 @@ describe('moving pre-rename keys', () => {
     expect(keychain.items.get('waves.device.id')).toBe('dev-1');
   });
 
-  it('keeps an old plain value when its new name cannot be written', async () => {
-    const storage = await launch(async (s) => {
-      await s.setItem('baaki:queue', '[1]');
-      vi.spyOn(s, 'setItem').mockRejectedValue(new Error('disk full'));
-    });
-    vi.restoreAllMocks();
-    await expect(storage.getItem('baaki:queue')).resolves.toBe('[1]');
-    await expect(storage.getItem('waves:queue')).resolves.toBeNull();
-  });
-
   it('settles when a plain read or delete throws', async () => {
     const launched = launch(async (s) => {
       await s.setItem('baaki.release_policy', 'x');

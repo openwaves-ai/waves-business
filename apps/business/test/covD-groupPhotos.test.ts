@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MutationKind, SyncTable } from '@waves/core';
+import { SyncTable } from '@waves/core';
 
-import { render, resetHarness, type CapturedMutation } from './support/hookHarness';
+import { render, resetHarness } from './support/hookHarness';
 
 vi.mock('react', async () => {
   const h = await import('./support/hookHarness');
@@ -76,77 +76,6 @@ beforeEach(() => {
   s.r2 = true;
 });
 
-describe('photo reads', () => {
-  it('materialises photos for the viewer and filters a bill’s photos', () => {
-    s.album = [
-      { id: 'p1', uploaderId: 'm1', expenseIds: ['e1'] },
-      { id: 'p2', uploaderId: 'm2', expenseIds: [] },
-    ];
-    const photos = render(() => mod.useGroupPhotos('g1'));
-    expect(photos.map((p) => (p as unknown as { seenBy: string }).seenBy)).toEqual(['m1', 'm1']);
-    const onBill = render(() => mod.useExpensePhotos('g1', 'e1'));
-    expect(onBill.map((p) => p.id)).toEqual(['p1']);
-  });
-  it('decides what the viewer may manage', () => {
-    const can = render(() => mod.useCanManageGroupPhoto('g1'));
-    expect(can({ uploaderId: 'm1' } as never)).toBe(true);
-    expect(can({ uploaderId: 'm9' } as never)).toBe(false);
-  });
-});
-
-describe('photo writes', () => {
-  it('adds a photo with a fresh or given id and null defaults', async () => {
-    const add = render(() => mod.useAddGroupPhoto('g1')) as unknown as CapturedMutation<
-      Record<string, unknown>,
-      string
-    >;
-    await expect(
-      add.mutationFn({ storagePath: 'a/b.jpg', contentType: 'image/jpeg' }),
-    ).resolves.toBe('uuid-1');
-    expect(s.mutate).toHaveBeenCalledWith(MutationKind.TripPhotoAdd, 'g1', {
-      photoId: 'uuid-1',
-      storagePath: 'a/b.jpg',
-      contentType: 'image/jpeg',
-      expenseId: null,
-      day: null,
-      caption: null,
-    });
-    await expect(
-      add.mutationFn({
-        photoId: 'mine',
-        storagePath: 'x.pdf',
-        contentType: 'application/pdf',
-        expenseId: 'e1',
-        day: '2026-12-01',
-        caption: 'hi',
-      }),
-    ).resolves.toBe('mine');
-    expect(s.mutate.mock.calls[1]![2]).toMatchObject({ expenseId: 'e1', caption: 'hi' });
-  });
-  it('captions, links each bill, unlinks, replaces and deletes', async () => {
-    const cap = render(() => mod.useSetGroupPhotoCaption('g1')) as unknown as CapturedMutation;
-    await cap.mutationFn({ photoId: 'p1', caption: null });
-    const link = render(() => mod.useLinkGroupPhoto('g1')) as unknown as CapturedMutation;
-    await link.mutationFn({ photoId: 'p1', expenseIds: ['e1', 'e2'] });
-    const unlink = render(() => mod.useUnlinkGroupPhoto('g1')) as unknown as CapturedMutation;
-    await unlink.mutationFn({ photoId: 'p1', expenseId: 'e1' });
-    const replace = render(() => mod.useReplaceGroupPhoto('g1')) as unknown as CapturedMutation;
-    await replace.mutationFn({ photoId: 'p1', storagePath: 'n.jpg', contentType: 'image/png' });
-    const del = render(() => mod.useDeleteGroupPhoto('g1')) as unknown as CapturedMutation;
-    await del.mutationFn('p1');
-    expect(s.mutate.mock.calls.map((c) => c[0])).toEqual([
-      MutationKind.TripPhotoCaption,
-      MutationKind.TripPhotoLink,
-      MutationKind.TripPhotoLink,
-      MutationKind.TripPhotoUnlink,
-      MutationKind.TripPhotoReplace,
-      MutationKind.TripPhotoDelete,
-    ]);
-    expect(s.mutate.mock.calls[2]![2]).toEqual({ photoId: 'p1', expenseId: 'e2' });
-    expect(s.mutate.mock.calls[5]![2]).toEqual({ photoId: 'p1' });
-  });
-});
-
 describe('useGroupPhotoGrid', () => {
   it('builds bills by id (skipping deleted / versionless) and unions the grid inputs', () => {
     s.expenses = [
@@ -187,21 +116,5 @@ describe('useGroupPhotoGrid', () => {
     });
     expect(input.dayOf('not a date')).toBe('');
     expect(input.dayOf('2026-12-01T00:00:00Z')).toBe(`day:${Date.parse('2026-12-01T00:00:00Z')}`);
-  });
-});
-
-describe('useStorageUsage', () => {
-  it('asks only where R2 counts bytes', async () => {
-    const q = render(() => mod.useStorageUsage()) as unknown as {
-      options: { queryKey: unknown[]; enabled: boolean; queryFn: () => Promise<unknown> };
-    };
-    expect(q.options.queryKey).toEqual(['storage-usage']);
-    expect(q.options.enabled).toBe(true);
-    await expect(q.options.queryFn()).resolves.toEqual({ used: 1, cap: 2 });
-    s.r2 = false;
-    expect(
-      (render(() => mod.useStorageUsage()) as unknown as { options: { enabled: boolean } }).options
-        .enabled,
-    ).toBe(false);
   });
 });
