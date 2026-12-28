@@ -49,22 +49,22 @@ open rather than failed. How to make a build and what it needs: [release.md](rel
 
 ## Scanner findings that are not problems
 
-| Finding                                          | Why                                                                                                                            |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| No `PrivacyInfo.xcprivacy` (2 critical)          | The scanner looks for the file. Expo writes it from `ios.privacyManifests` at build time. Still blocker 2 until seen in an IPA |
-| SMS permission declared (critical)               | The SMS reader is gone. The scanner matches the check in `app.config.ts` that stops a store build with such a permission       |
-| External payment without Play Billing (critical) | Digital purchases use the stores through RevenueCat. UPI codes pay people for real-world work                                  |
-| Anonymous or random chat (critical)              | The chat code is the assistant. There is no chat with strangers                                                                |
-| No prominent disclosure (critical)               | A screen explains contacts, location, microphone, camera and photos before the system asks                                     |
-| No privacy policy                                | Linked from sign-in and the storage plans; the pages load (see blocker 5 for the content)                                      |
-| R8 off                                           | On, through `expo-build-properties`                                                                                            |
-| Overlay permission                               | `SYSTEM_ALERT_WINDOW` is in the blocked list                                                                                   |
-| Permissions not checked before use               | They are asked for at the moment of use                                                                                        |
-| Advertising ID                                   | No ad SDK is in the app. The scanner matches the line in `app.json` that blocks the `AD_ID` permission                         |
-| Placeholder text                                 | Only `example.com` hints inside input fields                                                                                   |
-| "Coming soon"                                    | A leftover string that no screen uses                                                                                          |
-| Hard to cancel                                   | The match is unrelated wording. The app opens the store's subscription page                                                    |
-| Personal data in localStorage                    | The match is two code comments. The app keeps its session in the secure store                                                  |
+| Finding                                          | Why                                                                                                                               |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| No `PrivacyInfo.xcprivacy` (2 critical)          | The scanner looks for the file. Expo writes it from `ios.privacyManifests` at build time. Still blocker 2 until seen in an IPA    |
+| SMS permission declared (critical)               | The SMS reader is gone. The scanner matches the names in our own test (`storeBuildGuard.test.ts`) that a store build stops on one |
+| External payment without Play Billing (critical) | Digital purchases use the stores through RevenueCat. UPI codes pay people for real-world work                                     |
+| Anonymous or random chat (critical)              | The chat code is the assistant. There is no chat with strangers                                                                   |
+| No prominent disclosure (critical)               | A screen explains contacts, location, microphone, camera and photos before the system asks                                        |
+| No privacy policy                                | Linked from sign-in and the storage plans; the pages load (see blocker 5 for the content)                                         |
+| R8 off                                           | On, through `expo-build-properties`                                                                                               |
+| Overlay permission                               | `SYSTEM_ALERT_WINDOW` is in the blocked list                                                                                      |
+| Permissions not checked before use               | They are asked for at the moment of use                                                                                           |
+| Advertising ID                                   | No ad SDK is in the app. The scanner matches the line in `app.json` that blocks the `AD_ID` permission                            |
+| Placeholder text                                 | Only `example.com` hints inside input fields                                                                                      |
+| "Coming soon"                                    | A leftover string that no screen uses                                                                                             |
+| Hard to cancel                                   | The match is unrelated wording. The app opens the store's subscription page                                                       |
+| Personal data in localStorage                    | The match is two code comments. The app keeps its session in the secure store                                                     |
 
 The medium findings (text size, haptics, touch sizes, restoring a login on a new Android phone) are quality
 work, not reasons for refusal.
