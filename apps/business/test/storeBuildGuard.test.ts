@@ -54,6 +54,32 @@ describe('test ads in a store build', () => {
   });
 });
 
+describe('text messages and calls in a store build', () => {
+  const withPermission = (name: string) =>
+    makeConfig({
+      config: {
+        ...appJson.expo,
+        android: {
+          ...appJson.expo.android,
+          permissions: [...(appJson.expo.android?.permissions ?? []), name],
+        },
+      },
+      projectRoot: '.',
+    } as never);
+
+  it.each(['android.permission.READ_SMS', 'RECEIVE_SMS', 'android.permission.READ_CALL_LOG'])(
+    'stops on %s',
+    (name) => {
+      vi.stubEnv('WAVES_STORE_BUILD', '1');
+      expect(() => withPermission(name)).toThrow(name);
+    },
+  );
+
+  it('has nothing in the app that could ask', () => {
+    expect(JSON.stringify([appJson, read('package.json')])).not.toMatch(/sms/i);
+  });
+});
+
 describe('the link host', () => {
   const claimed = (config: ExpoConfig) => ({
     ios: config.ios?.associatedDomains,

@@ -121,20 +121,6 @@ function googleSignInPlugin(): [string, { iosUrlScheme: string }] | undefined {
 }
 
 /**
- * Whether this build declares `android.permission.READ_SMS`.
- *
- * The same one-spelling switch `plugins/withSmsReader.js` reads, recorded into
- * `extra` so the running app can tell without guessing. Asking the native module
- * whether it loaded is not the same question: the module autolinks into every
- * Android build, and a build without the manifest entry would get as far as the
- * system permission dialog before failing — which is precisely the dialog a
- * default build must never show. `src/lib/smsFeature.ts` reads this.
- */
-function smsReaderBuild(): boolean {
-  return process.env.WAVES_SMS_READER === '1';
-}
-
-/**
  * The commit this binary was built from, short form, or null.
  *
  * Two builds of the same version are indistinguishable on a phone — same name,
@@ -249,6 +235,25 @@ function assertNoTestAds(config: ExpoConfig): void {
 }
 
 /**
+ * Stop a store build that can read text messages or calls.
+ *
+ * Play removes an app that holds one of these permissions without an approved use,
+ * and this app has none. A permission that a library adds is only visible after the
+ * manifests are merged: `android-release.yml` checks that.
+ */
+function assertNoSmsAccess(config: ExpoConfig): void {
+  if (!isStoreBuild()) return;
+  const found = (config.android?.permissions ?? []).filter((name) =>
+    /(^|[._])(SMS|MMS|WAP_PUSH|CALL_LOG)$/.test(name),
+  );
+  if (found.length > 0) {
+    throw new Error(
+      `Store build stopped: Waves Business must not ask for ${found.join(', ')}. See docs/release.md.`,
+    );
+  }
+}
+
+/**
  * The host whose invite links open this app: `EXPO_PUBLIC_WEB_URL` when set (the
  * same variable `src/lib/webUrl.ts` builds links from), else `link-host.json`.
  */
@@ -324,6 +329,8 @@ function withExtraLinkHostsIos(ios: ExpoConfig['ios']): ExpoConfig['ios'] {
 }
 
 export default ({ config: fromAppJson }: ConfigContext): ExpoConfig => {
+  assertNoSmsAccess(fromAppJson as ExpoConfig);
+
   // `app.json` arrives here already parsed, rather than being imported: that is
   // the shape `expo-doctor` recognises as "the dynamic config uses the static
   // one", and importing `./app.json` directly — which worked, and produced
@@ -371,7 +378,7 @@ export default ({ config: fromAppJson }: ConfigContext): ExpoConfig => {
   const androidKey = googleMapsKey('android');
   const withPush: ExpoConfig = {
     ...config,
-    extra: { ...config.extra, smsReader: smsReaderBuild(), commit: commit() },
+    extra: { ...config.extra, commit: commit() },
     android: androidKey
       ? {
           ...androidLinked,

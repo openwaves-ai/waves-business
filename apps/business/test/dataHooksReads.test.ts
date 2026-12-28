@@ -40,11 +40,6 @@ vi.mock(
   async () => (await import('./support/hookHarness')).fakeReactQuery,
 );
 vi.mock('@/sync', async () => (await import('./support/hookHarness')).fakeSync);
-// The data hooks read this device's local SMS drafts; the real store opens
-// SQLite and the keystore, so it is the real cache over memory here.
-vi.mock('@/lib/smsDraftStore', async () =>
-  (await import('./support/memoryDraftStore')).memoryDraftStoreModule(),
-);
 vi.mock('@/lib/companiesEnabled', async () => ({
   COMPANIES_ENABLED: true,
   ...(await import('../src/lib/companiesGate')),

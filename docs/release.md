@@ -135,6 +135,9 @@ sideloading and `bundleRelease` stops. Enrol in Play App Signing when the app is
 4. Build and upload: `gh workflow run android-release.yml -f upload_to_play=true`. This leaves a draft on the
    internal testing track; add `-f status=completed` to give it to the testers at once.
 
+The build stops if anything asks for text messages or the call log: `app.config.ts` checks the permissions this
+app declares, and the workflow checks the merged manifest for those a library adds.
+
 The **first** bundle must be uploaded by hand in Play Console, because the API does not know the package
 before that. Until the app is first published Play accepts only `status=draft`. To check an upload without
 making one, run `scripts/play-upload.mjs` with `--dry-run` on a computer that has the service account.

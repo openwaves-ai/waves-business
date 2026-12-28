@@ -151,8 +151,7 @@ Every row marked _ads_ is "Shared: yes, for advertising and fraud prevention" wh
 Without AdMob each becomes "No", and nothing is shared at all.
 
 Answer **no** to: SMS and call logs, calendar, installed apps, web browsing, health, music, videos,
-emails. SMS reading is not in this app: the plugin is not registered in `app.json` and no build may set
-`WAVES_SMS_READER`.
+emails. SMS reading is not in this app, and a store build stops if an SMS permission appears.
 
 Voice recordings: tick "processed ephemerally". Not tested on a real build: check the final AAB's merged
 manifest and a network capture before sending this form.

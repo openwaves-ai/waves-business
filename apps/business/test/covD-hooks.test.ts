@@ -35,9 +35,6 @@ vi.mock(
   async () => (await import('./support/hookHarness')).fakeReactQuery,
 );
 vi.mock('@/sync', async () => (await import('./support/hookHarness')).fakeSync);
-vi.mock('@/lib/smsDraftStore', async () =>
-  (await import('./support/memoryDraftStore')).memoryDraftStoreModule(),
-);
 vi.mock('@/lib/companiesEnabled', async () => ({
   COMPANIES_ENABLED: true,
   ...(await import('../src/lib/companiesGate')),

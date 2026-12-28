@@ -35,7 +35,7 @@ while IFS= read -r path; do
   case $path in apps/*/assets/*) continue ;; esac
 
   # pnpm names the files under `patches/` after the package and version it
-  # patches — `react-native-get-sms-android@2.1.0.patch`, an `@` and a `.patch`
+  # patches — `some-package@2.1.0.patch`, an `@` and a `.patch`
   # neither of which this guard would otherwise allow. The name is the tool's,
   # not a person's, so the directory is exempt the same way assets are.
   case $path in patches/*.patch) continue ;; esac
