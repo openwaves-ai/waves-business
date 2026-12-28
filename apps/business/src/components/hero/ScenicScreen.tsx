@@ -12,18 +12,18 @@
  * The scroll view must stay an `Animated.ScrollView`: the offset drives the
  * fade natively, and a plain ScrollView crashes on scroll.
  */
-import { useEffect,useRef,useState,type ReactNode,type RefObject } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { BlurTargetView } from 'expo-blur';
 import {
-Animated,
-View,
-type NativeScrollEvent,
-type NativeSyntheticEvent,
-type ViewStyle,
+  Animated,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Row,useTabBarAtSide,useTabBarClearance,useTheme } from '@waves/ui';
+import { Row, useTabBarAtSide, useTabBarClearance, useTheme } from '@waves/ui';
 
 import { useHeroStatusBar } from '@/components/ScenicScreenHero';
 

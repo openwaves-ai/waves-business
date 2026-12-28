@@ -1,11 +1,8 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { computeShares } from '@waves/core';
 
-import {
-entryValues,exactValues,formatEntry,
-parseEntry
-} from '../src/lib/split';
+import { entryValues, exactValues, formatEntry, parseEntry } from '../src/lib/split';
 
 describe('parseEntry', () => {
   it('reads whole shares', () => {

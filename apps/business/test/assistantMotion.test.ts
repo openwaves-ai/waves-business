@@ -8,10 +8,9 @@
  *  MC-UI-05  chip and card text clears 4.5:1 in both themes (and glyphs 3:1)
  */
 
-import { beforeEach,describe,expect,it,vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { darkTheme,lightTheme,type Theme } from '@waves/ui/themes';
-
+import { darkTheme, lightTheme, type Theme } from '@waves/ui/themes';
 
 const h = vi.hoisted(() => ({ os: 'ios' }));
 

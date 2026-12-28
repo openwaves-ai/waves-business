@@ -1,9 +1,6 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-
-import {
-likelyClaim
-} from '../src/lib/duplicateMembersPure';
+import { likelyClaim } from '../src/lib/duplicateMembersPure';
 
 describe('likelyClaim (join prompt pre-selection)', () => {
   const claimable = [

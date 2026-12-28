@@ -1,11 +1,8 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-phoneDigits,reminderUrls
-} from '@/lib/paymentProof';
+import { phoneDigits, reminderUrls } from '@/lib/paymentProof';
 
 describe('the message to someone not on Waves', () => {
-
   it('strips a phone to digits and builds the WhatsApp doors in order', () => {
     expect(phoneDigits('+91 98765-43210')).toBe('919876543210');
     expect(phoneDigits(null)).toBe('');

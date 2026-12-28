@@ -1,8 +1,6 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-snapshotKey
-} from '../src/lib/homeSnapshot';
+import { snapshotKey } from '../src/lib/homeSnapshot';
 
 describe('home snapshot', () => {
   it('keys storage per account', () => {

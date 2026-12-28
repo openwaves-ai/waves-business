@@ -6,11 +6,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-
-import {
-legacySnapshotKey,snapshotKey,
-type HomeSnapshot
-} from './homeSnapshot';
+import { legacySnapshotKey, snapshotKey, type HomeSnapshot } from './homeSnapshot';
 
 const memory = new Map<string, HomeSnapshot | null>();
 // Per owner: loads, saves and the wipe run one at a time, and the wipe bumps the

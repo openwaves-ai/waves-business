@@ -7,12 +7,11 @@
  * left to be found on a device nobody has.
  */
 
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { pageForSlide,slideForPage } from '../src/lib/carousel';
+import { pageForSlide, slideForPage } from '../src/lib/carousel';
 
 describe('paging a tour', () => {
-
   it('is its own inverse, so a drag and the arrow agree', () => {
     for (const rtl of [false, true]) {
       for (let index = 0; index < 3; index += 1) {

@@ -1,6 +1,6 @@
-import { beforeEach,describe,expect,it,vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { StalledSyncBanner,SyncBanner } from '@/components/SyncBanner';
+import { StalledSyncBanner, SyncBanner } from '@/components/SyncBanner';
 import * as H from './covC-harness';
 import { text } from './render';
 

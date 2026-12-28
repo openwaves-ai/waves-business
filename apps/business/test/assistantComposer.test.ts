@@ -9,13 +9,9 @@
  *  MC-TY-05  typed text never rides the agent when it is off, appending, or from a link
  */
 
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-MAX_TYPED_CHARS,
-canSendTyped,
-cleanTyped
-} from '../src/lib/assistantComposerPure';
+import { MAX_TYPED_CHARS, canSendTyped, cleanTyped } from '../src/lib/assistantComposerPure';
 
 describe('MC-TY-01 cleaning typed text', () => {
   it('trims and collapses whitespace', () => {

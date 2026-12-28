@@ -4,8 +4,7 @@
  * before there is a profile at all.
  */
 
-import { beforeEach,describe,expect,it,vi } from 'vitest';
-
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useDefaultCurrency } from '../src/lib/currency';
 

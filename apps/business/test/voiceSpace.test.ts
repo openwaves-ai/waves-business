@@ -1,13 +1,13 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import {
-addVoice,
-dropVoice,
-EMPTY_VOICE_ADDED,
-markSeen,
-newVoiceIds,
+  addVoice,
+  dropVoice,
+  EMPTY_VOICE_ADDED,
+  markSeen,
+  newVoiceIds,
 } from '../src/lib/voiceAdded';
-import { canMoveInto,moveTargets } from '../src/lib/voiceSpace';
+import { canMoveInto, moveTargets } from '../src/lib/voiceSpace';
 
 describe('moveTargets', () => {
   it('lists other open spaces only', () => {

@@ -6,14 +6,11 @@
  * everyone. Worth pinning the wording down without a device.
  */
 
-import { describe,expect,it,vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import {
-groupDeleteWarning,
-MAX_DELETE_DEBT_LINES
-} from '../src/lib/groupDeleteWarning';
+import { groupDeleteWarning, MAX_DELETE_DEBT_LINES } from '../src/lib/groupDeleteWarning';
 import type { DialogRow } from '../src/lib/dialogQueue';
-import { Language,STRINGS_BY_LANGUAGE } from '@/i18n';
+import { Language, STRINGS_BY_LANGUAGE } from '@/i18n';
 
 // The i18n module imports expo-localization (and through it react-native) at
 // load; this test only needs the strings and the plural rules. Same shim

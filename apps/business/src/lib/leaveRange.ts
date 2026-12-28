@@ -1,6 +1,5 @@
 /** Pure rules for the leave request calendar and the "Upcoming time off" lists. Days are ISO `YYYY-MM-DD`. */
 
-
 export type Picking = 'start' | 'end';
 export interface RangeSel {
   readonly start: string;

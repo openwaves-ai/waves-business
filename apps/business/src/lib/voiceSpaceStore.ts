@@ -8,21 +8,21 @@
  *   (phone-local; see `voiceAdded.ts`).
  */
 
-import { useCallback,useEffect,useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { rowsFor,SyncTable } from '@waves/core';
+import { rowsFor, SyncTable } from '@waves/core';
 
 import { useSync } from '@/sync';
 import { useViewerId } from '@/lib/auth';
-import { patchUiPrefs,readUiPrefs } from '@/lib/uiPrefsStore';
+import { patchUiPrefs, readUiPrefs } from '@/lib/uiPrefsStore';
 import {
-addVoice,
-dropVoice,
-EMPTY_VOICE_ADDED,
-markSeen,
-newVoiceIds,
-type VoiceAddedState,
+  addVoice,
+  dropVoice,
+  EMPTY_VOICE_ADDED,
+  markSeen,
+  newVoiceIds,
+  type VoiceAddedState,
 } from '@/lib/voiceAdded';
 
 /** One small persisted value per signed-in person, readable from any screen. */

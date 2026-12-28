@@ -5,7 +5,7 @@
  * nobody has touched cannot hold a slot in front of one somebody just spent in,
  * and that nothing shuffles when two groups are equally quiet.
  */
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { activityTime } from '../src/lib/groupActivityOrder';
 

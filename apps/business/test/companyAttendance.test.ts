@@ -1,7 +1,5 @@
-import { describe,expect,it } from 'vitest';
-import {
-matchesStatus,weekDays
-} from '../src/lib/companyAttendance';
+import { describe, expect, it } from 'vitest';
+import { matchesStatus, weekDays } from '../src/lib/companyAttendance';
 
 describe('company attendance helpers', () => {
   it('returns Monday through Sunday for the selected week', () => {

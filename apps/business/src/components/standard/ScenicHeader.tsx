@@ -11,10 +11,10 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { Row,useTheme } from '@waves/ui';
+import { Row, useTheme } from '@waves/ui';
 
 import { useHeroStatusBar } from '@/components/ScreenHero';
-import { PhotoBody,PhotoHeader } from '@/components/standard/PhotoHeader';
+import { PhotoBody, PhotoHeader } from '@/components/standard/PhotoHeader';
 import { HeaderBar } from '@/components/standard/HeaderBar';
 
 /** The body no longer rides over the header; kept at 0 for the screens that read it. */

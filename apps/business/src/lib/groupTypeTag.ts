@@ -9,8 +9,6 @@
  * is unset or `other` falls back to the generic "Event" label.
  */
 
-
-
 /** Longest custom tag — the same number as the `groups_custom_tag_shape` CHECK
  *  (supabase migration 20261006120000_group_custom_tag). */
 export const GROUP_TAG_MAX = 24;

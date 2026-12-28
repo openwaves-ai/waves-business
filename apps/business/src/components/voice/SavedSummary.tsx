@@ -8,8 +8,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable } from 'react-native';
 
-import { iconSize,Text,useTheme } from '@waves/ui';
-
+import { iconSize, Text, useTheme } from '@waves/ui';
 
 /** A plain text button, 44 dp tall, for Undo and Add another; an optional icon leads it. */
 export function TextAction({

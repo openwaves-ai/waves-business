@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { coldStartPlan,type Space } from '@/lib/spaces';
+import { coldStartPlan, type Space } from '@/lib/spaces';
 import { switcherRows } from '@/lib/topSwitcher';
 
 /**

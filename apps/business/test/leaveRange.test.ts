@@ -1,10 +1,6 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-isDayDisabled,
-markDays,
-pickDay,upcomingLeave
-} from '../src/lib/leaveRange';
+import { isDayDisabled, markDays, pickDay, upcomingLeave } from '../src/lib/leaveRange';
 
 const sel = (start: string, end: string, picking: 'start' | 'end' = 'start') => ({
   start,

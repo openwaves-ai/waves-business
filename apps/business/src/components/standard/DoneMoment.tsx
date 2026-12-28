@@ -10,14 +10,14 @@
  * Under reduced motion the check and the figure simply appear; the haptic stays.
  */
 
-import { useEffect,type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet,View,type ViewStyle } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { Button,hapticSuccess,iconSize,Row,Text,useTheme,type ButtonProps } from '@waves/ui';
+import { Button, hapticSuccess, iconSize, Row, Text, useTheme, type ButtonProps } from '@waves/ui';
 
-import { popEntering,useCrossfade } from '@/lib/anim';
+import { popEntering, useCrossfade } from '@/lib/anim';
 import { useReducedMotion } from '@/lib/reducedMotion';
 
 import { ValueTick } from './ValueTick';

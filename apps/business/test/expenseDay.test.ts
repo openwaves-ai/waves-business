@@ -3,12 +3,9 @@
  * `YYYY-MM-DD` read as midnight UTC is the previous day west of Greenwich.
  */
 
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-dateFrom,
-isoDate,showDate
-} from '../src/lib/expenseDay';
+import { dateFrom, isoDate, showDate } from '../src/lib/expenseDay';
 
 describe('the day an expense is filed under', () => {
   it('reads a stored day as local noon on that same calendar day', () => {

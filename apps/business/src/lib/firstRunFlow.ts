@@ -10,8 +10,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
-
-
 export type FirstRunDecision = 'wait' | 'show' | 'skip' | 'mark-existing';
 
 /** After this long, let the app render while the first sync continues. */

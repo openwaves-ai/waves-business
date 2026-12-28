@@ -1,10 +1,8 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { fxRate,toFxRecord } from '@waves/core';
+import { fxRate, toFxRecord } from '@waves/core';
 
-import {
-rateAttribution
-} from '../src/lib/fxLine';
+import { rateAttribution } from '../src/lib/fxLine';
 const record = (source: string) =>
   toFxRecord(
     fxRate({

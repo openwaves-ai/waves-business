@@ -4,13 +4,10 @@
  * server's one-word reasons say in the viewer's language.
  */
 
-import { describe,expect,it,vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { Language,STRINGS_BY_LANGUAGE,type UiStrings } from '@/i18n';
-import {
-channelFor,linkReasonText,
-matchPeople
-} from '@/lib/linkMember';
+import { Language, STRINGS_BY_LANGUAGE, type UiStrings } from '@/i18n';
+import { channelFor, linkReasonText, matchPeople } from '@/lib/linkMember';
 
 vi.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
 

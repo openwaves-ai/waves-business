@@ -11,7 +11,6 @@ import { setStatusBarStyle } from 'expo-status-bar';
 
 import { useTheme } from '@waves/ui';
 
-
 /**
  * Light status-bar icons for as long as a hero screen is the one you are on.
  *

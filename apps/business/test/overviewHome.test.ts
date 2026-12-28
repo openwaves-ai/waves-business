@@ -1,6 +1,6 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { buildComingUp,buildNeedRows,taskFacts } from '../src/lib/overviewHome';
+import { buildComingUp, buildNeedRows, taskFacts } from '../src/lib/overviewHome';
 
 const task = (day: string, status: string, dueTime: string | null = null, title = 't') => ({
   day,

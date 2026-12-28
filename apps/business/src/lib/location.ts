@@ -21,7 +21,7 @@
  * can show, not as an unhandled rejection.
  */
 
-import { Linking,Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
 import { ensurePermission } from '@/lib/permissionFlow';
 import { markPermissionUse } from '@/lib/permissionUse';

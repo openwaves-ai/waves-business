@@ -29,9 +29,8 @@ from `dmadan86/waves`.
    vehicles, Ask Waves, encrypted backup and statement import were removed. The web app keeps
    `/c/*`, `/companies`, joining, sign-in and settings. The connector keeps `whoami` and the 12
    company tools.
-7. **Widgets, watch apps, App Clip and share target are not built.** Their source is
-   still the Waves version in `targets/` and `plugins/`, but `app.json` does not register them.
-   Rework one for Business before registering it.
+7. **No widgets, watch apps, App Clip or share target.** Their Waves source was removed on
+   2026-12-29; build them for Business from scratch if they are ever wanted.
 
 ## Layout
 

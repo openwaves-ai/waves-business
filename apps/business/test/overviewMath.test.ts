@@ -1,17 +1,18 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import {
-absentStreak,
-agoText,
-attendanceSegments,
-attendanceSummary,
-buildAttention,
-moneyEmpty,
-taskOverdue,
-upcomingLayout,
-buildEscalations,
-buildUpcomingCards,
-compactMoney,vsLastMonth
+  absentStreak,
+  agoText,
+  attendanceSegments,
+  attendanceSummary,
+  buildAttention,
+  moneyEmpty,
+  taskOverdue,
+  upcomingLayout,
+  buildEscalations,
+  buildUpcomingCards,
+  compactMoney,
+  vsLastMonth,
 } from '../src/lib/overviewMath';
 
 describe('overview math', () => {

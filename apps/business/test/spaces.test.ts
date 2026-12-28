@@ -1,14 +1,16 @@
-import { describe,expect,it,vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {
-coldStartPlan,
-coldStartSettled,followSpace,rememberSpace,
-resolveSpace,
-settleColdStart,
-spaceForRoute,
-takeColdStart
+  coldStartPlan,
+  coldStartSettled,
+  followSpace,
+  rememberSpace,
+  resolveSpace,
+  settleColdStart,
+  spaceForRoute,
+  takeColdStart,
 } from '../src/lib/spaces';
 
 vi.mock('@react-native-async-storage/async-storage', () => ({
@@ -16,7 +18,6 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 describe('spaces', () => {
-
   it('resolves a gone, left or unknown company to Personal', () => {
     expect(resolveSpace('c1', ['c1', 'c2'])).toBe('c1');
     expect(resolveSpace('c9', ['c1'])).toBe('personal');

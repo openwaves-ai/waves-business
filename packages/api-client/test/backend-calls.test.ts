@@ -105,7 +105,6 @@ const APPS = [
   'apps/business/src',
   'apps/business/modules',
   'apps/business/plugins',
-  'apps/business/targets',
   'apps/business-web/src',
   'apps/agent-mcp/src',
   'packages/api-client/src',

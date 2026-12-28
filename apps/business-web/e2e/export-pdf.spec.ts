@@ -1,4 +1,3 @@
-
 import { test, expect } from '@playwright/test';
 
 import { STRINGS_BY_LANGUAGE } from '../src/i18n';

@@ -4,7 +4,7 @@
  * screen, and reach for these before drawing anything of your own.
  */
 
-export { SCENIC_OVERLAP, ScenicBody, ScenicHeader, } from './ScenicHeader';
+export { SCENIC_OVERLAP, ScenicBody, ScenicHeader } from './ScenicHeader';
 export { PlainHeader } from './PlainHeader';
 export { LargeTitle, useCollapsingTitle, type TitleCollapse } from './CollapsingTitle';
 export { EmptyCard } from './EmptyCard';
@@ -12,7 +12,7 @@ export { RowTile } from './RowTile';
 export { Checkbox } from './Checkbox';
 export { SummaryCard } from './SummaryCard';
 export { ValueTick } from './ValueTick';
-export { DoneMoment, SaveMomentButton, SaveMorph, } from './DoneMoment';
+export { DoneMoment, SaveMomentButton, SaveMorph } from './DoneMoment';
 export { LIST_TILE, ListCard, ListItem, ListPill } from './ListItem';
 export {
   ListRow,

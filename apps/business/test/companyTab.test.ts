@@ -1,12 +1,13 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import {
-companyOverviewRoute,
-companyBackRoute,
-companyBarActiveKey,
-companyBarRoute,
-isCompanyMode,
-viewerRoleIn,viewerCompanyIds
+  companyOverviewRoute,
+  companyBackRoute,
+  companyBarActiveKey,
+  companyBarRoute,
+  isCompanyMode,
+  viewerRoleIn,
+  viewerCompanyIds,
 } from '../src/lib/companyTab';
 
 describe('viewerCompanyIds', () => {

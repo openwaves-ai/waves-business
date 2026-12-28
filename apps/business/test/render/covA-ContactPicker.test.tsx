@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 import { act } from 'react';
-import { AppState,Linking } from 'react-native';
-import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
+import { AppState, Linking } from 'react-native';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ContactPicker } from '@/components/ContactPicker';
-import { ContactPickerScene,TranslucentBackButton } from '@/components/ContactPickerScene';
+import { ContactPickerScene, TranslucentBackButton } from '@/components/ContactPickerScene';
 import { activeStrings } from '@/i18n';
-import { cleanup,find,flush,mount,press,type } from './covA-dom';
+import { cleanup, find, flush, mount, press, type } from './covA-dom';
 
 const perms = vi.hoisted(() => ({
   get: vi.fn(),
@@ -58,7 +58,6 @@ async function settle(): Promise<void> {
 }
 
 describe('ContactPicker', () => {
-
   it('filters by search, shows no-match state, and clears the search', async () => {
     const escape = vi.fn();
     const m = await mount(
