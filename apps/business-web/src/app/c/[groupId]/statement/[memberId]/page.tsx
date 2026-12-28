@@ -1,11 +1,13 @@
 'use client';
 
 import { useStrings } from '@/i18n-context';
+import { categoryName } from '@/lib/company/labels';
 import { plural } from '@/i18n';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
+  ltrText,
   buildReimbursementPreview,
   companyStatement,
   reimbursementOutcome,
@@ -19,6 +21,10 @@ import { CompanyFrame } from '@/components/CompanyFrame';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { SkeletonRows } from '@/components/Skeleton';
 import { useEntryActions } from '@/lib/company/entryActions';
+import { buildCompanyExport, renderCompanyExportHtml } from '@/lib/company/export';
+import { companyExportLabels, exportTagLabel } from '@/lib/company/exportLabels';
+import { printHtml } from '@/lib/company/print';
+import { parseCompanyTags } from '@/lib/company/settings';
 import { employeeDue } from '@/lib/company/employee';
 import {
   kindLabel,
@@ -38,7 +44,7 @@ import { formatDay } from '@/lib/company/dates';
 const GIVEN = new Set(['advance', 'wages', 'wage_payment', 'allocation']);
 
 export default function CompanyStatementPage() {
-  const { locale } = useStrings();
+  const { locale, t } = useStrings();
   const s = useWagesStrings();
   const { groupId, memberId } = useParams<{ groupId: string; memberId: string }>();
   const view = useCompanyView(groupId);
@@ -153,6 +159,7 @@ export default function CompanyStatementPage() {
   );
 
   const runningById = new Map(statement.rows.map((r) => [r.entry.id, r.running]));
+  const category = (key: string): string => categoryName(t.company, view, key);
   const text = (): string => statementText(statement, view.name, who, fmt);
   const share = async (): Promise<void> => {
     try {
@@ -164,6 +171,35 @@ export default function CompanyStatementPage() {
     } catch {
       // A dismissed share sheet is not an error.
     }
+  };
+  /** The statement itself as a page, not a picture of this screen with its forms. */
+  const print = (): void => {
+    const e = t.company.docs.export;
+    const { from, to } = periodRange(period, todayIso());
+    const tags = parseCompanyTags((view.group as { company_tags?: unknown } | null)?.company_tags);
+    const model = buildCompanyExport({
+      scope: 'employee',
+      memberId,
+      employeeName: who,
+      entries: view.entries,
+      company: view.name,
+      currency: view.currency,
+      locale,
+      from,
+      to,
+      generatedOn: todayIso(),
+      periodLabel: { month: s.periodMonth, last: s.periodLast, all: s.periodAll }[period],
+      labels: companyExportLabels(e, exportTagLabel(e, tags)),
+    });
+    // "The business owes you" is only true for the person themselves.
+    printHtml(
+      renderCompanyExportHtml(
+        mine
+          ? model
+          : { ...model, headline: [[s.balance, sideText.replace(fmt(abs), ltrText(fmt(abs)))]] },
+        e.none,
+      ),
+    );
   };
   const slug = who.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
 
@@ -248,11 +284,12 @@ export default function CompanyStatementPage() {
                             type="checkbox"
                             checked={picked.has(e.id)}
                             onChange={() => toggle(e.id)}
-                            aria-label={kindLabel(s, e)}
+                            aria-label={kindLabel(s, e, category)}
                           />
                         ) : null}{' '}
                         <Link href={`/c/${groupId}/entry/${e.id}`}>
-                          {kindLabel(s, e)} · {formatDay(e.occurredOn, locale)} · {fmt(e.amount)}
+                          {kindLabel(s, e, category)} · {formatDay(e.occurredOn, locale)} ·{' '}
+                          {fmt(e.amount)}
                           {view.receiptEntryIds.has(e.id) ? ` · ${s.receipt}` : ''}
                         </Link>
                       </li>
@@ -313,7 +350,7 @@ export default function CompanyStatementPage() {
                       <li key={e.id} style={{ opacity: waiting ? 0.7 : 1 }}>
                         <Link href={`/c/${groupId}/entry/${e.id}`}>
                           {fmt(e.amount)} ·{' '}
-                          {wage ? s.paidWages : gave ? s.gaveMoney : kindLabel(s, e)}
+                          {wage ? s.paidWages : gave ? s.gaveMoney : kindLabel(s, e, category)}
                           {formula ? ` · ${formula}` : ''}
                           {e.note ? ` · ${e.note}` : ''} · {formatDay(e.occurredOn, locale)}
                           {waiting ? ` · ${e.status === 'rejected' ? s.rejected : s.awaiting}` : ''}
@@ -347,13 +384,13 @@ export default function CompanyStatementPage() {
                       saveText(
                         `statement-${slug}.csv`,
                         'text/csv',
-                        statementCsv(statement, view.currency, s),
+                        statementCsv(statement, view.currency, s, category),
                       )
                     }
                   >
                     {s.downloadCsv}
                   </button>{' '}
-                  <button type="button" className="btn soft" onClick={() => window.print()}>
+                  <button type="button" className="btn soft" onClick={print}>
                     {s.print}
                   </button>
                 </div>

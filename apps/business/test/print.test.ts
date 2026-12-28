@@ -50,6 +50,21 @@ describe('printing a group export to PDF', () => {
     expect(printToFileAsync).toHaveBeenCalledWith({ html: '<h1>Goa</h1>' });
   });
 
+  it.each([
+    ['@page{size:A4;margin:16mm}', 595, 842],
+    ['@page{size:A4;margin:16mm}@page{size:A4 landscape}', 842, 595],
+  ])('gives iOS the paper and margins of %s', async (css, width, height) => {
+    const { printHtmlToFile } = await load();
+    const html = `<style>${css}</style>`;
+    await printHtmlToFile(html);
+    expect(printToFileAsync).toHaveBeenCalledWith({
+      html,
+      width,
+      height,
+      margins: { top: 45, right: 45, bottom: 45, left: 45 },
+    });
+  });
+
   it('answers null on a stale binary without the native module', async () => {
     host.expo = { modules: {} };
     const { printAvailable, printHtmlToFile } = await load();

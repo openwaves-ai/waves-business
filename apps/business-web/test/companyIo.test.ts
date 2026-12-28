@@ -15,7 +15,7 @@ describe('company export/import workbook IO', () => {
       sections: [
         { heading: 'Entries', columns: ['Amount'], rows: [[{ text: amount, value: Number.NaN }]] },
       ],
-      isRtl: false,
+      locale: 'en-IN',
       footer: '',
     };
     expect(companyExportSheets(model)[1]?.rows[2]?.[0]).toBe(amount);
@@ -51,7 +51,7 @@ describe('company export/import workbook IO', () => {
           rows: [[{ text: '₹9.0e13', value: 1, exact: '90071992547409.93' }]],
         },
       ],
-      isRtl: false,
+      locale: 'en-IN',
       footer: '',
     };
     expect(companyExportSheets(model)[1]?.rows[2]?.[0]).toBe('90071992547409.93');

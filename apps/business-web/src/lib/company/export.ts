@@ -12,48 +12,22 @@ import {
   companyStatement,
   companySummary,
   format,
+  ltrText,
   toMajorString,
+  withoutIsolates,
+  type CompanyCell,
   type CompanyEntry,
+  type CompanyExportModel,
   type CompanyStatementTotals,
   type CurrencyCode,
 } from '@waves/core';
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function isRtlLocale(locale: string): boolean {
-  return /^ar\b/i.test(locale) || locale.toLowerCase().startsWith('ar-');
-}
-
-/** A table cell: the text to print, and the number a spreadsheet should sum. */
-export interface CompanyCell {
-  readonly text: string;
-  readonly value?: number;
-  /** Money only: the exact major-unit string from the bigint (the number above can round). */
-  readonly exact?: string;
-}
-
-export interface CompanyExportSection {
-  readonly heading: string;
-  readonly columns: readonly string[];
-  readonly rows: readonly (readonly CompanyCell[])[];
-}
-
-export interface CompanyExportModel {
-  readonly title: string;
-  readonly subtitle: string;
-  readonly generatedOn: string;
-  readonly headline: readonly (readonly [string, string])[];
-  readonly sections: readonly CompanyExportSection[];
-  readonly isRtl: boolean;
-  readonly footer: string;
-}
+export {
+  renderCompanyExportHtml,
+  type CompanyCell,
+  type CompanyExportModel,
+  type CompanyExportSection,
+} from '@waves/core';
 
 export interface CompanyExportLabels {
   readonly statement: string;
@@ -176,10 +150,10 @@ export function buildCompanyExport(
       headline: [
         [
           labels.balance,
-          `${format({ minor: abs(statement.closing), currency: code }, { locale })} · ${side}`,
+          `${ltrText(format({ minor: abs(statement.closing), currency: code }, { locale }))} · ${side}`,
         ],
       ],
-      isRtl: isRtlLocale(locale),
+      locale,
       footer: labels.footer,
       sections: [
         {
@@ -258,13 +232,18 @@ export function buildCompanyExport(
     subtitle: input.periodLabel,
     generatedOn: input.generatedOn,
     headline: [
-      [labels.companyOwesAll, format({ minor: summary.companyOwes, currency: code }, { locale })],
       [
-        labels.employeesOweAll(format({ minor: summary.employeesOwe, currency: code }, { locale })),
+        labels.companyOwesAll,
+        ltrText(format({ minor: summary.companyOwes, currency: code }, { locale })),
+      ],
+      [
+        labels.employeesOweAll(
+          ltrText(format({ minor: summary.employeesOwe, currency: code }, { locale })),
+        ),
         '',
       ],
     ],
-    isRtl: isRtlLocale(locale),
+    locale,
     footer: labels.footer,
     sections: [
       {
@@ -321,58 +300,10 @@ export function buildCompanyExport(
   };
 }
 
-const STYLE = `body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#1c1b29;margin:28px}
-h1{font-size:20px;margin:0}h2{font-size:14px;margin:22px 0 6px;color:#4a43c9}
-.sub{color:#6b6a7a;font-size:12px;margin-top:4px}.head{margin:14px 0}.head b{font-size:18px}
-table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:5px 6px;border-bottom:1px solid #e6e5ee;vertical-align:top}
-th{color:#6b6a7a;font-weight:600}.num{white-space:nowrap}.empty{color:#9b9aa8}footer{margin-top:24px;color:#9b9aa8;font-size:10px}`;
-
-export function renderCompanyExportHtml(model: CompanyExportModel, noneLabel: string): string {
-  const dir = model.isRtl ? 'rtl' : 'ltr';
-  const moneyAlign = model.isRtl ? 'left' : 'right';
-  const startAlign = model.isRtl ? 'right' : 'left';
-  const body = model.sections
-    .map((section) => {
-      const head = section.columns
-        .map(
-          (c, i) =>
-            `<th style="text-align:${i === 0 || !isMoneyColumn(section, i) ? startAlign : moneyAlign}">${escapeHtml(c)}</th>`,
-        )
-        .join('');
-      const rows = section.rows.length
-        ? section.rows
-            .map(
-              (r) =>
-                `<tr>${r
-                  .map((c) =>
-                    c.value !== undefined
-                      ? `<td class="num" style="text-align:${moneyAlign}">${escapeHtml(c.text)}</td>`
-                      : `<td style="text-align:${startAlign}">${escapeHtml(c.text)}</td>`,
-                  )
-                  .join('')}</tr>`,
-            )
-            .join('')
-        : `<tr><td class="empty" colspan="${section.columns.length}">${escapeHtml(noneLabel)}</td></tr>`;
-      return `<h2>${escapeHtml(section.heading)}</h2><table><tr>${head}</tr>${rows}</table>`;
-    })
-    .join('');
-  const headline = model.headline
-    .map(
-      ([label, value]) =>
-        `<div class="head">${escapeHtml(label)}<br><b>${escapeHtml(value)}</b></div>`,
-    )
-    .join('');
-  return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${STYLE}</style></head><body><h1>${escapeHtml(model.title)}</h1><div class="sub">${escapeHtml(model.subtitle)} · ${escapeHtml(model.generatedOn)}</div>${headline}${body}<footer>${escapeHtml(model.footer)}</footer></body></html>`;
-}
-
-/** A column is numeric when every row's cell there carries a number. */
-function isMoneyColumn(section: CompanyExportSection, index: number): boolean {
-  return section.rows.length > 0 && section.rows.every((r) => r[index]?.value !== undefined);
-}
-
 /** A text cell that a spreadsheet would run as a formula is stored as text instead. */
 export function safeCellText(value: string): string {
-  return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  const text = withoutIsolates(value);
+  return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
 }
 
 /** One CSV per section, joined by blank lines (xlsx is not a web dependency yet). */
@@ -412,7 +343,7 @@ export function companyExportSheets(
         [model.title],
         [model.subtitle],
         [model.generatedOn],
-        ...model.headline.map(([a, b]) => [a, b]),
+        ...model.headline.map((pair) => pair.map(withoutIsolates)),
       ],
     },
   ];

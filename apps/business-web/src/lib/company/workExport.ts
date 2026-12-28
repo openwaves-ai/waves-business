@@ -8,9 +8,6 @@ import type { MirrorAttendance, MirrorWorkTask } from '@waves/core';
 
 import type { CompanyExportModel, CompanyCell } from './export';
 
-const isRtlLocale = (locale: string): boolean =>
-  /^ar\b/i.test(locale) || locale.toLowerCase().startsWith('ar-');
-
 export type WorkReport = 'list' | 'person' | 'site' | 'overdue';
 
 export interface WorkReportLabels {
@@ -149,7 +146,7 @@ export function buildWorkReport(input: {
     generatedOn: input.generatedOn,
     headline,
     sections: [section],
-    isRtl: isRtlLocale(input.locale),
+    locale: input.locale,
     footer: '',
   };
 }
@@ -204,7 +201,7 @@ export function buildAttendanceReport(input: {
         ]),
       },
     ],
-    isRtl: isRtlLocale(input.locale),
+    locale: input.locale,
     footer: '',
   };
 }

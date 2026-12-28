@@ -238,6 +238,21 @@ function assertNoSmsAccess(config: ExpoConfig): void {
 }
 
 /**
+ * Stop a store build whose policy and deletion pages are not on the website yet.
+ *
+ * Both stores want a policy for this app, not for Waves. Whether the pages really
+ * answer needs the network: `scripts/check-legal-pages.mjs` checks that in the
+ * release workflows. See docs/release.md.
+ */
+function assertLegalPagesPublished(): void {
+  if (!isStoreBuild() || linkHostSetting.legal.published) return;
+  throw new Error(
+    'Store build stopped: the Waves Business privacy policy and deletion pages are not published. ' +
+      'Publish them, then set legal.published in link-host.json. See docs/release.md.',
+  );
+}
+
+/**
  * The host whose invite links open this app: `EXPO_PUBLIC_WEB_URL` when set (the
  * same variable `src/lib/webUrl.ts` builds links from), else `link-host.json`.
  */
@@ -394,6 +409,7 @@ export default ({ config: fromAppJson }: ConfigContext): ExpoConfig => {
 
   const organization = process.env.SENTRY_ORG;
   const project = process.env.SENTRY_PROJECT;
+  assertLegalPagesPublished();
   if (!organization || !project) return withGoogleSignIn;
 
   return {

@@ -8,7 +8,7 @@ import { companyInk, type CompanyInk } from '@/components/company/ink';
 
 import { useMoney } from '@/components/company/dashboard/parts';
 import { useStrings } from '@/i18n';
-import { showDate } from '@/lib/expenseDay';
+import { printDate, showDate } from '@/lib/expenseDay';
 
 /** Chip colours: [text, fill]. */
 export const tones = (ci: CompanyInk) =>
@@ -56,7 +56,12 @@ export function Pill({
 export function useVendorFormat(currency: string) {
   const { locale } = useStrings();
   const money = useMoney(currency);
-  return { money, date: (iso: string) => showDate(iso, locale) };
+  return {
+    money,
+    date: (iso: string) => showDate(iso, locale),
+    /** For a printed page: dates with the year, and the page's direction. */
+    print: { money, date: (iso: string) => printDate(iso, locale), locale },
+  };
 }
 
 export function useMethodLabels(): Record<string, string> {
