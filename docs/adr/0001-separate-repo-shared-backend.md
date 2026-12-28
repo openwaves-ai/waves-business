@@ -54,7 +54,7 @@ from `dmadan86/waves`.
 - Supabase: allow `wavesbusiness://auth` as a redirect URL, or browser sign-in cannot return.
 - Firebase: register `app.waves.business` (and `.preview`, `.debug`) and add the config files.
 - Apple and Google: register the app id, its app group, iCloud container and extension ids.
-- EAS: create a project and put its id in `app.json`.
+- EAS: not used. Store builds run on GitHub Actions; see [release.md](../release.md).
 - Links: `app.json` and `lib/webUrl.ts` still use `app.wavs.co.in`, so company invites open the
   Waves site. Switch both when `business.openwaves.ai` is live.
 - Web: create the hosting project for `apps/business-web` with the same Supabase variables.

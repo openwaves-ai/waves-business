@@ -20,10 +20,9 @@
  * it names a Firebase project only one person should be able to point builds
  * at — so the path is resolved at config time from whichever exists:
  *
- *   1. `GOOGLE_SERVICES_JSON` — an EAS file secret. EAS downloads the file
- *      before the build and sets this to its absolute path.
- *   2. `apps/business/google-services.json` — a local copy, for `expo prebuild`
- *      and `expo run:android` on a development machine.
+ *   1. `GOOGLE_SERVICES_JSON` — the absolute path of a file kept elsewhere.
+ *   2. `apps/business/google-services.json` — a local copy on a development machine,
+ *      or the one the release workflow writes from a GitHub secret.
  *
  * And when neither exists, the key is left off entirely. A `googleServicesFile`
  * pointing at a file that is not there fails the build outright, which would
@@ -32,7 +31,7 @@
  * registering for push, and `lib/push.ts` says so in words rather than
  * throwing.
  *
- * Setting the credentials up is a console job — see docs/dev/ops-crash-push-email.md, "Turning on push".
+ * Setting the credentials up is a console job — see docs/release.md, "Push notifications".
  */
 
 import { existsSync } from 'node:fs';
@@ -44,8 +43,8 @@ import linkHostSetting from './link-host.json';
 
 /** The FCM config for this build, or nothing if this build has none. */
 function googleServicesFile(): string | undefined {
-  const fromEas = process.env.GOOGLE_SERVICES_JSON;
-  if (fromEas && existsSync(fromEas)) return fromEas;
+  const elsewhere = process.env.GOOGLE_SERVICES_JSON;
+  if (elsewhere && existsSync(elsewhere)) return elsewhere;
 
   const local = resolve(__dirname, 'google-services.json');
   return existsSync(local) ? local : undefined;
@@ -58,13 +57,13 @@ function googleServicesFile(): string | undefined {
  * `@react-native-firebase/app`'s iOS mod *throws* when `ios.googleServicesFile`
  * is unset — "Path to GoogleService-Info.plist is not defined" — so an iOS
  * build had no way to succeed while only the Android half of this was wired,
- * whatever it had in its secrets. Resolved exactly like the Android one: the
- * EAS file secret first, a local copy second, nothing if this machine has
- * neither.
+ * whatever it had in its secrets. Resolved exactly like the Android one: a path
+ * from the environment first, the file in this folder second, nothing if this
+ * machine has neither.
  */
 function googleServicesPlist(): string | undefined {
-  const fromEas = process.env.GOOGLE_SERVICES_INFO_PLIST;
-  if (fromEas && existsSync(fromEas)) return fromEas;
+  const elsewhere = process.env.GOOGLE_SERVICES_INFO_PLIST;
+  if (elsewhere && existsSync(elsewhere)) return elsewhere;
 
   const local = resolve(__dirname, 'GoogleService-Info.plist');
   return existsSync(local) ? local : undefined;
@@ -204,7 +203,7 @@ const ADMOB_TEST_PUBLISHER = 'ca-app-pub-3940256099942544';
 /** The ad unit ids the app reads at runtime; unset, each falls back to a Google test unit. */
 const AD_UNIT_VARS = ['REWARDED', 'NATIVE', 'BANNER', 'INTERSTITIAL', 'REWARDED_INTERSTITIAL'];
 
-/** A build meant for a store: the EAS production profile, or the release workflows. */
+/** A build meant for a store: the release workflows, or an EAS production profile if one is ever used. */
 function isStoreBuild(): boolean {
   return process.env.EAS_BUILD_PROFILE === 'production' || process.env.WAVES_STORE_BUILD === '1';
 }

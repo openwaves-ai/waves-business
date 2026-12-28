@@ -1,49 +1,52 @@
 # Releasing Waves Business
 
-How a store build of this app is made, and what has to exist first. Nothing here has been run
-against a store yet: **[store-readiness.md](store-readiness.md) says what still blocks a submission.**
+How a store build of this app is made, and what has to exist first. Neither workflow has run yet:
+**[store-readiness.md](store-readiness.md) says what still blocks a submission.**
 
-Waves Business (`app.waves.business`) is a separate app from Waves (`app.waves.mobile`). It needs its
-own EAS project, upload key, store entries and ids. Never copy a Waves value into this repo or its
-secrets. The database, the EAS account and the Apple team are shared.
+Waves Business (`app.waves.business`) is a separate app from Waves (`app.waves.mobile`). It needs its own
+signing keys, store entries and ids. Never copy a Waves value into this repo or its secrets. The database
+and the Apple team are shared.
 
-| Workflow              | Makes                                         | Sends to                                            |
-| --------------------- | --------------------------------------------- | --------------------------------------------------- |
-| `android-release.yml` | Signed Play bundle (AAB)                      | Play, internal track as a draft. Dry run by default |
-| `ios-build.yml`       | IPA through `eas build --local`               | App Store Connect, only with `submit` ticked        |
-| `android-build.yml`   | Test APK through EAS (development or preview) | Nowhere                                             |
+Store builds run on GitHub Actions. **EAS is not used and there is no Expo project** (owner decision,
+2026-12-29).
 
-All three start by hand only (`workflow_dispatch`). There is no OTA workflow, and `updates.enabled` is
-`false` in `app.json`: OTA stays off until the owner turns it on.
+| Workflow              | Makes, as an artifact kept 7 days | Uploads only when ticked                                              |
+| --------------------- | --------------------------------- | --------------------------------------------------------------------- |
+| `android-release.yml` | Signed bundle (AAB)               | `upload_to_play`: Play internal testing, as a draft unless you choose |
+| `ios-build.yml`       | Signed IPA                        | `upload_to_testflight`: App Store Connect. Review is started by hand  |
 
-## What to create, and where each value goes
+Both start by hand only (`workflow_dispatch`), and an upload runs from `main` only. There is no OTA
+workflow, and `updates.enabled` is `false` in `app.json`: OTA stays off until the owner turns it on.
 
-Create two GitHub environments, `play-release` and `app-store-release`, each with the owner as required
-reviewer. Put the secrets in them, not on the repository.
+The repository is public, so anybody signed in to GitHub can download an artifact. The files hold no
+private key: only what every installed copy of the app holds too, such as the Firebase file and the Maps
+key. Limit those keys to this app in Google Cloud. Do not run a build of something that must stay unseen.
 
-| Name                                   | Kind, environment      | Where it comes from                                                                                     |
-| -------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------- |
-| `GOOGLE_SERVICES_JSON_B64`             | secret, play           | Firebase console: add an Android app `app.waves.business`, download `google-services.json`, base64 it   |
-| `GOOGLE_SERVICE_INFO_PLIST_B64`        | secret, app-store      | Firebase console: add an iOS app `app.waves.business`, download `GoogleService-Info.plist`, base64 it   |
-| `WAVES_BUSINESS_UPLOAD_KEYSTORE_B64`   | secret, play           | The new `.jks` made below, base64                                                                       |
-| `WAVES_BUSINESS_UPLOAD_STORE_PASSWORD` | secret, play           | Chosen when making the key                                                                              |
-| `WAVES_BUSINESS_UPLOAD_KEY_ALIAS`      | secret, play           | `upload`, if made as below                                                                              |
-| `WAVES_BUSINESS_UPLOAD_KEY_PASSWORD`   | secret, play           | Chosen when making the key                                                                              |
-| `WAVES_BUSINESS_UPLOAD_SHA1`           | **variable**, play     | `keytool -list -v -keystore <file>`, the SHA1 line. The build fails if the bundle has another signature |
-| `GOOGLE_SERVICE_ACCOUNT_KEY`           | secret, play           | Google Cloud service account JSON, invited in Play Console > Users and permissions for this app         |
-| `EXPO_TOKEN`                           | secret, app-store      | expo.dev > account settings > access tokens. `android-build.yml` needs it as a repository secret        |
-| `BUSINESS_BUILD_ENV`                   | secret, both           | `NAME=value` lines, no quotes. Listed below                                                             |
-| `SENTRY_AUTH_TOKEN`                    | secret, both, optional | Sentry > auth tokens. Without it crash reports work, but their stack traces are hard to read            |
+## Secrets
 
-Not secrets, but committed to the repo once they exist:
+Create one GitHub environment, `release` (Settings > Environments), with the owner as required reviewer
+and `main` as the only allowed branch. Put everything below in it, not on the repository.
 
-- `apps/business/app.json`: `extra.eas.projectId` and `owner`, from `eas init` run in `apps/business`. The
-  EAS slug must be `waves-business`. If `eas init` writes an `updates.url`, take it out again.
-- `apps/business/eas.json`: `submit.production.ios.ascAppId`, the Apple ID number of the new App Store
-  Connect entry.
+"base64" below means, in Git Bash or on a Mac: `base64 -w0 file | clip` or `base64 -i file | pbcopy`.
 
-`eas build` also needs iOS signing for `app.waves.business`. EAS makes it the first time somebody runs
-`eas credentials` in `apps/business` and signs in to Apple.
+| Name                                   | For             | How to make it                                                                                                                                |
+| -------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BUSINESS_BUILD_ENV`                   | Both            | Text, one `NAME=value` a line, no quotes. The lines are listed below                                                                          |
+| `SENTRY_AUTH_TOKEN`                    | Both, optional  | Sentry > Auth Tokens. Without it crash reports work, but their stack traces are hard to read                                                  |
+| `GOOGLE_SERVICES_JSON_B64`             | Android         | Firebase > Project settings > Android app `app.waves.business` > `google-services.json`, base64                                               |
+| `WAVES_BUSINESS_UPLOAD_KEYSTORE_B64`   | Android         | The new `.jks` made below, base64                                                                                                             |
+| `WAVES_BUSINESS_UPLOAD_STORE_PASSWORD` | Android         | Chosen when making the key                                                                                                                    |
+| `WAVES_BUSINESS_UPLOAD_KEY_ALIAS`      | Android         | `upload`, if made as below                                                                                                                    |
+| `WAVES_BUSINESS_UPLOAD_KEY_PASSWORD`   | Android         | Chosen when making the key                                                                                                                    |
+| `WAVES_BUSINESS_UPLOAD_SHA1`           | Android         | A **variable**, not a secret. `keytool -list -v -keystore <file>`, the SHA1 line. The build fails if the bundle has another signature         |
+| `GOOGLE_SERVICE_ACCOUNT_KEY`           | Play upload     | Google Cloud > IAM > Service accounts > Keys > JSON, pasted as is. Invite its email in Play Console > Users and permissions, this app only    |
+| `GOOGLE_SERVICE_INFO_PLIST_B64`        | iOS             | Firebase > Project settings > iOS app `app.waves.business` > `GoogleService-Info.plist`, base64                                               |
+| `IOS_DIST_CERT_P12_B64`                | iOS             | The distribution certificate with its private key, made below, base64                                                                         |
+| `IOS_DIST_CERT_PASSWORD`               | iOS             | Chosen when making the `.p12`                                                                                                                 |
+| `IOS_PROVISIONING_PROFILE_B64`         | iOS             | The App Store profile for `app.waves.business`, made below, base64                                                                            |
+| `ASC_API_KEY_P8_B64`                   | TestFlight only | App Store Connect > Users and Access > Integrations > App Store Connect API > new key, role App Manager. The `.p8`, base64. It downloads once |
+| `ASC_API_KEY_ID`                       | TestFlight only | The Key ID shown beside that key                                                                                                              |
+| `ASC_API_ISSUER_ID`                    | TestFlight only | The Issuer ID at the top of the same page                                                                                                     |
 
 ### Lines in `BUSINESS_BUILD_ENV`
 
@@ -58,7 +61,35 @@ Not secrets, but committed to the repo once they exist:
 
 `<UNIT>` is each of `REWARDED`, `NATIVE`, `BANNER`, `INTERSTITIAL`, `REWARDED_INTERSTITIAL`.
 
-The Supabase address and publishable key are public and come from `eas.json`.
+The Supabase address and publishable key are public and are in `apps/business/public-build-values.txt`.
+
+### The iOS certificate and profile
+
+One team can hold only a few distribution certificates, and Waves uses one too. Never revoke one to make
+room without checking who signs with it.
+
+1. Private key and request, on any computer, outside the repository:
+
+   ```sh
+   openssl genrsa -out ~/keys/waves-business-dist.key 2048
+   openssl req -new -key ~/keys/waves-business-dist.key -out ~/keys/dist.csr -subj "/CN=Waves Business"
+   ```
+
+2. developer.apple.com > Certificates > new > **Apple Distribution**. Upload `dist.csr`, download the `.cer`.
+3. Join both into the `.p12`. It asks for the password that goes in `IOS_DIST_CERT_PASSWORD`:
+
+   ```sh
+   openssl x509 -inform DER -in ~/keys/distribution.cer -out ~/keys/distribution.pem
+   openssl pkcs12 -export -legacy -inkey ~/keys/waves-business-dist.key -in ~/keys/distribution.pem \
+     -out ~/keys/waves-business-dist.p12
+   ```
+
+   `-legacy` matters with OpenSSL 3: without it macOS says the password is wrong.
+
+4. Identifiers > App ID `app.waves.business`, with App Groups (`group.app.waves.business`), Associated
+   Domains, Push Notifications and Sign in with Apple.
+5. Profiles > new > **App Store Connect**, for that App ID and certificate. Name it with letters, digits,
+   spaces and dashes. Make it again whenever a capability or the certificate changes, and once a year.
 
 ## Ads: a store build stops on test ids
 
@@ -100,20 +131,42 @@ sideloading and `bundleRelease` stops. Enrol in Play App Signing when the app is
 1. Raise `expo.android.versionCode` in `apps/business/app.json` for every upload, and `expo.version` when
    people should see a new number. Merge it.
 2. Add `docs/release/play-notes-<version>.txt` (500 characters at most).
-3. Dry run: `gh workflow run android-release.yml -f dry_run=true`. It builds, checks the signature, asks
-   Play to validate the edit, and deletes the edit.
-4. Release: `gh workflow run android-release.yml -f dry_run=false`. This leaves a draft on the internal track.
+3. Build: `gh workflow run android-release.yml`. Take the AAB from the run and test it.
+4. Build and upload: `gh workflow run android-release.yml -f upload_to_play=true`. This leaves a draft on the
+   internal testing track; add `-f status=completed` to give it to the testers at once.
 
 The **first** bundle must be uploaded by hand in Play Console, because the API does not know the package
-before that. Take it from the workflow run: the AAB is kept as an artifact for 7 days, even when the Play
-step after it fails. Until the app is first published Play accepts only `status=draft`.
+before that. Until the app is first published Play accepts only `status=draft`. To check an upload without
+making one, run `scripts/play-upload.mjs` with `--dry-run` on a computer that has the service account.
 
 ## iOS release
 
-1. Raise `expo.version` when people should see a new number. EAS raises the build number.
-2. `gh workflow run ios-build.yml -f profile=production`. The log prints the permission texts and the
-   privacy manifest found inside the IPA. Read them.
-3. Add `-f submit=true` to send it to App Store Connect. This only uploads: review is started by hand.
+1. Raise `expo.version` when people should see a new number. The build number is the workflow's own run
+   number, so it always rises.
+2. Build: `gh workflow run ios-build.yml`. The log prints the permission texts and the privacy manifest
+   found inside the IPA. Read them.
+3. Build and upload: `gh workflow run ios-build.yml -f upload_to_testflight=true`. The app must exist in App
+   Store Connect first. Nothing is sent to review.
+
+An App Store IPA cannot be installed from the file; TestFlight is the way to try it on a phone.
+
+## Push notifications
+
+**Without an Expo project the server cannot send notifications to this app.** The app itself is fine: it
+sees that it has no `extra.eas.projectId`, registers no push token, and the notifications screen says push is
+not set up in this build. Reminders the phone makes itself and the Activity list keep working. The server
+sends through Expo's push service, which needs a token that names an Expo project.
+
+Two ways to get push:
+
+1. **An Expo project used for push only (smallest, no code).** Free, and no build ever runs there. Create the
+   project, put its id in `app.json` under `extra.eas.projectId`, and give it the FCM service account and an
+   APNs key. Never use the Waves project id: its tokens and keys belong to Waves.
+2. **No Expo at all.** The app sends its FCM or APNs token instead (`getDevicePushTokenAsync`), and the server
+   function that sends notifications, in the Waves repo, learns to talk to FCM and Apple directly. That is
+   new server code, a place for the keys, and a way to tell the two kinds of token apart.
+
+The owner decides. Do not promise notifications in the store text before one of them is done.
 
 ## Switching the link host
 

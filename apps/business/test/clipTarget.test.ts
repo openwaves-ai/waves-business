@@ -15,9 +15,13 @@ import { clipHandoffRoute, parseClipHandoff } from '../src/lib/clipHandoff';
 const root = join(__dirname, '..');
 const clipDir = join(root, 'targets/clip');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
-const eas = JSON.parse(read('eas.json')) as {
-  build: Record<string, { env?: Record<string, string> }>;
-};
+/** The public values every store build shares; the release workflows read the same file. */
+const publicValues: Record<string, string> = Object.fromEntries(
+  [...read('public-build-values.txt').matchAll(/^([A-Z0-9_]+)=(.+?)\r?$/gm)].map((m) => [
+    m[1],
+    m[2],
+  ]),
+);
 const swiftFiles = readdirSync(clipDir).filter((f) => f.endsWith('.swift'));
 const config = read('targets/clip/expo-target.config.js');
 
@@ -31,10 +35,9 @@ describe('clip target config', () => {
   });
 
   it('talks to the same Supabase project, with the same publishable key, as the app', () => {
-    const env = Object.values(eas.build).find((b) => b.env?.EXPO_PUBLIC_SUPABASE_URL)?.env ?? {};
     const backend = read('targets/clip/Backend.swift');
-    expect(backend).toContain(`supabaseURL = "${env.EXPO_PUBLIC_SUPABASE_URL}"`);
-    expect(backend).toContain(`publishableKey = "${env.EXPO_PUBLIC_SUPABASE_ANON_KEY}"`);
+    expect(backend).toContain(`supabaseURL = "${publicValues.EXPO_PUBLIC_SUPABASE_URL}"`);
+    expect(backend).toContain(`publishableKey = "${publicValues.EXPO_PUBLIC_SUPABASE_ANON_KEY}"`);
   });
 
   it('imports only Apple frameworks that ship with the OS (no ads or analytics SDK)', () => {
