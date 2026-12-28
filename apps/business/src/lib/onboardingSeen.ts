@@ -46,6 +46,8 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { forgetUsageChoice } from '@/lib/usageConsent';
+
 /**
  * One slot per account, per flag. The suffix is the account id; the stems are
  * the old device-wide key names, which are retired and can never collide with
@@ -150,6 +152,7 @@ export function dismissPersonalIntro(ownerId: string): void {
  */
 export async function forgetTours(ownerId: string): Promise<void> {
   introAnswers.delete(ownerId);
+  await forgetUsageChoice(ownerId);
   try {
     await AsyncStorage.removeItem(introSlot(ownerId));
     await AsyncStorage.removeItem(tourSlot(ownerId));
