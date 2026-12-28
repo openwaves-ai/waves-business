@@ -58,6 +58,18 @@ describe('JoinFlow', () => {
     expect(document.body.textContent).not.toContain('JWT');
   });
 
+  it('does not blame the link when there were too many tries, and tries again', async () => {
+    api.handlers.previewInvite = () => {
+      throw Object.assign(new Error('Too many requests'), { code: 'RATE_LIMITED' });
+    };
+    await open();
+    expect(await screen.findByText(/Too many tries in a row/)).toBeTruthy();
+    expect(screen.queryByText('This link does not work')).toBeNull();
+    api.handlers.previewInvite = () => preview();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { name: /Goa trip/ })).toBeTruthy();
+  });
+
   it('defaults the claim to the best name match and asks to join as them', async () => {
     api.handlers.previewInvite = () =>
       preview({
@@ -139,7 +151,7 @@ describe('JoinFlow', () => {
     await open();
     expect(await screen.findByText('Create an account to join')).toBeTruthy();
     expect(document.body.textContent).toContain('You are using Waves as a guest');
-    expect(document.body.textContent).toContain("Your team on Waves Business");
+    expect(document.body.textContent).toContain('Your team on Waves Business');
   });
 
   it('uses the company reason for a signed-out visitor', async () => {
