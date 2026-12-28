@@ -22,6 +22,7 @@ import {
   parseMinorInput,
   validatePayment,
   type CurrencyCode,
+  RequestIds,
 } from '@waves/core';
 
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
@@ -70,6 +71,8 @@ function BillPage() {
   const search = useSearchParams();
   const unsureText = search.get('payment') === 'failed' ? (search.get('amount') ?? '') : '';
   const unsure = /^\d+$/.test(unsureText) ? BigInt(unsureText) : null;
+  // A retry after a lost answer must not record the money twice.
+  const [ids] = useState(() => new RequestIds(() => crypto.randomUUID()));
   const [recording, setRecording] = useState(false);
   const [amountText, setAmountText] = useState('');
   const [paidOn, setPaidOn] = useState(todayIso());
@@ -209,9 +212,11 @@ function BillPage() {
       }
       const code = validatePayment(doc.totalMinor, doc.paidMinor, amount);
       if (code) return setError(c[`${code}Error` as keyof typeof c] as string);
+      const paymentId = ids.for([doc.id, amount, paidOn]);
       await mutate(MutationKind.CompanyDocPayment, groupId, {
-        ...docPaymentPayload(doc.id, crypto.randomUUID(), amount, paidOn),
+        ...docPaymentPayload(doc.id, paymentId, amount, paidOn),
       });
+      ids.done();
       setRecording(false);
       setAmountText('');
       if (unsure !== null) router.replace(`${base}/${doc.id}`);

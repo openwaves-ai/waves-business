@@ -10,6 +10,7 @@ import {
   companyStatement,
   reimbursementOutcome,
   type CompanyEntry,
+  RequestIds,
 } from '@waves/core';
 
 import { CompanyEmployeePanel } from '@/components/CompanyEmployeePanel';
@@ -99,15 +100,15 @@ export default function CompanyStatementPage() {
     setPicked(new Set(due.filter((e) => e.occurredOn <= date).map((e) => e.id)));
   };
 
+  // A retry after a lost answer must not record the money twice.
+  const [ids] = useState(() => new RequestIds(() => crypto.randomUUID()));
   const pay = async (): Promise<void> => {
     setError(null);
     setBusy(true);
     const versioned = (rows: readonly CompanyEntry[]) =>
       rows.map((e) => ({ entryId: e.id, expectedVersion: e.version }));
     try {
-      const reimbursementId = crypto.randomUUID();
-      await actions.reimburse({
-        reimbursementId,
+      const body = {
         memberId,
         claims: versioned(preview.claims),
         adjustments: versioned(preview.adjustments),
@@ -115,7 +116,10 @@ export default function CompanyStatementPage() {
         paidOn: todayIso(),
         expectedAmountMinor: preview.payoutMinor.toString(),
         note: null,
-      });
+      };
+      const reimbursementId = ids.for(body);
+      await actions.reimburse({ reimbursementId, ...body });
+      ids.done();
       setLastPay({ reimbursementId, claimIds: preview.claims.map((e) => e.id) });
       setSelecting(false);
       setPicked(new Set());

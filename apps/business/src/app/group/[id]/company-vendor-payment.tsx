@@ -1,12 +1,12 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { KeyboardAvoidingView, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 
 import {
   paymentOutcome,
-  splitVendorPayment,
   vendorOverdue,
+  VendorPaymentDraft,
   type CurrencyCode,
   type VendorPayMethod,
 } from '@waves/core';
@@ -20,7 +20,7 @@ import {
   VendorDateField,
   VendorField,
 } from '@/components/company/vendors/forms';
-import { Pill, useVendorFormat } from '@/components/company/vendors/parts';
+import { Pill, useMethodLabels, useVendorFormat } from '@/components/company/vendors/parts';
 import {
   PillButton,
   PlainHeader,
@@ -33,6 +33,7 @@ import { useAddVendorLine, useCompanyVendors } from '@/data/companyVendors';
 import { todayIso } from '@/data/personal';
 import { deviceSupportsUpi, fill, useStrings } from '@/i18n';
 import { useBottomClearance } from '@/lib/clearance';
+import { friendlyError } from '@/lib/errors';
 import { useToast } from '@/lib/toast';
 import { router } from '@/lib/navigation';
 import { StatusScrollView } from '@/components/standard/StatusScrollView';
@@ -55,7 +56,7 @@ function PaymentForm() {
   const { t } = useStrings();
   const s = t.companyVendors;
   const view = useCompanyVendors(id);
-  const { money } = useVendorFormat(view.currency);
+  const { money, date: showDay } = useVendorFormat(view.currency);
   const toast = useToast();
   const [collapseRef, collapse] = useCollapsingTitle();
   const add = useAddVendorLine(id);
@@ -70,60 +71,78 @@ function PaymentForm() {
   const [reference, setReference] = useState('');
   const [note, setNote] = useState('');
   const { photos, setPhotos, uploadPhotos, pickPhoto } = useLinePhotos(id);
-  // One id per form, so a double tap or a retry is the same request to the server.
-  const entryId = useRef(randomUUID()).current;
   const out = paymentOutcome(balance, amount);
   const valid = amount > 0n && validIsoDate(date) && !!vendor && view.canManage;
-  // The server refuses a payment above what is owed, so the part beyond the balance is recorded as an advance.
-  const advanceId = useRef(randomUUID()).current;
-  const plan = useRef<{ key: string; split: ReturnType<typeof splitVendorPayment> } | null>(null);
+  // The server refuses a payment above what is owed, so the part beyond the balance is recorded as an
+  // advance: up to two saves. The draft keeps one id for each, so a retry only sends what is not saved yet.
+  const [draft] = useState(() => new VendorPaymentDraft(randomUUID));
+  const [locked, setLocked] = useState(false);
+  const methods = useMethodLabels();
   const submit = async () => {
     if (!valid || add.isPending || add.isSuccess) return;
-    // Kept for a retry: once the payment part is in, the balance is lower and would split differently.
-    const key = `${kind}:${amount}`;
-    if (plan.current?.key !== key)
-      plan.current = { key, split: splitVendorPayment(balance, amount, kind) };
-    const { split } = plan.current;
     const base = { vendorId, occurredOn: date, note };
     try {
-      let firstId: string | null = null;
-      if (split.payment > 0n)
-        firstId = await add.mutateAsync({
+      const [first] = await draft.send({ balance, amount, kind }, (part) =>
+        add.mutateAsync({
           ...base,
-          entryId,
-          kind: 'payment',
-          amountMinor: split.payment,
-          method,
-          reference,
-        });
-      if (split.advance > 0n) {
-        const id2 = await add.mutateAsync({
-          ...base,
-          entryId: split.payment > 0n ? advanceId : entryId,
-          kind: 'advance',
-          amountMinor: split.advance,
-          method: null,
-          reference: null,
-        });
-        firstId ??= id2;
-      }
-      if (photos.length && firstId) void uploadPhotos(firstId, photos);
+          ...part,
+          method: part.kind === 'payment' ? method : null,
+          reference: part.kind === 'payment' ? reference : null,
+        }),
+      );
+      if (photos.length && first) void uploadPhotos(first.entryId, photos);
       // A toast, as everywhere else a save lands: the receipt that opens next is the proof.
       toast.show(s.paymentRecorded);
       // A payment opens its receipt; a pure advance goes back to the vendor.
-      if (split.payment > 0n && firstId)
-        router.replace(`/group/${id}/company-vendor-receipt?entryId=${firstId}`);
+      if (first?.kind === 'payment')
+        router.replace(`/group/${id}/company-vendor-receipt?entryId=${first.entryId}`);
       else router.back();
-    } catch {
-      // useMutation surfaces the error through add.error; the form stays open to retry.
+    } catch (caught) {
+      setLocked(draft.partSaved);
+      toast.show(
+        friendlyError(caught, t.company.couldNotSave, 'company.vendor.payment'),
+        'negative',
+      );
     }
   };
+  const [paid] = draft.saved;
+  const [rest] = draft.left;
+  // Part of it is saved: nothing may change any more, only the rest can be sent again.
+  if (locked && paid && rest)
+    return (
+      <Screen edges={[]}>
+        <PlainHeader title={s.recordPayment} />
+        <ScenicBody flush>
+          <StandardCard style={{ gap: theme.spacing.md }}>
+            <Text style={{ fontWeight: '600' }}>{vendor?.name ?? s.notFound}</Text>
+            <Text accessibilityLiveRegion="polite">
+              {fill(s.partSaved, {
+                saved: money(paid.amountMinor),
+                left: money(rest.amountMinor),
+              })}
+            </Text>
+            <Text variant="caption" tone="muted">{`${s.date}: ${showDay(date)}`}</Text>
+            <Text variant="caption" tone="muted">{`${s.paidBy}: ${methods[method]}`}</Text>
+            <SaveButton
+              label={fill(s.saveRest, { left: money(rest.amountMinor) })}
+              disabled={add.isPending}
+              onPress={submit}
+            />
+          </StandardCard>
+        </ScenicBody>
+      </Screen>
+    );
   return (
     <Screen edges={[]}>
       <PlainHeader title={s.recordPayment} collapse={collapse} />
       {/* The keyboard lifts the form, as on Add vehicle, so the amount stays in view while typing.
           The Save bar floats over the screen and stays outside. */}
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+      {/* Nothing may change between the two saves, so the form takes no taps while saving. */}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior="padding"
+        pointerEvents={add.isPending ? 'none' : 'auto'}
+      >
         <StatusScrollView
           ref={collapseRef}
           scrollEventThrottle={16}

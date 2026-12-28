@@ -204,6 +204,8 @@ function Form({
     ...(doc || !inquiryId || linkedClient !== clientId ? {} : { inquiryId }),
   });
 
+  // One id per form: saving again after a failure updates the same document, never a second one.
+  const [newId] = useState(() => crypto.randomUUID());
   const submit = async () => {
     if (busy) return;
     const v = values();
@@ -220,7 +222,7 @@ function Form({
     setError('');
     setBusy(true);
     try {
-      const id = doc?.id ?? crypto.randomUUID();
+      const id = doc?.id ?? newId;
       await mutate(MutationKind.CompanyDocSave, groupId, { ...docSavePayload(id, v) });
       if (doc && docType === 'estimate' && status !== doc.status)
         await mutate(MutationKind.CompanyDocStatus, groupId, { ...docStatusPayload(id, status) });

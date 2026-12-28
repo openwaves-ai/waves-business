@@ -3582,6 +3582,8 @@ export const hi: UiStrings = {
     quickOverdue: 'अतिदेय {amount}',
     stillToPay: 'इसके बाद चुकाना बाकी: {amount}',
     paidBy: 'भुगतान का तरीका',
+    partSaved: '{saved} भुगतान के रूप में सेव हो गया। {left} अभी सेव नहीं हुआ: यह अग्रिम में रखा जाएगा।',
+    saveRest: 'बाकी {left} सेव करें',
     recordsNote: 'यह Waves Business में भुगतान दर्ज करता है। पैसे नहीं भेजता।',
     waitingVendor: 'दर्ज · विक्रेता की प्रतीक्षा',
     openVendorLedger: 'इस वेंडर के लेन-देन खोलें',

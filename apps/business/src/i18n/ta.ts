@@ -3637,6 +3637,9 @@ export const ta: UiStrings = {
     quickOverdue: 'தாமதம் {amount}',
     stillToPay: 'இதற்குப் பின் செலுத்த வேண்டியது: {amount}',
     paidBy: 'செலுத்திய முறை',
+    partSaved:
+      '{saved} கட்டணமாகச் சேமிக்கப்பட்டது. {left} இன்னும் சேமிக்கப்படவில்லை: அது முன்பணமாக வைக்கப்படும்.',
+    saveRest: 'மீதமுள்ள {left}-ஐச் சேமி',
     recordsNote: 'இது Waves Business-இல் கட்டணத்தைப் பதிவு செய்கிறது. பணம் அனுப்பாது.',
     waitingVendor: 'பதிவானது · விற்பனையாளருக்காகக் காத்திருக்கிறது',
     openVendorLedger: 'இந்த விற்பனையாளரின் பரிவர்த்தனைகளைத் திற',

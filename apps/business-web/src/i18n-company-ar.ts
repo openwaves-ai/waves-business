@@ -726,6 +726,8 @@ export const companyAr: CompanyStrings = {
     quickOverdue: 'المتأخر {amount}',
     stillToPay: 'المتبقي للدفع بعد هذه الدفعة: {amount}',
     paidBy: 'دفعها',
+    partSaved: 'تم حفظ {saved} كدفعة. لم يُحفظ {left} بعد: سيُسجَّل كسلفة.',
+    saveRest: 'حفظ المبلغ المتبقي {left}',
     recordsNote: 'هذا يسجّل الدفعة في Waves Business فقط، ولا يرسل أي أموال.',
     waitingVendor: 'تم التسجيل · بانتظار المورد',
     openInVendor: 'فتح في معاملات {name}',

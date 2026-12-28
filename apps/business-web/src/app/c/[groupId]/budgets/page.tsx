@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 
-import { materialiseCompanyProjects, MutationKind, validPoolReason } from '@waves/core';
+import { materialiseCompanyProjects, MutationKind, validPoolReason, RequestIds } from '@waves/core';
 
 import { CompanyFrame } from '@/components/CompanyFrame';
 import { ErrorLine, Page, toMinor, useAction, useMoney } from '@/components/company/Bits';
@@ -56,20 +56,23 @@ function ManagerRow({
   const s = useLocalized(b58);
   const needsReason = kind !== 'allocation';
 
+  // A retry after a lost answer must not record the money twice.
+  const [ids] = useState(() => new RequestIds(() => crypto.randomUUID()));
   const give = (): Promise<boolean> =>
     action.run(async () => {
       const minor = toMinor(amount, view.currency);
       if (minor <= 0n) throw new Error('amount');
       if (needsReason && !validPoolReason(note)) throw new Error('reason');
-      await mutate(MutationKind.CompanyPoolPost, groupId, {
-        entryId: crypto.randomUUID(),
+      const body = {
         managerId: manager.id,
         kind,
         amountMinor: (kind === 'pool_adjustment' && minus ? -minor : minor).toString(),
         projectId: null,
         occurredOn: todayIso(),
         reason: note.trim() || null,
-      });
+      };
+      await mutate(MutationKind.CompanyPoolPost, groupId, { entryId: ids.for(body), ...body });
+      ids.done();
       setAmount('');
       setNote('');
       setKind('allocation');

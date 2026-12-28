@@ -32,6 +32,7 @@ import {
   type CompanyEntryKind,
   type CurrencyCode,
   type PolicyFlag,
+  RequestIds,
 } from '@waves/core';
 
 import { fill } from '@/i18n';
@@ -179,6 +180,8 @@ export function CompanyEntryForm({ groupId, entry }: { groupId: string; entry?: 
   );
   const [photos, setPhotos] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // A retry after a lost answer must not record the money twice.
+  const [ids] = useState(() => new RequestIds(() => crypto.randomUUID()));
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
@@ -369,13 +372,14 @@ export function CompanyEntryForm({ groupId, entry }: { groupId: string; entry?: 
         router.push(`/c/${groupId}/entry/${entry.id}`);
         return;
       }
-      const entryId = crypto.randomUUID();
-      await actions.add({
-        entryId,
+      const body = {
         memberId: paidByCompany ? null : employee!.id,
         entryKind: kind as SaveKind,
         data,
-      });
+      };
+      const entryId = ids.for(body);
+      await actions.add({ entryId, ...body });
+      ids.done();
       let photoFailed = false;
       for (const file of photos) {
         try {

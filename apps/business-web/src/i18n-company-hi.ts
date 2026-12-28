@@ -698,6 +698,8 @@ export const companyHi: CompanyStrings = {
     quickOverdue: 'देर वाला {amount}',
     stillToPay: 'इसके बाद भी देना बाकी: {amount}',
     paidBy: 'किसने चुकाया',
+    partSaved: '{saved} भुगतान के रूप में सेव हो गया। {left} अभी सेव नहीं हुआ: यह एडवांस में रखा जाएगा।',
+    saveRest: 'बाकी {left} सेव करें',
     recordsNote: 'इससे भुगतान Waves Business में दर्ज होता है। पैसे नहीं भेजे जाते।',
     waitingVendor: 'दर्ज हुआ · वेंडर की पुष्टि बाकी',
     openInVendor: '{name} के लेन-देन में खोलें',

@@ -33,6 +33,8 @@ function Inner({ groupId }: { groupId: string }) {
   const router = useRouter();
   const d = useVendorsData(groupId);
   const save = useAction();
+  // One id per form: a retry after a lost answer is the same vendor, not a second one.
+  const [vendorId] = useState(() => crypto.randomUUID());
   const [mode, setMode] = useState<Mode>('link');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -82,7 +84,6 @@ function Inner({ groupId }: { groupId: string }) {
   };
   const valid = name.trim().length > 0 && !save.busy;
   const submit = () => {
-    const vendorId = crypto.randomUUID();
     const m = vendorSetMutation({
       vendorId,
       name,

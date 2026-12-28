@@ -5,7 +5,13 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 
-import { companyStatement, dashboardStats, MutationKind, poolBalance } from '@waves/core';
+import {
+  companyStatement,
+  dashboardStats,
+  MutationKind,
+  poolBalance,
+  RequestIds,
+} from '@waves/core';
 
 import { ActivityRows } from '@/components/company/Activity';
 import { LeaveBalanceCard } from '@/components/company/LeaveBalances';
@@ -109,20 +115,23 @@ function AdminHome({ groupId, manager = false }: { groupId: string; manager?: bo
   // Nobody added and nothing recorded: every figure would be a zero.
   const fresh = !manager && team.length === 0 && view.entries.length === 0;
 
+  // A retry after a lost answer must not record the money twice.
+  const [ids] = useState(() => new RequestIds(() => crypto.randomUUID()));
   const sendAsk = (): Promise<boolean> =>
     ask.run(async () => {
       if (!me) return;
       const minor = toMinor(amount, view.currency);
       if (minor <= 0n) throw new Error('amount');
-      await mutate(MutationKind.CompanyPoolPost, groupId, {
-        entryId: crypto.randomUUID(),
+      const body = {
         managerId: me.id,
         kind: 'pool_request',
         amountMinor: minor.toString(),
         projectId: null,
         occurredOn: todayIso(),
         reason: null,
-      });
+      };
+      await mutate(MutationKind.CompanyPoolPost, groupId, { entryId: ids.for(body), ...body });
+      ids.done();
       setAmount('');
       setAsking(false);
       setVersion((n) => n + 1);

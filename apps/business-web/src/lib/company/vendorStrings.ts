@@ -189,6 +189,9 @@ export const vendorStringsEn = {
   quickOverdue: 'Overdue {amount}',
   stillToPay: 'Still to pay after this: {amount}',
   paidBy: 'Paid by',
+  partSaved:
+    '{saved} is saved as a payment. {left} is not saved yet: it will be kept as an advance.',
+  saveRest: 'Save the remaining {left}',
   recordsNote: "This records the payment in Waves Business. It doesn't send money.",
   waitingVendor: 'Recorded · waiting for vendor',
   openInVendor: "Open in {name}'s transactions",

@@ -3898,6 +3898,8 @@ export const ar: UiStrings = {
     quickOverdue: 'المتأخر {amount}',
     stillToPay: 'المتبقي للدفع بعد هذا: {amount}',
     paidBy: 'طريقة الدفع',
+    partSaved: 'تم حفظ {saved} كدفعة. لم يُحفظ {left} بعد: سيُسجَّل كسلفة.',
+    saveRest: 'حفظ المبلغ المتبقي {left}',
     recordsNote: 'يسجّل هذا الدفعة في Waves Business. ولا يرسل المال.',
     waitingVendor: 'مسجّل · بانتظار المورّد',
     openVendorLedger: 'افتح معاملات هذا المورّد',
