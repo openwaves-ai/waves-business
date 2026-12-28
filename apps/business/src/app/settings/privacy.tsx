@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ScrollView, View } from 'react-native';
 
-import { iconSize, Sheet, Text, useTabBarClearance, useTheme } from '@waves/ui';
+import { iconSize, Sheet, Text, Toggle, useTabBarClearance, useTheme } from '@waves/ui';
 
 import { PlainHeader } from '@/components/standard/PlainHeader';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
@@ -11,7 +11,11 @@ import { ListRow, SectionHeader, StandardCard } from '@/components/standard/part
 import { useBlockedUsers } from '@/data/blocked';
 import { useStrings } from '@/i18n';
 import { useAuth } from '@/lib/auth';
+import { trackInstallOnce, usageCountsSupported } from '@/lib/events';
+import { openLegal } from '@/lib/legal';
 import { router } from '@/lib/navigation';
+import { useToast } from '@/lib/toast';
+import { setUsageChoice, useUsageChoice } from '@/lib/usageConsent';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
 
 /**
@@ -71,12 +75,21 @@ export default function PrivacyScreen() {
   const theme = useTheme();
   const clearance = useTabBarClearance();
   const [collapseRef, collapse] = useCollapsingTitle();
-  const { t, locale } = useStrings();
+  const { t, locale, language } = useStrings();
+  const toast = useToast();
   // The controls act on an account a signed-out reader does not have yet, so
   // they are shown only once there is a session (a guest counts — they have
   // data to manage).
   const { session } = useAuth();
   const { blocked } = useBlockedUsers();
+  const usage = useUsageChoice();
+  const setUsage = (on: boolean): void => {
+    if (!session) return;
+    void setUsageChoice(session.user.id, on).then((stored) => {
+      if (!stored) toast.show(t.privacy.couldNotSave, 'negative');
+    });
+    if (on) trackInstallOnce();
+  };
 
   const sections = [
     {
@@ -185,8 +198,24 @@ export default function PrivacyScreen() {
                         : t.privacy.blockedNone}
                     </Text>
                   }
+                  divider={usageCountsSupported}
                   onPress={() => router.push('/settings/blocked')}
                 />
+                {usageCountsSupported ? (
+                  <ListRow
+                    leading={tile('stats-chart-outline')}
+                    title={t.privacy.usageToggle}
+                    subtitle={t.privacy.usageToggleHint}
+                    trailing={
+                      <Toggle
+                        value={usage === 'on'}
+                        disabled={usage === 'loading'}
+                        onValueChange={setUsage}
+                        accessibilityLabel={t.privacy.usageToggle}
+                      />
+                    }
+                  />
+                ) : null}
               </StandardCard>
             </View>
           ) : null}
@@ -228,6 +257,13 @@ export default function PrivacyScreen() {
                   onPress={() => setDetail(section.id)}
                 />
               ))}
+              {/* The published policy, which is the document the stores ask the app to link to. */}
+              <ListRow
+                leading={tile('document-text-outline')}
+                title={t.privacy.policyWebRow}
+                divider
+                onPress={() => openLegal('privacy', language)}
+              />
               {/* One row closes the card, and which one depends on who is reading:
                   signed in, who to write to (a policy has to say it); signed out,
                   the open-source attributions, since this is the whole of the

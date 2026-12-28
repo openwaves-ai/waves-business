@@ -6,6 +6,7 @@ import { Building2 } from 'lucide-react';
 
 import { materialiseLedgerGroups, rowsFor, SyncTable } from '@waves/core';
 
+import { SyncFailed } from '@/components/SyncFailed';
 import { AppFrame } from '@/components/AppFrame';
 import { PageHeader } from '@/components/PageHeader';
 import { EmptyState } from '@/components/EmptyState';
@@ -27,7 +28,7 @@ export function CompaniesHome() {
 function Companies({ query }: { query: string }) {
   const { t, locale } = useStrings();
   const c = t.company.list;
-  const { mirror, hydrated } = useSync();
+  const { mirror, hydrated, error } = useSync();
   const s = useLocalized(b58);
   // Server and first paint see no marker; the browser's last-opened company follows.
   const currentId = useSyncExternalStore(
@@ -81,7 +82,9 @@ function Companies({ query }: { query: string }) {
           }
         />
         <section className="panel">
-          {!hydrated ? (
+          {error && !hydrated ? (
+            <SyncFailed />
+          ) : !hydrated ? (
             <SkeletonRows rows={4} />
           ) : shown.length === 0 ? (
             <EmptyState

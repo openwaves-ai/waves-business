@@ -5,7 +5,6 @@
  */
 
 import type { CompanyExportModel, CompanyCell } from '@/data/companyExport';
-import { isRtlLocale } from '@/data/groupExport';
 import type { MirrorAttendance, MirrorWorkTask } from '@/data/companyWorkday';
 
 export type WorkReport = 'list' | 'person' | 'site' | 'overdue';
@@ -146,7 +145,7 @@ export function buildWorkReport(input: {
     generatedOn: input.generatedOn,
     headline,
     sections: [section],
-    isRtl: isRtlLocale(input.locale),
+    locale: input.locale,
     footer: '',
   };
 }
@@ -201,7 +200,7 @@ export function buildAttendanceReport(input: {
         ]),
       },
     ],
-    isRtl: isRtlLocale(input.locale),
+    locale: input.locale,
     footer: '',
   };
 }

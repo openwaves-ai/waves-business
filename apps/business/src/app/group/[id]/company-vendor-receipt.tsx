@@ -85,7 +85,7 @@ export default function CompanyVendorReceiptScreen() {
         notReceived: s.notReceived,
         vendorSays: s.vendorSays,
       },
-      f,
+      f.print,
     );
     try {
       if (!(await shareHtmlAsPdf(html, `${s.receipt} ${receiptLabel(r.receiptNo)}`)))

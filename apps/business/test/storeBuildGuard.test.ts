@@ -16,7 +16,21 @@ const read = (path: string) => JSON.parse(readFileSync(join(__dirname, '..', pat
 const appJson = read('app.json') as { expo: ExpoConfig };
 const evaluate = () => makeConfig({ config: appJson.expo, projectRoot: '.' } as never);
 
-afterEach(() => vi.unstubAllEnvs());
+const { published } = linkHost.legal;
+afterEach(() => {
+  vi.unstubAllEnvs();
+  linkHost.legal.published = published;
+});
+
+describe('the policy and deletion pages in a store build', () => {
+  it('stop the build until they are published, and no other build', () => {
+    linkHost.legal.published = false;
+    expect(evaluate).not.toThrow();
+    vi.stubEnv('WAVES_STORE_BUILD', '1');
+    vi.stubEnv('GOOGLE_SERVICES_JSON', join(__dirname, '../app.json'));
+    expect(evaluate).toThrow(/privacy policy and deletion pages are not published/);
+  });
+});
 
 describe('ads in a store build', () => {
   const PLUGIN = 'react-native-google-mobile-ads';
@@ -27,6 +41,7 @@ describe('ads in a store build', () => {
     } as never);
 
   it('lets the app through as it is: no ad SDK', () => {
+    linkHost.legal.published = true;
     vi.stubEnv('WAVES_STORE_BUILD', '1');
     // Any file that exists: a store build may also refuse a missing Firebase file.
     vi.stubEnv('GOOGLE_SERVICES_JSON', join(__dirname, '../app.json'));

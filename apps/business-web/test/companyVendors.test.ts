@@ -14,7 +14,7 @@ import {
   deriveCompanyCard,
 } from '@/lib/company/details';
 import { orderSetPayload, orderStatusPayload, trimQty } from '@/lib/company/vendorOrders';
-import { esc, renderOrderHtml } from '@/lib/company/vendorPrint';
+import { renderOrderHtml } from '@/lib/company/vendorPrint';
 import {
   deriveVendors,
   parseVendorShare,
@@ -192,7 +192,6 @@ describe('helpers', () => {
     expect(whatsappUrl(null)).toBeNull();
   });
   it('escapes printable html', () => {
-    expect(esc('<b>"x"&')).toBe('&lt;b&gt;&quot;x&quot;&amp;');
     const order = {
       orderNo: 1,
       items: [{ position: 0, name: '<i>', qty: '1', unit: 'pieces', unitPrice: 100n }],
@@ -209,12 +208,13 @@ describe('helpers', () => {
         vendorLabel: 'Ven',
         itemName: 'I',
         itemQty: 'Q',
+        itemPrice: 'P',
         amountLabel: 'A',
         expectedOn: '{date}',
         orderTotal: 'T',
       },
       { pieces: 'pcs' },
-      { money: (m) => String(m), date: (d) => d },
+      { money: (m) => String(m), date: (d) => d, locale: 'en' },
     );
     expect(html).toContain('&lt;i&gt;');
     expect(html).not.toContain('<i>');

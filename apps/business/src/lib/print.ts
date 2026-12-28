@@ -56,11 +56,33 @@ function loadPrint(): typeof ExpoPrint | null {
   }
 }
 
+/**
+ * Paper for an HTML page that asks for A4 in its `@page` rule. Android reads
+ * margins from that rule; iOS ignores it and would print US Letter to the very
+ * edge, so the same 16 mm (45 points) goes in as options.
+ */
+function paperOptions(html: string): ExpoPrint.FilePrintOptions {
+  if (!html.includes('@page{size:A4')) return {};
+  const wide = html.includes('@page{size:A4 landscape}');
+  return {
+    width: wide ? 842 : 595,
+    height: wide ? 595 : 842,
+    margins: { top: 45, right: 45, bottom: 45, left: 45 },
+  };
+}
+
 /** Open the system print dialog for an HTML page; false when expo-print is unavailable. */
 export async function printHtml(html: string): Promise<boolean> {
   const Print = loadPrint();
   if (!Print) return false;
-  await Print.printAsync({ html });
+  const paper = paperOptions(html);
+  await Print.printAsync({
+    html,
+    ...paper,
+    ...((paper.width ?? 0) > (paper.height ?? 0)
+      ? { orientation: Print.Orientation.landscape }
+      : {}),
+  });
   return true;
 }
 
@@ -72,6 +94,6 @@ export async function printHtml(html: string): Promise<boolean> {
 export async function printHtmlToFile(html: string): Promise<string | null> {
   const Print = loadPrint();
   if (!Print) return null;
-  const { uri } = await Print.printToFileAsync({ html });
+  const { uri } = await Print.printToFileAsync({ html, ...paperOptions(html) });
   return uri;
 }

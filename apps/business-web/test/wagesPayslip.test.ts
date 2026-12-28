@@ -18,7 +18,7 @@ const labels = {
   stillDue: 'Still due',
   footer: 'foot',
 };
-const fmt = { money: (m: bigint) => `Rs ${m}`, date: (d: string) => d };
+const fmt = { money: (m: bigint) => `Rs ${m}`, date: (d: string) => d, locale: 'en' };
 const base = {
   companyName: 'A & B <Co>',
   employeeName: 'Ravi',
@@ -49,9 +49,7 @@ describe('payslip html', () => {
     expect(html).toContain('Rs 40');
   });
   it('rtl sets dir', () => {
-    expect(renderPayslipHtml(base, labels, { ...fmt, lang: 'ar', rtl: true })).toContain(
-      'dir="rtl"',
-    );
+    expect(renderPayslipHtml(base, labels, { ...fmt, locale: 'ar' })).toContain('dir="rtl"');
   });
 });
 

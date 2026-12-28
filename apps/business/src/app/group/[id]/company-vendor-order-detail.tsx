@@ -68,12 +68,13 @@ export default function CompanyVendorOrderDetailScreen() {
           vendorLabel: s.vendorLabel,
           itemName: s.itemName,
           itemQty: s.itemQty,
+          itemPrice: s.itemPrice,
           amountLabel: s.amountLabel,
           expectedOn: s.expectedOn,
           total: s.orderTotal,
           units: labels.unit,
         },
-        f,
+        f.print,
       );
       if (!(await shareHtmlAsPdf(html, `${s.purchaseOrder} ${orderLabel(order.orderNo)}`)))
         setPdfError(true);

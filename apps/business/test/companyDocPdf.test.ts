@@ -13,7 +13,7 @@ const labels: CompanyDocPdfLabels = {
   rate: 'Rate',
   amount: 'Amount',
   subtotal: 'Subtotal',
-  discount: 'Discount',
+  discount: 'Discount (optional)',
   total: 'Total',
   payments: 'Payments received',
   amountLeft: 'Balance due',
@@ -57,6 +57,7 @@ const render = (value = doc, logoUrl?: string) =>
     labels,
     formatMoney: (minor) => format(money(minor, 'INR'), { locale: 'en-IN' }),
     formatDate: (date) => date,
+    locale: 'en-IN',
   });
 
 describe('company document PDF', () => {
@@ -68,6 +69,7 @@ describe('company document PDF', () => {
         labels,
         formatMoney: String,
         formatDate: (x) => x,
+        locale: 'en-IN',
         upi,
       });
     expect(opts({ ...doc, docType: 'bill' })).toContain('data:image/png;base64,AAAA');
@@ -82,6 +84,7 @@ describe('company document PDF', () => {
         labels,
         formatMoney: String,
         formatDate: (x) => x,
+        locale: 'en-IN',
       });
     const taxed = html({
       ...doc,
@@ -89,8 +92,8 @@ describe('company document PDF', () => {
       taxMinor: 2700n,
       totalMinor: 17700n,
     });
-    expect(taxed).toContain('GST 18%</td><td class="num">2700<');
-    expect(taxed).toContain('GSTIN: 33ABCDE1234F1Z5');
+    expect(taxed).toContain('GST 18%</bdi></td><td class="num">2700<');
+    expect(taxed).toContain('GSTIN: <bdi dir="ltr">33ABCDE1234F1Z5</bdi>');
     expect(taxed).toContain('This is not a tax invoice.');
     expect(html(doc)).not.toMatch(/GST/);
   });

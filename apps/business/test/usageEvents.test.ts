@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { track, trackFeature } from '../src/lib/events';
+import { setUsageChoice, setUsageOwner } from '../src/lib/usageConsent';
 import { FEATURES, MIN_VIEW_MS, screenViewTracker } from '../src/lib/eventsCore';
 
 const h = vi.hoisted(() => ({ rpc: vi.fn(async () => ({ error: null })) }));
@@ -42,7 +43,11 @@ const ID = '3f2b8c1e-5d4a-4e7b-9c6a-1b2c3d4e5f60';
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('feature_used on the wire', () => {
-  beforeEach(() => h.rpc.mockClear());
+  beforeEach(async () => {
+    await setUsageOwner('owner');
+    await setUsageChoice('owner', true);
+    h.rpc.mockClear();
+  });
 
   it.each(FEATURES)('%s sends feature_used with only { what }', async (what) => {
     trackFeature(what);
@@ -129,6 +134,25 @@ describe('screen_viewed rules', () => {
     show(null);
     vi.advanceTimersByTime(MIN_VIEW_MS * 2);
     expect(emit).toHaveBeenCalledTimes(1);
+  });
+
+  it('never names, as the previous screen, one that was not counted', () => {
+    const sent: unknown[] = [];
+    let agreed = false;
+    const show = screenViewTracker(
+      (props) => {
+        if (agreed) sent.push(props);
+        return agreed;
+      },
+      (fn) => {
+        fn();
+        return () => {};
+      },
+    );
+    show('sign-in');
+    agreed = true;
+    show('index');
+    expect(sent).toEqual([{ screen: 'index' }]);
   });
 
   it('only ever emits the keys screen and from', () => {

@@ -43,21 +43,31 @@ const labels = {
   vendorSays: 'Vendor says',
   receiptFooter: 'Payment recorded in Waves Business',
 };
-const f = { money: (m: bigint) => `Rs ${Number(m) / 100}`, date: (d: string) => d };
+/** The page's words, without its markup. */
+const words = (html: string) =>
+  html
+    .replace(/<style.*?<\/style>/gs, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ');
+const f = {
+  locale: 'en-IN',
+  money: (m: bigint) => `Rs ${Number(m) / 100}`,
+  date: (d: string) => d,
+};
 
 describe('the vendor receipt PDF', () => {
   it('shows the total, the payment and the advance', () => {
-    const html = render(receipt);
-    expect(html).toContain('<div class="big">Rs 13000</div>');
-    expect(html).toContain('<td class="k">Payment</td><td>Rs 12500.75</td>');
-    expect(html).toContain('<td class="k">Advance</td><td>Rs 499.25</td>');
+    const said = words(render(receipt));
+    expect(said).toContain('Rs 13000 Business');
+    expect(said).toContain('Payment Rs 12500.75');
+    expect(said).toContain('Advance Rs 499.25');
     // Headed by the business, never by the app.
-    expect(html).toContain('<div class="brand">Acme</div>');
+    expect(said).toContain('Acme Payment receipt');
   });
 
   it('has no parts when nothing went beyond what was owed', () => {
-    const html = render({ ...receipt, advance: 0n, total: 1250075n, balanceAfter: 0n });
-    expect(html).toContain('<div class="big">Rs 12500.75</div>');
-    expect(html).not.toContain('<td class="k">Advance</td>');
+    const said = words(render({ ...receipt, advance: 0n, total: 1250075n, balanceAfter: 0n }));
+    expect(said).toContain('Rs 12500.75 Business');
+    expect(said).not.toContain('Advance');
   });
 });

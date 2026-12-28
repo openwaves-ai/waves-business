@@ -3844,6 +3844,14 @@ export interface UiStrings {
     unseenNote: string;
   };
   privacy: {
+    /** The on/off choice for usage counts, and the question asked once after sign-in. */
+    usageToggle: string;
+    usageToggleHint: string;
+    usageAskTitle: string;
+    usageAskBody: string;
+    usageAskYes: string;
+    usageAskNo: string;
+    policyWebRow: string;
     exportMine: string;
     row: string;
     title: string;
@@ -7408,8 +7416,8 @@ const en: UiStrings = {
           body: 'Get reminders and updates about your business.',
         },
         location: {
-          title: 'Add where you spent',
-          body: 'Waves Business adds the place to an expense. You can remove it before saving.',
+          title: 'Add a place to your claim',
+          body: 'Your location helps you find the place on the map for an expense claim. It is used only when you ask for it.',
         },
         camera: {
           title: 'Use your camera',
@@ -7730,7 +7738,7 @@ const en: UiStrings = {
     title: 'Privacy',
     storeTitle: 'What is stored',
     storeBody:
-      'Your display name, and whichever of a phone number, email or sign-in identity you used. If you add them: a payment handle, so you can be paid, a country, and a postal address. The businesses you are in, and what you and your team record there: staff details, attendance, leave, wages and payments, clients, vendors, bills and estimates, tasks, expenses, files and notes. If you add them: photos of receipts and work, the place of an expense (attached automatically once you allow location; you can move or remove the pin before saving), and the people you pick from your contacts — only the ones you tap, never your whole address book.',
+      'Your display name, and whichever of a phone number, email or sign-in identity you used. If you add them: a payment handle, so you can be paid, a country, and a postal address. The businesses you are in, and what you and your team record there: staff details, attendance, leave, wages and payments, clients, vendors, bills and estimates, tasks, expenses, files and notes. If you add them: photos of receipts and work, and the people you pick from your contacts — only the ones you tap, never your whole address book. A place you add to an expense claim goes into the claim document you make on your phone; it is not saved in the business.',
     protectTitle: 'How it is kept',
     protectBody:
       'Every table is behind row-level security in the database, so a request can only ever read rows your own account is entitled to — not a filter applied by the app, but a rule the database enforces. Receipt images sit in a private bucket reached through short-lived signed links. Crash reports are scrubbed of addresses, phone numbers, payment handles and keys before they leave the phone. In a business, what a member can see depends on the role they are given. You can require your fingerprint or face to open the app.',
@@ -7740,13 +7748,13 @@ const en: UiStrings = {
     couldNotSave: 'That did not save. Please try again in a moment.',
     analyticsTitle: 'How the app is used',
     analyticsBody:
-      'To improve the app, Waves Business counts a few app steps — that the app was installed, that sign-up was started, that onboarding was finished, that the plans were viewed, and which voice-assistant steps were used (never what was said). They are always on, counted against a random install ID and, once you have an account, against that account. On Android, the install also counts which ad or link it came from (its campaign tag). These counts are kept in our own database and never sent to advertisers. The app shows no ads and does not read the advertising ID. Nothing records your screen. Nothing here is sold.',
+      'If you agree, Waves Business counts how the app is used, so we can see what works and what does not. Nothing is counted before you agree. The switch on this page changes your answer at any time, and it takes effect at once.\n\nWhat is counted: the install, and on Android the campaign tag of the link it came from; the start of a sign-up; the name of each screen you open and the one before it, never which business or person it showed; that a business was created, an entry was saved by voice, or you moved to another business; and for each voice entry the speech service, its language, any error code, the time to the first word, and the maker and system version of the phone. Never what you typed, said or recorded.\n\nEach count carries a random install ID, your account, the kind of phone (Android or iPhone) and the app version. To stop abuse, the server also keeps a scrambled form of your internet address for about two days. The counts stay in our own database. They are not sold or sent to advertisers. Switching off stops new counts; earlier ones lose their link to you when you delete your account. The app shows no ads and does not read the advertising ID.\n\nCrash reports are separate from this switch. When the app crashes or a step fails, a report goes to Sentry with the error and where in the code it happened, the last screens and requests, the phone model and system version, the app version and your account ID. A sample of speed measurements is sent too. Emails, phone numbers, payment addresses and keys are removed on the phone first, and no picture of your screen is taken.',
     servicesTitle: 'Who else touches your data',
     servicesBody:
       "Waves Business runs on Supabase — the database and sign-in, on servers we control. It shares its account system with the Waves app, so one sign-in works in both. Receipts, photos and files sit in Cloudflare R2. Crash reports go to Sentry, scrubbed of your details before they leave the phone. Phone sign-in codes are sent through Google Firebase or Twilio, email through Resend, push notifications through Expo, and subscriptions through RevenueCat. The app shows no ads. Your data is never sold. Voice: your phone's own speech service, from Google or Apple, turns what you say into text. Waves Business gets the text and never the recording. A photo of a receipt or a bill is stored and attached; it is not sent to an AI service.",
     retentionTitle: 'How long we keep it',
     retentionBody:
-      "Your data stays while your account is open. Export or delete everything yourself, any time, from Settings. Some of what you leave behind survives deleting your account, and you should know it before you do. What you added to a business stays with that business — entries, bills, payments, attendance, notes and comments, and the images and files you added — because it is also that business's own record. Your profile name, photo, contact details and payment handles are removed, and you become an unnamed former member. A staff record the business typed about you stays with the business, and notifications and activity already written to other people can still carry the name you had at the time. And if you write an answer into the box asking why you are leaving, that answer is kept exactly as you typed it, with the link back to you removed. Nothing is kept for advertising.",
+      "Your data stays while your account is open. Export or delete everything yourself, any time, from Settings. Some of what you leave behind survives deleting your account, and you should know it before you do. What you added to a business stays with that business — entries, bills, payments, attendance, notes and comments, and the images and files you added — because it is also that business's own record. Your profile name, photo, contact details and payment handles are removed, and you become an unnamed former member. A staff record the business typed about you stays with the business, and notifications and activity already written to other people can still carry the name you had at the time. And if you write an answer into the box asking why you are leaving, that answer is kept exactly as you typed it, with the link back to you removed. We also keep scrambled codes made from your email, phone number and device, so that free trials and limits cannot be restarted with a new account, and the app store's record of your subscriptions. Encrypted backups can hold deleted data for up to about 12 months. Nothing is kept for advertising.",
     controlsSection: 'Your controls',
     blockedNone: 'None',
     policySection: 'How Waves protects you',
@@ -7759,7 +7767,7 @@ const en: UiStrings = {
     servicesSummary:
       'Supabase for the database, Cloudflare for photos and files, Sentry for crashes.',
     analyticsSummary:
-      'No ads. A few app steps are always counted in our own database. Nothing records your screen.',
+      'No ads. App use is counted only if you agree, and you can stop at any time. Nothing records your screen.',
     retentionSummary:
       'Kept while your account is open. Business records stay on without your profile.',
     choicesSummary: 'Export everything, mute anything, or delete your account.',
@@ -7814,7 +7822,7 @@ const en: UiStrings = {
       'This sign-in is shared with the personal Waves app. Deleting it here deletes your account and your data there too.',
     deleteStaysTitle: 'What stays, and why',
     deleteStaysBody:
-      "What you added to a business stays with it — entries, bills, payments, attendance, notes, comments, images and files — because it is also that business's own record, and removing it would silently change its books. A staff record the business typed about you stays too. If you share groups in the Waves app, the expenses there also stay, because they say who owes whom. You become an unnamed former member; your profile name is gone.",
+      "What you added to a business stays with it — entries, bills, payments, attendance, notes, comments, images and files — because it is also that business's own record, and removing it would silently change its books. A staff record the business typed about you stays too. If you share groups in the Waves app, the expenses there also stay, because they say who owes whom. You become an unnamed former member; your profile name is gone.\n\nWe also keep scrambled codes made from your email, phone number and device, so that free trials and limits cannot be restarted with a new account, and the app store's record of your subscriptions. Encrypted backups can hold deleted data for up to about 12 months.",
     deleteExportFirst: 'Export your data first',
     deleteWhyLabel: 'Why are you leaving? (optional)',
     deleteWhyPlaceholder: 'It helps to know, and it is kept after your account is gone',
@@ -7830,6 +7838,14 @@ const en: UiStrings = {
       one: 'You are now a former member of {n} group.',
       other: 'You are now a former member of {n} groups.',
     },
+    usageToggle: 'Count how I use the app',
+    usageToggleHint: 'Off means nothing is counted',
+    usageAskTitle: 'May we count how you use the app?',
+    usageAskBody:
+      'It helps us improve Waves Business. We would count the screens you open and steps such as creating a business, together with your account. Never what you type, your records or your photos. You can change this at any time in Settings, under Privacy.',
+    usageAskYes: 'Allow',
+    usageAskNo: "Don't allow",
+    policyWebRow: 'Full privacy policy',
   },
   clone: {
     star: 'Favourite {name}',

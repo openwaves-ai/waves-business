@@ -39,9 +39,8 @@ import {
 } from '@waves/ui';
 
 import { PermissionHost } from '@/components/PermissionHost';
-import { InteractionManager } from '@/lib/afterInteractions';
 import { firstRunGateUp, setOverlayBusy } from '@/lib/firstRun';
-import { askFirstRunPermissions } from '@/lib/firstRunPermissions';
+import { useFirstRunAsks } from '@/lib/firstRunAsks';
 import {
   decideFirstRun,
   firstRunDisplayDecision,
@@ -95,7 +94,6 @@ import { AppStatusProvider } from '@/lib/appStatus';
 import { StoreUpdateProvider } from '@/lib/storeUpdate';
 // Imported for its effect: it moves renamed storage keys once, at every launch (see lib/onboardingSeen).
 import '@/lib/legacyKeys';
-import { trackInstallOnce } from '@/lib/events';
 import { useScreenViews } from '@/lib/useScreenViews';
 import { initObservability, withObservability } from '@/lib/observability';
 import { useCustomerTier } from '@/lib/purchases';
@@ -131,9 +129,6 @@ initObservability();
 // Open the local database and read its key now, beside auth restore, so the first read of the
 // mirror does not wait for either. Nothing is read or shown from it until sign-in is known.
 syncEngine.warmUp();
-
-// Counts this install once (first launch only). Fire-and-forget; see `lib/events`.
-trackInstallOnce();
 
 // Arriving while the app is open should still surface: a notification that is
 // silently swallowed because you happened to be looking at the app is the one
@@ -801,11 +796,7 @@ function AuthGate() {
   // AuthGate is the one place every signed-in person passes: ask once the intro/setup flow is
   // done and a real screen is showing, after the first frame has settled.
   const askPermissionsNow = Boolean(session && ownerId) && !loading && !needsRedirect && !gateUp;
-  useEffect(() => {
-    if (!askPermissionsNow) return;
-    const task = InteractionManager.runAfterInteractions(() => void askFirstRunPermissions());
-    return () => task.cancel();
-  }, [askPermissionsNow]);
+  useFirstRunAsks(ownerId, askPermissionsNow);
 
   // Past the spinners below means a real screen — the intro or the app — is
   // what renders, so the launch splash may lift onto it. Until then it holds,

@@ -31,11 +31,15 @@ export function periodRange(period: StatementPeriod, today: string): { from: str
   };
 }
 
-/** shortcut: web has no custom-tag hook yet, so a tag key reads as its words; upgrade when tags are ported. */
-export function kindLabel(s: CompanyStrings['wages'], entry: CompanyEntry): string {
+/** `category` puts a stored category key in words (`labels.categoryName`). */
+export function kindLabel(
+  s: CompanyStrings['wages'],
+  entry: CompanyEntry,
+  category: (key: string) => string,
+): string {
   switch (entry.kind) {
     case 'expense':
-      return entry.category ? entry.category.replace(/[_-]+/g, ' ') : s.kOther;
+      return entry.category ? category(entry.category) : s.kOther;
     case 'allowance':
       return s.kBata;
     case 'advance':
@@ -74,6 +78,7 @@ export function statementCsv(
   statement: CompanyStatement,
   currency: string,
   s: CompanyStrings['wages'],
+  category: (key: string) => string,
 ): string {
   const minorUnit = (m: bigint): string => {
     const exp = minorUnitExponent(currency as CurrencyCode);
@@ -83,7 +88,13 @@ export function statementCsv(
     return neg ? `-${out}` : out;
   };
   const rows = statement.rows.map(({ entry, delta, running }) =>
-    [entry.occurredOn, kindLabel(s, entry), entry.note ?? '', minorUnit(delta), minorUnit(running)]
+    [
+      entry.occurredOn,
+      kindLabel(s, entry, category),
+      entry.note ?? '',
+      minorUnit(delta),
+      minorUnit(running),
+    ]
       .map(csvCell)
       .join(','),
   );
