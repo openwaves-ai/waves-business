@@ -63,10 +63,10 @@ describe('the release signing patch', () => {
   });
 
   it('reads the key from gradle properties, never from a path in the repo', () => {
-    expect(patched).toContain("findProperty('WAVES_UPLOAD_STORE_FILE')");
-    expect(patched).toContain("findProperty('WAVES_UPLOAD_STORE_PASSWORD')");
-    expect(patched).toContain("findProperty('WAVES_UPLOAD_KEY_ALIAS')");
-    expect(patched).toContain("findProperty('WAVES_UPLOAD_KEY_PASSWORD')");
+    expect(patched).toContain("findProperty('WAVES_BUSINESS_UPLOAD_STORE_FILE')");
+    expect(patched).toContain("findProperty('WAVES_BUSINESS_UPLOAD_STORE_PASSWORD')");
+    expect(patched).toContain("findProperty('WAVES_BUSINESS_UPLOAD_KEY_ALIAS')");
+    expect(patched).toContain("findProperty('WAVES_BUSINESS_UPLOAD_KEY_PASSWORD')");
     // Nothing literal in the block it adds: no keystore path, no password.
     // Scoped to that block on purpose — the debug config it leaves alone does
     // carry a literal password, and that one is public by design.

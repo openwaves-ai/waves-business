@@ -1,0 +1,6 @@
+# Values every store build shares. All of them are public: they ship inside the app.
+# The release workflows put these lines first, then the lines of the BUSINESS_BUILD_ENV
+# secret. Never put a private value here. See docs/release.md.
+EXPO_PUBLIC_SUPABASE_URL=https://ywojpnfyxxltvihqmcni.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_QmIIZxgp1tNw-OMxATbsfQ_aENGDmNz
+EXPO_PUBLIC_R2_ENABLED=true

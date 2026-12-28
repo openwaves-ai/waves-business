@@ -19,10 +19,6 @@ const phoneAuth = vi.hoisted(() => ({
   attachPhoneCode: vi.fn(async () => undefined),
   sendPhoneCode: vi.fn(async () => undefined),
 }));
-const referral = vi.hoisted(() => ({
-  parseClaimOutcome: vi.fn((d: unknown) => ({ parsed: d })),
-  parseMyReferral: vi.fn((d: unknown) => ({ mine: d })),
-}));
 const events = vi.hoisted(() => ({ trackFeature: vi.fn() }));
 
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'rid' }));
@@ -37,7 +33,6 @@ vi.mock('@/lib/storage', () => ({
   removeImage: vi.fn(),
 }));
 vi.mock('@/lib/events', () => events);
-vi.mock('@/lib/referral', () => referral);
 vi.mock('@/lib/phone', () => ({ normaliseContactPhone: vi.fn() }));
 vi.mock('@/lib/phoneAuth', () => phoneAuth);
 vi.mock('@/lib/fxStale', () => ({

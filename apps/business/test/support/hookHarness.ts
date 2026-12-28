@@ -53,7 +53,7 @@ export const fakeReact = {
     slots.effects.push(effect);
   },
   // No subscription: a hook render here is one call, so the snapshot is read
-  // as it stands (the local SMS draft store, for `useCaptures`).
+  // as it stands.
   useSyncExternalStore: <T>(_subscribe: unknown, getSnapshot: () => T): T => getSnapshot(),
 };
 

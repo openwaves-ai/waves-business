@@ -3,16 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { currencyForCountry, dialingCodeForCountry } from '@waves/core';
 
 import { sampleDinnerAmount } from '@/lib/firstRunFlow';
-import { accountDefaultCurrency, isIndiaRegion, regionSeed } from '@/lib/seedRegionPure';
-
-describe('isIndiaRegion', () => {
-  it('profile country wins, else device, unknown is no', () => {
-    expect(isIndiaRegion('IN', 'US')).toBe(true);
-    expect(isIndiaRegion(null, 'in')).toBe(true);
-    expect(isIndiaRegion('US', 'IN')).toBe(false);
-    expect(isIndiaRegion(null, null)).toBe(false);
-  });
-});
+import { accountDefaultCurrency, regionSeed } from '@/lib/seedRegionPure';
 
 const now = Date.parse('2026-11-30T12:00:00Z');
 const base = {

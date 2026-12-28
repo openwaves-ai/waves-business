@@ -1,19 +1,16 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
+import { APP_STORE_ID } from '@/lib/storeLinks';
+
 /**
- * Invite pages offer the App Clip card on iPhone Safari (and the full app when
- * the clip is not available). `app-argument` is not passed to clips, so the
- * token stays in the URL fragment for the clip to read from its invocation URL.
- * See docs/specs/ios-app-clip.md. The card image for Messages is supplied by the
- * owner (`openGraph.images`) and added once it exists.
+ * Invite pages offer the app in iPhone Safari's banner, once this app has its own
+ * App Store id (`NEXT_PUBLIC_APP_STORE_ID`). Unset, there is no banner: naming
+ * another app's id here would offer people the wrong app.
  */
-export const metadata: Metadata = {
-  other: {
-    'apple-itunes-app':
-      'app-id=6813446645, app-clip-bundle-id=app.waves.business.clip, app-clip-display=card',
-  },
-};
+export const metadata: Metadata = APP_STORE_ID
+  ? { other: { 'apple-itunes-app': `app-id=${APP_STORE_ID}` } }
+  : {};
 
 export default function JoinLayout({ children }: { children: ReactNode }) {
   return children;

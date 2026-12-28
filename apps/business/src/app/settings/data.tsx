@@ -1,11 +1,9 @@
 /**
- * Your data — the hub that surfaces Export and Import as two distinct choices.
+ * Your data: the door to a copy of everything held about you.
  *
- * One compact page, two stacked sections, each holding a single row. The hub
- * avoids the friction of navigating to Export to find Import, or vice versa,
- * without folding either flow into this page: both sub-screens keep their full
- * UI, their existing routes (/settings/export, /settings/import), and every
- * deep link and Privacy/Delete-account link that already points to them.
+ * Bringing records in happens inside a business (Import, in its own menu), which
+ * is why there is no import row here: the ledger import at /settings/import makes
+ * a shared group, and this app shows businesses only.
  */
 
 import Ionicons from '@expo/vector-icons/Ionicons';

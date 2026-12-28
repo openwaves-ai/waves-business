@@ -38,13 +38,7 @@ describe('apple-app-site-association', () => {
     };
     const [detail] = body.applinks.details;
     expect(detail?.appIDs).toEqual([APP_ID]);
-    expect(detail?.components.map((c) => c['/'])).toEqual([
-      '/join',
-      '/join/*',
-      '/g',
-      '/g/*',
-      '/r/*',
-    ]);
+    expect(detail?.components.map((c) => c['/'])).toEqual(['/join', '/join/*', '/g', '/g/*']);
   });
 
   it('claims the same paths as the Android intent filter', () => {
@@ -53,7 +47,7 @@ describe('apple-app-site-association', () => {
       .flatMap((filter) => filter.data)
       .filter((d) => d.host)
       .map((d) => (d.path ? d.path : `${d.pathPrefix}*`));
-    expect(android.sort()).toEqual(['/g', '/g/*', '/join', '/join/*', '/r/*'].sort());
+    expect(android.sort()).toEqual(['/g', '/g/*', '/join', '/join/*'].sort());
   });
 
   it('is declared by the app for the same host', () => {

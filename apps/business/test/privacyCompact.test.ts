@@ -44,9 +44,7 @@ describe('privacy screen', () => {
     ]) {
       expect(SCREEN).toContain(`'${route}'`);
     }
-    expect(SCREEN).toContain('{clarityConfigured ? (');
-    expect(SCREEN).toContain('<Toggle');
-    expect(SCREEN).toContain('setSessionReplayConsent');
+    expect(SCREEN).not.toMatch(/adChoices|openAdPrivacy/);
     expect(SCREEN).toContain('t.privacy.blockedNone');
     expect(SCREEN).toContain('{session ? (');
   });

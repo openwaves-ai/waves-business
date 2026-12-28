@@ -29,7 +29,6 @@ export type NetPurpose =
   | 'server-task'
   | 'purchases'
   | 'crash-reports'
-  | 'session-replay'
   | 'google'
   | 'maps'
   | 'other';
@@ -43,7 +42,6 @@ export const NET_PURPOSES: readonly NetPurpose[] = [
   'server-task',
   'purchases',
   'crash-reports',
-  'session-replay',
   'google',
   'maps',
   'other',
@@ -179,7 +177,6 @@ export function purposeFor(
   if (isUnder(h, 'sentry.io') || h.startsWith('ingest.') || h.includes('.ingest.')) {
     return 'crash-reports';
   }
-  if (isUnder(h, 'clarity.ms')) return 'session-replay';
   if (isUnder(h, 'cloudflarestorage.com')) return 'files';
   if (
     isUnder(h, 'openstreetmap.org') ||
@@ -251,7 +248,6 @@ export type CallKey =
   | 'analytics'
   | 'purchases'
   | 'crashReport'
-  | 'sessionReplay'
   | 'mapTiles'
   | 'google'
   | 'appStore'
@@ -270,7 +266,6 @@ export const CALL_KEYS: readonly CallKey[] = [
   'analytics',
   'purchases',
   'crashReport',
-  'sessionReplay',
   'mapTiles',
   'google',
   'appStore',
@@ -334,8 +329,6 @@ export function callName(entry: Pick<NetLogEntry, 'u' | 'p'>): CallName {
       return { key: 'purchases' };
     case 'crash-reports':
       return { key: 'crashReport' };
-    case 'session-replay':
-      return { key: 'sessionReplay' };
     case 'maps':
       return { key: 'mapTiles' };
     case 'google':

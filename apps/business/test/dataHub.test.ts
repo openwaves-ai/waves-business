@@ -25,9 +25,14 @@ describe('Your data hub screen', () => {
     expect(src).toContain('t.yourData.exportHint');
   });
 
-  it('links the export row, labelled with exportData.title', () => {
+  it('links the export row to /settings/export', () => {
     expect(src).toContain('t.exportData.title');
-    expect(src).toContain('/settings/export');
+    expect(src).toContain("router.push('/settings/export')");
+  });
+
+  it('offers no import into a shared group: a business has its own Import', () => {
+    expect(src).not.toContain('importSplitwise');
+    expect(src).not.toContain("'/settings/import'");
   });
 
   it('has no standalone action button (rows are the only actions)', () => {

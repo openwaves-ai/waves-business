@@ -11,10 +11,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { PurchasesOffering } from 'react-native-purchases';
 
 import {
-  FREE_MONTHLY_SCANS,
   isPaidTier,
   PRO_DEVICE_LIMIT,
-  PRO_MONTHLY_SCANS,
   PlanTier,
 } from '@waves/core';
 import { iconSize, Row, Screen, Text, useTabBarClearance, useTheme } from '@waves/ui';
@@ -191,12 +189,10 @@ export default function UpgradeScreen() {
   const freeFeatures: { text: string }[] = [
     { text: t.planScreen.freeFeatureExpenses },
     { text: t.planScreen.freeFeatureBalances },
-    { text: fill(t.planScreen.freeFeatureScans, { scans: FREE_MONTHLY_SCANS }) },
   ];
 
   // Pro card features
   const proFeatures: { text: string }[] = [
-    { text: fill(t.planScreen.proFeatureScans, { scans: PRO_MONTHLY_SCANS }) },
     ...(PRO_DEVICE_LIMIT > 1
       ? [{ text: fill(t.planScreen.proFeatureDevices, { devices: PRO_DEVICE_LIMIT }) }]
       : []),

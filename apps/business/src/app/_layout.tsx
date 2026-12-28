@@ -93,7 +93,8 @@ import { DialogProvider } from '@/lib/dialog';
 import { ToastProvider } from '@/lib/toast';
 import { AppStatusProvider } from '@/lib/appStatus';
 import { StoreUpdateProvider } from '@/lib/storeUpdate';
-import { initClarity } from '@/lib/clarity';
+// Imported for its effect: it moves renamed storage keys once, at every launch (see lib/onboardingSeen).
+import '@/lib/legacyKeys';
 import { trackInstallOnce } from '@/lib/events';
 import { useScreenViews } from '@/lib/useScreenViews';
 import { initObservability, withObservability } from '@/lib/observability';
@@ -108,7 +109,6 @@ import {
 } from '@/lib/deepLink';
 import { COMPANIES_ENABLED, isCompanyRoute } from '@/lib/companiesEnabled';
 import { ensureAndroidChannel, pushSupported, routeForNotification } from '@/lib/push';
-import { applyStoredSessionReplayConsent } from '@/lib/sessionReplay';
 import { holdPhonesUpright } from '@/lib/phoneOrientation';
 import { AppCaptureGuard } from '@/lib/screenshots';
 import { SyncProvider, syncEngine, useSync } from '@/sync';
@@ -131,15 +131,6 @@ initObservability();
 // Open the local database and read its key now, beside auth restore, so the first read of the
 // mirror does not wait for either. Nothing is read or shown from it until sign-in is known.
 syncEngine.warmUp();
-
-// Brought up capturing nothing. Session replay would otherwise record other
-// people's expense descriptions, amounts and payment handles from the first
-// frame; `allowSessionReplay` is the only thing that starts it.
-initClarity();
-
-// Resume capture only for someone who opted in on a previous run; everyone
-// else stays paused where `initClarity` left them. Async, and it fails to off.
-void applyStoredSessionReplayConsent();
 
 // Counts this install once (first launch only). Fire-and-forget; see `lib/events`.
 trackInstallOnce();
@@ -638,7 +629,7 @@ function AuthGate() {
   const paywallFlag = useFlagEnabled('paywall');
   const paywallEnabled = paywallFlag && purchasesAvailable();
 
-  // Cloud voice, ads and the server's plan (scan limits, the plan badge) depend on
+  // Cloud voice and the server's plan (scan limits, the plan badge) depend on
   // the subscription, and both answers are cached for minutes. When RevenueCat
   // reports a different plan (buy, restore, lapse), re-ask now and once more
   // shortly after: the server learns of the change through the webhook, which

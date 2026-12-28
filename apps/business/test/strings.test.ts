@@ -46,28 +46,19 @@ describe('the string tables', () => {
     }
   });
 
-  it('localizes calm credit offers and keeps the reward count', async () => {
-    const { fill } = await import('../src/i18n');
-    for (const language of LANGUAGES) {
-      const strings = STRINGS_BY_LANGUAGE[language].rewardedAds;
-      expect(strings).not.toHaveProperty('entryVoice');
-      expect(strings).not.toHaveProperty('entryScan');
-      for (const key of ['outOfCredits', 'watchShort', 'goPro'] as const) {
-        expect(strings[key].trim(), `${language}.${key}`).not.toBe('');
-        if (language !== 'en') {
-          expect(strings[key], `${language}.${key}`).not.toBe(
-            STRINGS_BY_LANGUAGE.en.rewardedAds[key],
-          );
-        }
-      }
-      expect(strings.watchShort, language).toContain('{count}');
-      expect(fill(strings.watchShort, { count: 7 }), language).toContain('+7');
+  it('never offers or mentions watching an ad: this app has none', () => {
+    const texts = (value: unknown): string[] =>
+      typeof value === 'string'
+        ? [value]
+        : Object.values((value ?? {}) as Record<string, unknown>).flatMap(texts);
+    for (const text of texts(STRINGS_BY_LANGUAGE.en)) {
+      expect(text).not.toMatch(/admob|watch (an?|the|another|one)( short)? ad\b|ad blocker/i);
     }
-    expect(STRINGS_BY_LANGUAGE.en.rewardedAds.outOfCredits).toBe('Out of credits');
-    expect(STRINGS_BY_LANGUAGE.en.rewardedAds.watchShort).toBe('Watch a short ad (+{count})');
-    expect(STRINGS_BY_LANGUAGE.en.rewardedAds.goPro).toBe('Go Pro');
+    for (const language of LANGUAGES) {
+      expect(texts(STRINGS_BY_LANGUAGE[language]).join('\n'), language).not.toContain('AdMob');
+    }
     expect(STRINGS_BY_LANGUAGE.en.planScreen.freeFeatureAds).toBe(
-      'AI voice and scans use credits — earn them free from Home',
+      'More AI voice commands use credits',
     );
   });
 
@@ -328,7 +319,7 @@ describe('plural forms interpolate the count', () => {
     // pass for ever. This is the canary on it.
     const found = [...pluralForms(STRINGS_BY_LANGUAGE.en, '')];
     expect(found.length).toBeGreaterThan(20);
-    expect(found.map(([path]) => path)).toContain('smsInbox.selected');
+    expect(found.map(([path]) => path)).toContain('signOutSheet.draftsUnsent');
   });
 
   it('leaves manual placeholders in ordinary strings alone', () => {

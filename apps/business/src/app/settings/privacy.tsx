@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ScrollView, View } from 'react-native';
 
-import { iconSize, Sheet, Text, Toggle, useTabBarClearance, useTheme } from '@waves/ui';
+import { iconSize, Sheet, Text, useTabBarClearance, useTheme } from '@waves/ui';
 
 import { PlainHeader } from '@/components/standard/PlainHeader';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
@@ -11,10 +11,7 @@ import { ListRow, SectionHeader, StandardCard } from '@/components/standard/part
 import { useBlockedUsers } from '@/data/blocked';
 import { useStrings } from '@/i18n';
 import { useAuth } from '@/lib/auth';
-import { clarityConfigured } from '@/lib/clarity';
 import { router } from '@/lib/navigation';
-import { sessionReplayConsent, setSessionReplayConsent } from '@/lib/sessionReplay';
-import { useToast } from '@/lib/toast';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
 
 /**
@@ -51,7 +48,7 @@ import { dateTimeFormat } from '@/lib/dateTimeFormat';
  *   policy below still says plainly that both are yours to use.
  *
  * What is left is the shape a real privacy screen has: who can find you, who
- * may no longer reach you, what of your use is recorded, and the disclosure
+ * may no longer reach you, and the disclosure
  * itself. Every claim in that disclosure is one this codebase can be checked
  * against — row-level security on every table (ADR-013), receipts in a private
  * bucket behind signed links, the offline mirror sealed at rest
@@ -68,39 +65,18 @@ import { dateTimeFormat } from '@/lib/dateTimeFormat';
  */
 
 /** When the policy text below last changed. Shown, because an undated policy is not one. */
-const POLICY_UPDATED = '2026-11-29';
+const POLICY_UPDATED = '2026-12-29';
 
 export default function PrivacyScreen() {
   const theme = useTheme();
   const clearance = useTabBarClearance();
   const [collapseRef, collapse] = useCollapsingTitle();
   const { t, locale } = useStrings();
-  const toast = useToast();
   // The controls act on an account a signed-out reader does not have yet, so
   // they are shown only once there is a session (a guest counts — they have
   // data to manage).
   const { session } = useAuth();
   const { blocked } = useBlockedUsers();
-
-  // The session-replay opt-in, mirrored from storage. Only meaningful when a
-  // Clarity project is configured; on a build without one the switch is hidden
-  // rather than shown doing nothing.
-  const [replay, setReplay] = useState(false);
-  useEffect(() => {
-    void sessionReplayConsent().then(setReplay);
-  }, []);
-
-  // Optimistic, then honest: if the consent does not persist, the switch goes
-  // back to what is actually stored rather than showing a choice that will not
-  // survive the next launch. This one is a consent to be recorded, so a switch
-  // that lies about it is the worst kind.
-  const onReplayChange = (value: boolean): void => {
-    setReplay(value);
-    void setSessionReplayConsent(value).catch(() => {
-      setReplay(!value);
-      toast.show(t.privacy.couldNotSave, 'negative');
-    });
-  };
 
   const sections = [
     {
@@ -186,8 +162,7 @@ export default function PrivacyScreen() {
         <LargeTitle collapse={collapse} title={t.privacy.title} padded />
         <View style={{ paddingHorizontal: theme.spacing.lg, gap: theme.spacing.lg }}>
           {/* Signed in, the controls over other people's view of you: who may
-              find you, who may no longer reach you, and — on a build with a
-              Clarity project — whether your use is recorded. */}
+              find you, and who may no longer reach you. */}
           {session ? (
             <View style={{ gap: theme.spacing.md }}>
               <SectionHeader title={t.privacy.controlsSection} />
@@ -203,7 +178,6 @@ export default function PrivacyScreen() {
                   leading={tile('person-remove-outline')}
                   title={t.blocked.row}
                   subtitle={t.blocked.rowHint}
-                  divider
                   trailing={
                     <Text variant="caption" tone="muted">
                       {blocked.length > 0
@@ -213,23 +187,6 @@ export default function PrivacyScreen() {
                   }
                   onPress={() => router.push('/settings/blocked')}
                 />
-                {/* Recording can catch names and amounts, so it is a control in
-                    the open, not a footnote. Hidden with no Clarity project,
-                    where it would toggle nothing. */}
-                {clarityConfigured ? (
-                  <ListRow
-                    leading={tile('videocam-outline')}
-                    title={t.privacy.sessionReplayRow}
-                    subtitle={t.privacy.sessionReplayHint}
-                    trailing={
-                      <Toggle
-                        value={replay}
-                        onValueChange={onReplayChange}
-                        accessibilityLabel={t.privacy.sessionReplayRow}
-                      />
-                    }
-                  />
-                ) : null}
               </StandardCard>
             </View>
           ) : null}

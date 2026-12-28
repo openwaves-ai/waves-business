@@ -124,7 +124,6 @@ describe('purposeFor', () => {
     ['api.revenuecat.com', '/v1/subscribers/…', 'purchases'],
     ['o123.ingest.sentry.io', '/api/1/envelope/', 'crash-reports'],
     ['sentry.io', '/api/1/store/', 'crash-reports'],
-    ['www.clarity.ms', '/collect', 'session-replay'],
     ['identitytoolkit.googleapis.com', '/v1/accounts:sendVerificationCode', 'google'],
     ['firebaseappcheck.googleapis.com', '/v1/projects', 'google'],
     ['www.googleapis.com', '/drive/v3/files', 'google'],

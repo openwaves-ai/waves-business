@@ -15,21 +15,8 @@ export interface AskV2Strings {
   /** {left}, {limit}. */
   costPro: string;
   costProPlain: string;
-  topupTitle: string;
-  topupBody: string;
-  /** {n}: credits one ad gives. */
-  topupWatch: string;
-  topupWatchPlain: string;
-  topupPro: string;
-  topupDone: string;
-  topupUnavailable: string;
-  topupNotCredited: string;
-  topupPending: string;
   proOnlyTitle: string;
   proOnlyBody: string;
-  topupRetry: string;
-  topupRetryBody: string;
-  topupMoreBody: string;
   /** {n}. */
   creditsLow: string;
   creditsZero: string;
@@ -122,24 +109,9 @@ export const askV2En: AskV2Strings = {
   costEmpty: 'Advanced answer · {cost} credit · you have none left',
   costPro: 'Included in Pro ({left} of {limit} left)',
   costProPlain: 'Included in Pro',
-  topupTitle: "You're out of credits",
-  topupBody:
-    'This question needs an advanced answer. Watch a short ad to top up and it runs straight away.',
-  topupWatch: 'Watch an ad · +{n} credits',
-  topupWatchPlain: 'Watch an ad for credits',
-  topupPro: 'Get Pro',
-  topupDone: 'Credits added',
-  topupUnavailable: 'No ad is available right now. Try again later, or get Pro.',
-  topupNotCredited: "The ad didn't finish, so no credits were added.",
-  topupPending: 'Your credits are on their way. Ask again in a moment.',
   proOnlyTitle: 'Advanced answers need Pro',
   proOnlyBody:
     'This question needs an advanced answer, which comes with Pro. Questions about your own entries stay free.',
-  topupRetry: 'Try again',
-  topupRetryBody:
-    "Your credits were added, but the answer didn't come through. Try again, no ad needed.",
-  topupMoreBody:
-    'Still not enough credits for this answer. Watch another ad to add credits, then ask again.',
   creditsLow: "You're low on credits ({n} left). Add credits to keep using smart answers.",
   creditsZero: "You're out of credits. Add credits to keep using smart answers.",
   creditsBlocked:
@@ -213,23 +185,9 @@ export const askV2Ta: AskV2Strings = {
   costEmpty: 'மேம்பட்ட பதில் · {cost} கிரெடிட் · உங்களிடம் கிரெடிட் இல்லை',
   costPro: 'Pro-வில் அடங்கும் ({limit}-இல் {left} மீதம்)',
   costProPlain: 'Pro-வில் அடங்கும்',
-  topupTitle: 'உங்கள் கிரெடிட்கள் தீர்ந்துவிட்டன',
-  topupBody:
-    'இந்தக் கேள்விக்கு மேம்பட்ட பதில் தேவை. ஒரு சிறிய விளம்பரத்தைப் பார்த்து கிரெடிட் பெறுங்கள், உடனே பதில் கிடைக்கும்.',
-  topupWatch: 'விளம்பரம் பார் · +{n} கிரெடிட்கள்',
-  topupWatchPlain: 'கிரெடிட்களுக்கு விளம்பரம் பார்',
-  topupPro: 'Pro பெறுங்கள்',
-  topupDone: 'கிரெடிட்கள் சேர்க்கப்பட்டன',
-  topupUnavailable: 'இப்போது விளம்பரம் இல்லை. பிறகு முயலுங்கள், அல்லது Pro பெறுங்கள்.',
-  topupNotCredited: 'விளம்பரம் முடியவில்லை, அதனால் கிரெடிட் சேர்க்கப்படவில்லை.',
-  topupPending: 'உங்கள் கிரெடிட்கள் வந்துகொண்டிருக்கின்றன. சிறிது நேரத்தில் மீண்டும் கேளுங்கள்.',
   proOnlyTitle: 'மேம்பட்ட பதில்களுக்கு Pro தேவை',
   proOnlyBody:
     'இந்தக் கேள்விக்கு மேம்பட்ட பதில் தேவை, அது Pro-வுடன் வரும். உங்கள் சொந்தப் பதிவுகள் பற்றிய கேள்விகள் இலவசம்.',
-  topupRetry: 'மீண்டும் முயலுங்கள்',
-  topupRetryBody: 'கிரெடிட்கள் சேர்க்கப்பட்டன, ஆனால் பதில் வரவில்லை. மீண்டும் முயலுங்கள், விளம்பரம் தேவையில்லை.',
-  topupMoreBody:
-    'இந்தப் பதிலுக்கு இன்னும் போதுமான கிரெடிட் இல்லை. இன்னொரு விளம்பரம் பார்த்து கிரெடிட் சேர்த்து, மீண்டும் கேளுங்கள்.',
   creditsLow: 'உங்கள் கிரெடிட்கள் குறைவு ({n} மீதம்). ஸ்மார்ட் பதில்களைத் தொடர கிரெடிட்களைச் சேர்க்கவும்.',
   creditsZero: 'உங்கள் கிரெடிட்கள் தீர்ந்துவிட்டன. ஸ்மார்ட் பதில்களைத் தொடர கிரெடிட்களைச் சேர்க்கவும்.',
   creditsBlocked:
@@ -303,22 +261,9 @@ export const askV2Hi: AskV2Strings = {
   costEmpty: 'एडवांस जवाब · {cost} क्रेडिट · आपके पास क्रेडिट नहीं बचे',
   costPro: 'Pro में शामिल ({limit} में से {left} बाकी)',
   costProPlain: 'Pro में शामिल',
-  topupTitle: 'आपके क्रेडिट खत्म हो गए',
-  topupBody: 'इस सवाल के लिए एडवांस जवाब चाहिए। एक छोटा विज्ञापन देखकर क्रेडिट लें, जवाब तुरंत मिलेगा।',
-  topupWatch: 'विज्ञापन देखें · +{n} क्रेडिट',
-  topupWatchPlain: 'क्रेडिट के लिए विज्ञापन देखें',
-  topupPro: 'Pro लें',
-  topupDone: 'क्रेडिट जुड़ गए',
-  topupUnavailable: 'अभी कोई विज्ञापन उपलब्ध नहीं है। बाद में कोशिश करें, या Pro लें।',
-  topupNotCredited: 'विज्ञापन पूरा नहीं हुआ, इसलिए क्रेडिट नहीं जुड़े।',
-  topupPending: 'आपके क्रेडिट आ रहे हैं। थोड़ी देर में फिर पूछें।',
   proOnlyTitle: 'एडवांस्ड जवाबों के लिए Pro चाहिए',
   proOnlyBody:
     'इस सवाल के लिए एडवांस्ड जवाब चाहिए, जो Pro के साथ आता है। आपकी अपनी एंट्री के सवाल मुफ़्त रहते हैं।',
-  topupRetry: 'फिर कोशिश करें',
-  topupRetryBody: 'आपके क्रेडिट जुड़ गए, पर जवाब नहीं आया। फिर कोशिश करें, विज्ञापन की ज़रूरत नहीं।',
-  topupMoreBody:
-    'इस जवाब के लिए अभी भी काफ़ी क्रेडिट नहीं हैं। क्रेडिट जोड़ने के लिए एक और विज्ञापन देखें, फिर दोबारा पूछें।',
   creditsLow: 'आपके क्रेडिट कम हैं ({n} बाकी). स्मार्ट जवाब पाते रहने के लिए क्रेडिट जोड़ें।',
   creditsZero: 'आपके क्रेडिट खत्म हो गए हैं. स्मार्ट जवाब पाते रहने के लिए क्रेडिट जोड़ें।',
   creditsBlocked:
@@ -392,23 +337,9 @@ export const askV2Ar: AskV2Strings = {
   costEmpty: 'إجابة متقدمة · {cost} رصيد · لم يتبقَّ لديك رصيد',
   costPro: 'مشمولة في Pro (المتبقي {left} من {limit})',
   costProPlain: 'مشمولة في Pro',
-  topupTitle: 'نفد رصيدك',
-  topupBody:
-    'يحتاج هذا السؤال إلى إجابة متقدمة. شاهد إعلانًا قصيرًا لإعادة الشحن وستصلك الإجابة فورًا.',
-  topupWatch: 'شاهد إعلانًا · +{n} أرصدة',
-  topupWatchPlain: 'شاهد إعلانًا للحصول على أرصدة',
-  topupPro: 'احصل على Pro',
-  topupDone: 'أُضيفت الأرصدة',
-  topupUnavailable: 'لا يتوفر إعلان الآن. حاول لاحقًا، أو احصل على Pro.',
-  topupNotCredited: 'لم يكتمل الإعلان، لذا لم تُضف أرصدة.',
-  topupPending: 'أرصدتك في الطريق. اسأل مرة أخرى بعد قليل.',
   proOnlyTitle: 'الإجابات المتقدمة تحتاج Pro',
   proOnlyBody:
     'يحتاج هذا السؤال إلى إجابة متقدمة، وهي ضمن Pro. الأسئلة عن قيودك الخاصة تبقى مجانية.',
-  topupRetry: 'حاول مرة أخرى',
-  topupRetryBody: 'أُضيفت أرصدتك، لكن الإجابة لم تصل. حاول مرة أخرى، دون إعلان.',
-  topupMoreBody:
-    'لا تزال الأرصدة غير كافية لهذه الإجابة. شاهد إعلانًا آخر لإضافة أرصدة، ثم اسأل مرة أخرى.',
   creditsLow: 'رصيدك منخفض (المتبقي {n}). أضف رصيدًا لمواصلة الحصول على إجابات ذكية.',
   creditsZero: 'نفد رصيدك. أضف رصيدًا لمواصلة الحصول على إجابات ذكية.',
   creditsBlocked: 'لا أستطيع الإجابة عن هذا بدون رصيد. أضف رصيدًا لإجابة أذكى، أو جرّب أحد هذه.',

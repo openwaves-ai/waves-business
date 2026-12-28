@@ -19,11 +19,9 @@
  *     of the ledger and can describe the seal. This page keeps a session and
  *     nothing else, and inventing a paragraph about it would be inventing a
  *     protection.
- *   * **There is no screen-recording switch.** The phone can be recorded by
- *     Clarity if you turn it on; this site carries no analytics tag at all, and
- *     Sentry here is explicitly configured with no session replay. A switch
- *     that governs nothing is worse than an absent one — it implies there is
- *     something to turn off.
+ *   * **There is no screen-recording switch.** Nothing records the screen: this
+ *     site carries no analytics tag at all, and Sentry here is explicitly
+ *     configured with no session replay.
  *
  * Each section leads with its summary and opens to the full paragraph, the same
  * way round as the phone: somebody skimming gets six true sentences, and

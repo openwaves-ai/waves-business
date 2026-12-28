@@ -14,7 +14,6 @@ const s = vi.hoisted(() => ({
   email: 'asha@example.test' as string | null,
   work: { total: 0, personal: 0, other: 0, refused: 0 },
   receipts: [] as { status: string }[],
-  sms: [] as unknown[],
   status: 'online',
   engineStatus: 'idle',
   flushThrows: false,
@@ -67,7 +66,6 @@ vi.mock('@/sync', () => ({
     getState: () => ({ status: s.engineStatus, lastError: new Error('x') }),
   },
 }));
-vi.mock('@/data/hooks', () => ({ useLocalSmsDrafts: () => s.sms }));
 vi.mock('@/lib/deviceCopy', () => ({
   saveDeviceCopy: async () => {
     s.calls.push('copy');
@@ -93,7 +91,6 @@ describe('SignOutSheet', () => {
       email: 'asha@example.test',
       work: { total: 0, personal: 0, other: 0, refused: 0 },
       receipts: [],
-      sms: [],
       status: 'online',
       engineStatus: 'idle',
       flushThrows: false,
@@ -109,7 +106,6 @@ describe('SignOutSheet', () => {
 
   it('lists every risk, names the groups and runs every door', async () => {
     s.work = { total: 6, personal: 2, other: 3, refused: 1 };
-    s.sms = [{ id: 's1' }];
     H.stateRules.push((init) => (init === false ? true : H.NONE));
     const out = text(sheet());
     expect(out).toContain('Goa');

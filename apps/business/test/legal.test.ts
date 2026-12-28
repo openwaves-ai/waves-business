@@ -9,11 +9,11 @@ vi.mock('../src/lib/observability', () => ({ reportHandled: vi.fn() }));
 
 describe('legalUrl', () => {
   it('points at the site page in the app language', () => {
-    expect(legalUrl('terms', 'en')).toBe('https://wavs.co.in/en/terms');
-    expect(legalUrl('privacy', 'ar')).toBe('https://wavs.co.in/ar/privacy');
+    expect(legalUrl('terms', 'en')).toBe('https://openwaves.ai/en/terms');
+    expect(legalUrl('privacy', 'ar')).toBe('https://openwaves.ai/ar/privacy');
   });
 
   it('falls back to English for a language the site does not publish', () => {
-    expect(legalUrl('terms', 'fr')).toBe('https://wavs.co.in/en/terms');
+    expect(legalUrl('terms', 'fr')).toBe('https://openwaves.ai/en/terms');
   });
 });

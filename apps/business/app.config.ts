@@ -20,10 +20,9 @@
  * it names a Firebase project only one person should be able to point builds
  * at — so the path is resolved at config time from whichever exists:
  *
- *   1. `GOOGLE_SERVICES_JSON` — an EAS file secret. EAS downloads the file
- *      before the build and sets this to its absolute path.
- *   2. `apps/business/google-services.json` — a local copy, for `expo prebuild`
- *      and `expo run:android` on a development machine.
+ *   1. `GOOGLE_SERVICES_JSON` — the absolute path of a file kept elsewhere.
+ *   2. `apps/business/google-services.json` — a local copy on a development machine,
+ *      or the one the release workflow writes from a GitHub secret.
  *
  * And when neither exists, the key is left off entirely. A `googleServicesFile`
  * pointing at a file that is not there fails the build outright, which would
@@ -32,18 +31,20 @@
  * registering for push, and `lib/push.ts` says so in words rather than
  * throwing.
  *
- * Setting the credentials up is a console job — see docs/dev/ops-crash-push-email.md, "Turning on push".
+ * Setting the credentials up is a console job — see docs/release.md, "Push notifications".
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
+import linkHostSetting from './link-host.json';
+
 /** The FCM config for this build, or nothing if this build has none. */
 function googleServicesFile(): string | undefined {
-  const fromEas = process.env.GOOGLE_SERVICES_JSON;
-  if (fromEas && existsSync(fromEas)) return fromEas;
+  const elsewhere = process.env.GOOGLE_SERVICES_JSON;
+  if (elsewhere && existsSync(elsewhere)) return elsewhere;
 
   const local = resolve(__dirname, 'google-services.json');
   return existsSync(local) ? local : undefined;
@@ -56,13 +57,13 @@ function googleServicesFile(): string | undefined {
  * `@react-native-firebase/app`'s iOS mod *throws* when `ios.googleServicesFile`
  * is unset — "Path to GoogleService-Info.plist is not defined" — so an iOS
  * build had no way to succeed while only the Android half of this was wired,
- * whatever it had in its secrets. Resolved exactly like the Android one: the
- * EAS file secret first, a local copy second, nothing if this machine has
- * neither.
+ * whatever it had in its secrets. Resolved exactly like the Android one: a path
+ * from the environment first, the file in this folder second, nothing if this
+ * machine has neither.
  */
 function googleServicesPlist(): string | undefined {
-  const fromEas = process.env.GOOGLE_SERVICES_INFO_PLIST;
-  if (fromEas && existsSync(fromEas)) return fromEas;
+  const elsewhere = process.env.GOOGLE_SERVICES_INFO_PLIST;
+  if (elsewhere && existsSync(elsewhere)) return elsewhere;
 
   const local = resolve(__dirname, 'GoogleService-Info.plist');
   return existsSync(local) ? local : undefined;
@@ -120,20 +121,6 @@ function googleSignInPlugin(): [string, { iosUrlScheme: string }] | undefined {
 }
 
 /**
- * Whether this build declares `android.permission.READ_SMS`.
- *
- * The same one-spelling switch `plugins/withSmsReader.js` reads, recorded into
- * `extra` so the running app can tell without guessing. Asking the native module
- * whether it loaded is not the same question: the module autolinks into every
- * Android build, and a build without the manifest entry would get as far as the
- * system permission dialog before failing — which is precisely the dialog a
- * default build must never show. `src/lib/smsFeature.ts` reads this.
- */
-function smsReaderBuild(): boolean {
-  return process.env.WAVES_SMS_READER === '1';
-}
-
-/**
  * The commit this binary was built from, short form, or null.
  *
  * Two builds of the same version are indistinguishable on a phone — same name,
@@ -164,35 +151,92 @@ function commit(): string | null {
   }
 }
 
+/** A build meant for a store: the release workflows, or an EAS production profile if one is ever used. */
+function isStoreBuild(): boolean {
+  return process.env.EAS_BUILD_PROFILE === 'production' || process.env.WAVES_STORE_BUILD === '1';
+}
+
+/** Packages that show ads or read the advertising id. Business ships none of them. */
+const AD_PACKAGE =
+  /admob|google-mobile-ads|applovin|unity-ads|ironsource|tracking-transparency|fbads/i;
+
+/** Google's AdMob publisher id for test ads; it must never reach a store. */
+const ADMOB_TEST_PUBLISHER = 'ca-app-pub-3940256099942544';
+
 /**
- * The AdMob app ids for the rewarded-ads plugin (`react-native-google-mobile-ads`).
+ * Stop a store build that carries ads again.
  *
- * `app.json` carries Google's official TEST app ids, so a clone builds and shows
- * test ads. A real build sets `ADMOB_ANDROID_APP_ID` / `ADMOB_IOS_APP_ID` (the
- * `ca-app-pub-…~…` ids from the AdMob console) and they replace the test ones
- * here, at config time. The rewarded ad UNIT ids are not native config: the app
- * reads `EXPO_PUBLIC_ADMOB_REWARDED_ANDROID` / `_IOS` and
- * `EXPO_PUBLIC_ADMOB_NATIVE_ANDROID` / `_IOS` at runtime. A new native
- * build is needed when the app ids change, never for the unit ids.
+ * The owner decided Business has no ads, and the store listings, the Play Data
+ * safety form and the App Store privacy answers all say so. An ad SDK that came
+ * back with a dependency or a merge would make those false, so the config refuses
+ * to evaluate for a store build. See docs/release.md.
  */
-function withAdMobAppIds(config: ExpoConfig): ExpoConfig {
-  const androidAppId = process.env.ADMOB_ANDROID_APP_ID?.trim();
-  const iosAppId = process.env.ADMOB_IOS_APP_ID?.trim();
-  if (!androidAppId && !iosAppId) return config;
+function assertNoAds(config: ExpoConfig): void {
+  if (!isStoreBuild()) return;
+  const manifest = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8')) as {
+    dependencies?: Record<string, string>;
+  };
+  const plugins = (config.plugins ?? []).map((p) => String(Array.isArray(p) ? p[0] : p));
+  const found = [...Object.keys(manifest.dependencies ?? {}), ...plugins].filter((name) =>
+    AD_PACKAGE.test(name),
+  );
+  if (JSON.stringify(config).includes(ADMOB_TEST_PUBLISHER)) found.push('a Google test ad id');
+  for (const [name, value] of Object.entries(process.env)) {
+    if (/ADMOB/.test(name) && value) found.push(name);
+  }
+  if (found.length > 0) {
+    throw new Error(
+      `Store build stopped: Waves Business has no ads, but this build has ${[...new Set(found)].join(', ')}. ` +
+        'Remove it, or change the owner decision and the store answers first. See docs/release.md.',
+    );
+  }
+}
+
+/**
+ * Stop a store build that can read text messages or calls.
+ *
+ * Play removes an app that holds one of these permissions without an approved use,
+ * and this app has none. A permission that a library adds is only visible after the
+ * manifests are merged: `android-release.yml` checks that.
+ */
+function assertNoSmsAccess(config: ExpoConfig): void {
+  if (!isStoreBuild()) return;
+  const found = (config.android?.permissions ?? []).filter((name) =>
+    /(^|[._])(SMS|MMS|WAP_PUSH|CALL_LOG)$/.test(name),
+  );
+  if (found.length > 0) {
+    throw new Error(
+      `Store build stopped: Waves Business must not ask for ${found.join(', ')}. See docs/release.md.`,
+    );
+  }
+}
+
+/**
+ * The host whose invite links open this app: `EXPO_PUBLIC_WEB_URL` when set (the
+ * same variable `src/lib/webUrl.ts` builds links from), else `link-host.json`.
+ */
+function linkHost(): string {
+  try {
+    return new URL(process.env.EXPO_PUBLIC_WEB_URL ?? '').hostname;
+  } catch {
+    return linkHostSetting.current;
+  }
+}
+
+/** `app.json` names the built-in host in several places; point all of them at `linkHost()`. */
+function withLinkHost(config: ExpoConfig): ExpoConfig {
+  const host = linkHost();
   return {
     ...config,
-    plugins: (config.plugins ?? []).map((plugin) => {
-      if (!Array.isArray(plugin) || plugin[0] !== 'react-native-google-mobile-ads') return plugin;
-      const options = (plugin[1] ?? {}) as Record<string, unknown>;
-      return [
-        plugin[0],
-        {
-          ...options,
-          ...(androidAppId ? { androidAppId } : {}),
-          ...(iosAppId ? { iosAppId } : {}),
-        },
-      ];
-    }),
+    ios: { ...config.ios, associatedDomains: [`applinks:${host}`] },
+    android: {
+      ...config.android,
+      intentFilters: config.android?.intentFilters?.map((filter) =>
+        filter.autoVerify === true && Array.isArray(filter.data)
+          ? { ...filter, data: filter.data.map((entry) => ({ ...entry, host })) }
+          : filter,
+      ),
+    },
   };
 }
 
@@ -243,12 +287,15 @@ function withExtraLinkHostsIos(ios: ExpoConfig['ios']): ExpoConfig['ios'] {
 }
 
 export default ({ config: fromAppJson }: ConfigContext): ExpoConfig => {
+  assertNoSmsAccess(fromAppJson as ExpoConfig);
+
   // `app.json` arrives here already parsed, rather than being imported: that is
   // the shape `expo-doctor` recognises as "the dynamic config uses the static
   // one", and importing `./app.json` directly — which worked, and produced
   // identical output — failed that check and read as a project with two
   // configs disagreeing.
-  const base = withAdMobAppIds(fromAppJson as ExpoConfig);
+  const base = withLinkHost(fromAppJson as ExpoConfig);
+  assertNoAds(base);
 
   // Which OTA channel this binary asks for (`ota/<runtime>/<channel>/...` in the
   // update bucket). EAS cloud builds name their profile, so a preview build and
@@ -289,7 +336,7 @@ export default ({ config: fromAppJson }: ConfigContext): ExpoConfig => {
   const androidKey = googleMapsKey('android');
   const withPush: ExpoConfig = {
     ...config,
-    extra: { ...config.extra, smsReader: smsReaderBuild(), commit: commit() },
+    extra: { ...config.extra, commit: commit() },
     android: androidKey
       ? {
           ...androidLinked,

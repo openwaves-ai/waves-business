@@ -48,9 +48,9 @@ export function decideFirstRun(input: {
   return input.groupCount > 0 || input.introSeen ? 'mark-existing' : 'show';
 }
 
-/** The join screen and short invite links: the first run must not pull someone off them. */
+/** The join screen: the first run must not pull someone off them. */
 export const isInviteRoute = (path: string): boolean =>
-  path === '/join' || path.startsWith('/join?') || path.startsWith('/r/');
+  path === '/join' || path.startsWith('/join?');
 
 /**
  * The intro cards no longer cover the app on their own: everyone meets the

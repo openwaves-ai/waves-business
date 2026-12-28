@@ -14,7 +14,10 @@
  * anything heavier along with it.
  */
 
-const DEFAULT_WEB_URL = 'https://app.wavs.co.in';
+import linkHost from '../../link-host.json';
+
+/** The host in `link-host.json`, which `app.config.ts` also writes into the native link claims. */
+const DEFAULT_WEB_URL = `https://${linkHost.current}`;
 
 /**
  * Origin only — scheme + host, no path, query or fragment — however
@@ -56,7 +59,7 @@ export const SITE_URL = (() => {
   try {
     return new URL(process.env.EXPO_PUBLIC_SITE_URL ?? '').origin;
   } catch {
-    return 'https://wavs.co.in';
+    return 'https://openwaves.ai';
   }
 })();
 

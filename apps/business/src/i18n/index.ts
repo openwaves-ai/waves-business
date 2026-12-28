@@ -1206,7 +1206,6 @@ export interface UiStrings {
    * account-wide data export under Settings.
    */
   groupExport: {
-    creditUsage: string;
     /** Overflow-menu row + screen title. */
     menu: string;
     title: string;
@@ -1657,9 +1656,8 @@ export interface UiStrings {
     action: string;
   };
   /** The wall in front of the two things a guest account cannot hold: the
-   *  private ledger and the bank-message reader. Both keep their data under an
-   *  identity (the ledger syncs to the server, owner-only, not end-to-end
-   *  encrypted; bank messages stay on this phone) a guest has no way back into, so the honest answer
+   *  private ledger. It keeps its data under an identity (it syncs to the server,
+   *  owner-only, not end-to-end encrypted) a guest has no way back into, so the honest answer
    *  is to ask for one before either is opened, not after. */
   signInWall: {
     title: string;
@@ -1701,9 +1699,6 @@ export interface UiStrings {
     sessionLost: string;
     receiptsUnsent: PluralForms;
     draftsUnsent: PluralForms;
-    /** Drafts made from bank messages. They never sync, so this phone holds
-     *  the only copy and sign-out deletes it. */
-    smsDraftsOnPhone: PluralForms;
     /** The backup recovery key, which this device holds and sign-out forgets.
      *  Not part of the unsent work: it is lost even when everything has synced,
      *  so its row is shown whether or not anything is queued. */
@@ -4429,7 +4424,6 @@ export interface UiStrings {
     splitCustom: string;
     saveToGroup: string;
     includeExpense: string;
-    adToCreateGroup: string;
     whichPerson: string;
     details: string;
     addAll: string;
@@ -4812,125 +4806,25 @@ export interface UiStrings {
   /** Consent to send voice to third-party AI, and its Settings row. */
   /** Rewarded ads for Free (docs/ads.md): the sheet at the voice and scan limits. {count} is filled in. */
   credits: {
-    sheetTitle: string;
-    sheetLeft: string;
-    sheetHelp: string;
-    sheetWatch: string;
-    sheetAdded: string;
-    sheetBalance: string;
-    sheetFull: string;
-    sheetFullBody: string;
-    sheetGap: string;
-    sheetUnavailable: string;
-    sheetRetry: string;
-    sheetPro: string;
-    sheetProSubtitle: string;
-    sheetVoice: string;
-    sheetPrice: string;
-    sheetLater: string;
-    sheetStatusEmpty: string;
-    sheetWatchSub: string;
-    sheetStatusHas: string;
-    sheetMiniScans: string;
-    sheetMiniScansSub: string;
-    sheetMiniAds: string;
-    sheetMiniAdsSub: string;
-    sheetMiniDevices: string;
-    sheetMiniDevicesSub: string;
-    sheetContinue: string;
     title: string;
     balance: PluralForms;
-    usedOne: string;
-    used: string;
-    offer: string;
-    watch: string;
-    tomorrow: string;
-    later: string;
-    full: string;
-    unavailable: string;
     earn: string;
     voice: string;
-    scan: string;
-    export: string;
-    group: string;
     price: PluralForms;
     yourCredits: string;
     yourCreditsHint: string;
-    watchSub: string;
     proSub: string;
     getPro: string;
     howUsed: string;
     learnMore: string;
     voiceSub: string;
-    scanSub: string;
-    exportSub: string;
-    groupSub: string;
     buyTitle: string;
     popular: string;
     buy: string;
     neverExpire: string;
     neverExpireSub: string;
-    nextAt: string;
     paidNote: string;
     help: string;
-  };
-  adGates: {
-    title: string;
-    groupBody: string;
-    exportBody: string;
-    watchBtn: string;
-    proLink: string;
-    failedTitle: string;
-    failedBody: string;
-    groupRetryBtn: string;
-    exportRetryBtn: string;
-    /** Shown instead of failedTitle when an ad blocker or blocking Private DNS stopped the ad. */
-    blockedTitle: string;
-    /** Shown instead of failedBody when an ad blocker or blocking Private DNS stopped the ad. */
-    blockedBody: string;
-    /** Optional credit offer after using an offline pass. */
-    creditOfferTitle: string;
-    creditOfferBody: string;
-    creditUsedToast: string;
-    offlineCappedGroup: string;
-    offlineCappedExport: string;
-  };
-  rewardedAds: {
-    outOfCredits: string;
-    watchShort: string;
-    goPro: string;
-    balance: string;
-    perAdVoice: string;
-    watchWithCount: string;
-    upgradeBody: string;
-    dailyLimit: string;
-    adLabel: string;
-    removeAds: string;
-    voiceTitle: string;
-    scanTitle: string;
-    voiceBody: string;
-    scanBody: string;
-    watch: string;
-    tryAgain: string;
-    upgrade: string;
-    notNow: string;
-    done: string;
-    preparing: string;
-    confirming: string;
-    creditedVoice: string;
-    creditedScan: string;
-    pending: string;
-    closedEarly: string;
-    noFill: string;
-    offline: string;
-    consent: string;
-    unavailable: string;
-    error: string;
-    footnote: string;
-    /** Privacy screen row (shown only to people who can be offered ads). */
-    adChoicesRow: string;
-    adChoicesHint: string;
-    adChoicesNone: string;
   };
   voiceConsent: {
     title: string;
@@ -5218,15 +5112,12 @@ export interface UiStrings {
     /** The door's line under the headline, and its divider's capitalised form. */
     doorBody: string;
     orContinueWithCap: string;
-    tagline: string;
     doorTitle: string;
     welcomeBody: string;
     startNow: string;
     haveAccount: string;
     /** The muted question before the "Log in" link on the sign-up welcome. */
     haveAccountPrompt: string;
-    /** The muted question before the "Create account" link on the login welcome. */
-    newHerePrompt: string;
     welcomeBack: string;
     keepOnNextPhone: string;
     guestAddWay: string;
@@ -5643,7 +5534,6 @@ export interface UiStrings {
     creditOne: string;
     creditMany: string;
     creditReward: string;
-    creditPro: string;
     totalOwed: string;
     totalOwe: string;
     totalSettled: string;
@@ -6179,11 +6069,6 @@ export interface UiStrings {
      *  claims anything about what was spent, because the phone does not know. */
     checkInTitle: string;
     checkInBody: string;
-    /** The compact hero's top-right glyphs. Search opens Bank messages, which
-     *  is where Review's own search field already lives (`captures/sms`);
-     *  filter opens a small sheet holding whichever of "look now" / "from a
-     *  message" this phone's hero used to show inline, now that the row only
-     *  has room for two round buttons. */
     /** The pill over the first day heading: "Sort by: {option}", and the
      *  sheet it opens, headed by the plain form of the same question. */
     sortByLabel: string;
@@ -6645,8 +6530,6 @@ export interface UiStrings {
     seeAll: string;
     membersHint: string;
     bringThingsIn: string;
-    importMessages: string;
-    importMessagesHint: string;
     importSplitwise: string;
     importSplitwiseHint: string;
     archiveGroup: string;
@@ -7635,20 +7518,6 @@ export interface UiStrings {
     newWavesOut: string;
     wavesVersionOut: string;
   };
-  /** Pasting bank messages in, and what can be made of them (TDR §10). */
-  smsImport: {
-    /** Note under a candidate whose date was inferred, not read from the text. */
-    dateNotInMessage: string;
-    /** The second reason a row is not pre-ticked; the first is `dateNotInMessage`. */
-    hardToRead: string;
-  };
-  /**
-   * The Bank messages screen: its own place, separate from Review.
-   *
-   * Review is the list of questions waiting on a person. This is the stream the
-   * phone reads for itself — searched, narrowed by date, ticked in batches. The
-   * two were one screen and should not have been.
-   */
   /** "Ask Waves" (Me tab): a question, answered from a digest of your own ledger. */
   askCard: {
     shortSpent: string;
@@ -7890,7 +7759,6 @@ export interface UiStrings {
     noteNoDate: string;
     add: string;
     added: string;
-    enriched: string;
     openReview: string;
     another: string;
     tickAll: string;
@@ -7918,12 +7786,6 @@ export interface UiStrings {
     orderMdy: string;
     readAsOther: string;
     currencyChange: string;
-  };
-  smsInbox: {
-    /** Ticking rows and doing something with them. */
-    selected: PluralForms;
-    selectAll: string;
-    selectNone: string;
   };
   /** Splitting one bill line by line, on one phone or several. */
   itemize: {
@@ -8513,18 +8375,12 @@ export interface UiStrings {
     freeFeatureExpenses: string;
     /** Free feature: balances and settle up */
     freeFeatureBalances: string;
-    /** Free feature: N scans a month (use {scans} placeholder) */
-    freeFeatureScans: string;
     /** Free feature: N AI voice commands a month (use {commands} placeholder) */
     freeFeatureVoice: string;
     /** Free feature: ads with optional video for extras */
     freeFeatureAds: string;
     /** Pro card subtitle: "Everything in Free, plus:" */
     proCardSubtitle: string;
-    /** Pro feature: no ads */
-    proFeatureNoAds: string;
-    /** Pro feature: N scans a month (use {scans} placeholder) */
-    proFeatureScans: string;
     /** Pro feature: N AI voice commands a month (use {commands} placeholder) */
     proFeatureVoice: string;
     /** Pro feature: use on N devices (use {devices} placeholder) */
@@ -8570,41 +8426,6 @@ export interface UiStrings {
     exhausted: string;
     alreadyRedeemed: string;
     couldNotRedeem: string;
-  };
-  /**
-   * Invite your friends: the personal link and what it has earned. A useful part
-   * of sharing expenses, not a game; days of Pro follow real use, never an
-   * install, a rating or a review.
-   */
-  referral: {
-    row: string;
-    unavailable: string;
-    rowHint: string;
-    title: string;
-    headline: string;
-    body: string;
-    share: string;
-    shareMessage: string;
-    creditsEarned: string;
-    /** "{n} of {cap} friends rewarded" */
-    rewardedCaption: string;
-    pending: PluralForms;
-    capReached: string;
-    loadError: string;
-    haveCode: string;
-    apply: string;
-    /** Label above the user's own invite code. */
-    yourCode: string;
-    /** Accessibility label of the copy button. */
-    copyCode: string;
-    /** Shown briefly after the code was copied. */
-    codeCopied: string;
-    applied: string;
-    unknownCode: string;
-    ownCode: string;
-    alreadyUsed: string;
-    notNew: string;
-    couldNotApply: string;
   };
   /**
    * Taking over a place somebody already holds in a group, and an admin
@@ -8852,7 +8673,6 @@ export interface UiStrings {
       | 'analytics'
       | 'purchases'
       | 'crashReport'
-      | 'sessionReplay'
       | 'mapTiles'
       | 'google'
       | 'appStore'
@@ -8872,7 +8692,6 @@ export interface UiStrings {
       serverTask: string;
       purchases: string;
       crashReports: string;
-      sessionReplay: string;
       google: string;
       maps: string;
       other: string;
@@ -8881,16 +8700,7 @@ export interface UiStrings {
     usedFor: string;
     dataLabel: string;
     svc: Record<
-      | 'supabase'
-      | 'files'
-      | 'purchases'
-      | 'sentry'
-      | 'firebase'
-      | 'drive'
-      | 'clarity'
-      | 'maps'
-      | 'ads'
-      | 'appStore',
+      'supabase' | 'files' | 'purchases' | 'sentry' | 'firebase' | 'maps' | 'appStore',
       { purpose: string; data: string }
     >;
     builtinNote: string;
@@ -8910,14 +8720,12 @@ export interface UiStrings {
     couldNotSave: string;
     analyticsTitle: string;
     analyticsBody: string;
-    sessionReplayRow: string;
     servicesTitle: string;
     servicesBody: string;
     retentionTitle: string;
     retentionBody: string;
     controlsSection: string;
     blockedNone: string;
-    sessionReplayHint: string;
     policySection: string;
     dataSection: string;
     supportRow: string;
@@ -10871,7 +10679,7 @@ const en: UiStrings = {
   upgrade: 'Upgrade',
   upgradeTrial: { one: '{n} day of Pro left', other: '{n} days of Pro left' },
   common: {
-    appName: 'Waves',
+    appName: 'Waves Business',
     groupCreated: 'Group created',
     groupCreatedNamed: '“{name}” created',
     expenseAdded: '{what} added',
@@ -11042,18 +10850,18 @@ const en: UiStrings = {
   },
   onboarding: [
     {
-      title: 'Split any expense',
-      body: 'Track who paid and who owes — no account needed.',
+      title: 'Run your team',
+      body: 'Attendance, wages and tasks for everyone in one place.',
     },
     {
       title: 'Invite with a link',
-      body: 'Friends can join from a link, even without installing the app.',
+      body: 'Your staff join from a link and see only what is theirs.',
     },
     {
       // "payment app", not "UPI app": this is the first screen somebody in Dubai
       // or São Paulo sees, and UPI means nothing there.
-      title: 'Settle faster',
-      body: "Send the exact amount to your payment app when it's time to pay.",
+      title: 'Get paid on time',
+      body: 'Send estimates and bills, and see who still owes you.',
     },
   ],
   exportData: {
@@ -11073,10 +10881,9 @@ const en: UiStrings = {
     action: 'Export',
     ready: 'Export ready',
     webNote: 'On web the file is written to the app cache; use a device to share it onward.',
-    shareTitle: 'Your Waves export',
+    shareTitle: 'Your Waves Business export',
   },
   groupExport: {
-    creditUsage: '⚡ Uses {cost} credits · you have {balance}',
     menu: 'Export',
     title: 'Export this group',
     intro:
@@ -11634,10 +11441,6 @@ const en: UiStrings = {
       one: '{n} expense you were still typing',
       other: '{n} expenses you were still typing',
     },
-    smsDraftsOnPhone: {
-      one: '{n} bank-message draft is only on this phone',
-      other: '{n} bank-message drafts are only on this phone',
-    },
     backupKeyTitle: 'Your backup key is only on this device',
     backupKeyWarning:
       'Write it down before you go — without it nothing can open the backup on Drive again, not even you.',
@@ -11726,7 +11529,7 @@ const en: UiStrings = {
   },
   yourData: {
     title: 'Your data',
-    rowHint: 'Import or export your data',
+    rowHint: 'Export your data',
     exportSection: 'Export',
     importSection: 'Import',
     exportHint: 'Save as JSON, CSV or PDF',
@@ -11765,9 +11568,10 @@ const en: UiStrings = {
     howPeoplePayYou: 'How people pay you',
     yourRailDetails: 'Your {rail} details',
     handleWrong: 'That does not look like {hint}.',
-    railLinkNote: 'People settling with you get a one-tap payment. Waves never handles the money.',
+    railLinkNote:
+      'People paying you get a one-tap payment. Waves Business never handles the money.',
     railManualNote:
-      'People settling with you see this to pay you from their own bank app. Waves never handles the money.',
+      'People paying you see this, to pay from their own bank app. Waves Business never handles the money.',
     nothingToAdd: 'Nothing to add — people will record what they paid you by hand.',
     sectionAccount: 'Account',
     sectionHelp: 'Help',
@@ -14384,7 +14188,6 @@ const en: UiStrings = {
     splitCustom: 'Custom',
     saveToGroup: 'Save to group',
     includeExpense: 'Include {name}',
-    adToCreateGroup: 'Watch the ad to create the group.',
     whichPerson: 'Which {name}?',
     details: 'Details',
     addAll: 'Add all',
@@ -14671,142 +14474,43 @@ const en: UiStrings = {
     traps: 'Read the sentence exactly as written.',
   },
   credits: {
-    sheetTitle: 'Voice credits',
-    sheetLeft: '{n} credits left',
-    sheetHelp: 'Use credits for AI voice commands like add, split, or settle expenses.',
-    sheetWatch: 'Watch ad · Get {n} credits',
-    sheetAdded: '+{n} credits added!',
-    sheetBalance: 'You now have {n} credits.',
-    sheetFull: 'Credits full',
-    sheetFullBody: 'You have {n} of {max} credits. Use some, then watch again.',
-    sheetGap: 'Next ad in a minute',
-    sheetUnavailable: 'Ads unavailable right now',
-    sheetRetry:
-      'An ad blocker, VPN or Private DNS can stop ads loading. Turn it off for Waves, or try again later.',
-    sheetPro: 'No ads · {n} voice commands/month',
-    sheetProSubtitle: 'No ads and {n} voice commands a month',
-    sheetVoice: '{n} voice commands per month',
-    sheetPrice: 'Go Pro – {price}/month',
-    sheetLater: 'Maybe later',
-    sheetStatusEmpty: "You've used this month's free voice credits.",
-    sheetWatchSub: 'Watch a short ad to get more voice credits now.',
-    sheetStatusHas: 'Ready for your next voice command.',
-    sheetMiniScans: '{n} scans',
-    sheetMiniScansSub: 'every month',
-    sheetMiniAds: 'No ads',
-    sheetMiniAdsSub: 'on Pro',
-    sheetMiniDevices: '{n} devices',
-    sheetMiniDevicesSub: 'on one account',
-    sheetContinue: 'Continue',
     title: 'Credits',
     balance: {
       one: 'You have {n} credit',
       other: 'You have {n} credits',
     },
-    usedOne: 'Used {n} credit',
-    used: 'Used {n} credits',
-    offer: 'Watch a short ad to earn +{n} credits.',
-    watch: 'Watch ad +{n}',
-    tomorrow: 'Come back tomorrow',
-    later: 'Try again later',
-    full: 'Wallet full',
-    unavailable: 'Ads unavailable',
-    earn: 'Credits never expire. Watch one ad to earn credits. Monthly free uses come first.',
+    earn: 'Credits pay for AI voice commands after your free monthly ones. Buy a pack here, or get Pro for more commands each month. Credits never expire.',
     voice: 'AI voice',
-    scan: 'Receipt scan',
-    export: 'Export',
-    group: 'Additional group',
     price: {
       one: '{n} credit',
       other: '{n} credits',
     },
     yourCredits: 'Your Credits',
-    yourCreditsHint: 'Use credits for AI voice, receipt scan, exports and more.',
-    watchSub: 'Watch a short ad to get {n} credits',
-    proSub: 'No ads, more credits',
+    yourCreditsHint: 'Use credits for AI voice.',
+    proSub: 'More AI voice commands every month',
     getPro: 'Get Pro',
     howUsed: 'How credits are used',
     learnMore: 'Learn more',
     voiceSub: 'Add expenses using voice',
-    scanSub: 'Scan and extract details',
-    exportSub: 'Export to CSV or Excel',
-    groupSub: 'Create and manage extra groups',
     buyTitle: 'Get more credits',
     popular: 'Popular',
     buy: 'Buy',
     neverExpire: 'Credits never expire',
     neverExpireSub: 'Use anytime. Monthly free uses are applied first.',
-    nextAt: 'You can watch the next ad after {time}.',
-    paidNote: 'You’re on Pro, so there are no ads. Your credits stay in your wallet.',
+    paidNote: 'You’re on Pro. Your credits stay in your wallet.',
     help: 'Help',
   },
-  adGates: {
-    title: 'Watch a short ad',
-    groupBody: 'Then you can create this group.',
-    exportBody: 'Then you can export.',
-    watchBtn: 'Watch ad',
-    proLink: 'Get Pro for no ads',
-    failedTitle: 'Couldn’t load the ad',
-    failedBody: 'Then try again.',
-    groupRetryBtn: 'Retry ad to create group',
-    exportRetryBtn: 'Retry ad to export',
-    blockedTitle: 'The ad seems blocked',
-    blockedBody: 'Turn off ad blocking or Private DNS.',
-    creditOfferTitle: 'Get a free group or export',
-    creditOfferBody: 'Watch a short ad to earn 1 credit.',
-    creditUsedToast: 'Used 1 free credit',
-    offlineCappedGroup: 'Connect to the internet to create this group',
-    offlineCappedExport: 'Connect to the internet to export',
-  },
-  rewardedAds: {
-    outOfCredits: 'Out of credits',
-    watchShort: 'Watch a short ad (+{count})',
-    goPro: 'Go Pro',
-    balance: 'You have {n} credits',
-    perAdVoice: 'Each ad gives {count} more AI voice commands.',
-    watchWithCount: 'Watch ad (+{count} commands)',
-    upgradeBody: 'Get unlimited voice commands, no ads and more.',
-    dailyLimit: 'Daily ad limit reached — try tomorrow',
-    adLabel: 'Ad',
-    removeAds: 'Remove ads',
-    voiceTitle: 'Watch a short ad for {count} more AI voice commands',
-    scanTitle: 'Watch a short ad for {count} more receipt scans',
-    voiceBody:
-      "You've used this month's free AI voice commands. Watch one short ad to get more now, or continue with basic voice.",
-    scanBody:
-      "You have used this month's free receipt scans. Watch one short ad to get more now, or add the items by hand, which is always free.",
-    watch: 'Watch ad',
-    tryAgain: 'Try again',
-    upgrade: 'Upgrade to Pro',
-    notNow: 'Not now',
-    done: 'Done',
-    preparing: 'Getting an ad ready…',
-    confirming: 'Adding your reward…',
-    creditedVoice: '{count} more AI voice commands added',
-    creditedScan: '{count} more receipt scans added',
-    pending: 'Thanks for watching. Your reward is on its way and will show up in a moment.',
-    closedEarly: 'The ad was closed before the end, so no reward this time.',
-    noFill: 'No ad is available right now. Please try again in a little while.',
-    offline: 'You are offline. Connect to the internet and try again.',
-    consent: 'Ads are off because of your privacy choice.',
-    unavailable: 'Ads are not available in this version of Waves.',
-    error: 'The ad could not load. Please try again.',
-    footnote: 'Ads are never personalized and never shown on the settle-up screen. Pro has none.',
-    adChoicesRow: 'Ad choices',
-    adChoicesHint: 'Your privacy choices for ads',
-    adChoicesNone: 'There are no ad privacy choices to change where you are.',
-  },
   voiceConsent: {
-    title: "Use Waves' advanced voice?",
-    subtitle: 'Turn your speech into an expense quickly and easily.',
+    title: "Use Waves Business' advanced voice?",
+    subtitle: 'Turn your speech into an entry quickly and easily.',
     step1Title: '1. Voice to text',
     step1Body: 'Your voice is sent to Deepgram to turn it into text.',
-    step2Title: '2. Understand the expense',
+    step2Title: '2. Understand what you said',
     step2Body:
-      'The text, with your group and member names and balances, goes to a language model (currently Google Gemini or Anthropic Claude, via OpenRouter) to work out the expense.',
+      'The text, with the names of your businesses and the people in them and their balances, goes to a language model (currently Google Gemini or Anthropic Claude, via OpenRouter) to work out the entry.',
     step3Title: '3. Your privacy is protected',
     step3Body:
-      "Waves doesn't store the recording, and Deepgram is told not to use it for training. OpenRouter only sends the text to providers that don't store it or train on it.",
+      "Waves Business doesn't store the recording, and Deepgram is told not to use it for training. OpenRouter only sends the text to providers that don't store it or train on it.",
     allow: 'Allow',
     notNow: 'Not now',
     learnMore: 'Learn more about how voice works and our privacy',
@@ -14862,13 +14566,12 @@ const en: UiStrings = {
     turnOn: 'Turn on notifications',
     pushSection: 'Push',
     involvesMe: 'Only what involves me',
-    involvesMeBody:
-      'Push when you owe, are owed, or are mentioned — not for every expense in every group.',
+    involvesMeBody: 'Push when you owe, are owed, or are mentioned — not for every entry.',
     settlementRequests: 'Settlement confirmations',
     settlementRequestsBody: 'When someone says they paid you, so your balance stays right.',
     nudges: 'Reminders',
     nudgesBody: 'A friendly nudge about money owed. At most one per person per day.',
-    digest: 'Daily group summary',
+    digest: 'Daily summary',
     digestBody: 'Everything else, batched into one notification a day instead of a stream.',
     companyUpdates: 'Business updates',
     companyUpdatesBody:
@@ -14887,14 +14590,14 @@ const en: UiStrings = {
       'This device cannot receive push notifications. Everything still lands in Activity.',
     failNotSignedIn: 'Sign in first, so we know which phone is yours.',
     failNotConfigured:
-      'Push is not set up in this build of Waves. Nothing you did — everything still lands in Activity.',
+      'Push is not set up in this build of Waves Business. Nothing you did — everything still lands in Activity.',
     failSaveFailed: 'Could not save this phone. Check your connection and try again.',
     footnote:
-      'Email delivery is still to come. Everything here is also in your inbox, which is the record of what Waves has told you whether or not a notification arrived.',
+      'Everything here is also in your inbox, which is the record of what the app has told you whether or not a notification arrived.',
     localSection: 'From this phone',
     savedForLater: 'Expenses saved for later',
     savedForLaterBody:
-      'If one is still waiting for a group a day later, this phone reminds you in the evening. On a day you have not opened Waves at all, it asks instead whether anything needs splitting. Once a day at most, and only ever one of the two.',
+      'If one is still waiting a day later, this phone reminds you in the evening. On a day you have not opened the app at all, it asks instead whether there is anything to record. Once a day at most, and only ever one of the two.',
     planBills: 'Bill reminders',
     planBillsBody: 'The evening before a bill of yours goes out.',
     planRecap: 'Weekly and monthly recap',
@@ -14992,7 +14695,7 @@ const en: UiStrings = {
     linkProvider: 'Link {provider}',
     linked: 'Linked',
     footnote:
-      'Waves never asks for this to let you in, and never shares it with anyone in your groups. People see the name you choose, nothing else.',
+      'We never ask for this to let you in, and never share it with anyone in your businesses unless you choose to. People see the name you choose.',
     gateTitle: 'Keep your account to carry on',
     gateGroupBody:
       "You're in a group as a guest. Add an email, phone or provider to start or join more — everything you've entered stays with you.",
@@ -15075,14 +14778,12 @@ const en: UiStrings = {
     doorBills: 'Send estimates and bills, and see who has paid',
     doorBody: 'Attendance, wages, vendors and bills in one place.',
     orContinueWithCap: 'Or continue with',
-    tagline: 'Waves · what is left over',
     doorTitle: 'Run your team\nand your business',
     welcomeBody:
       'No account needed to start — add one later and everything you have entered comes with you.',
     startNow: 'Start now',
     haveAccount: 'I already have an account',
     haveAccountPrompt: 'Have an account?',
-    newHerePrompt: 'New to Waves?',
     welcomeBack: 'Welcome back',
     keepOnNextPhone: 'Keep this account on your next phone',
     guestAddWay: 'Add a way to sign in, so this account is still yours on your next phone.',
@@ -15145,12 +14846,13 @@ const en: UiStrings = {
       phoneTaken: 'That number is already on another Waves account.',
     },
     accountTakenTitle: 'This {provider} account already has Waves',
-    accountTakenBody: 'Switch to it and the groups you joined as a guest are joined again, as you.',
+    accountTakenBody:
+      'Switch to it and the businesses you joined as a guest are joined again, as you.',
     accountTakenNote: 'Anything you added as a guest stays with the guest account.',
     switchAccount: 'Switch account',
     stayGuest: 'Stay as guest',
-    restartToMirror: 'Close and open Waves once to mirror the layout.',
-    restartToUnmirror: 'Close and open Waves once to turn the layout back.',
+    restartToMirror: 'Close and open Waves Business once to mirror the layout.',
+    restartToUnmirror: 'Close and open Waves Business once to turn the layout back.',
   },
   tabs: {
     guestBanner: 'You are using Waves as a guest',
@@ -15262,19 +14964,19 @@ const en: UiStrings = {
     statCurrencies: { one: '{n} currency', other: '{n} currencies' },
   },
   exportForm: {
-    freeBadge: 'Free. A short ad may play first.',
+    freeBadge: 'Exports are free.',
     jsonSub: '(lossless)',
     csvSub: '(spreadsheet)',
     pdfSub: '(print friendly)',
     everything: 'Export everything',
-    everythingSub: 'Every group you are in, with all its expenses',
-    oneGroup: 'One group',
-    oneGroupSub: 'Selected group only',
+    everythingSub: 'Every business and group you are in, with all entries',
+    oneGroup: 'One business',
+    oneGroupSub: 'Only the one you select',
     includedTitle: 'What’s included?',
     includedBody:
       'All expenses, who paid, who owed, settlements with their per-expense allocations, and the full activity trail.',
     exportAction: 'Export data',
-    pickGroup: 'Which group?',
+    pickGroup: 'Which business?',
   },
   receiving: {
     title: 'Receiving payments',
@@ -15475,7 +15177,6 @@ const en: UiStrings = {
     creditOne: '{n} credit',
     creditMany: '{n} credits',
     creditReward: 'Get {n} credits',
-    creditPro: 'No ads, {n} voice/month',
     totalOwed: 'Total you are owed',
     totalOwe: 'Total you owe',
     totalSettled: 'You are all settled up',
@@ -15853,7 +15554,7 @@ const en: UiStrings = {
       one: '{n} expense still needs a group. Tap to add it.',
       other: '{n} expenses still need a group. Tap to add them.',
     },
-    checkInTitle: 'Anything to split today?',
+    checkInTitle: 'Anything to record today?',
     checkInBody: 'Add it now — it is harder to remember on Sunday.',
     sortByLabel: 'Sort by: {option}',
     sortTitle: 'Sort by',
@@ -16270,8 +15971,6 @@ const en: UiStrings = {
     seeAll: 'See all',
     membersHint: 'Add people, rename, set UPI IDs',
     bringThingsIn: 'Bring things in',
-    importMessages: 'Import from messages',
-    importMessagesHint: 'Paste bank messages — read on this phone, confirmed by you',
     importSplitwise: 'Import a Splitwise export',
     importSplitwiseHint: 'Bring an old group’s history across',
     archiveGroup: 'Archive group',
@@ -16316,11 +16015,12 @@ const en: UiStrings = {
       'This group is not settled. Deleting it removes the record of who owes what for everyone.',
     deleteAnyway: 'Delete anyway',
     deleteAdminOnly: 'Only a group admin can delete this group.',
-    archivedTitle: 'Archived groups',
-    archivedEmpty: 'No archived groups yet',
+    archivedTitle: 'Archived businesses',
+    archivedEmpty: 'No archived businesses yet',
     archivedEmptyBody:
-      'When you archive a group, it will appear here. You can unarchive it anytime.',
-    archivedSubtitle: "Groups you've archived are hidden from your main list. Nothing is deleted.",
+      'When you archive a business, it will appear here. You can unarchive it anytime.',
+    archivedSubtitle:
+      "Businesses you've archived are hidden from your main list. Nothing is deleted.",
     unarchive: 'Unarchive',
     unarchiveHint: 'Put it back on your list',
     archivedOn: 'Archived {date}',
@@ -16531,14 +16231,14 @@ const en: UiStrings = {
       'Somebody who already has your number or your address can look you up on Waves. Nobody can browse for you, and no search is ever by name.',
     discoveryPhone: 'Find me by my phone number',
     discoveryPhoneHint:
-      'Only an exact match. Turning this off does not remove you from groups you are already in.',
+      'Only an exact match. Turning this off does not remove you from businesses you are already in.',
     discoveryEmail: 'Find me by my email address',
     discoveryEmailHint: 'Only an exact match, and only the address on this account.',
     visibilityTitle: 'On your profile',
-    visibilityGroups: 'People I share a group with',
+    visibilityGroups: 'People in my businesses and groups',
     visibilityGroupsHint: 'They can see your phone and email on your profile.',
     visibilityNobody: 'Nobody',
-    visibilityNobodyHint: 'Your phone and email stay hidden, even from group-mates.',
+    visibilityNobodyHint: 'Your phone and email stay hidden, even from people you work with.',
     discoveryFootnote:
       'Somebody who found you by typing your number will see that number — they already had it. None of this ever changes who owes what.',
     contactInfo: 'Contact information',
@@ -17016,27 +16716,27 @@ const en: UiStrings = {
       kinds: {
         mic: {
           title: 'Use your microphone',
-          body: 'Waves listens only while you speak an expense, to turn it into an entry.',
+          body: 'Waves Business listens only while you speak, to turn what you say into an entry or a task.',
         },
         contacts: {
-          title: 'Find your friends',
-          body: 'Waves reads your contacts only to help you pick people to split with.',
+          title: 'Pick from your contacts',
+          body: 'Waves Business shows your contacts so you can pick a staff member or client. Only the person you pick is sent.',
         },
         notifications: {
           title: 'Stay in the loop',
-          body: 'Get reminders and updates about your groups.',
+          body: 'Get reminders and updates about your business.',
         },
         location: {
           title: 'Add where you spent',
-          body: 'Waves attaches a place to an expense only when you ask it to.',
+          body: 'Waves Business adds the place to an expense. You can remove it before saving.',
         },
         camera: {
           title: 'Use your camera',
-          body: 'Take a photo of a receipt or a profile picture.',
+          body: 'Take a photo of a receipt, a bill, your work or yourself, or scan an invite code.',
         },
         photos: {
           title: 'Use your photos',
-          body: 'Pick a picture from your library for a receipt or profile.',
+          body: 'Pick a picture from your library for a receipt, a bill, your work or your profile.',
         },
       },
     },
@@ -17116,10 +16816,6 @@ const en: UiStrings = {
       'This version can no longer talk to Waves, so it has been stopped rather than left to show you numbers that might be wrong.',
     newWavesOut: 'A new Waves is out',
     wavesVersionOut: 'Waves {latest} is available',
-  },
-  smsImport: {
-    dateNotInMessage: 'The message did not say which day this was.',
-    hardToRead: 'Some of this message was hard to read.',
   },
   askCard: {
     shortSpent: 'This period',
@@ -17283,7 +16979,6 @@ const en: UiStrings = {
     noteNoDate: 'No date found, today is used',
     add: 'Add {n} to Review',
     added: '{n} added to Review. They stay on this phone until you use them.',
-    enriched: '{n} matched a bank message and were updated.',
     openReview: 'Open Review',
     another: 'Import another',
     tickAll: 'Tick all',
@@ -17313,11 +17008,6 @@ const en: UiStrings = {
     orderMdy: 'month/day',
     readAsOther: 'Read as {order}',
     currencyChange: 'Currency: {code}',
-  },
-  smsInbox: {
-    selected: { one: '{n} selected', other: '{n} selected' },
-    selectAll: 'Select all',
-    selectNone: 'Clear',
   },
   itemize: {
     title: 'Split by item',
@@ -17882,14 +17572,11 @@ const en: UiStrings = {
   planScreen: {
     freeCardTitle: 'Free · ₹0',
     freeCardSubtitle: 'The ledger, free forever.',
-    freeFeatureExpenses: 'Unlimited expenses and splits',
-    freeFeatureBalances: 'Balances and settle up',
-    freeFeatureScans: '{scans} receipt scans a month',
+    freeFeatureExpenses: 'Your first business is free',
+    freeFeatureBalances: 'Attendance, wages, bills and clients',
     freeFeatureVoice: '{commands} AI voice commands a month',
-    freeFeatureAds: 'AI voice and scans use credits — earn them free from Home',
+    freeFeatureAds: 'More AI voice commands use credits',
     proCardSubtitle: 'Everything in Free, plus:',
-    proFeatureNoAds: 'No ads',
-    proFeatureScans: '{scans} receipt scans a month',
     proFeatureVoice: '{commands} AI voice commands a month',
     proFeatureDevices: 'Use on {devices} devices',
     ctaGetPro: 'Get Pro · {price}/{period}',
@@ -17899,7 +17586,7 @@ const en: UiStrings = {
     heroEyebrow: 'GET MORE WITH WAVES',
     heroTitle: 'Simple plans to do more',
     heroBody:
-      'Manage expenses, scan receipts and use AI with limits on Free, or go Pro for an ad-free experience.',
+      'Run your business on Free with a monthly limit on AI voice, or go Pro for more AI voice.',
     freePrice: 'Free forever',
     freeCaption: 'A great way to get started.',
   },
@@ -17918,36 +17605,6 @@ const en: UiStrings = {
     exhausted: 'That code has been used as many times as it allows.',
     alreadyRedeemed: 'You have already used that one.',
     couldNotRedeem: 'The code could not be checked just now. Try again in a moment.',
-  },
-  referral: {
-    row: 'Invite your friends',
-    unavailable: 'Invites are not available right now.',
-    rowHint: 'Earn 50 credits together',
-    title: 'Invite your friends',
-    headline: 'Invite a friend. You both get 50 credits.',
-    body: 'Share a group with friends and unlock a little more from Waves.',
-    share: 'Share invite link',
-    shareMessage: 'I use Waves to split expenses with friends. Join me:',
-    creditsEarned: '{credits} credits earned',
-    rewardedCaption: '{n} of {cap} friends rewarded',
-    pending: {
-      one: 'Joined, not yet rewarded: {n} friend. You both get 50 credits after their first shared expense.',
-      other:
-        'Joined, not yet rewarded: {n} friends. You both get 50 credits after their first shared expense.',
-    },
-    capReached: "You've reached the 10-friend limit. Thanks for sharing Waves!",
-    loadError: 'Could not load your invite. Try again in a moment.',
-    haveCode: 'Got a code from a friend?',
-    apply: 'Apply',
-    yourCode: 'Your code',
-    copyCode: 'Copy code',
-    codeCopied: 'Copied',
-    applied: 'Done. When you record your first shared expense, you both get 50 credits.',
-    unknownCode: 'That code does not match anyone.',
-    ownCode: 'That is your own code.',
-    alreadyUsed: 'You have already used an invite.',
-    notNew: 'Codes only work for new accounts, within 7 days of signing up.',
-    couldNotApply: 'Could not apply the code. Try again in a moment.',
   },
   timeline: {
     fullScreen: 'Full screen map',
@@ -18175,7 +17832,6 @@ const en: UiStrings = {
       analytics: 'Usage event',
       purchases: 'Purchases',
       crashReport: 'Crash report',
-      sessionReplay: 'Session replay',
       mapTiles: 'Map tiles',
       google: 'Google',
       appStore: 'Check for update',
@@ -18194,7 +17850,6 @@ const en: UiStrings = {
       serverTask: 'Server task',
       purchases: 'Purchases',
       crashReports: 'Crash reports',
-      sessionReplay: 'Session replay',
       google: 'Google services',
       maps: 'Maps',
       other: 'Other',
@@ -18204,8 +17859,9 @@ const en: UiStrings = {
     dataLabel: 'Data',
     svc: {
       supabase: {
-        purpose: 'Your account, groups and expenses, and exchange rates fetched for you.',
-        data: 'Your account, the groups you are in, their expenses and settlements, and the app events you send.',
+        purpose:
+          'Your account, your businesses and their records, and exchange rates fetched for you.',
+        data: 'Your account, the businesses you are in, what is recorded in them, and the app events you send.',
       },
       files: {
         purpose: 'Receipts and photos you add, stored in a private bucket.',
@@ -18224,21 +17880,9 @@ const en: UiStrings = {
         purpose: 'Phone sign-in, and proof that a request comes from the real app (App Check).',
         data: 'Your phone number while you verify it, and a device check from the app store.',
       },
-      drive: {
-        purpose: 'Your own backup, only if you turn on Google Drive backup.',
-        data: 'The backup file, in a private app folder of your Google Drive.',
-      },
-      clarity: {
-        purpose: 'Session replay. Off unless you turn it on in Privacy.',
-        data: 'How you use the app on screen, only while it is on.',
-      },
       maps: {
         purpose: 'The map behind a place on an expense.',
         data: 'The map area being shown, which is roughly where the place is.',
-      },
-      ads: {
-        purpose: 'Showing ads on the free plan. Not loaded on Pro.',
-        data: 'An advertising id, if you allow it, and a rough region.',
       },
       appStore: {
         purpose: 'Checking whether a newer version of Waves is out (iPhone).',
@@ -18256,27 +17900,25 @@ const en: UiStrings = {
     title: 'Privacy',
     storeTitle: 'What is stored',
     storeBody:
-      'Your display name, and whichever of a phone number, email or sign-in identity you used. Optionally a payment handle, so somebody can pay you back, and a country, which decides which payment rails you are offered, and an optional postal address if you add one. The groups you are in, the expenses in them, and who owes whom. With them, if you add them: receipt and expense photos, the place an expense happened (attached automatically once you allow location; you can move or remove the pin before saving), and the people you pick from your contacts — only the ones you tap, never your whole address book.',
+      'Your display name, and whichever of a phone number, email or sign-in identity you used. If you add them: a payment handle, so you can be paid, a country, and a postal address. The businesses you are in, and what you and your team record there: staff details, attendance, leave, wages and payments, clients, vendors, bills and estimates, tasks, expenses, files and notes. If you add them: photos of receipts and work, the place of an expense (attached automatically once you allow location; you can move or remove the pin before saving), and the people you pick from your contacts — only the ones you tap, never your whole address book.',
     protectTitle: 'How it is kept',
     protectBody:
-      'Every table is behind row-level security in the database, so a request can only ever read rows your own account is entitled to — not a filter applied by the app, but a rule the database enforces. Receipt images sit in a private bucket reached through short-lived signed links. Crash reports are scrubbed of addresses, phone numbers, payment handles and keys before they leave the phone. Each receipt can be visible to everybody in the group, or only to the people on that expense — you choose per image. You can require your fingerprint or face to open the app.',
+      'Every table is behind row-level security in the database, so a request can only ever read rows your own account is entitled to — not a filter applied by the app, but a rule the database enforces. Receipt images sit in a private bucket reached through short-lived signed links. Crash reports are scrubbed of addresses, phone numbers, payment handles and keys before they leave the phone. In a business, what a member can see depends on the role they are given. You can require your fingerprint or face to open the app.',
     choicesTitle: 'What you can do',
     choicesBody:
       'Export everything you have entered, at any time, in full fidelity and for free. Turn off any notification. Delete your account and the personal data in it. Export and deletion both live in Settings, and the export is offered again on the way out. Write to us with anything you want changed.',
     couldNotSave: 'That did not save. Please try again in a moment.',
     analyticsTitle: 'How the app is used',
     analyticsBody:
-      "To improve the app, Waves counts a few app steps — that the app was installed, that sign-up was started, that onboarding was finished, that the plans were viewed, and which voice-assistant steps were used (never what was said). On Free, which ad placements were shown is also counted so daily limits can apply. They are always on, counted against a random install ID and, once you have an account, against that account. On Android, the install also counts which ad or link it came from (its campaign tag, such as meta or diwali_in). These counts are kept in Waves' own database and never sent to advertisers. On Free, the ad software (Google AdMob) can read the device's advertising ID to show ads and prevent fraud; it is never used to personalize ads. Waves can also record how screens are used — which ones people get stuck on, where a tap lands — through Microsoft Clarity. It ships switched off and records nothing unless it is turned on. It is never used for advertising, and nothing here is sold or shared.",
-    sessionReplayRow: 'Record how I use the app',
+      'To improve the app, Waves Business counts a few app steps — that the app was installed, that sign-up was started, that onboarding was finished, that the plans were viewed, and which voice-assistant steps were used (never what was said). They are always on, counted against a random install ID and, once you have an account, against that account. On Android, the install also counts which ad or link it came from (its campaign tag). These counts are kept in our own database and never sent to advertisers. The app shows no ads and does not read the advertising ID. Nothing records your screen. Nothing here is sold.',
     servicesTitle: 'Who else touches your data',
     servicesBody:
-      "Waves runs on Supabase — the database and sign-in, on servers we control. Receipts and photos sit in Cloudflare R2. Crash reports go to Sentry, scrubbed of your details before they leave the phone. Session replay goes to Microsoft Clarity, and only if you turn it on above. Phone sign-in codes are sent through Google Firebase or Twilio, email through Resend, push notifications through Expo, and subscriptions through RevenueCat. Free accounts see ads served by Google AdMob: small ads on some screens, an occasional full-screen ad after you save a group expense, and reward ads you choose to watch. They are non-personalized, and AdMob receives the device and network details it needs to show them and prevent fraud. Your data is never sold. AI: with advanced voice on, your recording is streamed to Deepgram to become text and is not stored; the text, with your group names and balances, goes to a language model through OpenRouter, which is told to route it only to providers that don't store it or train on it. A receipt you scan is uploaded and read the same way, and the photo stays attached to the expense. Bank statements you choose to import are opened on your phone; in a text statement account numbers are hidden first, while a scanned one is sent as page images; the pages go through OpenRouter and nothing is kept. Bank messages (SMS) still never leave this phone.",
+      "Waves Business runs on Supabase — the database and sign-in, on servers we control. It shares its account system with the Waves app, so one sign-in works in both. Receipts, photos and files sit in Cloudflare R2. Crash reports go to Sentry, scrubbed of your details before they leave the phone. Phone sign-in codes are sent through Google Firebase or Twilio, email through Resend, push notifications through Expo, and subscriptions through RevenueCat. The app shows no ads. Your data is never sold. AI: with advanced voice on, your recording is streamed to Deepgram to become text and is not stored; the text, with the names of your businesses and the people in them and their balances, goes to a language model through OpenRouter, which is told to route it only to providers that don't store it or train on it. A photo of a receipt or a bill is stored and attached; it is not sent to an AI service.",
     retentionTitle: 'How long we keep it',
     retentionBody:
-      "Your data stays while your account is open. Export or delete everything yourself, any time, from Settings. A group you close and leave untouched for a year and a half is moved to your archive automatically — nothing is deleted, and you can reopen it whenever you like. Some of what you leave behind survives deleting your account, and you should know it before you do. What you added to a shared group stays — the expenses and settlements, the notes and comments on them, and the images you added, whether a receipt, a proof of payment or a trip photo — because it is also the other members' record of who owed whom, and taking it out would silently change somebody else's balance to settle a debt nobody paid. Your name, photo, contact details and payment handles are removed from those groups, where you become an unnamed former member; notifications and activity already written to other people can still carry the name you had at the time. And if you write an answer into the box asking why you are leaving, that answer is kept exactly as you typed it, with the link back to you removed. Nothing is kept for advertising, and nothing is kept because a law obliges us to.",
+      "Your data stays while your account is open. Export or delete everything yourself, any time, from Settings. Some of what you leave behind survives deleting your account, and you should know it before you do. What you added to a business stays with that business — entries, bills, payments, attendance, notes and comments, and the images and files you added — because it is also that business's own record. Your profile name, photo, contact details and payment handles are removed, and you become an unnamed former member. A staff record the business typed about you stays with the business, and notifications and activity already written to other people can still carry the name you had at the time. And if you write an answer into the box asking why you are leaving, that answer is kept exactly as you typed it, with the link back to you removed. Nothing is kept for advertising.",
     controlsSection: 'Your controls',
     blockedNone: 'None',
-    sessionReplayHint: 'Off unless you turn it on',
     policySection: 'How Waves protects you',
     dataSection: 'Your data',
     supportRow: 'Privacy questions',
@@ -18284,13 +17926,15 @@ const en: UiStrings = {
     lastUpdated: 'Last updated {date}.',
     expandLabel: 'Read more',
     collapseLabel: 'Show less',
-    storeSummary: 'Your profile, groups, expenses, receipts, comments, settings and who owes whom.',
+    storeSummary:
+      'Your profile, your businesses and what is recorded in them, receipts, files and settings.',
     protectSummary: 'Database rules on every read, private receipt links, scrubbed crash reports.',
     servicesSummary:
-      'Supabase for the database, Cloudflare for photos, Sentry for crashes, Deepgram and OpenRouter for voice and scans, Clarity only if you allow it, Google AdMob for the ads on Free.',
+      'Supabase for the database, Cloudflare for photos and files, Sentry for crashes, Deepgram and OpenRouter for voice.',
     analyticsSummary:
-      "Free shows ads (small ads, an occasional full-screen ad, and reward ads you choose to watch), never personalized. A few app steps are always counted in Waves' own database. Screen recording is off unless you turn it on.",
-    retentionSummary: 'Kept while your account is open. Shared records stay on without your name.',
+      'No ads. A few app steps are always counted in our own database. Nothing records your screen.',
+    retentionSummary:
+      'Kept while your account is open. Business records stay on without your profile.',
     choicesSummary: 'Export everything, mute anything, or delete your account.',
     deviceTitle: 'On this phone',
     deviceSummary:
@@ -18315,7 +17959,7 @@ const en: UiStrings = {
     feedbackThanksBody:
       'A person reads every one of these. We cannot always reply, but nothing is lost.',
     feedbackAnother: 'Send another',
-    feedbackRating: 'How is Waves so far?',
+    feedbackRating: 'How is Waves Business so far?',
     feedbackRatingHint: 'Optional',
     feedbackStarLabel: { one: '{n} star', other: '{n} stars' },
     feedbackStarClearHint: 'Tap again to clear the rating',
@@ -18323,10 +17967,10 @@ const en: UiStrings = {
       'Your app version and device type come along, so we can reproduce what you saw. Nothing else.',
     feedbackTopicsTitle: 'What is this about?',
     feedbackTopics: {
-      splitting: 'Splitting a bill',
-      receipts: 'Scanning receipts',
+      splitting: 'Wages and attendance',
+      receipts: 'Bills and receipts',
       voice: 'Adding by voice',
-      groups: 'Groups & friends',
+      groups: 'Team and clients',
       speed: 'Speed',
       design: 'How it looks',
       bug: 'Something broke',
@@ -18343,12 +17987,12 @@ const en: UiStrings = {
       'This cannot be undone. Please read what it does and does not remove — the second part is the one that surprises people.',
     deleteGoesTitle: 'What is removed',
     deleteGoesBody:
-      'Your name, photo, payment handle, country, language and notification settings. Your sign-in, so this account can no longer be opened. Your devices, notification history, purchases and anything the AI scanner recorded about your usage.',
+      'Your name, photo, payment handle, country, language and notification settings. Your sign-in, so this account can no longer be opened, here or in the Waves app. Your devices, notification history and purchases.',
     deleteShared:
       'This sign-in is shared with the personal Waves app. Deleting it here deletes your account and your data there too.',
     deleteStaysTitle: 'What stays, and why',
     deleteStaysBody:
-      "The records you added to a business stay with it: entries, bills, attendance, wages, and the files and notes on them. They are the business's records, and removing them would change its books. You become an unnamed former member there. Your name is gone from them; the records are not.",
+      "What you added to a business stays with it — entries, bills, payments, attendance, notes, comments, images and files — because it is also that business's own record, and removing it would silently change its books. A staff record the business typed about you stays too. If you share groups in the Waves app, the expenses there also stay, because they say who owes whom. You become an unnamed former member; your profile name is gone.",
     deleteExportFirst: 'Export your data first',
     deleteWhyLabel: 'Why are you leaving? (optional)',
     deleteWhyPlaceholder: 'It helps to know, and it is kept after your account is gone',

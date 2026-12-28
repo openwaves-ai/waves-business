@@ -10,13 +10,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import {
-  FREE_MONTHLY_SCANS,
-  PRO_MONTHLY_SCANS,
-  PRO_DEVICE_LIMIT,
-  VOICE_AGENT_FREE_MONTHLY,
-  VOICE_AGENT_PRO_MONTHLY,
-} from '@waves/core';
+import { PRO_DEVICE_LIMIT, VOICE_AGENT_FREE_MONTHLY, VOICE_AGENT_PRO_MONTHLY } from '@waves/core';
 
 import { periodsInOffering, planCardsFromOffering, type OfferingLike } from '../src/lib/pricing';
 import { Language, STRINGS_BY_LANGUAGE } from '../src/i18n';
@@ -103,15 +97,6 @@ describe('period auto-selection', () => {
 // ---------------------------------------------------------------------------
 
 describe('plan constants', () => {
-  it('FREE_MONTHLY_SCANS is a positive integer', () => {
-    expect(typeof FREE_MONTHLY_SCANS).toBe('number');
-    expect(FREE_MONTHLY_SCANS).toBeGreaterThan(0);
-  });
-
-  it('PRO_MONTHLY_SCANS is greater than FREE_MONTHLY_SCANS', () => {
-    expect(PRO_MONTHLY_SCANS).toBeGreaterThan(FREE_MONTHLY_SCANS);
-  });
-
   it('PRO_DEVICE_LIMIT is at least 1', () => {
     expect(PRO_DEVICE_LIMIT).toBeGreaterThanOrEqual(1);
   });
@@ -130,12 +115,9 @@ const REQUIRED_PLAN_SCREEN_KEYS: (keyof typeof EN.planScreen)[] = [
   'freeCardSubtitle',
   'freeFeatureExpenses',
   'freeFeatureBalances',
-  'freeFeatureScans',
   'freeFeatureVoice',
   'freeFeatureAds',
   'proCardSubtitle',
-  'proFeatureNoAds',
-  'proFeatureScans',
   'proFeatureVoice',
   'proFeatureDevices',
   'ctaGetPro',
@@ -176,10 +158,9 @@ describe('planScreen i18n completeness', () => {
     }
   });
 
-  it('freeFeatureScans contains {scans} placeholder in all languages', () => {
+  it('promises no receipt scans, which this app does not have', () => {
     for (const { name, strings } of langs) {
-      expect(strings.planScreen.freeFeatureScans, `${name}`).toContain('{scans}');
-      expect(strings.planScreen.proFeatureScans, `${name}`).toContain('{scans}');
+      expect(JSON.stringify(strings.planScreen), `${name}`).not.toContain('{scans}');
     }
   });
 

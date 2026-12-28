@@ -69,7 +69,7 @@ Running the apps needs a backend: see [CONTRIBUTING.md](CONTRIBUTING.md). Then `
 starts the phone app and `pnpm web` the web app.
 
 More: [how company expenses work](docs/company-expenses.md) ·
-[store readiness](docs/store-readiness.md)
+[store readiness](docs/store-readiness.md) · [releasing](docs/release.md)
 
 ## How it is built
 

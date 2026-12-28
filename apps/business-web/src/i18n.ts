@@ -237,20 +237,10 @@ export interface WebStrings {
     takenSwitch: string;
     takenStay: string;
   };
-  /** A friend's personal link: what Waves is, and where to get it. */
-  referral: {
-    heading: string;
-    body: string;
-    perk: string;
-    codeLabel: string;
-    openApp: string;
+  /** Where to get the app, on the join page. */
+  stores: {
     googlePlay: string;
     appStore: string;
-    useOnWeb: string;
-    enterCode: string;
-    copyCode: string;
-    codeCopied: string;
-    linkBroken: string;
   };
   /** The group, in a browser: less than the app, and enough for a trip. */
   group: {
@@ -1635,20 +1625,9 @@ const en: WebStrings = {
     takenSwitch: 'Switch to my account',
     takenStay: 'Stay as a guest',
   },
-  referral: {
-    heading: 'A friend invited you to Waves',
-    body: 'Money is easier together. Waves keeps shared expenses clear, so nobody has to keep the score.',
-    perk: 'Start using Waves with your friend and you both get 7 days of Pro.',
-    codeLabel: "Your friend's code",
-    openApp: 'Open in Waves',
+  stores: {
     googlePlay: 'Get it on Google Play',
     appStore: 'Download on the App Store',
-    useOnWeb: 'Or continue in your browser',
-    enterCode:
-      'Signed up after installing? Open Invite your friends in your profile and enter this code.',
-    copyCode: 'Copy code',
-    codeCopied: 'Copied',
-    linkBroken: 'This invite link does not look right. Ask your friend to send it again.',
   },
   group: {
     loading: 'Loading…',
@@ -1920,7 +1899,7 @@ const en: WebStrings = {
     servicesSummary:
       'Supabase for the database, Sentry for crashes. No analytics tag, nothing sold.',
     servicesBody:
-      'Waves runs on Supabase — the database and sign-in, on servers we control. Crash reports go to Sentry, scrubbed of your details before they leave the page. This site carries no analytics tag: there is no screen recording, no advertising identifier and no ad networks. In the mobile app, Free accounts can choose to watch a reward ad (Google AdMob, non-personalized); Plus and Pro have none. Your data is never sold.',
+      'Waves runs on Supabase — the database and sign-in, on servers we control. Crash reports go to Sentry, scrubbed of your details before they leave the page. This site carries no analytics tag: there is no screen recording, no advertising identifier and no ad networks. The mobile app shows no ads either. Your data is never sold.',
     retentionTitle: 'How long we keep it',
     retentionSummary: 'Kept while your account is open. Shared records stay on without your name.',
     retentionBody:
@@ -2808,20 +2787,9 @@ const ta: WebStrings = {
     takenSwitch: 'என் கணக்கிற்கு மாறு',
     takenStay: 'விருந்தினராகவே தொடர்',
   },
-  referral: {
-    heading: 'ஒரு நண்பர் உங்களை Waves-க்கு அழைத்துள்ளார்',
-    body: 'பணம் சேர்ந்து கையாளும்போது எளிதாகிறது. பகிர்ந்த செலவுகளை Waves தெளிவாக வைத்திருக்கும்; யாரும் கணக்கு வைத்துக்கொள்ள வேண்டியதில்லை.',
-    perk: 'உங்கள் நண்பருடன் Waves-ஐப் பயன்படுத்தத் தொடங்கினால் இருவருக்கும் 7 நாட்கள் Pro கிடைக்கும்.',
-    codeLabel: 'உங்கள் நண்பரின் குறியீடு',
-    openApp: 'Waves-இல் திற',
+  stores: {
     googlePlay: 'Google Play-இல் பெறுங்கள்',
     appStore: 'App Store-இல் பதிவிறக்குங்கள்',
-    useOnWeb: 'அல்லது உலாவியிலேயே தொடருங்கள்',
-    enterCode:
-      'நிறுவிய பிறகு பதிவு செய்தீர்களா? உங்கள் சுயவிவரத்தில் "நண்பர்களை அழையுங்கள்" என்பதைத் திறந்து இந்தக் குறியீட்டை உள்ளிடுங்கள்.',
-    copyCode: 'குறியீட்டை நகலெடு',
-    codeCopied: 'நகலெடுக்கப்பட்டது',
-    linkBroken: 'இந்த அழைப்புச் சுட்டி சரியாகத் தெரியவில்லை. உங்கள் நண்பரிடம் மீண்டும் அனுப்பச் சொல்லுங்கள்.',
   },
   group: {
     loading: 'ஏற்றுகிறது…',
@@ -3098,7 +3066,7 @@ const ta: WebStrings = {
     servicesSummary:
       'தரவுத்தளத்துக்கு Supabase, செயலிழப்புகளுக்கு Sentry. பகுப்பாய்வு குறியீடு இல்லை, எதுவும் விற்கப்படுவதில்லை.',
     servicesBody:
-      'Waves, Supabase மீது இயங்குகிறது — தரவுத்தளமும் உள்நுழைவும், நாங்கள் கட்டுப்படுத்தும் சேவையகங்களில். செயலிழப்பு அறிக்கைகள் Sentry-க்குச் செல்கின்றன, உங்கள் விவரங்கள் பக்கத்தை விட்டு வெளியேறும் முன் நீக்கப்பட்ட பிறகு. இந்தத் தளத்தில் பகுப்பாய்வு குறியீடு எதுவும் இல்லை: திரைப் பதிவு இல்லை, விளம்பர அடையாளம் இல்லை, விளம்பர வலையமைப்புகள் இல்லை. மொபைல் செயலியில், இலவசக் கணக்குகள் விருப்பத்தின் பேரில் ஒரு வெகுமதி விளம்பரத்தைப் பார்க்கலாம் (Google AdMob, தனிப்பயனாக்கப்படாதது); Plus, Pro-வில் விளம்பரம் இல்லை. உங்கள் தரவு ஒருபோதும் விற்கப்படுவதில்லை.',
+      'Waves, Supabase மீது இயங்குகிறது — தரவுத்தளமும் உள்நுழைவும், நாங்கள் கட்டுப்படுத்தும் சேவையகங்களில். செயலிழப்பு அறிக்கைகள் Sentry-க்குச் செல்கின்றன, உங்கள் விவரங்கள் பக்கத்தை விட்டு வெளியேறும் முன் நீக்கப்பட்ட பிறகு. இந்தத் தளத்தில் பகுப்பாய்வு குறியீடு எதுவும் இல்லை: திரைப் பதிவு இல்லை, விளம்பர அடையாளம் இல்லை, விளம்பர வலையமைப்புகள் இல்லை. மொபைல் செயலியிலும் விளம்பரங்கள் இல்லை. உங்கள் தரவு ஒருபோதும் விற்கப்படுவதில்லை.',
     retentionTitle: 'எவ்வளவு காலம் வைத்திருக்கிறோம்',
     retentionSummary: 'கணக்கு திறந்திருக்கும் வரை. பகிர்ந்த பதிவுகள் உங்கள் பெயர் இல்லாமல் தொடரும்.',
     retentionBody:
@@ -3985,20 +3953,9 @@ const hi: WebStrings = {
     takenSwitch: 'मेरे खाते पर स्विच करें',
     takenStay: 'मेहमान बने रहें',
   },
-  referral: {
-    heading: 'एक दोस्त ने आपको Waves पर बुलाया है',
-    body: 'पैसों की बात साथ मिलकर आसान होती है। Waves साझा खर्चों को साफ़ रखता है, ताकि किसी को हिसाब याद न रखना पड़े।',
-    perk: 'अपने दोस्त के साथ Waves इस्तेमाल करना शुरू करें, और आप दोनों को 7 दिन का Pro मिलेगा।',
-    codeLabel: 'आपके दोस्त का कोड',
-    openApp: 'Waves में खोलें',
+  stores: {
     googlePlay: 'Google Play पर पाएँ',
     appStore: 'App Store से डाउनलोड करें',
-    useOnWeb: 'या ब्राउज़र में ही जारी रखें',
-    enterCode:
-      'इंस्टॉल करने के बाद साइन अप किया? अपनी प्रोफ़ाइल में "दोस्तों को आमंत्रित करें" खोलें और यह कोड डालें।',
-    copyCode: 'कोड कॉपी करें',
-    codeCopied: 'कॉपी हो गया',
-    linkBroken: 'यह आमंत्रण लिंक सही नहीं लग रहा। अपने दोस्त से इसे दोबारा भेजने को कहें।',
   },
   group: {
     loading: 'लोड हो रहा है…',
@@ -4266,7 +4223,7 @@ const hi: WebStrings = {
     servicesSummary:
       'डेटाबेस के लिए Supabase, क्रैश के लिए Sentry. कोई एनालिटिक्स टैग नहीं, कुछ भी बेचा नहीं जाता.',
     servicesBody:
-      'Waves, Supabase पर चलता है — डेटाबेस और साइन-इन, उन सर्वरों पर जो हमारे नियंत्रण में हैं. क्रैश रिपोर्ट Sentry को जाती हैं, आपके ब्योरे पेज छोड़ने से पहले हटा दिए जाने के बाद. इस साइट पर कोई एनालिटिक्स टैग नहीं है: न स्क्रीन रिकॉर्डिंग, न विज्ञापन पहचानकर्ता, न विज्ञापन नेटवर्क. मोबाइल ऐप में मुफ़्त खाते चाहें तो एक इनाम वाला विज्ञापन देख सकते हैं (Google AdMob, निजीकृत नहीं); Plus और Pro में कोई विज्ञापन नहीं. आपका डेटा कभी नहीं बेचा जाता.',
+      'Waves, Supabase पर चलता है — डेटाबेस और साइन-इन, उन सर्वरों पर जो हमारे नियंत्रण में हैं. क्रैश रिपोर्ट Sentry को जाती हैं, आपके ब्योरे पेज छोड़ने से पहले हटा दिए जाने के बाद. इस साइट पर कोई एनालिटिक्स टैग नहीं है: न स्क्रीन रिकॉर्डिंग, न विज्ञापन पहचानकर्ता, न विज्ञापन नेटवर्क. मोबाइल ऐप में भी कोई विज्ञापन नहीं. आपका डेटा कभी नहीं बेचा जाता.',
     retentionTitle: 'हम इसे कब तक रखते हैं',
     retentionSummary: 'खाता खुला रहने तक। साझा रिकॉर्ड आपके नाम के बिना बने रहते हैं।',
     retentionBody:
@@ -5137,19 +5094,9 @@ const ar: WebStrings = {
     takenSwitch: 'بدّل إلى حسابي',
     takenStay: 'ابقَ كضيف',
   },
-  referral: {
-    heading: 'دعاك صديق إلى Waves',
-    body: 'المال أسهل حين نتشاركه. يُبقي Waves المصاريف المشتركة واضحة، فلا يحتاج أحد إلى تتبّع الحساب.',
-    perk: 'ابدأ استخدام Waves مع صديقك وتحصلان معًا على 7 أيام من Pro.',
-    codeLabel: 'رمز صديقك',
-    openApp: 'افتح في Waves',
+  stores: {
     googlePlay: 'احصل عليه من Google Play',
     appStore: 'نزّله من App Store',
-    useOnWeb: 'أو تابع في المتصفح',
-    enterCode: 'سجّلت بعد التثبيت؟ افتح «ادعُ أصدقاءك» في ملفك الشخصي وأدخل هذا الرمز.',
-    copyCode: 'نسخ الرمز',
-    codeCopied: 'تم النسخ',
-    linkBroken: 'رابط الدعوة هذا لا يبدو صحيحًا. اطلب من صديقك إرساله مرة أخرى.',
   },
   group: {
     loading: 'جارٍ التحميل…',
@@ -5443,7 +5390,7 @@ const ar: WebStrings = {
     servicesSummary:
       'قاعدة البيانات على Supabase، وتقارير الأعطال إلى Sentry. لا وسم تحليلات، ولا شيء يُباع.',
     servicesBody:
-      'يعمل Waves على Supabase — قاعدة البيانات وتسجيل الدخول، على خوادم نتحكم بها. وتذهب تقارير الأعطال إلى Sentry بعد تنظيفها من تفاصيلك قبل مغادرتها الصفحة. لا يحمل هذا الموقع أي وسم تحليلات: لا تسجيل للشاشة، ولا معرِّف إعلاني، ولا شبكات إعلانات. وفي تطبيق الجوال يمكن للحسابات المجانية اختيار مشاهدة إعلان مكافأة (Google AdMob، غير مخصَّص)، ولا إعلانات في Plus وPro. وبياناتك لا تُباع أبدًا.',
+      'يعمل Waves على Supabase — قاعدة البيانات وتسجيل الدخول، على خوادم نتحكم بها. وتذهب تقارير الأعطال إلى Sentry بعد تنظيفها من تفاصيلك قبل مغادرتها الصفحة. لا يحمل هذا الموقع أي وسم تحليلات: لا تسجيل للشاشة، ولا معرِّف إعلاني، ولا شبكات إعلانات. ولا إعلانات في تطبيق الجوال أيضًا. وبياناتك لا تُباع أبدًا.',
     retentionTitle: 'كم نحتفظ بها',
     retentionSummary: 'يبقى ما دام حسابك مفتوحًا. وتبقى السجلات المشتركة دون اسمك.',
     retentionBody:

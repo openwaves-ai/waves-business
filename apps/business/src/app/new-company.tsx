@@ -68,7 +68,7 @@ function NewCompanyScreenBody() {
     }
   };
   const create = async (slotReady: boolean): Promise<void> => {
-    // Same gates as a new group: guest limit here, the ad gate inside the hook.
+    // Same guest limit as a new group.
     if (guard.blockAddGroup()) return;
     setError(null);
     // The first company you own is free; another needs a company subscription (the server enforces it too).

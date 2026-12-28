@@ -3,14 +3,13 @@
  *
  * Native half: `modules/waves-install-referrer`, resolved optionally so a build
  * without it (iOS, web, an older dev client) reads null and never throws at
- * import time. iOS has no install referrer at all; there the friend pastes the
- * code from the web landing page into the invite screen.
+ * import time. iOS has no install referrer at all.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
-import { campaignFromInstallReferrer, type InstallCampaign } from '@/lib/referral';
+import { campaignFromInstallReferrer, type InstallCampaign } from '@/lib/installCampaign';
 
 interface NativeInstallReferrer {
   getInstallReferrer(): Promise<string | null>;
@@ -20,6 +19,7 @@ const native =
   Platform.OS === 'android'
     ? requireOptionalNativeModule<NativeInstallReferrer>('WavesInstallReferrer')
     : null;
+
 /** The campaign tag the referrer carried, kept so an install that is only sent on a later launch still has it. */
 const CAMPAIGN_KEY = 'waves.installCampaign';
 /** Play's service can fail to ever call back; do not wait on it for the app's sake. */
@@ -38,8 +38,7 @@ async function readInstallReferrer(): Promise<string | null> {
 }
 
 /**
- * One read per process, shared by the referral-code capture and the install
- * event so the Play service is asked once. The campaign tag is saved as soon as
+ * One read per process, so the Play service is asked once. The campaign tag is saved as soon as
  * the answer is in (an empty one too), which is what lets a later launch send
  * `app_installed` with the right tag after the question was already asked.
  */

@@ -17,7 +17,6 @@ vi.mock('@/sync', () => ({
   SyncStatus: { Offline: 'offline', Metered: 'metered' },
   useSync: () => ({ mirror: {}, queue: syncState.queue, status: 'online', flush: vi.fn() }),
 }));
-vi.mock('@/data/hooks', () => ({ useLocalSmsDrafts: () => [] }));
 
 describe('SignOutSheet', () => {
   it('shows the low risk copy when there is nothing unsent', () => {

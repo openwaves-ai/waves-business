@@ -51,11 +51,11 @@ describe('Android App Links config', () => {
     expect(matcherFor('/join/')).toMatchObject({ pathPrefix: '/join/' });
     expect(matcherFor('/g')).toMatchObject({ path: '/g' });
     expect(matcherFor('/g/')).toMatchObject({ pathPrefix: '/g/' });
-    expect(matcherFor('/r/')).toMatchObject({ pathPrefix: '/r/' });
+    // Waves' own referral links are not this app's to open.
+    expect(matcherFor('/r/')).toBeUndefined();
 
     expect(appLinkData).not.toContainEqual(expect.objectContaining({ pathPrefix: '/join' }));
     expect(appLinkData).not.toContainEqual(expect.objectContaining({ pathPrefix: '/g' }));
-    expect(appLinkData).not.toContainEqual(expect.objectContaining({ pathPrefix: '/r' }));
   });
 
   it('keeps every app link on the verified invite host', () => {
