@@ -1,4 +1,5 @@
 /** hi translation of the company space and the Me page (generated once, edit freely). */
+import { tagWordsHi } from './lib/company/tagWords';
 import type { CompanyStrings } from './i18n-company';
 import { pagesHi } from './i18n-company-pages-hi';
 import type { MeStrings } from './i18n-me';
@@ -828,6 +829,7 @@ export const companyHi: CompanyStrings = {
     selectCustomer: 'ग्राहक चुनें या जोड़ें',
     pickClient: 'ग्राहक चुनें',
     billDate: 'बिल की तारीख़',
+    estimateDate: 'एस्टिमेट की तारीख़',
     currency: 'करेंसी',
     itemsCount: 'आइटम ({n})',
     rateEach: '{rate} प्रति',
@@ -1018,6 +1020,7 @@ export const companyHi: CompanyStrings = {
       workExport: 'रिपोर्ट एक्सपोर्ट करें',
       workExportRange: 'समय अवधि',
       workReportType: 'रिपोर्ट का प्रकार',
+      tagWords: tagWordsHi,
       catMaterials: 'सामान',
       catRepairs: 'मरम्मत',
       catRent: 'किराया',
@@ -1092,6 +1095,9 @@ export const companyHi: CompanyStrings = {
     departments: 'विभाग',
     formCategory: 'कैटेगरी',
     industryTitle: 'किस तरह का काम?',
+    industryConstruction: 'निर्माण',
+    industryTransport: 'परिवहन और लॉजिस्टिक्स',
+    industryFieldSales: 'फ़ील्ड सेल्स',
     logoRemove: 'लोगो हटाएँ',
     logoRow: 'कंपनी का लोगो',
     logoUpload: 'अपलोड करें',

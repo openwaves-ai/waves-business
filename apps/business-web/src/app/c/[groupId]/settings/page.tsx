@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 
 import {
-  companyTagLabel,
   formatMinorInput,
   materialiseCompanyProjects,
   materialiseWageSplits,
@@ -21,6 +20,8 @@ import {
 
 import { CapitalCaps } from '@/components/company/CapitalCaps';
 import { groupDistanceUnit } from '@/lib/company/distanceUnit';
+import { categoryName } from '@/lib/company/labels';
+import { presetTagLabel, tagUnitLabel } from '@/lib/company/tagWords';
 import { useCalendarStrings } from '@/lib/company/useCompanyStrings';
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
 import { fill, plural } from '@/i18n';
@@ -53,7 +54,6 @@ import { supabase, waves } from '@/lib/waves';
 import { formatDay, formatMoment } from '@/lib/company/dates';
 
 const INDUSTRIES: CompanyIndustry[] = ['construction', 'transport', 'field_sales'];
-const pretty = (s: string) => s.replace(/_/g, ' ').replace(/^./, (ch) => ch.toUpperCase());
 
 interface GroupExtra {
   company_default_daily_rate_minor?: string | null;
@@ -314,7 +314,14 @@ export default function CompanySettingsPage() {
     () => new Set(view.entries.flatMap((x) => (x.category ? [x.category] : []))),
     [view.entries],
   );
-  const tagLabel = (key: string) => (key === 'allowance' ? s.bata : companyTagLabel(key, tags));
+  const tagWords = t.company.docs.export.tagWords;
+  const industryName: Record<CompanyIndustry, string> = {
+    construction: s.industryConstruction,
+    transport: s.industryTransport,
+    field_sales: s.industryFieldSales,
+  };
+  const tagLabel = (key: string) =>
+    key === 'allowance' ? s.bata : categoryName(t.company, view, key);
   const [limitDraft, setLimitDraft] = useState({
     target: 'allowance',
     period: 'day' as 'day' | 'month',
@@ -857,7 +864,12 @@ export default function CompanySettingsPage() {
                   ) : (
                     <>
                       <span className={tag.hidden ? 'faint' : undefined}>
-                        {tag.unit ? `${tag.label} · ${tag.unit}` : tag.label}
+                        {[
+                          presetTagLabel(tagWords, tag),
+                          tag.unit && tagUnitLabel(tagWords, tag.unit),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </span>
                       {owner ? (
                         <span>
@@ -939,8 +951,8 @@ export default function CompanySettingsPage() {
                           }}
                         >
                           {missing > 0
-                            ? `${pretty(id)} · ${plural(locale, missing, s.packAdd)}`
-                            : pretty(id)}
+                            ? `${industryName[id]} · ${plural(locale, missing, s.packAdd)}`
+                            : industryName[id]}
                         </button>
                       );
                     })}

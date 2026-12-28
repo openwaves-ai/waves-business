@@ -1,4 +1,5 @@
 /** ar translation of the company space and the Me page (generated once, edit freely). */
+import { tagWordsAr } from './lib/company/tagWords';
 import type { CompanyStrings } from './i18n-company';
 import { pagesAr } from './i18n-company-pages-ar';
 import type { MeStrings } from './i18n-me';
@@ -895,6 +896,7 @@ export const companyAr: CompanyStrings = {
     selectCustomer: 'اختر عميلًا أو أضفه',
     pickClient: 'اختر عميلًا',
     billDate: 'تاريخ الفاتورة',
+    estimateDate: 'تاريخ عرض السعر',
     currency: 'العملة',
     itemsCount: 'الأصناف ({n})',
     rateEach: '{rate} للواحد',
@@ -1100,6 +1102,7 @@ export const companyAr: CompanyStrings = {
       workExport: 'تصدير التقرير',
       workExportRange: 'الفترة الزمنية',
       workReportType: 'نوع التقرير',
+      tagWords: tagWordsAr,
       catMaterials: 'مواد',
       catRepairs: 'إصلاحات',
       catRent: 'إيجار',
@@ -1174,6 +1177,9 @@ export const companyAr: CompanyStrings = {
     departments: 'الأقسام',
     formCategory: 'الفئة',
     industryTitle: 'ما نوع العمل؟',
+    industryConstruction: 'البناء',
+    industryTransport: 'النقل والخدمات اللوجستية',
+    industryFieldSales: 'المبيعات الميدانية',
     logoRemove: 'إزالة الشعار',
     logoRow: 'شعار الشركة',
     logoUpload: 'رفع',

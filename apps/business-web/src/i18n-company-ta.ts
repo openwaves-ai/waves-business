@@ -1,4 +1,5 @@
 /** ta translation of the company space and the Me page (generated once, edit freely). */
+import { tagWordsTa } from './lib/company/tagWords';
 import type { CompanyStrings } from './i18n-company';
 import { pagesTa } from './i18n-company-pages-ta';
 import type { MeStrings } from './i18n-me';
@@ -833,6 +834,7 @@ export const companyTa: CompanyStrings = {
     selectCustomer: 'வாடிக்கையாளரைத் தேர்ந்தெடுக்கவும் அல்லது சேர்க்கவும்',
     pickClient: 'வாடிக்கையாளரைத் தேர்ந்தெடுக்கவும்',
     billDate: 'பில் தேதி',
+    estimateDate: 'மதிப்பீட்டுத் தேதி',
     currency: 'நாணயம்',
     itemsCount: 'பொருட்கள் ({n})',
     rateEach: 'ஒன்றுக்கு {rate}',
@@ -1024,6 +1026,7 @@ export const companyTa: CompanyStrings = {
       workExport: 'அறிக்கை ஏற்றுமதி',
       workExportRange: 'காலம்',
       workReportType: 'அறிக்கை வகை',
+      tagWords: tagWordsTa,
       catMaterials: 'பொருட்கள்',
       catRepairs: 'பழுதுபார்ப்பு',
       catRent: 'வாடகை',
@@ -1098,6 +1101,9 @@ export const companyTa: CompanyStrings = {
     departments: 'துறைகள்',
     formCategory: 'வகை',
     industryTitle: 'என்ன வகை வேலை?',
+    industryConstruction: 'கட்டுமானம்',
+    industryTransport: 'போக்குவரத்து & லாஜிஸ்டிக்ஸ்',
+    industryFieldSales: 'களவிற்பனை',
     logoRemove: 'லோகோவை நீக்கு',
     logoRow: 'வணிக லோகோ',
     logoUpload: 'பதிவேற்று',

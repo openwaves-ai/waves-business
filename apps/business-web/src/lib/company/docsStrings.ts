@@ -3,6 +3,7 @@
  * English text; the other languages carry it until translated.
  */
 
+import { tagWordsEn } from '@/lib/company/tagWords';
 export const docsEn = {
   back: 'Back',
   cancel: 'Cancel',
@@ -118,6 +119,7 @@ export const docsEn = {
   selectCustomer: 'Select or add customer',
   pickClient: 'Pick a client',
   billDate: 'Bill date',
+  estimateDate: 'Estimate date',
   currency: 'Currency',
   itemsCount: 'Items ({n})',
   rateEach: '{rate} each',
@@ -308,6 +310,7 @@ export const docsEn = {
     workExport: 'Export report',
     workExportRange: 'Time period',
     workReportType: 'Report type',
+    tagWords: tagWordsEn,
     catMaterials: 'Materials',
     catRepairs: 'Repairs',
     catRent: 'Rent',
@@ -384,6 +387,9 @@ export const settingsEn = {
   departments: 'Departments',
   formCategory: 'Category',
   industryTitle: 'What kind of work?',
+  industryConstruction: 'Construction',
+  industryTransport: 'Transport & logistics',
+  industryFieldSales: 'Field sales',
   logoRemove: 'Remove logo',
   logoRow: 'Business logo',
   logoUpload: 'Upload',

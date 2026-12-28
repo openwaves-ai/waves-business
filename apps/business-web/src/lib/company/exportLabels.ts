@@ -3,21 +3,25 @@ import { companyTagLabel, reimbursedOn, type CompanyEntry, type CompanyTag } fro
 
 import { fill, type STRINGS_BY_LANGUAGE } from '@/i18n';
 import type { CompanyExportLabels } from '@/lib/company/export';
+import { presetTagLabel } from '@/lib/company/tagWords';
 
 type ExportStrings = (typeof STRINGS_BY_LANGUAGE)['en']['company']['docs']['export'];
 
 /** A tag's name: the business's own word first, then the built-in category. */
 export const exportTagLabel =
   (e: ExportStrings, tags: readonly CompanyTag[]) =>
-  (key: string): string =>
-    companyTagLabel(
+  (key: string): string => {
+    const stored = tags.find((tag) => tag.key === key);
+    if (stored) return presetTagLabel(e.tagWords, stored);
+    return companyTagLabel(
       key,
-      tags,
+      [],
       (k: string): string | undefined =>
         (e as unknown as Record<string, string>)[
           `cat${k.charAt(0).toUpperCase()}${k.slice(1)}`.replace('Repair', 'Repairs')
         ],
     );
+  };
 
 export function companyExportLabels(
   e: ExportStrings,
