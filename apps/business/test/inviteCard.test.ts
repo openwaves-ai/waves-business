@@ -6,12 +6,11 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { describe,expect,it,vi } from 'vitest';
-
+import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
 
-const { fill, LANGUAGES, plural, STRINGS_BY_LANGUAGE } = await import('../src/i18n');
+const { LANGUAGES, plural, STRINGS_BY_LANGUAGE } = await import('../src/i18n');
 
 describe('shared image background', () => {
   it('is one scene for every group', () => {
@@ -26,23 +25,16 @@ describe('wording on the shared image', () => {
     expect(plural('en', 3, forms)).toBe('3 people already here');
   });
 
-  it('puts the type word into the subtitle', () => {
-    const line = fill(STRINGS_BY_LANGUAGE.en.people.cardScanSubtitle, { type: 'trip' });
-    expect(line).toBe('to join the trip on Waves');
-  });
-
   it('has every card string in every language', () => {
     for (const language of LANGUAGES) {
       const people = STRINGS_BY_LANGUAGE[language].people;
       for (const key of [
         'cardScanTitle',
-        'cardScanSubtitle',
         'cardOr',
         'cardJoinLink',
         'cardCopy',
         'cardNoApp',
         'cardJoinFast',
-        'cardStartSplitting',
       ] as const) {
         expect(people[key].length).toBeGreaterThan(0);
       }

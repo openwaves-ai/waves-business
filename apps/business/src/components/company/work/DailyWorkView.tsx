@@ -1,8 +1,7 @@
 import { ReadOnlyWhenSuspended } from '@/components/company/SuspendedBanner';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { randomUUID } from 'expo-crypto';
 import { ScrollView } from 'react-native';
-import { useFocusEffect } from 'expo-router';
 import { isSelfMadeTask, type CompanyWorkSetPayload } from '@waves/core';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, iconSize, Text, useTheme } from '@waves/ui';

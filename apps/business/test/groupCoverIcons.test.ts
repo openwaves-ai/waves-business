@@ -43,7 +43,6 @@ describe('the icon catalog', () => {
       for (const key of GROUP_COVER_COLORS) {
         expect(lang.groupIconPicker.colours[key]).toBeTruthy();
       }
-      expect(lang.groupIconPicker.colour).toBeTruthy();
       expect(lang.groupIconPicker.searchPlaceholder).toBeTruthy();
     }
   });

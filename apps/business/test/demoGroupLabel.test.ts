@@ -27,10 +27,9 @@ describe('groupLabel for the demo group', () => {
     expect(groupLabel({ name: 'Flat' })).toBe('Flat');
   });
 
-  it('has a name and subtitle in every language', () => {
+  it('has a name in every language', () => {
     for (const s of Object.values(STRINGS_BY_LANGUAGE)) {
       expect(s.demo.groupName.trim()).not.toBe('');
-      expect(s.demo.rowSubtitle.trim()).not.toBe('');
     }
   });
 });

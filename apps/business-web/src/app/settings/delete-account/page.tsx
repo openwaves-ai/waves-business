@@ -156,7 +156,6 @@ function DeleteAccount() {
           <h2>{t.privacy.deleteGoesTitle}</h2>
         </div>
         <p className="meta">{t.privacy.deleteGoesBody}</p>
-        <p className="meta">{t.privacy.deleteShared}</p>
       </section>
 
       <section className="panel">
@@ -174,6 +173,10 @@ function DeleteAccount() {
             <AlertTriangle size={16} strokeWidth={2} aria-hidden /> {t.privacy.deleteTitle}
           </h2>
         </div>
+        {/* One sign-in for both apps: said right above the confirm step. */}
+        <p>
+          <strong>{t.privacy.deleteShared}</strong>
+        </p>
 
         <label className="field">
           <span className="field-label">{t.privacy.deleteWhyLabel}</span>

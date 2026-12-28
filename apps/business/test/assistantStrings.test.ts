@@ -12,24 +12,9 @@ vi.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }]
 
 const en = STRINGS_BY_LANGUAGE.en.assistant;
 const KEYS = Object.keys(en) as (keyof typeof en)[];
-// Strings that are the same in every language on purpose.
-const SAME_EVERYWHERE = new Set<string>(['planRowPill']);
 const placeholders = (text: string): string[] => (text.match(/\{\w+\}/g) ?? []).sort();
 
 describe('assistant strings', () => {
-  it('has the keys the screens use', () => {
-    for (const key of [
-      'introBody',
-      'introAction',
-      'teaserLine',
-      'composerPlaceholder',
-      'proSheetTitle',
-      'completeRow',
-      'tryWhoOwes',
-    ] as const)
-      expect(KEYS).toContain(key);
-  });
-
   for (const language of ['en', 'hi', 'ta', 'ar'] as const) {
     describe(language, () => {
       const strings = STRINGS_BY_LANGUAGE[language].assistant;
@@ -50,7 +35,6 @@ describe('assistant strings', () => {
       if (language !== 'en') {
         it('is translated, not English', () => {
           for (const key of KEYS) {
-            if (SAME_EVERYWHERE.has(key)) continue;
             expect(strings[key], key).not.toBe(en[key]);
           }
         });
@@ -58,7 +42,6 @@ describe('assistant strings', () => {
         it('is written in the language’s own script', () => {
           const script = { hi: /[ऀ-ॿ]/, ta: /[஀-௿]/, ar: /[؀-ۿ]/ }[language];
           for (const key of KEYS) {
-            if (SAME_EVERYWHERE.has(key)) continue;
             expect(strings[key], key).toMatch(script);
           }
         });

@@ -192,12 +192,12 @@ export default function DeleteAccountScreen() {
               <Text variant="caption" tone="muted" style={{ lineHeight: 19 }}>
                 {t.privacy.deleteIntro}
               </Text>
-              <Text variant="caption" style={{ lineHeight: 19 }}>
-                {t.privacy.deleteShared}
-              </Text>
             </View>
             <BasketArt />
           </Row>
+
+          {/* One sign-in for both apps: said on its own, before anything can be confirmed. */}
+          <Callout tone="warning">{t.privacy.deleteShared}</Callout>
 
           {subscribed ? (
             <Callout tone="warning" title={t.deleteForm.subscriptionTitle}>

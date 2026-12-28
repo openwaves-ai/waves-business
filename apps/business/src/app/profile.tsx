@@ -1,6 +1,5 @@
 import { PlainHeader } from '@/components/standard/PlainHeader';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
-import { useEntitlement } from '@/lib/useEntitlement';
 import { useEffect, useState } from 'react';
 import { AppState, Linking, ScrollView, View } from 'react-native';
 
@@ -114,7 +113,6 @@ function ProfileForm() {
   const [collapseRef, collapse] = useCollapsingTitle();
   const { t, locale } = useStrings();
   const { profile, isGuest, signOut, session } = useAuth();
-  const { isPaid } = useEntitlement();
   // Same face everyone else sees (profiles.avatar_url), provider photo only as fallback.
   const { avatarUrl: shownAvatar } = useViewerIdentity();
 

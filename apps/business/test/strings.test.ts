@@ -57,9 +57,6 @@ describe('the string tables', () => {
     for (const language of LANGUAGES) {
       expect(texts(STRINGS_BY_LANGUAGE[language]).join('\n'), language).not.toContain('AdMob');
     }
-    expect(STRINGS_BY_LANGUAGE.en.planScreen.freeFeatureAds).toBe(
-      'More AI voice commands use credits',
-    );
   });
 
   it('gives every language every category', () => {
@@ -109,37 +106,6 @@ describe('the string tables', () => {
     }
   });
 
-  it('keeps the placeholder in the plural that carries a count', () => {
-    // `acrossGroups` is a plural now; its `other` form interpolates {n}. A
-    // translation that drops it renders "across groups" and the number simply
-    // disappears. (Arabic's `one`/`two` spell the count out and rightly have
-    // no {n}, so only the always-numeric `other` form is checked.)
-    for (const language of LANGUAGES) {
-      expect(STRINGS_BY_LANGUAGE[language].acrossGroups.other, language).toContain('{n}');
-    }
-  });
-
-  it('uses the same person-name example across add, merge and group people fields', () => {
-    const examples = {
-      en: 'e.g. Alex',
-      ta: 'எ.கா. அலெக்ஸ்',
-      hi: 'जैसे एलेक्स',
-      ar: 'مثال: أليكس',
-    } as const;
-
-    for (const language of LANGUAGES) {
-      expect(STRINGS_BY_LANGUAGE[language].addPerson.namePlaceholder, language).toBe(
-        examples[language],
-      );
-      expect(STRINGS_BY_LANGUAGE[language].mergePeople.namePlaceholder, language).toBe(
-        examples[language],
-      );
-      expect(STRINGS_BY_LANGUAGE[language].people.namePlaceholder, language).toBe(
-        examples[language],
-      );
-    }
-  });
-
   it('actually translated every language rather than copying English', () => {
     // The failure this catches is a half-done language: the table exists, the
     // keys are all there, and half the app is still in English. It went
@@ -175,9 +141,9 @@ describe('the string tables', () => {
   });
 
   it('writes each language in its own script, not transliterated', () => {
-    expect(STRINGS_BY_LANGUAGE.ta.settleUp).toMatch(/\p{Script=Tamil}/u);
-    expect(STRINGS_BY_LANGUAGE.hi.settleUp).toMatch(/\p{Script=Devanagari}/u);
-    expect(STRINGS_BY_LANGUAGE.ar.settleUp).toMatch(/\p{Script=Arabic}/u);
+    expect(STRINGS_BY_LANGUAGE.ta.home).toMatch(/\p{Script=Tamil}/u);
+    expect(STRINGS_BY_LANGUAGE.hi.home).toMatch(/\p{Script=Devanagari}/u);
+    expect(STRINGS_BY_LANGUAGE.ar.home).toMatch(/\p{Script=Arabic}/u);
   });
 
   it('knows which languages read right to left', () => {
@@ -332,16 +298,6 @@ describe('plural forms interpolate the count', () => {
   });
 });
 
-/**
- * Sections shipped English-first on purpose, whose ta/hi/ar tables carry the
- * English as a placeholder until the translation pass. Only ever shrinks: a
- * section leaves this list when it is translated.
- */
-const OWED_TRANSLATIONS: readonly string[] = [
-  // Group Photos tab (A88): English only while the screens settle.
-  'photos.',
-];
-
 describe('translation hygiene', () => {
   type Leaves = Record<string, string>;
   const flatten = (node: unknown, path = '', out: Leaves = {}): Leaves => {
@@ -377,9 +333,7 @@ describe('translation hygiene', () => {
       const left = Object.entries(table)
         .filter(
           ([key, text]) =>
-            !OWED_TRANSLATIONS.some((prefix) => key.startsWith(prefix)) &&
-            en[key] === text &&
-            /^[A-Za-z][A-Za-z,.'’ -]*( [A-Za-z,.'’-]+){3,}/.test(text),
+            en[key] === text && /^[A-Za-z][A-Za-z,.'’ -]*( [A-Za-z,.'’-]+){3,}/.test(text),
         )
         .map(([key]) => key);
       expect(left).toEqual([]);

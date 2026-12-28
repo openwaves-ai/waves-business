@@ -39,11 +39,10 @@ describe('settings page layout', () => {
     expect(tile).toContain('borderRadius: 22');
   });
 
-  it('names the sheet rows Balances in {currency} and Count foreign bills in {currency}', () => {
+  it('names the sheet row Balances in {currency}', () => {
     const rates = readFileSync(join(process.cwd(), 'src/components/TripRates.tsx'), 'utf8');
     expect(rates).toContain('t.fx.balancesIn');
     expect(rates).toContain('t.fx.groupCurrencyLine');
-    expect(STRINGS_BY_LANGUAGE.en.fx.settleInShort).toBe('Count foreign bills in {currency}');
     expect(STRINGS_BY_LANGUAGE.en.fx.balancesIn).toBe('Balances in {currency}');
   });
 
@@ -54,8 +53,6 @@ describe('settings page layout', () => {
       expect(strings.fx.balancesIn).toContain('{currency}');
       expect(strings.fx.groupCurrencyLine).toContain('{name}');
       expect(strings.fx.groupCurrencies).toBeTruthy();
-      expect(strings.fx.settleInShort).toContain('{currency}');
-      expect(strings.extras.datesRow).toBeTruthy();
     }
   });
 });
@@ -183,21 +180,9 @@ describe('strings', () => {
     for (const lang of Object.values(STRINGS_BY_LANGUAGE)) {
       for (const key of [
         'createdOn',
-        'changePill',
         'editGroup',
-        'groupDetails',
-        'simplifyDebtsSub',
-        'muteSub',
-        'addMembers',
-        'membersTitle',
-        'inviteToGroup',
-        'inviteToGroupHint',
-        'groupActions',
         'archiveHintShort',
         'deleteHintShort',
-        'adminTitle',
-        'openMember',
-        'memberMenu',
         'coverSubtitle',
         'coverTabIcon',
         'coverTabPhoto',

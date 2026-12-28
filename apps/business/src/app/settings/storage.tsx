@@ -2,8 +2,7 @@
  * A meter for how much image storage this account has used (A44).
  *
  * Free accounts hold up to a ceiling (`app_config.free_storage_cap_bytes`, 10 MB)
- * of photos and receipts; this shows how close to it they are and routes to the
- * upgrade when it is full. A paid account is uncapped, so it gets a plain
+ * of photos and receipts; this shows how close to it they are. A paid account is uncapped, so it gets a plain
  * "Unlimited" statement rather than a bar that would always read empty.
  *
  * The figure is a live server read (`waves_my_storage_usage`), not the local
@@ -14,26 +13,18 @@
 import type { ReactNode } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQuery } from '@tanstack/react-query';
-import { ScrollView,StyleSheet,View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Reanimated from 'react-native-reanimated';
 
-import {
-Button,
-Card,Row,
-Screen,
-Skeleton,
-Text,
-useTabBarClearance,
-useTheme
-} from '@waves/ui';
+import { Button, Card, Row, Screen, Skeleton, Text, useTabBarClearance, useTheme } from '@waves/ui';
 
 import { PlainHeader } from '@/components/standard/PlainHeader';
-import { LargeTitle,useCollapsingTitle } from '@/components/standard/CollapsingTitle';
-import { canUploadGroupPhoto,myStorageUsage } from '@/data/api';
+import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
+import { canUploadGroupPhoto, myStorageUsage } from '@/data/api';
 import { formatBytes } from '@/lib/bytes';
 import { useStrings } from '@/i18n';
 import { useCrossfade } from '@/lib/anim';
-import { SPEC_INK,SPEC_MUTED } from '@/lib/specPalette';
+import { SPEC_INK, SPEC_MUTED } from '@/lib/specPalette';
 
 export default function StorageUsageScreen() {
   const theme = useTheme();
@@ -113,28 +104,28 @@ export default function StorageUsageScreen() {
 
     return (
       <MeterCard
-          note={
-            ready && data ? (
-              full ? (
-                t.storage.full
-              ) : (
-                t.storage.freeBody.replace('{cap}', formatBytes(data.capBytes, locale))
-              )
+        note={
+          ready && data ? (
+            full ? (
+              t.storage.full
             ) : (
-              <Skeleton width="70%" height={12} />
+              t.storage.freeBody.replace('{cap}', formatBytes(data.capBytes, locale))
             )
-          }
-          alarm={ready && full}
-        >
-          <MeterValues
-            ready={ready}
-            usedBytes={data?.usedBytes ?? 0}
-            capBytes={data?.capBytes ?? 0}
-            percent={percent}
-            full={full}
-            fill={fill}
-          />
-        </MeterCard>
+          ) : (
+            <Skeleton width="70%" height={12} />
+          )
+        }
+        alarm={ready && full}
+      >
+        <MeterValues
+          ready={ready}
+          usedBytes={data?.usedBytes ?? 0}
+          capBytes={data?.capBytes ?? 0}
+          percent={percent}
+          full={full}
+          fill={fill}
+        />
+      </MeterCard>
     );
   };
 
@@ -149,9 +140,9 @@ export default function StorageUsageScreen() {
           paddingHorizontal: theme.spacing.lg,
           paddingBottom: clearance,
           paddingTop: theme.spacing.xs,
-          // Tight enough that the meter card and the perks card both read as
+          // Tight enough that the meter card reads as
           // one screen rather than a scroll — see the density note on
-          // `MeterCard` and `SoftCard` below.
+          // `MeterCard` below.
           gap: theme.spacing.sm,
         }}
         showsVerticalScrollIndicator={false}
