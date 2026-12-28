@@ -151,11 +151,6 @@ describe('feature_used call sites', () => {
     space_switched: 'lib/useSpaces.ts',
   };
 
-  /** Words sent through their own helper rather than `trackFeature`. */
-  const OTHER_SITES: Record<string, [file: string, call: string]> = {
-    widget_tap: ['app/+native-intent.ts', 'm.trackWidgetTap(kind)'],
-  };
-
   /** Words only Waves sends: the event list is shared, the screens are not here. */
   const WAVES_ONLY = [
     'expense_group',
@@ -171,16 +166,13 @@ describe('feature_used call sites', () => {
     'ask_question',
     'export',
     'watch_paired',
+    'widget_tap',
   ];
 
   it('every feature word has a site, and every site a word', () => {
-    expect([...Object.keys(SITES), ...Object.keys(OTHER_SITES), ...WAVES_ONLY].sort()).toEqual(
+    expect([...Object.keys(SITES), ...WAVES_ONLY].sort()).toEqual(
       [...FEATURES].sort(),
     );
-  });
-
-  it.each(Object.entries(OTHER_SITES))('%s is sent from its helper', (_what, [file, call]) => {
-    expect(readFileSync(join(SRC, file), 'utf8')).toContain(call);
   });
 
   it.each(Object.entries(SITES))(

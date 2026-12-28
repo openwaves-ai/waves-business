@@ -24,7 +24,7 @@ open rather than failed. How to make a build and what it needs: [release.md](rel
 | 6   | Apple | Same developer, shared code and shared accounts with Waves can read as a duplicate app (4.3)                  | Open. Wording and review notes are drafted. Company-only screenshots are still to make, and Waves still has its own business space |
 | 7   | Both  | Privacy label and Data safety form must match every SDK                                                       | Drafted from the code in [store/](store/). Check them against the built app and a network capture                                  |
 | 8   | Both  | Staff details are entered by an employer, not by the person                                                   | Open. The policy should say who is responsible for staff data (employer) and how an employee asks for a copy or removal            |
-| 9   | Apple | Business spaces, extra storage and Pro are subscriptions; prices and terms must show before buying (3.1.2)    | Not tested: no products exist for this app yet. Test buying and restoring in the sandbox                                           |
+| 9   | Apple | Extra businesses and extra storage are subscriptions; prices and terms must show before buying (3.1.2)        | Not tested: no products exist for this app yet. Test buying and restoring in the sandbox                                           |
 | 10  | Both  | Push notifications from the server do not arrive: there is no Expo project, and the server sends through Expo | Open, owner decides. The app says so honestly and does not crash. Two ways out: "Push notifications" in [release.md](release.md)   |
 
 ## Fixed in the code since 2026-12-26
@@ -39,10 +39,12 @@ open rather than failed. How to make a build and what it needs: [release.md](rel
 - Microsoft Clarity is gone, with its setting and the voice log that only fed it.
 - A receipt or bill photo is stored and attached, and never sent to an AI service: the functions that could
   are still in `data/api.ts` but nothing calls them. `test/receiptAiConsent.test.ts` fails if something does,
-  so consent has to come first. Voice already asks, and names the services.
+  so consent has to come first. Cloud voice is not in this app: speech is recognised by the phone's own service.
 - Settings, privacy, consent and plan texts talk about a business, and promise no receipt scans.
 - The Waves App Store id, App Clip and signing certificates are no longer in this app or its site.
-- The iCloud backup capability is not requested: no screen used it.
+- The iCloud backup capability and the App Group are not requested, and the share, watch, widget and Siri
+  extensions are gone: nothing for a business used them.
+- Pro is not sold: this app would deliver almost nothing for it.
 - Play signing reads its own property names, so the Waves key on the same computer is never used.
 
 ## Scanner findings that are not problems
@@ -53,8 +55,8 @@ open rather than failed. How to make a build and what it needs: [release.md](rel
 | SMS permission declared (critical)               | The SMS reader is gone. The scanner matches the check in `app.config.ts` that stops a store build with such a permission       |
 | External payment without Play Billing (critical) | Digital purchases use the stores through RevenueCat. UPI codes pay people for real-world work                                  |
 | Anonymous or random chat (critical)              | The chat code is the assistant. There is no chat with strangers                                                                |
-| No prominent disclosure (critical)               | A screen explains contacts, location, microphone, camera and photos before the system asks, and voice has its own consent      |
-| No privacy policy                                | Linked from sign-in and the upgrade screen; the pages load (see blocker 5 for the content)                                     |
+| No prominent disclosure (critical)               | A screen explains contacts, location, microphone, camera and photos before the system asks                                     |
+| No privacy policy                                | Linked from sign-in and the storage plans; the pages load (see blocker 5 for the content)                                      |
 | R8 off                                           | On, through `expo-build-properties`                                                                                            |
 | Overlay permission                               | `SYSTEM_ALERT_WINDOW` is in the blocked list                                                                                   |
 | Permissions not checked before use               | They are asked for at the moment of use                                                                                        |
@@ -71,7 +73,7 @@ Account deletion is in the app (Settings), and the web deletion page loads.
 
 ## To check in the consoles
 
-- Apple: membership active, agreements accepted, app id, app group, Sign in with Apple, 2026 age rating answers, EU trader status.
+- Apple: membership active, agreements accepted, app id, Sign in with Apple, 2026 age rating answers, EU trader status.
 - Google: account verified, package name registered, Data safety, app access, content rating, ads
   declaration. A new personal account also needs a closed test with 12 testers for 14 days.
 - Rules with dates soon, to check at submission: California age signals (from 2027-01-01), UK subscription

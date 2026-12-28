@@ -307,7 +307,7 @@ function withExtraLinkHostsIos(ios: ExpoConfig['ios']): ExpoConfig['ios'] {
     ...ios,
     associatedDomains: [
       ...(ios.associatedDomains ?? []),
-      ...hosts.flatMap((host) => [`applinks:${host}`, `appclips:${host}`]),
+      ...hosts.map((host) => `applinks:${host}`),
     ],
   };
 }

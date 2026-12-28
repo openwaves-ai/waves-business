@@ -57,7 +57,7 @@ WORKS WHEN THE NETWORK DOES NOT
 Entries are saved on the phone first and sent when you are back online.
 
 SAY IT INSTEAD OF TYPING IT
-Tap the microphone and say the entry or the task, then check it before it is saved. Advanced voice is optional and asks first, because it sends your speech to AI services to understand it.
+Tap the microphone and say the entry or the task, then check it before it is saved. Your phone's own speech service turns it into text.
 
 FOUR LANGUAGES
 English, Hindi, Tamil and Arabic, with full right-to-left layout.
@@ -66,7 +66,7 @@ BRING YOUR LISTS WITH YOU
 Import employees, clients and vendors from Excel, CSV or your contacts. Export your records whenever you like.
 
 PRICE
-Your first business is free, with a monthly number of AI voice commands. No ads. Optional purchases: Pro, credits, extra storage and extra businesses.
+Your first business is free. No ads. Optional purchases: extra storage and extra businesses.
 
 HOW IT DIFFERS FROM WAVES
 Waves is our app for friends, families and personal money. Waves Business has none of that: it is only for running a business and its team. You can use the same sign-in for both.
@@ -138,7 +138,6 @@ person asked for. Under that reading nothing is shared.
 | Photos                                                    | Yes       | No     | Yes      | App functionality            | Receipts, work, logo, profile (`expo-image-picker`, `expo-camera`)                 |
 | Files and docs                                            | Yes       | No     | Yes      | App functionality            | `src/data/companyFiles.ts`                                                         |
 | Contacts (only the people picked)                         | Yes       | No     | Yes      | App functionality            | `src/app/contact-picker.tsx`                                                       |
-| Voice recordings (processed, not stored)                  | Yes       | No     | Yes      | App functionality            | `src/lib/voiceAgent.ts`: Deepgram, then text to OpenRouter, after consent          |
 | Other user content (tasks, notes, complaints, comments)   | Yes       | No     | Yes      | App functionality            | `src/data/companyWorkday.ts`, `companyClients.ts`, `companyTickets.ts`             |
 | App interactions                                          | Yes       | No     | No       | Analytics                    | `src/lib/events.ts` (our own database)                                             |
 | Crash logs                                                | Yes       | No     | No       | Analytics                    | Sentry                                                                             |
@@ -148,7 +147,8 @@ person asked for. Under that reading nothing is shared.
 Answer **no** to: SMS and call logs, calendar, installed apps, web browsing, health, music, videos,
 emails. SMS reading is not in this app, and a store build stops if an SMS permission appears.
 
-Voice recordings: tick "processed ephemerally". Not tested on a real build: check the final AAB's merged
+Voice recordings: **no**. The phone's own speech service turns speech into text; the app never receives a
+recording. Not tested on a real build: check the final AAB's merged
 manifest and a network capture before sending this form.
 
 ## Permissions in the build

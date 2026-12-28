@@ -83,8 +83,8 @@ room without checking who signs with it.
 
    `-legacy` matters with OpenSSL 3: without it macOS says the password is wrong.
 
-4. Identifiers > App ID `app.waves.business`, with App Groups (`group.app.waves.business`), Associated
-   Domains, Push Notifications and Sign in with Apple.
+4. Identifiers > App ID `app.waves.business`, with Associated Domains, Push Notifications and
+   Sign in with Apple. No App Group: the app has no extensions.
 5. Profiles > new > **App Store Connect**, for that App ID and certificate. Name it with letters, digits,
    spaces and dashes. Make it again whenever a capability or the certificate changes, and once a year.
 
@@ -101,8 +101,7 @@ What an ad used to give is now simply there, or bought:
 | ------------------------ | -------------------------------------------------------------------------------------- |
 | An export (PDF or Excel) | Free, no gate and no credits                                                           |
 | Another business         | No ad step. The first is free, each further one is a subscription, as the server rules |
-| More AI voice commands   | Credit packs or Pro; basic voice keeps working when the monthly free ones are used up  |
-| Credits, in Settings     | The balance stays and can be spent; packs and Pro are the ways to add                  |
+| Voice commands           | Free: the phone's own speech service. Cloud voice and credits are not in this app      |
 
 The server functions for ads belong to the Waves repo and are untouched; this app no longer calls them.
 

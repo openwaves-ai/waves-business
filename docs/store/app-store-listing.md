@@ -66,13 +66,13 @@ WORKS WHEN THE NETWORK DOES NOT
 Entries are saved on the phone first and sent when you are back online.
 
 SAY IT INSTEAD OF TYPING IT
-Say the entry or the task, then check it before it is saved. Advanced voice is optional and asks first, because it sends your speech to AI services to understand it.
+Say the entry or the task, then check it before it is saved. Your phone's own speech service turns it into text.
 
 FOUR LANGUAGES
 English, Hindi, Tamil and Arabic, with full right-to-left layout.
 
 PRICE
-Your first business is free, with a monthly number of AI voice commands. No ads. Optional purchases: Waves Pro, credits, extra storage and extra businesses. Subscriptions renew until cancelled in your Apple Account settings.
+Your first business is free. No ads. Optional purchases: extra storage and extra businesses. Subscriptions renew until cancelled in your Apple Account settings.
 
 HOW IT DIFFERS FROM WAVES
 Waves is our app for friends, families and personal money. Waves Business is only for running a business and its team. You can use the same sign-in for both.
@@ -101,26 +101,27 @@ the app has no ads and no ad SDK.
 Everything below is **linked to the person**, because it sits under their account. It matches
 `ios.privacyManifests` in `apps/business/app.json`; change both together.
 
-| Apple category | Types                                                              | Purpose                      |
-| -------------- | ------------------------------------------------------------------ | ---------------------------- |
-| Contact Info   | Name, email address, phone number, physical address                | App functionality            |
-| Contacts       | Contacts (only the people picked)                                  | App functionality            |
-| Financial Info | Payment info (a UPI ID or similar), other financial info           | App functionality            |
-| Purchases      | Purchase history                                                   | App functionality            |
-| Location       | Precise location (place of an expense)                             | App functionality            |
-| User Content   | Photos or videos, audio data, customer support, other user content | App functionality            |
-| Identifiers    | User ID                                                            | App functionality, analytics |
-| Identifiers    | Device ID                                                          | App functionality            |
-| Usage Data     | Product interaction                                                | Analytics                    |
-| Diagnostics    | Crash data, performance data, other diagnostic data                | App functionality            |
+| Apple category | Types                                                    | Purpose                      |
+| -------------- | -------------------------------------------------------- | ---------------------------- |
+| Contact Info   | Name, email address, phone number, physical address      | App functionality            |
+| Contacts       | Contacts (only the people picked)                        | App functionality            |
+| Financial Info | Payment info (a UPI ID or similar), other financial info | App functionality            |
+| Purchases      | Purchase history                                         | App functionality            |
+| Location       | Precise location (place of an expense)                   | App functionality            |
+| User Content   | Photos or videos, customer support, other user content   | App functionality            |
+| Identifiers    | User ID                                                  | App functionality, analytics |
+| Identifiers    | Device ID                                                | App functionality            |
+| Usage Data     | Product interaction                                      | Analytics                    |
+| Diagnostics    | Crash data, performance data, other diagnostic data      | App functionality            |
 
-Audio is streamed for transcription and not stored; it is declared anyway, as the careful reading.
+Audio is not declared: the phone's own speech service turns speech into text, and the app never receives a
+recording. If cloud voice is ever turned on, declare audio data again here and in `app.json`.
 
 ## Age rating
 
 No to every content question. In the 2026 questions: user-generated content **yes**, only inside a private
-business; messaging with strangers **no**; ads **no**; an AI assistant **yes**
-(it fills in entries and tasks from speech).
+business; messaging with strangers **no**; ads **no**; an AI assistant **no**
+(speech is matched to an entry or a task on the phone).
 
 ## Export compliance
 
@@ -148,10 +149,10 @@ HOW THIS DIFFERS FROM OUR APP "WAVES" (guideline 4.3)
 Waves is for private people: splitting bills with friends, household budgets, personal spending. Waves Business has no friends list, no bill splitting and no personal money. Its main objects are employees, attendance, leave, payslips, tasks, clients, estimates, bills, vendors and purchase orders, with owner, manager and employee roles. The people who use it are different, and staff who are invited by an employer should not need a personal finance app to see their attendance. Both apps come from us, share the sign-in system, and are designed and maintained as separate products.
 
 PAYMENTS
-Pro, credits, extra storage and extra businesses are in-app purchases. A bill can show the business's own UPI code so its client can pay for real-world work; the app never handles that money (guideline 3.1.3(e)).
+Extra storage and extra businesses are in-app purchases. A bill can show the business's own UPI code so its client can pay for real-world work; the app never handles that money (guideline 3.1.3(e)).
 
-MICROPHONE AND AI
-Speech is sent to Deepgram and, as text, to a language model through OpenRouter, only after the person agrees on a screen that names them (Settings > Privacy turns it off). Photos are never sent to an AI service.
+MICROPHONE
+The phone's own speech recognition turns speech into text. The app receives the text, never a recording, and sends neither speech nor photos to an AI service.
 ```
 
 Type the real login in App Store Connect only, never here.

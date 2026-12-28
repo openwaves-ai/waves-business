@@ -4,25 +4,6 @@ import { stashLink } from '@/lib/pendingLink';
 import { stripResumeParam } from '@/lib/resumeParam';
 import { noteExternalLink } from '@/lib/deepLink';
 import { tokenFromScan } from '@/lib/inviteLink';
-import { isShareLaunchUrl } from '@/lib/sharedReceipt';
-import { widgetTapGate, widgetTapKind } from '@/lib/captureSource';
-
-const widgetTapIsNew = widgetTapGate();
-
-/**
- * Count a widget, tile or control tap (`feature_used` `widget_tap` with its kind).
- * Every widget link crosses this boundary, cold or warm. Analytics is loaded
- * lazily so it adds nothing to link handling, and nothing here can throw.
- */
-function noteWidgetTap(path: string, url: URL): void {
-  try {
-    const kind = widgetTapKind(url);
-    if (!kind || !widgetTapIsNew(path, kind, Date.now())) return;
-    void import('@/lib/events').then((m) => m.trackWidgetTap(kind)).catch(() => {});
-  } catch {
-    // Counting a tap must never stand in the way of opening it.
-  }
-}
 
 export { stripResumeParam };
 
@@ -80,11 +61,6 @@ function rewriteSystemPath({ path, initial }: { path: string; initial: boolean }
     ) {
       return initial ? '/' : null;
     }
-    // A photo shared to Waves: Android may report the content:// stream as the
-    // launch link, and iOS opens `waves://share-receipt` after the Share
-    // Extension has parked the file. Neither is a screen; the share is read
-    // natively and routed by SharedReceiptHandler.
-    if (isShareLaunchUrl(path)) return initial ? '/' : null;
     // An invite, arriving as an App Link. The token is in the fragment
     // (`https://app.wavs.co.in/join#abc`), and a fragment is not a route: left
     // alone, expo-router matches `/join` with no params and the screen asks for
@@ -132,8 +108,7 @@ function rewriteSystemPath({ path, initial }: { path: string; initial: boolean }
     if (url.hostname === 'oauthredirect' || firstSegment === 'oauthredirect') {
       return '/';
     }
-    noteWidgetTap(path, url);
-    // Quick add belongs to Waves; an old widget's link opens the company list.
+    // Quick add belongs to Waves; its link opens the company list.
     if (url.hostname === 'capture' || firstSegment === 'capture') return '/';
     noteExternalLink(path);
     return path;

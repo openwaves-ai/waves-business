@@ -22,13 +22,10 @@
       "bundleIdentifier": "app.waves.business",
       "appleTeamId": "JBAY4E524Q",
       "associatedDomains": ["applinks:app.wavs.co.in"],
-      "entitlements": {
-        "com.apple.security.application-groups": ["group.app.waves.business"]
-      },
       "usesAppleSignIn": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "UIBackgroundModes": ["fetch", "remote-notification"]
+        "UIBackgroundModes": ["remote-notification"]
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,
@@ -94,14 +91,6 @@
           },
           {
             "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePhotosorVideos",
-            "NSPrivacyCollectedDataTypeLinked": true,
-            "NSPrivacyCollectedDataTypeTracking": false,
-            "NSPrivacyCollectedDataTypePurposes": [
-              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
-            ]
-          },
-          {
-            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeAudioData",
             "NSPrivacyCollectedDataTypeLinked": true,
             "NSPrivacyCollectedDataTypeTracking": false,
             "NSPrivacyCollectedDataTypePurposes": [
@@ -281,7 +270,7 @@
             "kotlinVersion": "2.3.20",
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "extraProguardRules": "-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions,SourceFile,LineNumberTable\n-renamesourcefileattribute SourceFile\n-keep class expo.modules.wavesstoreupdate.** { *; }\n-keep class expo.modules.waveswatch.** { *; }\n-keep class expo.modules.wavesshare.** { *; }\n-keep class com.google.firebase.FirebaseApp { public static *** getApps(android.content.Context); public static *** initializeApp(android.content.Context); }\n-keep class com.google.mlkit.common.sdkinternal.MlKitContext { public static *** initializeIfNeeded(android.content.Context); }\n-dontwarn com.google.android.play.core.**\n-dontwarn com.google.errorprone.annotations.**\n-dontwarn javax.annotation.**\n-keep class io.github.lukmccall.pika.** { *; }\n-keep class expo.modules.kotlin.records.** { *; }\n-keep class * implements expo.modules.kotlin.records.Record { *; }\n-keep class expo.modules.adapters.react.apploader.** { *; }"
+            "extraProguardRules": "-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions,SourceFile,LineNumberTable\n-renamesourcefileattribute SourceFile\n-keep class expo.modules.wavesstoreupdate.** { *; }\n-keep class expo.modules.wavesshare.** { *; }\n-keep class com.google.firebase.FirebaseApp { public static *** getApps(android.content.Context); public static *** initializeApp(android.content.Context); }\n-keep class com.google.mlkit.common.sdkinternal.MlKitContext { public static *** initializeIfNeeded(android.content.Context); }\n-dontwarn com.google.android.play.core.**\n-dontwarn com.google.errorprone.annotations.**\n-dontwarn javax.annotation.**\n-keep class io.github.lukmccall.pika.** { *; }\n-keep class expo.modules.kotlin.records.** { *; }\n-keep class * implements expo.modules.kotlin.records.Record { *; }\n-keep class expo.modules.adapters.react.apploader.** { *; }"
           },
           "ios": {
             "useFrameworks": "dynamic"
@@ -295,8 +284,6 @@
       "expo-localization",
       "expo-sqlite",
       "expo-apple-authentication",
-      "expo-quick-actions",
-      "./plugins/withShortcutIcons",
       "./plugins/withAnimatedSplashMark",
       [
         "expo-splash-screen",
@@ -315,24 +302,12 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Waves Business uses the microphone only while you are speaking to it, to write down what you say. If you allow advanced voice, the sound is sent to our transcription service and is not stored.",
+          "microphonePermission": "Waves Business uses the microphone only while you are speaking to it, to write down what you say.",
           "speechRecognitionPermission": "Waves Business turns what you say into text, so you can add an entry or a task without typing.",
           "androidSpeechServicePackages": [
             "com.google.android.googlequicksearchbox",
             "com.google.android.tts"
           ]
-        }
-      ],
-      [
-        "@siteed/audio-studio",
-        {
-          "enablePhoneStateHandling": false,
-          "enableNotifications": false,
-          "enableBackgroundAudio": false,
-          "enableDeviceDetection": false,
-          "iosConfig": {
-            "microphoneUsageDescription": "Waves Business uses the microphone only while you are speaking to it, to write down what you say. If you allow advanced voice, the sound is sent to our transcription service and is not stored."
-          }
         }
       ],
       [
@@ -352,7 +327,7 @@
         {
           "photosPermission": "Waves Business lets you pick photos to attach as receipts, bills or work photos, or to use as a profile picture or logo. Only the photos you pick are uploaded.",
           "cameraPermission": "Waves Business uses the camera to photograph receipts, bills and work, to take a profile picture or logo, and to scan the QR code of a business you are invited to. A photo is uploaded only when you save it.",
-          "microphonePermission": "Waves Business uses the microphone only while you are speaking to it, to write down what you say. If you allow advanced voice, the sound is sent to our transcription service and is not stored."
+          "microphonePermission": "Waves Business uses the microphone only while you are speaking to it, to write down what you say."
         }
       ],
       [
