@@ -24,7 +24,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Row, useTabBarClearance, useTheme } from '@waves/ui';
+import { Row, useTabBarAtSide, useTabBarClearance, useTheme } from '@waves/ui';
 
 import { useHeroStatusBar } from '@/components/ScenicScreenHero';
 
@@ -122,7 +122,10 @@ export function ScenicScreen({
   useEffect(() => {
     if (listMode) scrollY.setValue(compact ? 24 : 0);
   }, [listMode, compact, scrollY]);
-  useHeroStatusBar(headerOpaque && theme.scheme !== 'dark' ? 'dark' : 'light');
+  // On a tablet the clock sits over the side bar, not the photo: light ink there is white on white.
+  // The status bar then keeps the theme's own ink, on a strip of the page colour over the photo.
+  const rail = useTabBarAtSide();
+  useHeroStatusBar((headerOpaque || rail) && theme.scheme !== 'dark' ? 'dark' : 'light');
 
   const rowStyle = { alignItems: 'center', gap: theme.spacing.md } as const;
 
@@ -198,6 +201,20 @@ export function ScenicScreen({
           </View>
         </Animated.ScrollView>
       )}
+      {rail ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 1,
+            height: insets.top,
+            backgroundColor: theme.color.surface,
+          }}
+        />
+      ) : null}
       <View
         onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
         style={{
