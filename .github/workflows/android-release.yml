@@ -83,6 +83,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - name: Check the policy and deletion pages
+        run: node scripts/check-legal-pages.mjs
       # The default JDK breaks the react-native-worklets CMake step; 17 works.
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
