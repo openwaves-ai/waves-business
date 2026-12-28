@@ -5434,9 +5434,6 @@ export interface UiStrings {
     statGroups: string;
     balancesLoading: string;
     balancesError: string;
-    statExpenses: string;
-    statSettlements: string;
-    statUnsettled: string;
     statCurrencies: PluralForms;
   };
   /** Settings › Export your data: the promise card, the tiles and the included note. */
@@ -12809,7 +12806,7 @@ const en: UiStrings = {
     frozenNote:
       'This is already paid, so it cannot be removed. To fix it, add a new entry for the difference.',
     companiesEmpty:
-      "You are not in a business yet. Create one to keep your team's attendance, wages and bills in one place.",
+      'You are not in a business yet. Create one for your team, or join one with the code or QR your manager gave you.',
     wagesPaidTag: 'Paid',
     wagesSetPay: 'Set pay',
     wagesSubtitle: 'Calculate and pay your team',
@@ -15253,18 +15250,15 @@ const en: UiStrings = {
   },
   deleteForm: {
     heroTitle: 'This cannot be undone',
-    staysPill: 'Remains in your groups',
+    staysPill: 'Remains in your businesses',
     subscriptionTitle: 'Your subscription keeps renewing',
     subscriptionBody:
       'Deleting your account does not cancel it. Cancel it in your app store first, or the store keeps charging you.',
     goesPill: 'Permanently deleted',
     cannotRecover: 'Your data will be permanently deleted and cannot be recovered.',
-    statGroups: 'Groups you are in',
-    balancesLoading: 'Checking your balances...',
-    balancesError: 'Could not check your balances. You can still delete, but check Friends first.',
-    statExpenses: 'Expenses that will stay',
-    statSettlements: 'Settlements with your name',
-    statUnsettled: 'Unsettled balance',
+    statGroups: 'Businesses you are in',
+    balancesLoading: 'Checking your businesses...',
+    balancesError: 'Could not check your businesses. You can still delete your account.',
     statCurrencies: { one: '{n} currency', other: '{n} currencies' },
   },
   exportForm: {
@@ -18354,7 +18348,7 @@ const en: UiStrings = {
       'This sign-in is shared with the personal Waves app. Deleting it here deletes your account and your data there too.',
     deleteStaysTitle: 'What stays, and why',
     deleteStaysBody:
-      "The expenses and settlements in your shared groups remain, along with the notes and comments on them and the images you added — receipts, proofs of payment, trip photos — because they are also other people's records — they are what says who owes whom, and removing them would silently change somebody else's balance to settle a debt nobody paid. You become an unnamed former member in those groups. Your name is gone from them; your share of the dinner is not.",
+      "The records you added to a business stay with it: entries, bills, attendance, wages, and the files and notes on them. They are the business's records, and removing them would change its books. You become an unnamed former member there. Your name is gone from them; the records are not.",
     deleteExportFirst: 'Export your data first',
     deleteWhyLabel: 'Why are you leaving? (optional)',
     deleteWhyPlaceholder: 'It helps to know, and it is kept after your account is gone',

@@ -143,6 +143,10 @@ export function CompanyList({ loading = false }: { loading?: boolean }) {
                 label: t.company.createCompanyNew,
                 onPress: () => router.push('/new-company'),
               }}
+              secondary={{
+                label: t.misc.joinWithCode,
+                onPress: () => router.push('/scan'),
+              }}
             />
           ) : null}
           {companies.length > 0 ? (

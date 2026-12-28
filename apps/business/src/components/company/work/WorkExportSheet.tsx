@@ -35,7 +35,6 @@ import { useFlagEnabled } from '@/lib/flags';
 import { router } from '@/lib/navigation';
 import { renamePrintedPdf } from '@/lib/namedPdf';
 import { printAvailable, printHtmlToFile } from '@/lib/print';
-import { useAdGate } from '@/lib/useAdGate';
 import { useEntitlement } from '@/lib/useEntitlement';
 import { companyInk } from '@/components/company/ink';
 
@@ -78,7 +77,6 @@ export function WorkExportSheet({
   const { height } = useWindowDimensions();
   const { t, locale } = useStrings();
   const c = t.company;
-  const adGate = useAdGate();
   const { isPaid } = useEntitlement();
   const proReports = useFlagEnabled('task_reports_pro');
   const [preset, setPreset] = useState<Preset>('week');
@@ -134,7 +132,6 @@ export function WorkExportSheet({
     if (format === 'pdf' && !printAvailable()) return setError(t.groupExport.updateNeeded);
     setBusy(true);
     try {
-      if (!(await adGate.requireAd('export_rewarded'))) return;
       const model = buildWorkReport({
         report,
         tasks,
@@ -404,7 +401,6 @@ export function WorkExportSheet({
           </ScrollView>
         )}
       </Sheet>
-      {adGate.sheet}
     </>
   );
 }

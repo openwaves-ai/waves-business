@@ -1,4 +1,3 @@
-import { AdGateHost } from '@/components/AdGateHost';
 // Backfills Intl.RelativeTimeFormat (absent on Android Hermes) before anything
 // renders, so relative time works app-wide. Side-effect import, must be first.
 import '@/lib/intlPolyfill';
@@ -59,22 +58,18 @@ import { AppTabBar } from '@/components/AppTabBar';
 import { PageColumn } from '@/components/PageColumn';
 import { LanguageRestartPrompt } from '@/components/LanguageRestartPrompt';
 import { TransferProgressBar } from '@/components/TransferProgressBar';
-import { CampaignPopup } from '@/components/CampaignPopup';
 import { NotificationPrompt } from '@/components/NotificationPrompt';
 import { SeedRegion } from '@/components/SeedRegion';
 import { PhoneLinkPrompt } from '@/components/PhoneLinkPrompt';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { StatusBanner, UpdateGate } from '@/components/AppStatus';
-import { ClipHandoffHandler } from '@/lib/ClipHandoffHandler';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { DollarMeansApply } from '@/lib/dollarMeansStore';
 import { markLaunchReady } from '@/lib/launchReady';
 import { lockGateView } from '@/lib/lockGateView';
 import { startupMark } from '@/lib/startupMarks';
 import { backendConfigured } from '@/lib/backend';
-import { ReviewPromptHost } from '@/components/ReviewPromptHost';
 import { DeviceSessionProvider } from '@/lib/deviceSession';
-import { setICloudKilled } from '@/lib/cloud/iCloud';
 import { useFlagEnabled } from '@/lib/flags';
 import { isRtl, isRtlLanguage, useStrings } from '@/i18n';
 import { LanguageProvider, useLanguage } from '@/i18n/language';
@@ -90,7 +85,6 @@ import { RecentCountProvider } from '@/lib/recentCount';
 import { DemoGateHost } from '@/components/demo/DemoGateHost';
 import { GroupRemovedNotice } from '@/lib/GroupRemovedNotice';
 import { PendingInviteResume } from '@/lib/PendingInviteResume';
-import { PendingReferralClaim } from '@/lib/PendingReferralClaim';
 import { TourProvider } from '@/lib/tour';
 import { PromptQueueProvider } from '@/lib/promptQueue';
 import { SyncNetworkProvider } from '@/lib/syncNetwork';
@@ -113,7 +107,6 @@ import {
   takeQueuedDeepLink,
 } from '@/lib/deepLink';
 import { COMPANIES_ENABLED, isCompanyRoute } from '@/lib/companiesEnabled';
-import { syncE2ee } from '@/e2ee/runtime';
 import { ensureAndroidChannel, pushSupported, routeForNotification } from '@/lib/push';
 import { applyStoredSessionReplayConsent } from '@/lib/sessionReplay';
 import { holdPhonesUpright } from '@/lib/phoneOrientation';
@@ -336,9 +329,6 @@ function RootLayout() {
                                         <PendingInviteResume />
                                         {/* Renders nothing: tells a person an admin removed, and leaves that group. */}
                                         <GroupRemovedNotice />
-                                        {/* Renders nothing: claims a friend's referral code once
-                                      there is a real account to claim it for. */}
-                                        <PendingReferralClaim />
                                         {/* Outside the lock and the auth gate on purpose: a build
                             we have stopped trusting should not be unlocking a
                             ledger or signing anybody in either. */}
@@ -346,22 +336,11 @@ function RootLayout() {
                                           <PushRouting />
                                           <DollarMeansApply />
                                           <LockGate>
-                                            {/* Below the lock and update gates so the watch
-                                bridge never turns a wrist tap into a capture
-                                while the app is locked or on a build we have
-                                stopped trusting. */}
-                                            <AdGateHost />
-                                            <ReviewPromptHost />
-                                            <ClipHandoffHandler />
                                             {/* Inside the lock so the two-device gate never
                                 paints over the lock screen, and past auth so it
                                 only ever asks a signed-in account. */}
                                             <DeviceSessionProvider>
                                               <AuthGate />
-                                              {/* Inside the lock on purpose: a promotion is not a
-                                  reason to show somebody's phone anything before
-                                  they have unlocked it. */}
-                                              <CampaignPopup />
                                               {/* The soft ask for push, once, to a
                                         signed-in person whose permission is
                                         still undetermined. */}
@@ -482,8 +461,6 @@ function PushRouting() {
     // One gate for both paths: the cold-start "last response" survives root
     // remounts, so without it the same tap re-navigated every time.
     const handle = async (response: Notifications.NotificationResponse) => {
-      // A "rent recorded" push means mail is waiting in the couple mailbox; fetch it now.
-      if (signedIn.current) void syncE2ee();
       const target = routeForNotification(response);
       const route = target && !COMPANIES_ENABLED && isCompanyRoute(target) ? '/' : target;
       if (!route || !(await firstTime(response.notification.request.identifier))) return;
@@ -660,9 +637,6 @@ function AuthGate() {
   // a screen that could only fail.
   const paywallFlag = useFlagEnabled('paywall');
   const paywallEnabled = paywallFlag && purchasesAvailable();
-  // Kill switch for the iCloud backup provider: flag row on = off.
-  const icloudOff = useFlagEnabled('icloud_backup_off');
-  setICloudKilled(icloudOff);
 
   // Cloud voice, ads and the server's plan (scan limits, the plan badge) depend on
   // the subscription, and both answers are cached for minutes. When RevenueCat
@@ -1002,27 +976,20 @@ function AuthGate() {
             <Stack.Screen name="settings/notifications" />
             <Stack.Screen name="settings/data" />
             <Stack.Screen name="settings/export" />
-            <Stack.Screen name="settings/import" />
             <Stack.Screen name="settings/lock" />
             <Stack.Screen name="settings/devices" />
             <Stack.Screen name="settings/connected-apps" />
-            <Stack.Screen name="settings/voice-recorder" />
             <Stack.Screen name="settings/sync" />
             <Stack.Screen name="settings/archived" />
             <Stack.Screen name="settings/blocked" />
-            <Stack.Screen name="settings/scene" />
             <Stack.Screen name="settings/storage" />
             <Stack.Screen name="settings/theme" />
             <Stack.Screen name="settings/dollar" />
-            <Stack.Screen name="settings/categories" />
             <Stack.Screen name="settings/language" />
-            <Stack.Screen name="settings/packs" />
-            <Stack.Screen name="settings/packs/[slug]" />
             <Stack.Screen name="settings/paying" />
             <Stack.Screen name="settings/upgrade" />
             <Stack.Screen name="settings/purchases" />
             <Stack.Screen name="settings/redeem" />
-            <Stack.Screen name="settings/invite" />
             <Stack.Screen name="settings/account" />
             <Stack.Screen name="settings/feedback" />
             <Stack.Screen name="settings/delete-account" />

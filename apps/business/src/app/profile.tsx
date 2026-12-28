@@ -1,13 +1,7 @@
-import { AdSlot } from '@/components/AdSlot';
 import { PlainHeader } from '@/components/standard/PlainHeader';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
-import { useAdPlan } from '@/lib/useAdPlan';
-import { useQuery } from '@tanstack/react-query';
-import { queryCredits } from '@/lib/adCredits';
-import { showCreditsRow } from '@/lib/adCreditsPure';
 import { useEntitlement } from '@/lib/useEntitlement';
 import { useEffect, useState } from 'react';
-import { useLocalSearchParams } from 'expo-router';
 import { AppState, Linking, ScrollView, View } from 'react-native';
 
 import {
@@ -38,7 +32,6 @@ import { useAvatarEditor } from '@/lib/avatarEditor';
 import { profileCompletion, type ProfileItem } from '@/lib/profileCompletion';
 import { buildStamp } from '@/lib/buildIdentity';
 import { loadUpdates } from '@/lib/restart';
-import { useReferralsLive } from '@/lib/useReferralsLive';
 import { r2Enabled } from '@/lib/storage';
 import { describeGrace, useLock } from '@/lib/lock';
 import { SyncNetworkPreference, useSyncNetwork } from '@/lib/syncNetwork';
@@ -118,19 +111,11 @@ export default function ProfileScreen() {
 
 function ProfileForm() {
   const theme = useTheme();
-  const settingsAds = useAdPlan('settings');
   const clearance = useTabBarClearance();
   const [collapseRef, collapse] = useCollapsingTitle();
   const { t, locale } = useStrings();
-  const referralsLive = useReferralsLive();
   const { profile, isGuest, signOut, session } = useAuth();
   const { isPaid } = useEntitlement();
-  const credits = useQuery({
-    queryKey: ['credits', profile?.id],
-    queryFn: queryCredits,
-    enabled: !!profile?.id,
-  });
-  const showVoiceRecorder = __DEV__;
   // Same face everyone else sees (profiles.avatar_url), provider photo only as fallback.
   const { avatarUrl: shownAvatar } = useViewerIdentity();
 
@@ -214,9 +199,6 @@ function ProfileForm() {
       : lockEnabled
         ? t.account.lockOn.replace('{when}', describeGrace(graceSeconds, t, locale).toLowerCase())
         : t.account.lockOff;
-
-  // Opened from Personal: the Personal settings sit on top, in this one Settings screen.
-  const personal = useLocalSearchParams<{ space?: string }>().space === 'personal';
 
   const signOutHint = isGuest ? t.account.signOutGuestHint : t.account.signOutHint;
 
@@ -369,18 +351,6 @@ function ProfileForm() {
                   },
                 ]
               : []),
-            // Invite-and-earn only where Pro can be bought (the upgrade
-            // screen's `plansLive`): the reward is days of a plan.
-            ...(referralsLive && !isGuest
-              ? [
-                  {
-                    icon: 'gift-outline' as const,
-                    label: t.referral.row,
-                    hint: t.referral.rowHint,
-                    route: '/settings/invite' as const,
-                  },
-                ]
-              : []),
             // Only once storage is on R2 is there a per-user byte tally to meter;
             // before that the row would open a screen with nothing to show.
             ...(r2Enabled()
@@ -393,14 +363,6 @@ function ProfileForm() {
                 ]
               : []),
           ]}
-        />
-
-        {/* One inline banner after the first group, clear of the Plan and Credits rows. */}
-        <AdSlot
-          handle={settingsAds}
-          format="inline_banner"
-          slot={0}
-          style={{ marginVertical: theme.spacing.lg }}
         />
 
         {/* Preferences: how the app looks and speaks to you. Language leads — it
@@ -417,15 +379,6 @@ function ProfileForm() {
               hint: languageSummary,
               route: '/settings/language',
             },
-            ...(showCreditsRow(isPaid, credits.data)
-              ? [
-                  {
-                    icon: 'wallet-outline' as const,
-                    label: t.credits.title,
-                    route: '/settings/credits' as const,
-                  },
-                ]
-              : []),
             // Hidden with THEME_HIDDEN — see lib/theme.
             ...(THEME_HIDDEN
               ? []
@@ -449,17 +402,6 @@ function ProfileForm() {
               hint: notificationsRowStatus(osPush, t.notifications),
               route: '/settings/notifications',
             },
-            // Testers only: the server flag for advanced voice, or a dev build.
-            ...(showVoiceRecorder
-              ? [
-                  {
-                    icon: 'recording-outline' as const,
-                    label: t.voiceRecorder.row,
-                    hint: t.voiceRecorder.rowHint,
-                    route: '/settings/voice-recorder' as const,
-                  },
-                ]
-              : []),
           ]}
         />
 
@@ -474,17 +416,12 @@ function ProfileForm() {
         <SettingsSection
           title={t.account.sectionData}
           rows={[
-            // The Personal space already lists Lock and Categories above.
-            ...(personal
-              ? []
-              : [
-                  {
-                    icon: 'finger-print-outline' as const,
-                    label: t.lock.title,
-                    hint: lockSummary,
-                    route: '/settings/lock' as const,
-                  },
-                ]),
+            {
+              icon: 'finger-print-outline',
+              label: t.lock.title,
+              hint: lockSummary,
+              route: '/settings/lock',
+            },
             {
               icon: 'shield-checkmark-outline',
               label: t.privacy.row,
@@ -496,15 +433,6 @@ function ProfileForm() {
         <SettingsSection
           title={t.account.sectionBackup}
           rows={[
-            ...(personal
-              ? []
-              : [
-                  {
-                    icon: 'pricetags-outline' as const,
-                    label: t.tags.settingsRow,
-                    route: '/settings/categories' as const,
-                  },
-                ]),
             {
               icon: 'server-outline',
               label: t.yourData.title,

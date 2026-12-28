@@ -1,4 +1,4 @@
-import type { ActionColor } from '@/lib/allActions';
+import type { ActionColor } from '@/lib/actionColor';
 
 /**
  * The "All actions" tile palette: one mid-tone per tile, readable on light and dark surfaces.

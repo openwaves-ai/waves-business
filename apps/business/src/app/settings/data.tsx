@@ -57,29 +57,6 @@ export default function DataScreen() {
             />
           </StandardCard>
         </View>
-
-        {/* Import section */}
-        <View style={{ gap: theme.spacing.sm }}>
-          <SectionHeader title={t.yourData.importSection} />
-          <StandardCard style={{ paddingVertical: theme.spacing.sm }}>
-            <ListRow
-              leading={
-                <RowTile tint={theme.color.brandSoft}>
-                  <Ionicons
-                    name="cloud-upload-outline"
-                    size={iconSize.lg}
-                    color={theme.color.brand}
-                  />
-                </RowTile>
-              }
-              title={t.account.importSplitwise}
-              subtitle={t.yourData.importHint}
-              subtitleLines={3}
-              onPress={() => router.push('/settings/import')}
-              divider
-            />
-          </StandardCard>
-        </View>
       </ScrollView>
     </View>
   );

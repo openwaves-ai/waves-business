@@ -55,11 +55,6 @@ const MOVES: readonly Move[] = [
   { from: 'baaki.session_replay_consent', to: 'waves.session_replay_consent' },
   { from: 'baaki.release_policy', to: 'waves.release_policy' },
   { from: 'baaki.update_dismissed', to: 'waves.update_dismissed' },
-  // The web driver's whole local store, including writes that have not synced.
-  { from: 'baaki:mirror', to: 'waves:mirror' },
-  { from: 'baaki:cursors', to: 'waves:cursors' },
-  { from: 'baaki:queue', to: 'waves:queue' },
-  { from: 'baaki:drafts', to: 'waves:drafts' },
   { from: 'baaki.device.id', to: 'waves.device.id', secure: true },
   { from: 'baaki.app_lock_enabled', to: 'waves.app_lock_enabled', secure: true },
   { from: 'baaki.app_lock_grace_seconds', to: 'waves.app_lock_grace_seconds', secure: true },
@@ -89,6 +84,19 @@ const RETIRED: readonly string[] = [
   // Never had a `baaki.` spelling — it was born after the rename — so the one
   // name is the whole of it.
   'waves.tour_seen_v1',
+  // The web mirror of the tables shared with the personal app. Business data has its own
+  // store (`driver.web.ts`), so these are never read again and must not stay behind.
+  'baaki:mirror',
+  'baaki:cursors',
+  'baaki:queue',
+  'baaki:drafts',
+  'waves:mirror',
+  'waves:cursors',
+  'waves:queue',
+  'waves:drafts',
+  'waves:retained',
+  'waves:e2ee:store',
+  'waves:personal:local',
 ];
 
 const onWeb = typeof document !== 'undefined';

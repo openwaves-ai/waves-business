@@ -19,7 +19,7 @@ import { useUnpaidBills } from '@/data/companyDocuments';
 import { useCompanyEntries } from '@/data/companyEntries';
 import { useCompanyVendors } from '@/data/companyVendors';
 import { fill, useStrings } from '@/i18n';
-import type { ActionColor } from '@/lib/allActions';
+import type { ActionColor } from '@/lib/actionColor';
 import { usePendingCount } from '@/lib/companyPending';
 import { filterMoreGroups } from '@/lib/moreFilter';
 import { router } from '@/lib/navigation';

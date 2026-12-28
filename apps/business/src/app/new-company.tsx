@@ -24,7 +24,6 @@ import { canUploadGroupPhoto, uploadGroupPhoto } from '@/data/api';
 import { useCreateGroup, useGroups } from '@/data/hooks';
 import { GroupType } from '@/data/types';
 import { deviceCountry, useStrings } from '@/i18n';
-import { AdGateCancelledError } from '@/lib/adGateBridge';
 import { useDefaultCurrency } from '@/lib/currency';
 import { friendlyError } from '@/lib/errors';
 import { useGuestGuard } from '@/lib/guestGuard';
@@ -109,7 +108,6 @@ function NewCompanyScreenBody() {
       router.replace(`/group/${groupId}`);
       requestJoinPushPrompt(trimmed);
     } catch (caught) {
-      if (caught instanceof AdGateCancelledError) return;
       if (isSlotRequired(caught)) {
         setPaywall(true);
         return;

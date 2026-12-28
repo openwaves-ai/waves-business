@@ -142,9 +142,10 @@ const SUPABASE_HOST = /(^|\.)supabase\.(co|in|net)$/;
 
 function functionPurpose(name: string): NetPurpose {
   switch (name) {
-    case 'fx-rate':
+    case SERVER_FUNCTIONS.fxRate:
       return 'exchange-rates';
     case SERVER_FUNCTIONS.files:
+    case SERVER_FUNCTIONS.accountFiles:
       return 'files';
     case SERVER_FUNCTIONS.sync:
       return 'sync';
@@ -282,7 +283,7 @@ export const CALL_KEYS: readonly CallKey[] = [
 
 function functionCall(name: string): CallKey {
   switch (name) {
-    case 'fx-rate':
+    case SERVER_FUNCTIONS.fxRate:
       return 'exchangeRate';
     case SERVER_FUNCTIONS.receiptParse:
       return 'receipt';
@@ -290,6 +291,7 @@ function functionCall(name: string): CallKey {
     case 'voice-stream-token':
       return 'voice';
     case SERVER_FUNCTIONS.files:
+    case SERVER_FUNCTIONS.accountFiles:
       return 'upload';
     case 'otp-send':
     case SERVER_FUNCTIONS.phoneVerify:

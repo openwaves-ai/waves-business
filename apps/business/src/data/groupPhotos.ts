@@ -9,24 +9,18 @@
  */
 
 import { useMemo } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { randomUUID } from 'expo-crypto';
+import { useMutation } from '@tanstack/react-query';
 import {
-  canManageGroupPhoto,
   materialiseExpenses,
   materialiseGroupPhotos,
   minorUnitExponent,
   MutationKind,
-  photosOnExpense,
   rowsFor,
   SyncTable,
   type CurrencyCode,
   type MirrorExpense,
-  type MirrorGroupPhoto,
-  type TripPhotoContentType,
 } from '@waves/core';
 
-import { myStorageUsage } from '@/data/api';
 import { useFamilyViewer } from '@/data/familyDependents';
 import { localDayKey } from '@/lib/dates/day';
 import {
@@ -36,62 +30,9 @@ import {
   type GridPhoto,
   type ImageEventInput,
 } from '@/lib/groupPhotoGrid';
-import { r2Enabled } from '@/lib/storage';
 import { useSync } from '@/sync';
 
 export type { MirrorGroupPhoto } from '@waves/core';
-
-/** The group's live photos, newest first, with anything queued on this phone. */
-export function useGroupPhotos(groupId: string): MirrorGroupPhoto[] {
-  const { mirror, queue } = useSync();
-  const { meId } = useFamilyViewer(groupId);
-  return useMemo(
-    () => materialiseGroupPhotos(mirror, queue, { groupId, meId }),
-    [mirror, queue, groupId, meId],
-  );
-}
-
-/** The group photos shown on one bill. */
-export function useExpensePhotos(groupId: string, expenseId: string): MirrorGroupPhoto[] {
-  const photos = useGroupPhotos(groupId);
-  return useMemo(() => photosOnExpense(photos, expenseId), [photos, expenseId]);
-}
-
-/** Whether the viewer may caption, replace or delete a given photo. */
-export function useCanManageGroupPhoto(groupId: string): (photo: MirrorGroupPhoto) => boolean {
-  const viewer = useFamilyViewer(groupId);
-  return useMemo(() => (photo: MirrorGroupPhoto) => canManageGroupPhoto(photo, viewer), [viewer]);
-}
-
-/**
- * Record a photo whose bytes are already uploaded to `trip-photos` at
- * `storagePath`. Pass the id used in the path so a retry is the same photo.
- * Resolves to the photo id.
- */
-export function useAddGroupPhoto(groupId: string) {
-  const { mutate } = useSync();
-  return useMutation({
-    mutationFn: async (input: {
-      photoId?: string;
-      storagePath: string;
-      contentType: TripPhotoContentType;
-      expenseId?: string | null;
-      day?: string | null;
-      caption?: string | null;
-    }): Promise<string> => {
-      const photoId = input.photoId ?? randomUUID();
-      await mutate(MutationKind.TripPhotoAdd, groupId, {
-        photoId,
-        storagePath: input.storagePath,
-        contentType: input.contentType,
-        expenseId: input.expenseId ?? null,
-        day: input.day ?? null,
-        caption: input.caption ?? null,
-      });
-      return photoId;
-    },
-  });
-}
 
 export function useSetGroupPhotoCaption(groupId: string) {
   const { mutate } = useSync();
@@ -119,18 +60,6 @@ export function useUnlinkGroupPhoto(groupId: string) {
   return useMutation({
     mutationFn: (input: { photoId: string; expenseId: string }) =>
       mutate(MutationKind.TripPhotoUnlink, groupId, { ...input }),
-  });
-}
-
-/** Point a photo at bytes already uploaded under the group. */
-export function useReplaceGroupPhoto(groupId: string) {
-  const { mutate } = useSync();
-  return useMutation({
-    mutationFn: (input: {
-      photoId: string;
-      storagePath: string;
-      contentType: TripPhotoContentType;
-    }) => mutate(MutationKind.TripPhotoReplace, groupId, { ...input }),
   });
 }
 
@@ -225,17 +154,4 @@ export function useGroupPhotoGrid(groupId: string): {
     });
     return { photos, bills };
   }, [mirror, queue, groupId, meId]);
-}
-
-/**
- * The caller's own storage against their cap (25 MB free, 500 MB paid), shared
- * with the settings meter. Only asked where bytes are counted (R2 on).
- */
-export function useStorageUsage() {
-  return useQuery({
-    queryKey: ['storage-usage'],
-    queryFn: myStorageUsage,
-    enabled: r2Enabled(),
-    staleTime: 30_000,
-  });
 }

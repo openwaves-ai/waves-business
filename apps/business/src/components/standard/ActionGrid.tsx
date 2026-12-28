@@ -9,7 +9,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Row, Text, useTheme } from '@waves/ui';
 
 import { ACTION_COLORS, TILE_TINT } from '@/lib/actionPalette';
-import type { ActionColor } from '@/lib/allActions';
+import type { ActionColor } from '@/lib/actionColor';
 
 export const ACTION_GAP = 8;
 export const ACTION_PAD = 16;

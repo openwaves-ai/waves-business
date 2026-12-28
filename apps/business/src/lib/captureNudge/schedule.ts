@@ -45,9 +45,7 @@
 
 import * as Notifications from 'expo-notifications';
 
-import { ensureAndroidChannel, pushSupported } from '@/lib/push';
-
-import { NudgeKind, type PendingNudge } from './plan';
+import { pushSupported } from '@/lib/push';
 
 /**
  * Stamped into every reminder this feature schedules, so the sweep below can
@@ -55,14 +53,6 @@ import { NudgeKind, type PendingNudge } from './plan';
  * cancel-all never reaches somebody else's notification.
  */
 const NUDGE_KEY = 'waves.captures.nudge';
-
-/**
- * Where the tap goes. `routeForNotification` strips `waves://` and hands the
- * rest to the router, so this needs no change to the tap handler in
- * `_layout.tsx` — it routes on `data.url`, not on a notification kind. The
- * `waves://` form matches the majority of the server's own deep links.
- */
-const NUDGE_URL = 'waves://captures';
 
 /** Every reminder of ours the OS is currently holding, newest schedule last. */
 async function ourRequests(): Promise<Notifications.NotificationRequest[]> {
@@ -78,32 +68,6 @@ async function ourRequests(): Promise<Notifications.NotificationRequest[]> {
     // schedule a duplicate, which the cancel in `scheduleNudge` then clears.
     return [];
   }
-}
-
-/**
- * The reminder this phone is holding, or null.
- *
- * If more than one is somehow outstanding — a build that crashed between the
- * cancel and the schedule — the first is reported and `scheduleNudge` clears
- * the rest, because it always cancels everything of ours before adding one.
- */
-export async function pendingNudge(): Promise<PendingNudge | null> {
-  const [first] = await ourRequests();
-  if (!first) return null;
-  const data = first.content.data as
-    { fireAt?: unknown; count?: unknown; locale?: unknown; kind?: unknown } | undefined;
-  const fireAt = Number(data?.fireAt);
-  const count = Number(data?.count);
-  const locale = typeof data?.locale === 'string' ? data.locale : '';
-  // An older build wrote no kind, and everything it wrote was about drafts.
-  const kind = data?.kind === NudgeKind.CheckIn ? NudgeKind.CheckIn : NudgeKind.Captures;
-  // A payload we cannot read is one we cannot compare against a plan, so it is
-  // reported as "something is scheduled, and it is not what you want" — the
-  // fire time of 0 can never equal a real slot, so the caller replaces it.
-  if (!Number.isFinite(fireAt) || !Number.isFinite(count)) {
-    return { fireAt: 0, count: -1, locale, kind };
-  }
-  return { fireAt, count, locale, kind };
 }
 
 /**
@@ -143,33 +107,6 @@ export async function setNudgeBadge(count: number): Promise<void> {
   }
 }
 
-/**
- * Take down reminders of ours that have already been delivered.
- *
- * `cancelNudges` cancels what is *scheduled*; a reminder that already fired has
- * left that list and is sitting in the notification shade instead, where it
- * stays until somebody swipes it. They accumulate — last night's "you have 2
- * waiting" under tonight's "you have 129 waiting" — and on a launcher that
- * badges by notification count, that pile *is* the number on the icon.
- *
- * One reminder at a time, always the current one. Ours only: matched on the
- * same `key` the scheduled sweep uses, so a settle-up push or an invite is
- * never dismissed from under somebody.
- */
-export async function dismissDeliveredNudges(): Promise<void> {
-  if (!pushSupported) return;
-  try {
-    for (const delivered of await Notifications.getPresentedNotificationsAsync()) {
-      const data = delivered.request.content.data as { key?: unknown } | null;
-      if (data?.key !== NUDGE_KEY) continue;
-      await Notifications.dismissNotificationAsync(delivered.request.identifier);
-    }
-  } catch {
-    // Same as the badge: advisory. A device that will not enumerate or dismiss
-    // its own shade leaves the old card there, which is where it already was.
-  }
-}
-
 /** Drop every reminder of ours. Used by the planner, and by sign-out. */
 export async function cancelNudges(): Promise<void> {
   for (const request of await ourRequests()) {
@@ -181,73 +118,4 @@ export async function cancelNudges(): Promise<void> {
     }
   }
   await clearNudgeBadge();
-}
-
-/** What the reminder says. Rendered by the caller, which is where the strings live. */
-export interface NudgeText {
-  readonly title: string;
-  readonly body: string;
-}
-
-/**
- * Replace whatever we hold with one reminder at `fireAt`.
- *
- * Returns whether it was actually set, so the caller only writes the "we
- * scheduled this" marker when something really is scheduled — a marker for a
- * reminder that failed would spend the ceiling on silence.
- */
-export async function scheduleNudge(input: {
-  readonly fireAt: number;
-  readonly count: number;
-  readonly locale: string;
-  readonly kind: NudgeKind;
-  readonly text: NudgeText;
-}): Promise<boolean> {
-  if (!pushSupported) return false;
-  await cancelNudges();
-  try {
-    // Android delivers silently without a channel, which looks exactly like a
-    // bug. The shared `default` channel is deliberate rather than a dedicated
-    // one at HIGH importance: this is a gentle "you left something", and a
-    // heads-up banner that covers whatever somebody is doing is the wrong
-    // register for it entirely.
-    await ensureAndroidChannel();
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: input.text.title,
-        body: input.text.body,
-        // The count as a number on the icon rather than as words in the title.
-        // Android draws it the way Gmail's does (`setNumber`), iOS puts it on
-        // the app badge — and either way the title keeps its width for saying
-        // what the thing *is*, instead of spending it on a figure that then
-        // truncates. It is still in the body, where there is room to say what
-        // the number counts; the badge only repeats it at a glance.
-        // Zero for the check-in: it counts nothing, and a "1" on the icon for a
-        // question would be a number standing for no fact at all.
-        badge: input.count,
-        // No amount, and no description of any single draft: a lock screen is
-        // readable without unlocking the phone, and the count is the whole of
-        // what needs saying.
-        data: {
-          key: NUDGE_KEY,
-          url: NUDGE_URL,
-          fireAt: input.fireAt,
-          count: input.count,
-          locale: input.locale,
-          kind: input.kind,
-        },
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DATE,
-        date: new Date(input.fireAt),
-        channelId: 'default',
-      },
-    });
-    return true;
-  } catch {
-    // A build with no notification permission, an OS that refused the alarm, a
-    // module that is not there. None of them are worth a crash, and the person
-    // loses a reminder rather than the app.
-    return false;
-  }
 }

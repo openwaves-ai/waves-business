@@ -25,18 +25,11 @@ import { useStrings, type UiStrings } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
 import { useLoadedPrefs } from '@/lib/useLoadedPrefs';
 import { useAuth } from '@/lib/auth';
-import { loadCaptureNudgeEnabled, saveCaptureNudgeEnabled } from '@/lib/captureNudge/settings';
-import { loadPlanPrefs, savePlanPref } from '@/lib/planNudge/settings';
-import { DEFAULT_PLAN_PREFS, type PlanPrefs } from '@/lib/planNudge/plan';
-import { usePlanNudgePass } from '@/lib/planNudge/PlanNudge';
-import { useCaptureNudgePass, useNudgePassInputs } from '@/lib/captureNudge/useNudgePass';
 import { SPEC_ACCENT, SPEC_INK, SPEC_MUTED } from '@/lib/specPalette';
 import {
   enablePush,
-  ensureLocalNotificationPermission,
   PushFailure,
   PushPermission,
-  pushPermission,
   pushPermissionDetail,
   refreshPushToken,
 } from '@/lib/push';
@@ -73,20 +66,6 @@ function pushRows(t: UiStrings): PrefRow[] {
           } as const,
         ]
       : []),
-    {
-      key: 'settlementRequests',
-      title: t.notifications.settlementRequests,
-      body: t.notifications.settlementRequestsBody,
-      icon: 'swap-horizontal-outline',
-      tint: 'mint',
-    },
-    {
-      key: 'nudges',
-      title: t.notifications.nudges,
-      body: t.notifications.nudgesBody,
-      icon: 'notifications-outline',
-      tint: 'peach',
-    },
     {
       key: 'groupActivityDigest',
       title: t.notifications.digest,
@@ -167,42 +146,6 @@ export default function NotificationSettingsScreen() {
   const [asking, setAsking] = useState(false);
   const [canAskAgain, setCanAskAgain] = useState(true);
 
-  // The one switch on this screen that is not a server preference: the reminder
-  // this phone raises itself about expenses saved for later. It is stored on
-  // the device, because the device is the only thing that can obey it — see
-  // `lib/captureNudge/settings.ts`. `null` means "still reading", which keeps
-  // the switch from flicking on and then off again on a phone where it is off.
-  const [nudge, setNudge] = useState<boolean | null>(null);
-  const nudgeInputs = useNudgePassInputs();
-  const runNudgePass = useCaptureNudgePass(nudgeInputs);
-
-  // The plan notifications' three switches; null while the stored values load.
-  const [planPrefs, setPlanPrefs] = useState<PlanPrefs | null>(null);
-  const runPlanPass = usePlanNudgePass();
-  useEffect(() => {
-    const ownerId = profile?.id;
-    if (!ownerId) return;
-    let active = true;
-    void loadPlanPrefs(ownerId).then((value) => {
-      if (active) setPlanPrefs(value);
-    });
-    return () => {
-      active = false;
-    };
-  }, [profile?.id]);
-
-  useEffect(() => {
-    const ownerId = profile?.id;
-    if (!ownerId) return;
-    let active = true;
-    void loadCaptureNudgeEnabled(ownerId).then((value) => {
-      if (active) setNudge(value);
-    });
-    return () => {
-      active = false;
-    };
-  }, [profile?.id]);
-
   // Read on open and on every return to the app: the person may have switched
   // notifications on in the phone's settings, and the screen should say so —
   // and this phone should register for pushes then, not at the next sign-in.
@@ -253,74 +196,6 @@ export default function NotificationSettingsScreen() {
     } finally {
       setAsking(false);
     }
-  };
-
-  /**
-   * The device-side switch.
-   *
-   * Turning it **on** asks the operating system first, and only when it has to
-   * — a control the person has just touched, having read what it is for, which
-   * is the same door `enablePush` and the soft ask use and the only one this
-   * app ever opens. A refusal puts the switch back rather than leaving it on
-   * over a permission that will silently swallow every reminder.
-   *
-   * Either way a pass runs immediately afterwards, so turning it off clears
-   * tonight's reminder now and turning it on sets one now. A switch whose
-   * effect waits for the next foreground is a switch people press twice.
-   */
-  const toggleNudge = async (value: boolean): Promise<void> => {
-    const ownerId = profile?.id;
-    if (!ownerId) {
-      setStatus(t.notifications.failNotSignedIn);
-      return;
-    }
-    setStatus(null);
-    if (value) {
-      const allowed = await ensureLocalNotificationPermission();
-      setPermission(await pushPermission());
-      if (!allowed) {
-        setNudge(false);
-        setStatus(t.notifications.failDenied);
-        return;
-      }
-    }
-    setNudge(value);
-    try {
-      await saveCaptureNudgeEnabled(ownerId, value);
-    } catch (caught: unknown) {
-      setNudge(!value);
-      setStatus(friendlyError(caught, t.notifications.failSaveFailed, 'notifications.saveNudge'));
-      return;
-    }
-    runNudgePass();
-  };
-
-  const togglePlan = async (name: keyof PlanPrefs, value: boolean): Promise<void> => {
-    const ownerId = profile?.id;
-    if (!ownerId) {
-      setStatus(t.notifications.failNotSignedIn);
-      return;
-    }
-    setStatus(null);
-    if (value) {
-      // The same soft-ask door as the capture reminder; nothing is asked at launch.
-      const allowed = await ensureLocalNotificationPermission();
-      setPermission(await pushPermission());
-      if (!allowed) {
-        setStatus(t.notifications.failDenied);
-        return;
-      }
-    }
-    const before = planPrefs ?? DEFAULT_PLAN_PREFS;
-    setPlanPrefs({ ...before, [name]: value });
-    try {
-      await savePlanPref(ownerId, name, value);
-    } catch (caught: unknown) {
-      setPlanPrefs(before);
-      setStatus(friendlyError(caught, t.notifications.failSaveFailed, 'notifications.savePlan'));
-      return;
-    }
-    runPlanPass();
   };
 
   const toggle = (key: keyof NotificationPrefs, value: boolean): void => {
@@ -488,53 +363,6 @@ export default function NotificationSettingsScreen() {
           <>
             <SectionHeader title={t.notifications.pushSection} subtitle={t.notifications.pushSub} />
             <PrefSection rows={pushRows(t)} prefs={prefs} onToggle={toggle} />
-
-            {/* Its own card because it is a different promise. Everything above
-                is something our servers send; this is the phone setting an
-                alarm on itself, out of what it already holds — nothing about
-                these drafts is read by anything but this device. */}
-            <SectionHeader title={t.notifications.localSection} />
-            <SoftCard style={{ paddingVertical: 4 }}>
-              <PrefLine
-                icon="file-tray-outline"
-                tint={theme.tint.sky}
-                title={t.notifications.savedForLater}
-                body={t.notifications.savedForLaterBody}
-                // `null` is "still reading the stored value", which reads as off
-                // rather than flashing on; disabled until known so a tap cannot
-                // race the read and save the default over a person's choice.
-                value={nudge === true}
-                disabled={nudge === null}
-                onChange={(value) => void toggleNudge(value)}
-              />
-              <PrefLine
-                icon="calendar-outline"
-                tint={theme.tint.sky}
-                title={t.notifications.planBills}
-                body={t.notifications.planBillsBody}
-                value={planPrefs?.bills === true}
-                disabled={planPrefs === null}
-                onChange={(value) => void togglePlan('bills', value)}
-              />
-              <PrefLine
-                icon="stats-chart-outline"
-                tint={theme.tint.sky}
-                title={t.notifications.planRecap}
-                body={t.notifications.planRecapBody}
-                value={planPrefs?.recap === true}
-                disabled={planPrefs === null}
-                onChange={(value) => void togglePlan('recap', value)}
-              />
-              <PrefLine
-                icon="sunny-outline"
-                tint={theme.tint.sky}
-                title={t.notifications.planDaily}
-                body={t.notifications.planDailyBody}
-                value={planPrefs?.daily === true}
-                disabled={planPrefs === null}
-                onChange={(value) => void togglePlan('daily', value)}
-              />
-            </SoftCard>
 
             <SectionHeader
               title={t.notifications.emailSection}
