@@ -12,6 +12,7 @@ import {
   docNumberLabel,
   docTitle,
   formatQty,
+  localDay,
   materialiseCompanyDocs,
   parseQtyMilli,
   unpaidBills,
@@ -132,6 +133,22 @@ describe('bills', () => {
     expect(docs.find((d) => d.id === 'd1')!.status).toBe('accepted');
     expect(unpaidBills(docs).map((d) => d.id)).toEqual(['b1']);
     expect(unpaidBillsTotal(docs)).toBe(533n);
+  });
+  it('a converted bill is dated the day of the tap, not the UTC day of the queue stamp', () => {
+    const converted = (payload: object) =>
+      materialiseCompanyDocs(
+        state([row()]),
+        [
+          {
+            ...q(1, 'company_doc.convert', { docId: 'd1', billId: 'b1', ...payload }),
+            clientCreatedAt: '2026-12-28T22:30:00.000Z',
+          },
+        ],
+        opts,
+      ).find((d) => d.id === 'b1')!.docDate;
+    expect(converted({ localDay: '2026-12-29' })).toBe('2026-12-29');
+    // Queued by an older build, without the day.
+    expect(converted({})).toBe(localDay(new Date('2026-12-28T22:30:00.000Z')));
   });
   it('a new offline document has no number and is computed locally', () => {
     const docs = materialiseCompanyDocs(

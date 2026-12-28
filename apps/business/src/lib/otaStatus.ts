@@ -6,7 +6,7 @@
  * can cover it; `lib/restart` is where the native module is read.
  */
 
-import { compareVersions } from '@waves/core';
+import { compareVersions, localDay } from '@waves/core';
 
 export interface UpdateIdentity {
   /** `Updates.isEmbeddedLaunch` — true when the bundle came with the binary. */
@@ -22,7 +22,7 @@ export function shortUpdateId(id: string | null | undefined): string {
 
 /** `2026-11-10` — numeric and locale-free, so it reads the same in every language. */
 export function formatUpdateDate(date: Date | null | undefined): string {
-  return date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : '';
+  return date && !Number.isNaN(date.getTime()) ? localDay(date) : '';
 }
 
 /**

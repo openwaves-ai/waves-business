@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { MutationKind } from '@waves/core';
+import { MutationKind, deviceTimeZone } from '@waves/core';
 
 import { AppFrame } from '@/components/AppFrame';
 import { ErrorLine } from '@/components/company/Bits';
@@ -72,6 +72,10 @@ function NewCompany() {
         }
         throw caught;
       }
+      // The server gives a new business India's time zone. Its days (joining, leave, reminders) are the owner's.
+      await mutate(MutationKind.GroupUpdate, groupId, { time_zone: deviceTimeZone() }).catch(
+        () => undefined,
+      );
       if (logo) {
         // The group exists on the server now (the write is synchronous), so the logo can go up at once.
         try {

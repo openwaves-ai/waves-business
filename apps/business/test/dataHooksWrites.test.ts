@@ -151,6 +151,18 @@ describe('groups', () => {
     ]);
   });
 
+  it("useCreateGroup gives a business the phone's time zone, right behind the create", async () => {
+    const create = mutation<Record<string, unknown>, string>(() => hooks.useCreateGroup());
+    const id = await create.mutationFn({ name: 'Acme', type: 'company', currency: 'USD' });
+    expect(sync.mutate.mock.calls.map((c) => c.slice(0, 2))).toEqual([
+      [MutationKind.GroupCreate, id],
+      [MutationKind.GroupUpdate, id],
+    ]);
+    expect(sync.mutate.mock.calls[1]?.[2]).toEqual({
+      time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    });
+  });
+
   it('useCreateGroup keeps ids the caller already chose, and a blank name is no name', async () => {
     auth.value = { session: null, profile: null };
     const create = mutation<Record<string, unknown>, string>(() => hooks.useCreateGroup());

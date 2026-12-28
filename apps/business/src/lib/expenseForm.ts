@@ -11,7 +11,9 @@
  * its arguments and returns what the next state should be.
  */
 
+import { localDay } from '@waves/core';
+
 /** Today, as the ledger stores a date: the device's local calendar day. */
 export function todayIso(now: Date = new Date()): string {
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  return localDay(now);
 }

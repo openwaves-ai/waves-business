@@ -10,6 +10,7 @@ import {
   type CompanyInquiry,
   type InquiryDoc,
   type MirrorCompanyDoc,
+  dayOf,
 } from '@waves/core';
 
 export type ClientStatus =
@@ -91,13 +92,13 @@ export function buildClientRows(
   }
   const noteDay = new Map<string, string>();
   for (const n of notes) {
-    const day = n.createdAt.slice(0, 10);
+    const day = dayOf(n.createdAt);
     if (day > (noteDay.get(n.clientId) ?? '')) noteDay.set(n.clientId, day);
   }
   return clients.map((client) => {
     const mine = byClient.get(client.id) ?? [];
     let latestDoc: ClientDoc | null = null;
-    let lastDay = client.createdAt.slice(0, 10);
+    let lastDay = dayOf(client.createdAt);
     const noted = noteDay.get(client.id) ?? '';
     if (noted > lastDay) lastDay = noted;
     for (const d of mine) {

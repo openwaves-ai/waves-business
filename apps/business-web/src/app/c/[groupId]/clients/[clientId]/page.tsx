@@ -11,6 +11,7 @@ import {
   inquiryLabel,
   inquiryStatus,
   sortInquiries,
+  dayOf,
 } from '@waves/core';
 import { addDays } from '@waves/core';
 
@@ -123,10 +124,10 @@ export default function ClientPage() {
     if (await run(clientKinds.remove, { clientId })) router.replace(`/c/${groupId}/clients`);
   };
   const events = [
-    { key: 'created', at: client.createdAt.slice(0, 10), title: s.evCreated, sub: '' },
+    { key: 'created', at: dayOf(client.createdAt), title: s.evCreated, sub: '' },
     ...view.notes
       .filter((n) => n.clientId === clientId)
-      .map((n) => ({ key: n.id, at: n.createdAt.slice(0, 10), title: s.evNote, sub: n.body })),
+      .map((n) => ({ key: n.id, at: dayOf(n.createdAt), title: s.evNote, sub: n.body })),
     ...followUps.all
       .filter((x) => x.clientId === clientId)
       .map((x) => ({ key: x.id, at: x.day, title: s.evFollowUp, sub: x.title })),

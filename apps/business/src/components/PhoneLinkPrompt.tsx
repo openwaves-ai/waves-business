@@ -17,7 +17,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 
-import { dialingCodeForCountry } from '@waves/core';
+import { dialingCodeForCountry, localDay } from '@waves/core';
 import { Button, Popup, Row, Text, useTheme } from '@waves/ui';
 
 import { CountryCodePicker } from '@/components/CountryCodePicker';
@@ -28,7 +28,6 @@ import { friendlyError } from '@/lib/errors';
 import { useFlagEnabled } from '@/lib/flags';
 import { phoneSignInAvailable } from '@/lib/phoneAuth';
 import {
-  localDay,
   onPhonePrompt,
   PhonePromptMode,
   phonePromptMode,
