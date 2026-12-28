@@ -115,6 +115,8 @@ Type the real values in the console only, never here. The demo accounts must not
 
 ## Data safety
 
+The same answers beside Apple's, with the open points, are in [data-answers.md](data-answers.md).
+
 - Collects or shares required data types: **yes**. Encrypted in transit: **yes** (HTTPS only).
 - Account creation: email or phone with a one-time code or password; Google or Apple.
 - People can ask for deletion: **yes**, in the app (Settings) and at the deletion link above.

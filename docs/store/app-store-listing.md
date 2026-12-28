@@ -118,6 +118,8 @@ Audio is streamed for transcription and not stored; it is declared anyway, as th
 
 ## Age rating
 
+The full answers, with reasons, are in [data-answers.md](data-answers.md). Where the two differ, that file is right.
+
 No to every content question. In the 2026 questions: user-generated content **yes**, only inside a private
 business; messaging with strangers **no**; ads **no**; an AI assistant **yes**
 (it fills in entries and tasks from speech).
@@ -128,6 +130,8 @@ business; messaging with strangers **no**; ads **no**; an AI assistant **yes**
 iOS, plus standard algorithms for data on the phone. The account holder answers for this; check it once.
 
 ## Review notes
+
+**Paste the longer version in [review-notes.md](review-notes.md)**, not this first draft.
 
 ```
 Waves Business is for owners of small businesses and their staff: attendance, leave, wages, tasks, clients, estimates and bills, vendors, budgets.
@@ -160,5 +164,3 @@ Type the real login in App Store Connect only, never here.
 
 - A business space still exists in Waves too. If a reviewer opens both apps they will see that overlap, so
   the owner should decide when it leaves Waves.
-- Settings still has a few screens that came from Waves (friend invites, money packs, categories). Hiding
-  them would make the case stronger.

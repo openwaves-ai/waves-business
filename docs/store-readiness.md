@@ -71,6 +71,8 @@ Account deletion is in the app (Settings), and the web deletion page loads.
 
 ## To check in the consoles
 
+The owner's checklist, in order and with links: [store/owner-steps.md](store/owner-steps.md).
+
 - Apple: membership active, agreements accepted, app id, app group, Sign in with Apple, 2026 age rating answers, EU trader status.
 - Google: account verified, package name registered, Data safety, app access, content rating, ads
   declaration. A new personal account also needs a closed test with 12 testers for 14 days.
