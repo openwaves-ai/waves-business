@@ -54,18 +54,21 @@ function googleServicesFile(): string | undefined {
 let warnedNoServices = false;
 
 /**
- * No `google-services.json`: a store build on EAS stops here, anything else is told
+ * No `google-services.json`: an Android store build stops here, anything else is told
  * once what will not work and carries on.
  */
 function reportMissingGoogleServices(): void {
+  // The same two switches as `isStoreBuild()` on feat/store-ready: call that once both are merged.
   const storeBuild =
-    process.env.EAS_BUILD === 'true' &&
-    process.env.EAS_BUILD_PROFILE === 'production' &&
-    process.env.EAS_BUILD_PLATFORM !== 'ios';
-  if (storeBuild)
+    process.env.EAS_BUILD_PROFILE === 'production' || process.env.WAVES_STORE_BUILD === '1';
+  // An iOS store build has no use for the Android file. EAS names the platform; the iOS
+  // workflow does not, but it always writes the plist, which the Android one never does.
+  const platform = process.env.EAS_BUILD_PLATFORM;
+  const ios = platform ? platform === 'ios' : googleServicesPlist() !== undefined;
+  if (storeBuild && !ios)
     throw new Error(
       'google-services.json is missing, so this store build would ship without push notifications. ' +
-        'Add it as the EAS file secret GOOGLE_SERVICES_JSON and build again.',
+        'Put it in apps/business/, or set GOOGLE_SERVICES_JSON to its path, and build again.',
     );
   if (warnedNoServices) return;
   warnedNoServices = true;
