@@ -41,7 +41,7 @@ export const companyEn = {
     title: 'Businesses',
     create: 'New business',
     empty: 'No businesses yet',
-    emptyBody: 'Create a business to track employee expenses, advances and wages.',
+    emptyBody: 'Create a business for your team, or join one with the link your manager sent you.',
     owners: '{n} owners',
     managers: '{n} managers',
     employees: '{n} employees',

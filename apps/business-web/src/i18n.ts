@@ -1883,7 +1883,7 @@ const en: WebStrings = {
       'This sign-in is shared with the personal Waves app. Deleting it here deletes your account and your data there too.',
     deleteStaysTitle: 'What stays, and why',
     deleteStaysBody:
-      "The expenses and settlements in your shared groups remain, along with the notes and comments on them and the images you added — receipts, proofs of payment, trip photos — because they are also other people's records — they are what says who owes whom, and removing them would silently change somebody else's balance to settle a debt nobody paid. You become an unnamed former member in those groups. Your name is gone from them; your share of the dinner is not.",
+      "The records you added to a business stay with it: entries, bills, attendance, wages, and the files and notes on them. They are the business's records, and removing them would change its books. You become an unnamed former member there. Your name is gone from them; the records are not.",
     deleteExportFirst: 'Export your data first',
     deleteWhyLabel: 'Why are you leaving? (optional)',
     deleteWhyPlaceholder: 'It helps to know, and it is kept after your account is gone',
@@ -3057,7 +3057,7 @@ const ta: WebStrings = {
       'இந்த உள்நுழைவு தனிப்பட்ட Waves செயலிக்கும் பொதுவானது. இங்கே நீக்கினால் அங்குள்ள உங்கள் கணக்கும் தரவும் நீக்கப்படும்.',
     deleteStaysTitle: 'என்ன இருக்கும், ஏன்',
     deleteStaysBody:
-      'உங்கள் குழுக்களில் உள்ள செலவுகளும் தீர்வுகளும், அவற்றின் குறிப்புகள், கருத்துகள், நீங்கள் சேர்த்த படங்கள் — ரசீதுகள், பணம் கட்டிய சான்றுகள், பயணப் புகைப்படங்கள் — ஆகியவற்றுடன் இருக்கும், ஏனெனில் அவை மற்றவர்களின் பதிவுகளும் கூட — யார் யாருக்குக் கடன்பட்டவர் என்பதைச் சொல்வது அவைதான். அவற்றை நீக்கினால் யாரும் கட்டாத கடன் தானாகத் தீர்ந்துவிடும். நீங்கள் பெயரில்லாத முன்னாள் உறுப்பினராகிவிடுவீர்கள்.',
+      'ஒரு வணிகத்தில் நீங்கள் சேர்த்த பதிவுகள் அதனிடமே இருக்கும்: பதிவுகள், பில்கள், வருகை, சம்பளம், அவற்றில் உள்ள கோப்புகள் மற்றும் குறிப்புகள். இவை அந்த வணிகத்தின் பதிவுகள்; இவற்றை நீக்கினால் அதன் கணக்கு மாறிவிடும். அங்கு நீங்கள் பெயரில்லாத முன்னாள் உறுப்பினராக மாறுவீர்கள். உங்கள் பெயர் நீங்கும், பதிவுகள் நீங்காது.',
     deleteExportFirst: 'முதலில் உங்கள் தரவை ஏற்றுமதி செய்யுங்கள்',
     deleteWhyLabel: 'ஏன் விலகுகிறீர்கள்? (விருப்பம்)',
     deleteWhyPlaceholder: 'தெரிந்தால் உதவும்; கணக்கு போன பிறகும் இது வைக்கப்படும்',
@@ -4230,7 +4230,7 @@ const hi: WebStrings = {
       'यह साइन-इन निजी Waves ऐप के साथ साझा है। यहाँ हटाने पर वहाँ का आपका खाता और डेटा भी हट जाएगा।',
     deleteStaysTitle: 'क्या रहता है, और क्यों',
     deleteStaysBody:
-      'आपके साझा समूहों के ख़र्चे और भुगतान, उन पर लिखे नोट और टिप्पणियाँ तथा आपकी जोड़ी हुई तस्वीरें — रसीदें, भुगतान के सबूत, यात्रा की फ़ोटो — रहती हैं, क्योंकि वे दूसरों के भी रिकॉर्ड हैं — वही बताते हैं कि कौन किसका देनदार है। उन्हें हटाने से किसी और का हिसाब चुपचाप बदल जाएगा और वह कर्ज़ चुक जाएगा जो किसी ने चुकाया ही नहीं। आप उन समूहों में एक अनाम पूर्व-सदस्य बन जाते हैं।',
+      'आपने किसी बिज़नेस में जो रिकॉर्ड जोड़े, वे उसी के पास रहते हैं: एंट्री, बिल, हाज़िरी, वेतन और उन पर लगी फ़ाइलें और नोट। ये उस बिज़नेस के रिकॉर्ड हैं, और इन्हें हटाने से उसका हिसाब बदल जाएगा। वहाँ आप बिना नाम के पूर्व सदस्य बन जाते हैं। आपका नाम हट जाता है, रिकॉर्ड नहीं।',
     deleteExportFirst: 'पहले अपना डेटा निर्यात करें',
     deleteWhyLabel: 'आप क्यों जा रहे हैं? (वैकल्पिक)',
     deleteWhyPlaceholder: 'जानना मददगार है; खाता जाने के बाद भी यह रखा जाता है',
@@ -5396,7 +5396,7 @@ const ar: WebStrings = {
       'تسجيل الدخول هذا مشترك مع تطبيق Waves الشخصي. حذفه هنا يحذف حسابك وبياناتك هناك أيضًا.',
     deleteStaysTitle: 'ما الذي يبقى، ولماذا',
     deleteStaysBody:
-      'تبقى المصروفات والتسويات في مجموعاتك المشتركة، ومعها الملاحظات والتعليقات والصور التي أضفتها — إيصالات وإثباتات دفع وصور رحلات — لأنها سجلات الآخرين أيضًا — وهي ما يحدد من يدين لمن. وحذفها يغيّر حساب شخص آخر بصمت ويُسقط دَينًا لم يسدده أحد. تصبح عضوًا سابقًا بلا اسم في تلك المجموعات.',
+      'تبقى السجلات التي أضفتها إلى أي نشاط تجاري لديه: القيود والفواتير والحضور والأجور، مع الملفات والملاحظات المرفقة بها. إنها سجلات النشاط التجاري، وحذفها يغيّر حساباته. تصبح هناك عضوًا سابقًا بلا اسم. يُزال اسمك منها، أما السجلات فتبقى.',
     deleteExportFirst: 'صدّر بياناتك أولًا',
     deleteWhyLabel: 'لماذا تغادر؟ (اختياري)',
     deleteWhyPlaceholder: 'معرفة السبب تفيدنا، ويُحتفظ بها بعد زوال الحساب',

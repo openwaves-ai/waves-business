@@ -31,7 +31,7 @@ export const companyAr: CompanyStrings = {
     title: 'الشركات',
     create: 'شركة جديدة',
     empty: 'لا شركات بعد',
-    emptyBody: 'أنشئ شركة لمتابعة مصاريف الموظفين والسلف والأجور.',
+    emptyBody: 'أنشئ شركة لفريقك، أو انضم عبر الرابط الذي أرسله إليك مديرك.',
     owners: '{n} مالكين',
     managers: '{n} مديرين',
     employees: '{n} موظفين',

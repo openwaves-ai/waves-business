@@ -89,6 +89,7 @@ function Companies({ query }: { query: string }) {
               title={c.empty}
               body={c.emptyBody}
               action={{ label: c.create, href: '/companies/new' }}
+              secondary={{ label: t.groupsIo.invitePaste, href: '/join' }}
             />
           ) : (
             shown.map((x) => (
