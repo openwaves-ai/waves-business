@@ -5,7 +5,7 @@ import { useStrings } from '@/i18n-context';
 import { AddPerson } from '@/components/company/AddPerson';
 import { useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { AttendanceStatus } from '@waves/core';
+import { isOnSite, memberSiteNames, type AttendanceStatus } from '@waves/core';
 
 import { useCalendar, useCalendarAccess, useCalendarActions } from '@/lib/company/calendar';
 import { useDepartments, departmentName } from '@/lib/company/departments';
@@ -99,7 +99,7 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
           (p.employee_id ?? '').toLowerCase().includes(q)) &&
         (!department || p.department_id === department) &&
         (!manager || p.manager_id === manager) &&
-        (!site || (siteMembers.get(site) ?? []).includes(p.id)) &&
+        (!site || isOnSite(p.id, site, siteMembers)) &&
         (!statusFilter ||
           (matches(mark, statusFilter) &&
             // Someone on approved leave is not "pending".
@@ -276,12 +276,12 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
 
   const dayLabel =
     period === 'monthly'
-      ? new Date(`${date.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString(undefined, {
+      ? new Date(`${date.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString(locale, {
           month: 'long',
           year: 'numeric',
           timeZone: 'UTC',
         })
-      : new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, {
+      : new Date(`${date}T00:00:00Z`).toLocaleDateString(locale, {
           weekday: 'short',
           day: 'numeric',
           month: 'short',
@@ -452,15 +452,19 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
                 >
                   <div style={{ flex: 1, minWidth: 140 }}>
                     <div>{memberName(p, '')}</div>
-                    <div className="muted">{p.employee_id ?? ''}</div>
+                    <div className="muted">
+                      {[p.employee_id, memberSiteNames(p.id, sites, siteMembers)]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </div>
                   </div>
                   {lv ? (
                     <span className="muted">{lv === 'approved' ? S.onLeave : S.leaveApplied}</span>
                   ) : null}
                   {mark?.status === 'half' ? <span className="muted">{S.half}</span> : null}
                   {mark?.note ? (
-                    <span className="muted" title={mark.note}>
-                      note
+                    <span className="muted" dir="auto">
+                      {mark.note}
                     </span>
                   ) : null}
                   <button
@@ -601,13 +605,14 @@ function Grid({
   onDate: (d: string) => void;
   onCycle?: ((memberId: string, day: string) => void) | undefined;
 }) {
+  const { locale } = useStrings();
   const S = useAttendanceStrings();
   const weekly = period === 'weekly';
   const cols = weekly ? weekDays(date) : monthDays(date);
   const prev = weekly ? shift(cols[0]!, -7) : shiftMonth(date, -1);
   const next = weekly ? shift(cols[0]!, 7) : shiftMonth(date, 1);
   const show = (d: string, o: Intl.DateTimeFormatOptions) =>
-    new Date(`${d}T00:00:00Z`).toLocaleDateString(undefined, { ...o, timeZone: 'UTC' });
+    new Date(`${d}T00:00:00Z`).toLocaleDateString(locale, { ...o, timeZone: 'UTC' });
   const title = weekly
     ? `${show(cols[0]!, { month: 'short', day: 'numeric' })} - ${show(cols[6]!, { month: 'short', day: 'numeric', year: 'numeric' })}`
     : show(date, { month: 'long', year: 'numeric' });

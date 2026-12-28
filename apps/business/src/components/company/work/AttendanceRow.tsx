@@ -35,7 +35,7 @@ export function AttendanceRow({
   member: PersonAvatarProps['member'];
   name: string;
   ghost?: boolean;
-  /** The employee ID. */
+  /** The employee ID and the sites the person is on. */
   subtitle: string;
   status: AttendanceStatus | undefined;
   /** Approved leave locks the control; applied (pending) leave only adds a chip. */
@@ -133,7 +133,14 @@ export function AttendanceRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={name}
+      accessibilityLabel={[
+        name,
+        subtitle,
+        chipText,
+        status === 'present' ? labels.present : status === 'absent' ? labels.absent : null,
+      ]
+        .filter(Boolean)
+        .join(', ')}
       onPress={onOpen}
       onLongPress={onOpen}
       style={{
