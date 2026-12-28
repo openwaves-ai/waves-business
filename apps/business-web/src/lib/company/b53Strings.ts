@@ -4,7 +4,6 @@ import type { Localized } from './localized';
 
 export interface HomeCardStrings {
   moneyTitle: string;
-  pendingPayments: string;
   paidMonth: string;
   advancesOut: string;
   nothingToPay: string;
@@ -49,7 +48,6 @@ export interface HomeCardStrings {
 
 const en: HomeCardStrings = {
   moneyTitle: 'Money',
-  pendingPayments: 'Pending payments',
   paidMonth: 'Paid this month',
   advancesOut: 'Advances out',
   nothingToPay: 'Nothing to pay',
@@ -100,7 +98,6 @@ const en: HomeCardStrings = {
 
 const ta: HomeCardStrings = {
   moneyTitle: 'பணம்',
-  pendingPayments: 'நிலுவை கொடுப்பனவுகள்',
   paidMonth: 'இந்த மாதம் கொடுத்தது',
   advancesOut: 'கொடுத்த முன்பணம்',
   nothingToPay: 'கொடுக்க எதுவுமில்லை',
@@ -145,7 +142,6 @@ const ta: HomeCardStrings = {
 
 const hi: HomeCardStrings = {
   moneyTitle: 'पैसा',
-  pendingPayments: 'बाकी भुगतान',
   paidMonth: 'इस महीने दिया',
   advancesOut: 'दिए गए एडवांस',
   nothingToPay: 'देने को कुछ नहीं',
@@ -193,7 +189,6 @@ const hi: HomeCardStrings = {
 
 const ar: HomeCardStrings = {
   moneyTitle: 'المال',
-  pendingPayments: 'مدفوعات معلقة',
   paidMonth: 'المدفوع هذا الشهر',
   advancesOut: 'السلف الممنوحة',
   nothingToPay: 'لا شيء للدفع',

@@ -13,6 +13,7 @@ import {
   capUsages,
   companySpendItems,
   dashboardStats,
+  paymentsDue,
   paidToVendors,
   workingCapital,
 } from '@waves/core';
@@ -37,7 +38,7 @@ import { useCalendarStrings } from '@/lib/company/useCompanyStrings';
 
 export function MoneyCards({ groupId }: { groupId: string }) {
   const s = useLocalized(homeCardStrings);
-  const { locale } = useStrings();
+  const { t, locale } = useStrings();
   const view = useCompanyView(groupId);
   const { vendors } = useVendorsData(groupId);
   const fmt = useMoney(view.currency);
@@ -54,6 +55,8 @@ export function MoneyCards({ groupId }: { groupId: string }) {
     [view.isOwner, view.entries, view.members],
   );
   if (!stats) return null;
+  // The same figure as the "Payments due" tile above: people and vendors.
+  const due = paymentsDue(stats, vendors.balances.values());
   const toVendors = paidToVendors(vendors.lines, todayIso());
   const paidMonth = stats.paidThisMonth + toVendors.thisMonth;
   const paidBefore = stats.paidLastMonth + toVendors.lastMonth;
@@ -64,12 +67,14 @@ export function MoneyCards({ groupId }: { groupId: string }) {
   const base = `/c/${groupId}`;
   const rows = [
     {
-      label: s.pendingPayments,
-      value: fmt(stats.owes),
+      label: t.company.home.tilePayments,
+      value: fmt(due.amount),
       caption:
-        stats.pendingPayments > 0
-          ? fill(s.paymentsPendingN, { n: String(stats.pendingPayments) })
-          : s.nothingToPay,
+        due.count > 0
+          ? fill(s.paymentsPendingN, { n: String(due.count) })
+          : due.amount > 0n
+            ? null
+            : s.nothingToPay,
       href: `${base}/payments`,
     },
     {
