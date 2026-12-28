@@ -1,7 +1,18 @@
-import { companyTagLabel, type CompanyEntry, type CompanyTag } from '@waves/core';
+import type { CompanyEntry } from '@waves/core';
 
 import type { WebStrings } from '@/i18n';
+import { exportTagLabel } from '@/lib/company/exportLabels';
+import { parseCompanyTags } from '@/lib/company/settings';
 import type { CompanyView } from '@/lib/company/view';
+
+/** A stored category in words: the business's own tag name, else the built-in one in this language. */
+export function categoryName(
+  t: WebStrings['company'],
+  view: Pick<CompanyView, 'group'>,
+  category: string,
+): string {
+  return exportTagLabel(t.docs.export, parseCompanyTags(view.group?.company_tags))(category);
+}
 
 /** What an entry is, in words: a tag name for an expense, else its kind. */
 export function kindLabel(
@@ -10,12 +21,8 @@ export function kindLabel(
   entry: CompanyEntry,
 ): string {
   switch (entry.kind) {
-    case 'expense': {
-      const tags = Array.isArray(view.group?.company_tags)
-        ? (view.group.company_tags as CompanyTag[])
-        : [];
-      return entry.category ? companyTagLabel(entry.category, tags) : t.kind.expense;
-    }
+    case 'expense':
+      return entry.category ? categoryName(t, view, entry.category) : t.kind.expense;
     case 'allowance':
       return t.kind.bata;
     case 'advance':
