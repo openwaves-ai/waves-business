@@ -1,5 +1,5 @@
 /**
- * What a store build refuses or claims: no Google test ads, one link host, a privacy
+ * What a store build refuses or claims: no ads, one link host, a privacy
  * manifest, and permission texts that name this app in every language.
  */
 
@@ -16,41 +16,50 @@ const read = (path: string) => JSON.parse(readFileSync(join(__dirname, '..', pat
 const appJson = read('app.json') as { expo: ExpoConfig };
 const evaluate = () => makeConfig({ config: appJson.expo, projectRoot: '.' } as never);
 
-const REAL = 'ca-app-pub-1111111111111111';
-const UNITS = ['REWARDED', 'NATIVE', 'BANNER', 'INTERSTITIAL', 'REWARDED_INTERSTITIAL'];
-function realAds(platform: 'ANDROID' | 'IOS'): void {
-  vi.stubEnv(`ADMOB_${platform}_APP_ID`, `${REAL}~1`);
-  for (const unit of UNITS) vi.stubEnv(`EXPO_PUBLIC_ADMOB_${unit}_${platform}`, `${REAL}/2`);
-}
-
 afterEach(() => vi.unstubAllEnvs());
 
-describe('test ads in a store build', () => {
-  it('stops the build, naming each missing id', () => {
-    vi.stubEnv('WAVES_STORE_BUILD', '1');
-    expect(evaluate).toThrow(/ADMOB_ANDROID_APP_ID.*EXPO_PUBLIC_ADMOB_BANNER_IOS/);
-  });
+describe('ads in a store build', () => {
+  const PLUGIN = 'react-native-google-mobile-ads';
+  const withAds = (options: Record<string, string>) =>
+    makeConfig({
+      config: { ...appJson.expo, plugins: [...(appJson.expo.plugins ?? []), [PLUGIN, options]] },
+      projectRoot: '.',
+    } as never);
 
-  it('stops the EAS production profile too, for its own platform only', () => {
-    vi.stubEnv('EAS_BUILD_PROFILE', 'production');
-    vi.stubEnv('EAS_BUILD_PLATFORM', 'ios');
-    realAds('ANDROID');
-    expect(evaluate).toThrow(/ADMOB_IOS_APP_ID/);
-    realAds('IOS');
+  it('lets the app through as it is: no ad SDK', () => {
+    vi.stubEnv('WAVES_STORE_BUILD', '1');
+    // Any file that exists: a store build may also refuse a missing Firebase file.
+    vi.stubEnv('GOOGLE_SERVICES_JSON', join(__dirname, '../app.json'));
     expect(evaluate).not.toThrow();
   });
 
-  it('refuses a test unit id among real ones', () => {
+  it('stops when an ad plugin comes back, on either store switch', () => {
     vi.stubEnv('WAVES_STORE_BUILD', '1');
-    realAds('ANDROID');
-    realAds('IOS');
-    vi.stubEnv('EXPO_PUBLIC_ADMOB_NATIVE_IOS', 'ca-app-pub-3940256099942544/3986624511');
-    expect(evaluate).toThrow(/test ids: EXPO_PUBLIC_ADMOB_NATIVE_IOS\./);
+    expect(() => withAds({ androidAppId: 'ca-app-pub-1111111111111111~1' })).toThrow(PLUGIN);
+    vi.unstubAllEnvs();
+    vi.stubEnv('EAS_BUILD_PROFILE', 'production');
+    expect(() => withAds({})).toThrow(PLUGIN);
+  });
+
+  it('stops on a Google test ad id and on leftover ad settings', () => {
+    vi.stubEnv('WAVES_STORE_BUILD', '1');
+    expect(() => withAds({ androidAppId: 'ca-app-pub-3940256099942544~3347511713' })).toThrow(
+      /a Google test ad id/,
+    );
+    vi.stubEnv('EXPO_PUBLIC_ADMOB_BANNER_IOS', 'ca-app-pub-1111111111111111/2');
+    expect(evaluate).toThrow(/EXPO_PUBLIC_ADMOB_BANNER_IOS/);
   });
 
   it('leaves every other build alone', () => {
     vi.stubEnv('EAS_BUILD_PROFILE', 'preview');
-    expect(evaluate).not.toThrow();
+    expect(() => withAds({})).not.toThrow();
+  });
+
+  it('claims no advertising data and asks Android for no advertising id', () => {
+    expect(JSON.stringify(appJson)).not.toMatch(/Advertising|skadnetwork|ca-app-pub/i);
+    expect(evaluate().android?.blockedPermissions).toContain(
+      'com.google.android.gms.permission.AD_ID',
+    );
   });
 });
 

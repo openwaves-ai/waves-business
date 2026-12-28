@@ -72,7 +72,7 @@ FOUR LANGUAGES
 English, Hindi, Tamil and Arabic, with full right-to-left layout.
 
 PRICE
-Your first business is free, with a monthly number of AI voice commands. Optional purchases: Waves Pro, credits, extra storage and extra businesses. Subscriptions renew until cancelled in your Apple Account settings.
+Your first business is free, with a monthly number of AI voice commands. No ads. Optional purchases: Waves Pro, credits, extra storage and extra businesses. Subscriptions renew until cancelled in your Apple Account settings.
 
 HOW IT DIFFERS FROM WAVES
 Waves is our app for friends, families and personal money. Waves Business is only for running a business and its team. You can use the same sign-in for both.
@@ -95,33 +95,31 @@ Privacy: https://openwaves.ai/en/privacy
 
 ## App Privacy (the privacy label)
 
-**Used to track you: nothing.** `NSPrivacyTracking` is false, there is no tracking prompt, and ads are
-requested as non-personalized (`src/components/AdSlot.tsx`, `src/lib/adGateRunner.ts`).
+**Used to track you: nothing.** `NSPrivacyTracking` is false, there is no tracking prompt, and
+the app has no ads and no ad SDK.
 
 Everything below is **linked to the person**, because it sits under their account. It matches
 `ios.privacyManifests` in `apps/business/app.json`; change both together.
 
-| Apple category | Types                                                              | Purpose                                           |
-| -------------- | ------------------------------------------------------------------ | ------------------------------------------------- |
-| Contact Info   | Name, email address, phone number, physical address                | App functionality                                 |
-| Contacts       | Contacts (only the people picked)                                  | App functionality                                 |
-| Financial Info | Payment info (a UPI ID or similar), other financial info           | App functionality                                 |
-| Purchases      | Purchase history                                                   | App functionality                                 |
-| Location       | Precise location (place of an expense)                             | App functionality                                 |
-| User Content   | Photos or videos, audio data, customer support, other user content | App functionality                                 |
-| Identifiers    | User ID                                                            | App functionality, analytics                      |
-| Identifiers    | Device ID                                                          | App functionality, _ads: third-party advertising_ |
-| Usage Data     | Product interaction                                                | Analytics                                         |
-| Usage Data     | _ads: advertising data_                                            | _Third-party advertising_                         |
-| Diagnostics    | Crash data, performance data, other diagnostic data                | App functionality                                 |
+| Apple category | Types                                                              | Purpose                      |
+| -------------- | ------------------------------------------------------------------ | ---------------------------- |
+| Contact Info   | Name, email address, phone number, physical address                | App functionality            |
+| Contacts       | Contacts (only the people picked)                                  | App functionality            |
+| Financial Info | Payment info (a UPI ID or similar), other financial info           | App functionality            |
+| Purchases      | Purchase history                                                   | App functionality            |
+| Location       | Precise location (place of an expense)                             | App functionality            |
+| User Content   | Photos or videos, audio data, customer support, other user content | App functionality            |
+| Identifiers    | User ID                                                            | App functionality, analytics |
+| Identifiers    | Device ID                                                          | App functionality            |
+| Usage Data     | Product interaction                                                | Analytics                    |
+| Diagnostics    | Crash data, performance data, other diagnostic data                | App functionality            |
 
-The _ads_ entries go away if AdMob is removed: take them out of `app.json` at the same time. Audio is
-streamed for transcription and not stored; it is declared anyway, as the careful reading.
+Audio is streamed for transcription and not stored; it is declared anyway, as the careful reading.
 
 ## Age rating
 
 No to every content question. In the 2026 questions: user-generated content **yes**, only inside a private
-business; messaging with strangers **no**; ads **yes** while AdMob is in the app; an AI assistant **yes**
+business; messaging with strangers **no**; ads **no**; an AI assistant **yes**
 (it fills in entries and tasks from speech).
 
 ## Export compliance

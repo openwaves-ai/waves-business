@@ -38,7 +38,6 @@ import { periodRange, type CompanyPeriod } from '@/lib/companyPeriod';
 import { friendlyError } from '@/lib/errors';
 import { renamePrintedPdf } from '@/lib/namedPdf';
 import { printAvailable, printHtmlToFile } from '@/lib/print';
-import { useAdGate } from '@/lib/useAdGate';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const XLSX_UTI = 'org.openxmlformats.spreadsheetml.sheet';
@@ -64,7 +63,6 @@ export function CompanyExport({ groupId }: { groupId: string }) {
   const theme = useTheme();
   const clearance = useBottomClearance();
   const { t, locale } = useStrings();
-  const adGate = useAdGate();
   const view = useCompanyEntries(groupId);
   const tagLabel = useCompanyTags(groupId, view).label;
   const [format, setFormat] = useState<Format>('pdf');
@@ -154,7 +152,6 @@ export function CompanyExport({ groupId }: { groupId: string }) {
       return;
     }
     try {
-      if (!(await adGate.requireAd('export_rewarded'))) return;
       // A reversed custom range reads as the same days the other way round.
       const { from, to } =
         period !== 'custom'
@@ -402,7 +399,6 @@ export function CompanyExport({ groupId }: { groupId: string }) {
 
   return (
     <Screen edges={[]}>
-      {adGate.sheet}
       <PlainHeader title={c.workExport} />
       <ScrollView
         style={{ flex: 1 }}

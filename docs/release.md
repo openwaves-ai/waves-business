@@ -50,16 +50,13 @@ and `main` as the only allowed branch. Put everything below in it, not on the re
 
 ### Lines in `BUSINESS_BUILD_ENV`
 
-| Line                                                                                                           | Needed for   | From                                                                                                                   |
-| -------------------------------------------------------------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `GOOGLE_MAPS_ANDROID_KEY`                                                                                      | Android      | Google Cloud, limited to this package, its signing SHA-1 and the Maps SDK. Without it the app crashes when a map opens |
-| `EXPO_PUBLIC_GOOGLE_CLIENT_ID_WEB`, `EXPO_PUBLIC_GOOGLE_CLIENT_ID_IOS`                                         | Google login | Google Cloud > Credentials. Also make an Android client for the package and SHA-1                                      |
-| `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY`                                         | Purchases    | RevenueCat: the public keys of this app's own entries                                                                  |
-| `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`                                                       | Crashes      | Sentry: a project for this app                                                                                         |
-| `EXPO_PUBLIC_APP_STORE_ID`                                                                                     | iOS links    | App Store Connect. Without it the iOS "update" and "rate" links have nowhere to go                                     |
-| `ADMOB_ANDROID_APP_ID`, `ADMOB_IOS_APP_ID`, `EXPO_PUBLIC_ADMOB_<UNIT>_ANDROID`, `EXPO_PUBLIC_ADMOB_<UNIT>_IOS` | Ads          | AdMob: entries for this app. See below                                                                                 |
-
-`<UNIT>` is each of `REWARDED`, `NATIVE`, `BANNER`, `INTERSTITIAL`, `REWARDED_INTERSTITIAL`.
+| Line                                                                   | Needed for   | From                                                                                                                   |
+| ---------------------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `GOOGLE_MAPS_ANDROID_KEY`                                              | Android      | Google Cloud, limited to this package, its signing SHA-1 and the Maps SDK. Without it the app crashes when a map opens |
+| `EXPO_PUBLIC_GOOGLE_CLIENT_ID_WEB`, `EXPO_PUBLIC_GOOGLE_CLIENT_ID_IOS` | Google login | Google Cloud > Credentials. Also make an Android client for the package and SHA-1                                      |
+| `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY` | Purchases    | RevenueCat: the public keys of this app's own entries                                                                  |
+| `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`               | Crashes      | Sentry: a project for this app                                                                                         |
+| `EXPO_PUBLIC_APP_STORE_ID`                                             | iOS links    | App Store Connect. Without it the iOS "update" and "rate" links have nowhere to go                                     |
 
 The Supabase address and publishable key are public and are in `apps/business/public-build-values.txt`.
 
@@ -91,18 +88,23 @@ room without checking who signs with it.
 5. Profiles > new > **App Store Connect**, for that App ID and certificate. Name it with letters, digits,
    spaces and dashes. Make it again whenever a capability or the certificate changes, and once a year.
 
-## Ads: a store build stops on test ids
+## No ads: a store build stops if they come back
 
-`app.config.ts` refuses to build for a store (EAS production profile, or `WAVES_STORE_BUILD=1`, which the
-release workflows set) while any ad id is missing or is one of Google's test ids. There are two ways past it:
+Waves Business has no ads (owner decision, 2026-12-29), and the listings and both privacy forms say so.
+`app.config.ts` refuses to build for a store (`WAVES_STORE_BUILD=1`, which the release workflows set) when
+an ad package or plugin, a Google test ad id, or an `ADMOB` setting is present. The Android advertising ID
+permission is in `blockedPermissions`, so a dependency cannot add it either.
 
-1. **Remove ads from this app (recommended).** A business tool showing ads next to staff wages is a poor
-   fit, and ads bring most of the "shared data" answers in both privacy forms. Ads show in two places
-   (profile and voice), plus the reward ads for credits, exports and an extra business. Taking out the
-   `react-native-google-mobile-ads` plugin, the package and those places ends the check too.
-2. Keep ads: create this app in AdMob, fill in all the ids above, and answer "contains ads" with yes.
+What an ad used to give is now simply there, or bought:
 
-The owner decides. Until then no store build can be made, on purpose.
+| Before: watch an ad for  | Now                                                                                    |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| An export (PDF or Excel) | Free, no gate and no credits                                                           |
+| Another business         | No ad step. The first is free, each further one is a subscription, as the server rules |
+| More AI voice commands   | Credit packs or Pro; basic voice keeps working when the monthly free ones are used up  |
+| Credits, in Settings     | The balance stays and can be spent; packs and Pro are the ways to add                  |
+
+The server functions for ads belong to the Waves repo and are untouched; this app no longer calls them.
 
 ## The Play upload key
 

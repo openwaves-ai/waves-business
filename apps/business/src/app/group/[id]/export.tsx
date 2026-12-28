@@ -1,7 +1,5 @@
 import { withScenicGroup } from '@/components/ScenicScope';
-import { useAdGate } from '@/lib/useAdGate';
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { decode } from 'base64-arraybuffer';
 import * as FileSystem from 'expo-file-system';
@@ -28,9 +26,6 @@ import { renamePrintedPdf } from '@/lib/namedPdf';
 import { printAvailable, printHtmlToFile } from '@/lib/print';
 import { useAuth } from '@/lib/auth';
 import { plural, useStrings } from '@/i18n';
-import { queryCredits } from '@/lib/adCredits';
-import { exportCreditsLabel } from '@/lib/exportCreditsLabel';
-import { useEntitlement } from '@/lib/useEntitlement';
 import {
   ListRow,
   PlainHeader,
@@ -72,7 +67,6 @@ function slugify(name: string): string {
  * pure JS (SheetJS) and always works.
  */
 function GroupExportScreen() {
-  const adGate = useAdGate();
   const theme = useTheme();
   const clearance = useBottomClearance();
   const [collapseRef, collapse] = useCollapsingTitle();
@@ -80,12 +74,6 @@ function GroupExportScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const groupId = id ?? '';
   const { profile } = useAuth();
-  const { isPaid } = useEntitlement();
-  const wallet = useQuery({
-    queryKey: ['credits', profile?.id],
-    queryFn: queryCredits,
-    enabled: !!profile?.id && !isPaid,
-  });
   const { blockedIds } = useBlockedUsers();
 
   const { group, members, everyone, expenses, settlements } = useGroup(groupId);
@@ -246,8 +234,6 @@ function GroupExportScreen() {
 
       if (format === Format.Pdf) {
         const html = renderGroupExportHtml(model, pdfLabels(), include);
-        // Built first, so a build failure never costs a view.
-        if (!(await adGate.requireAd('export_rewarded'))) return;
         const uri = await printHtmlToFile(html);
         // Null means expo-print is not linked in this build (checked above too,
         // but the module can vanish between the guard and here on a hot reload).
@@ -281,9 +267,6 @@ function GroupExportScreen() {
       } else {
         const workbook = buildGroupExportWorkbook(model, sheetLabels(), include);
         const base64 = workbookToBase64(workbook);
-        // Built first, so a build failure never costs a view.
-        if (!(await adGate.requireAd('export_rewarded'))) return;
-
         // expo-file-system 57 API: File/Paths, base64 decoded to bytes — the
         // exact write+share+cleanup pattern the settings export uses.
         const filename = `${base}.xlsx`;
@@ -316,7 +299,6 @@ function GroupExportScreen() {
       setError(friendlyError(caught, t.groupExport.exportFailed, 'groupExport.run'));
     } finally {
       setBusy(false);
-      if (!isPaid) void wallet.refetch();
     }
   };
 
@@ -325,11 +307,9 @@ function GroupExportScreen() {
 
   const memberTotal = (members.data ?? []).length;
   const expenseTotal = expenses.rows.length;
-  const creditLine = exportCreditsLabel(isPaid, wallet.data, t.groupExport.creditUsage);
 
   return (
     <Screen edges={[]}>
-      {adGate.sheet}
       <PlainHeader title={t.groupExport.title} collapse={collapse} />
       <ScrollView
         ref={collapseRef}
@@ -429,11 +409,6 @@ function GroupExportScreen() {
           backgroundColor: theme.color.surface,
         }}
       >
-        {creditLine ? (
-          <Text variant="caption" tone="muted" style={{ textAlign: 'center' }}>
-            {creditLine}
-          </Text>
-        ) : null}
         <Button
           label={busy ? t.groupExport.preparing : t.groupExport.generate}
           variant="brand"

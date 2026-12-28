@@ -118,7 +118,6 @@ const REQUIRED_PLAN_SCREEN_KEYS: (keyof typeof EN.planScreen)[] = [
   'freeFeatureVoice',
   'freeFeatureAds',
   'proCardSubtitle',
-  'proFeatureNoAds',
   'proFeatureVoice',
   'proFeatureDevices',
   'ctaGetPro',

@@ -24,7 +24,6 @@ import { fill, useStrings } from '@/i18n';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import { PlainHeader } from '@/components/standard/PlainHeader';
 import { RowTile, StandardCard } from '@/components/standard';
-import { quietAdsFor } from '@/lib/adSensitiveMoment';
 import { openLegal } from '@/lib/legal';
 import { router } from '@/lib/navigation';
 import { useTrackPremiumViewed } from '@/lib/premiumViewed';
@@ -58,10 +57,6 @@ type LoadState =
   | { status: 'ready'; offering: PurchasesOffering | null };
 
 export default function UpgradeScreen() {
-  useEffect(() => {
-    quietAdsFor();
-    return () => quietAdsFor();
-  }, []);
   const theme = useTheme();
   const clearance = useTabBarClearance();
   const { t, language } = useStrings();
@@ -202,7 +197,6 @@ export default function UpgradeScreen() {
 
   // Pro card features
   const proFeatures: { text: string; aiPill?: boolean }[] = [
-    { text: t.planScreen.proFeatureNoAds },
     { text: fill(t.planScreen.proFeatureVoice, { commands: VOICE_AGENT_PRO_MONTHLY }) },
     { text: t.assistant.planRowTitle, aiPill: true },
     ...(PRO_DEVICE_LIMIT > 1

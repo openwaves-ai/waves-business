@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RateAttribution } from '@/components/RateAttribution';
 import ReceiptCamera from '@/components/ReceiptCamera';
-import { RewardedAdSheet } from '@/components/RewardedAdSheet';
 import ScanInviteAsk from '@/components/ScanInviteAsk';
 import { ZoomableGallery } from '@/components/ZoomableGallery';
 import * as H from './covC-harness';
@@ -91,56 +90,6 @@ describe('ZoomableGallery', () => {
     );
     await H.fire();
     await H.fireGestures({ scale: 2, translationX: 5, translationY: 5, numberOfPointers: 2 });
-  });
-});
-
-describe('RewardedAdSheet', () => {
-  beforeEach(() => H.reset());
-  const base = {
-    visible: true,
-    amount: 3,
-    onWatch: vi.fn(),
-    onUpgrade: vi.fn(),
-    onClose: vi.fn(),
-    onClosed: vi.fn(),
-  };
-  it('walks ready, busy and result states for each ad kind', async () => {
-    for (const kind of ['voice', 'export', 'scan', 'ask'] as never[]) {
-      text(<RewardedAdSheet {...base} kind={kind} state={{ step: 'ready' }} credits={2} />);
-    }
-    text(
-      <RewardedAdSheet
-        {...base}
-        kind={'voice' as never}
-        state={{ step: 'busy', confirming: true }}
-        capReached
-      />,
-    );
-    text(
-      <RewardedAdSheet
-        {...base}
-        kind={'voice' as never}
-        state={{ step: 'busy', confirming: false }}
-        outOfCredits
-      />,
-    );
-    expect(
-      text(
-        <RewardedAdSheet
-          {...base}
-          kind={'voice' as never}
-          state={{ step: 'result', message: 'Thanks!', tone: 'positive' as never, done: true }}
-        />,
-      ),
-    ).toContain('Thanks!');
-    text(
-      <RewardedAdSheet
-        {...base}
-        kind={'voice' as never}
-        state={{ step: 'result', message: 'Nope', tone: 'negative' as never, done: false }}
-      />,
-    );
-    await H.fire();
   });
 });
 

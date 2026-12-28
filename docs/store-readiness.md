@@ -13,24 +13,29 @@ open rather than failed. How to make a build and what it needs: [release.md](rel
 | --- | ----- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | 1   | Both  | No Firebase config, no Android upload key, no Apple certificate or profile, and no store entries, so there is no store build to submit | Create them and fill in the secrets: list in [release.md](release.md)                        |
 | 2   | Apple | The privacy manifest is now declared in `app.json`, but nobody has seen it inside a built IPA                                          | Make a build. `ios-build.yml` prints the manifest and fails without one                      |
-| 3   | Both  | There are no AdMob ids for this app. A store build now stops instead of shipping Google's test ads                                     | Owner decides: remove ads (recommended) or create real ids                                   |
-| 4   | Both  | Links still use `app.wavs.co.in`, so an invite opens Waves (Apple 2.1, broken flow). The host is now one setting, `link-host.json`     | Put `business.openwaves.ai` online, then follow "Switching the link host" in release.md      |
-| 5   | Both  | Reviewers need a working login to a company with sample data (Apple 2.1, Play app access)                                              | Create a demo owner and a demo employee. The notes with placeholders are in [store/](store/) |
-| 6   | Both  | The linked privacy policy does not name this app, and still has to match its SDKs (5.1.1, Data safety)                                 | Change the policy on openwaves.ai: name Waves Business, and what it collects about staff     |
+| 3   | Both  | Links still use `app.wavs.co.in`, so an invite opens Waves (Apple 2.1, broken flow). The host is now one setting, `link-host.json`     | Put `business.openwaves.ai` online, then follow "Switching the link host" in release.md      |
+| 4   | Both  | Reviewers need a working login to a company with sample data (Apple 2.1, Play app access)                                              | Create a demo owner and a demo employee. The notes with placeholders are in [store/](store/) |
+| 5   | Both  | The linked privacy policy does not name this app, and still has to match its SDKs (5.1.1, Data safety)                                 | Change the policy on openwaves.ai: name Waves Business, and what it collects about staff     |
 
 ## High risk
 
 | #   | Store | What                                                                                                          | State                                                                                                                              |
 | --- | ----- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| 7   | Apple | Same developer, shared code and shared accounts with Waves can read as a duplicate app (4.3)                  | Open. Wording and review notes are drafted. Company-only screenshots are still to make, and Waves still has its own business space |
-| 8   | Both  | Privacy label and Data safety form must match every SDK                                                       | Drafted from the code in [store/](store/). Check them against the built app and a network capture                                  |
-| 9   | Both  | Staff details are entered by an employer, not by the person                                                   | Open. The policy should say who is responsible for staff data (employer) and how an employee asks for a copy or removal            |
-| 10  | Apple | Business spaces, extra storage and Pro are subscriptions; prices and terms must show before buying (3.1.2)    | Not tested: no products exist for this app yet. Test buying and restoring in the sandbox                                           |
-| 11  | Both  | Push notifications from the server do not arrive: there is no Expo project, and the server sends through Expo | Open, owner decides. The app says so honestly and does not crash. Two ways out: "Push notifications" in [release.md](release.md)   |
+| 6   | Apple | Same developer, shared code and shared accounts with Waves can read as a duplicate app (4.3)                  | Open. Wording and review notes are drafted. Company-only screenshots are still to make, and Waves still has its own business space |
+| 7   | Both  | Privacy label and Data safety form must match every SDK                                                       | Drafted from the code in [store/](store/). Check them against the built app and a network capture                                  |
+| 8   | Both  | Staff details are entered by an employer, not by the person                                                   | Open. The policy should say who is responsible for staff data (employer) and how an employee asks for a copy or removal            |
+| 9   | Apple | Business spaces, extra storage and Pro are subscriptions; prices and terms must show before buying (3.1.2)    | Not tested: no products exist for this app yet. Test buying and restoring in the sandbox                                           |
+| 10  | Both  | Push notifications from the server do not arrive: there is no Expo project, and the server sends through Expo | Open, owner decides. The app says so honestly and does not crash. Two ways out: "Push notifications" in [release.md](release.md)   |
 
 ## Fixed in the code since 2026-12-26
 
 - Permission texts name Waves Business and say what is collected and why, in all four languages.
+- AdMob is gone: package, ad places, consent form, SKAdNetwork ids and advertising data in the privacy
+  manifest. A store build stops if any ad SDK comes back.
+- The "invite a friend, both get 50 credits" reward is gone, with its screen, `/r/` links and texts: a business
+  could never earn it. Inviting staff and clients is unchanged.
+- The SMS reader is gone: package, patch, plugin and the drafts made from messages. A store build stops if an SMS
+  or call log permission appears, in the config or in the merged Android manifest.
 - Microsoft Clarity is gone, with its setting and the voice log that only fed it.
 - A receipt or bill photo is stored and attached, and never sent to an AI service: the functions that could
   are still in `data/api.ts` but nothing calls them. `test/receiptAiConsent.test.ts` fails if something does,
@@ -49,11 +54,11 @@ open rather than failed. How to make a build and what it needs: [release.md](rel
 | External payment without Play Billing (critical) | Digital purchases use the stores through RevenueCat. UPI codes pay people for real-world work                                     |
 | Anonymous or random chat (critical)              | The chat code is the assistant. There is no chat with strangers                                                                   |
 | No prominent disclosure (critical)               | A screen explains contacts, location, microphone, camera and photos before the system asks, and voice has its own consent         |
-| No privacy policy                                | Linked from sign-in and the upgrade screen; the pages load (see blocker 6 for the content)                                        |
+| No privacy policy                                | Linked from sign-in and the upgrade screen; the pages load (see blocker 5 for the content)                                        |
 | R8 off                                           | On, through `expo-build-properties`                                                                                               |
 | Overlay permission                               | `SYSTEM_ALERT_WINDOW` is in the blocked list                                                                                      |
 | Permissions not checked before use               | They are asked for at the moment of use                                                                                           |
-| Advertising ID                                   | Comes from AdMob: goes away with ads, otherwise it must be declared                                                               |
+| Advertising ID                                   | No ad SDK is in the app. The scanner matches the line in `app.json` that blocks the `AD_ID` permission                            |
 | Placeholder text                                 | Only `example.com` hints inside input fields                                                                                      |
 | "Coming soon"                                    | A leftover string that no screen uses                                                                                             |
 | Hard to cancel                                   | The match is unrelated wording. The app opens the store's subscription page                                                       |

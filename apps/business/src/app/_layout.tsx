@@ -1,4 +1,3 @@
-import { AdGateHost } from '@/components/AdGateHost';
 // Backfills Intl.RelativeTimeFormat (absent on Android Hermes) before anything
 // renders, so relative time works app-wide. Side-effect import, must be first.
 import '@/lib/intlPolyfill';
@@ -337,7 +336,6 @@ function RootLayout() {
                                 bridge never turns a wrist tap into a capture
                                 while the app is locked or on a build we have
                                 stopped trusting. */}
-                                            <AdGateHost />
                                             <ReviewPromptHost />
                                             <ClipHandoffHandler />
                                             {/* Inside the lock so the two-device gate never
@@ -651,7 +649,7 @@ function AuthGate() {
   const icloudOff = useFlagEnabled('icloud_backup_off');
   setICloudKilled(icloudOff);
 
-  // Cloud voice, ads and the server's plan (scan limits, the plan badge) depend on
+  // Cloud voice and the server's plan (scan limits, the plan badge) depend on
   // the subscription, and both answers are cached for minutes. When RevenueCat
   // reports a different plan (buy, restore, lapse), re-ask now and once more
   // shortly after: the server learns of the change through the webhook, which

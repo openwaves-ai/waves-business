@@ -1,8 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { randomUUID } from 'expo-crypto';
-import { authedRpc, backend } from '@/lib/backend';
+import { authedRpc } from '@/lib/backend';
 import { adTimeout } from '@/lib/adTimeout';
-import { parseCredits, parseSpend, type CreditKind } from './adCreditsPure';
+import { parseCredits } from './adCreditsPure';
 export async function readCredits() {
   try {
     const result = await adTimeout(authedRpc('waves_my_credits'));
@@ -32,14 +31,4 @@ export async function queryCredits({ queryKey }: { queryKey: readonly unknown[] 
   }
   // Throwing keeps whatever the cache already holds.
   throw new Error('credits unavailable');
-}
-export async function spendCredits(kind: CreditKind) {
-  try {
-    const result = await adTimeout(
-      backend.rpc('waves_spend_credits', { p_kind: kind, p_event_id: randomUUID() }),
-    );
-    return result && !result.error ? parseSpend(result.data) : null;
-  } catch {
-    return null;
-  }
 }

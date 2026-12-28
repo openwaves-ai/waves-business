@@ -1,8 +1,6 @@
-import { AdSlot } from '@/components/AdSlot';
 import { trackFeature } from '@/lib/events';
 import { noteWow } from '@/lib/reviewPrompt/store';
 import { todayIso } from '@/lib/expenseForm';
-import { useAdPlan } from '@/lib/useAdPlan';
 import { OwedCard } from '@/components/OwedCard';
 /**
  * Speak an expense — one or several, in any language, with an optional new group.
@@ -149,9 +147,7 @@ import { VoiceMicPanel } from '@/components/VoiceMicPanel';
 import { SaveToSheet, type SaveToPerson } from '@/components/SaveToSheet';
 import { VoiceConsentSheet } from '@/components/VoiceConsentSheet';
 import { useVoiceConsent } from '@/lib/voiceConsentStore';
-import { useRewardedAdOffer } from '@/lib/useRewardedAdOffer';
 import { drawablePhase, type VoicePhase } from '@/lib/voicePhasePure';
-import { shouldAutoOfferVoiceAd } from '@/lib/voiceAdOfferPure';
 import { isVoiceAssistantRequest } from '@/lib/voiceAssistantRequest';
 import { useVoiceStreamsToCloud } from '@/lib/useVoiceRouting';
 import { meterVoiceCommand } from '@/lib/voiceAgent';
@@ -192,7 +188,6 @@ import {
 import { markLinkFiled, markLinkHandled, pendingLink } from '@/lib/pendingLink';
 import { isIssuedLinkNonce } from '@/lib/voiceLinkTrustPure';
 import { VoiceDetailRows } from '@/components/voice/VoiceDetailRows';
-import { AdGateCancelledError } from '@/lib/adGateBridge';
 import { scaleAmounts } from '@/lib/assistantRescale';
 import { NewGroupPeople } from '@/components/voice/NewGroupPeople';
 import { groupPeopleRows, groupPeopleSettled } from '@/lib/voiceGroupPeople';
@@ -797,7 +792,6 @@ export default function VoiceScreen() {
   const phoneToAgent = agentOn && !streamsToCloud;
   // At the monthly limit a Free person may choose to watch one reward ad (the
   // server decides who is offered it; nobody else sees anything).
-  const adOffer = useRewardedAdOffer();
   const agentReady = agentStatusReady && voiceConsent.ready;
   const consentSheetOpen =
     agentServerOn && voiceConsent.ready && voiceConsent.state === 'needed' && !consentDeclined;
@@ -1820,17 +1814,10 @@ export default function VoiceScreen() {
       // the cloud was unavailable — the badge says which, honestly.
       void checkOnline().then((online) => setEngine(engineAfterAgentFailure(reason, online)));
     }
-    runBasic(heard, heardAlternatives, reason);
+    runBasic(heard, heardAlternatives);
   };
 
-  const runBasic = (
-    transcript: string,
-    alternatives: readonly string[] = [],
-    fallbackReason?: AgentFallbackReason,
-  ): void => {
-    const offerIfNeeded = (basicHandled: boolean): void => {
-      if (shouldAutoOfferVoiceAd(fallbackReason, basicHandled)) void adOffer.offer('voice');
-    };
+  const runBasic = (transcript: string, alternatives: readonly string[] = []): void => {
     const mode = micMode;
     commandPath.current = 'fast';
     // A settle/remind/add-member command, or a read-only balance question, only
@@ -1853,7 +1840,6 @@ export default function VoiceScreen() {
       setNoAmount(true);
       setAttempt((current) => current + 1);
       setPhase('listening');
-      offerIfNeeded(false);
       return;
     }
     if (mode !== 'append') fileHeard(transcript);
@@ -1874,10 +1860,6 @@ export default function VoiceScreen() {
       if (interpretToken.current !== token) return;
       if (mode === 'append') appendResult(parsed);
       else applyResult(parsed);
-      offerIfNeeded(
-        parsed.items.length > 0 ||
-          (mode !== 'append' && voiceAutoAction(parsed)?.kind === 'create-group'),
-      );
     })();
   };
 
@@ -2898,12 +2880,7 @@ export default function VoiceScreen() {
               },
       );
     } catch (caught) {
-      // The ad was skipped or closed before the reward: say what to do, not "couldn't save".
-      setError(
-        caught instanceof AdGateCancelledError
-          ? t.voiceScreen.adToCreateGroup
-          : friendlyError(caught, t.couldNotSave, 'voice.save'),
-      );
+      setError(friendlyError(caught, t.couldNotSave, 'voice.save'));
     } finally {
       setSaving(false);
     }
@@ -3748,14 +3725,6 @@ export default function VoiceScreen() {
     phase === 'saved' ||
     phase === 'answer' ||
     (phase === 'agent' && agentStage !== 'working');
-  // Free users only (the planner checks the plan): one inline banner while the mic is on
-  // offer, anchored to the bottom of the scroll so opening the mic never moves it.
-  const voiceAds = useAdPlan('voice_idle', {
-    surfaceState: {
-      stage: phase === 'listening' && !typedMode && !hold.holding ? 'listening' : 'thinking',
-      sheetOpen: pickerOpen || consentSheetOpen || !!adOffer.sheet,
-    },
-  });
   // A short phone trims the stage's gaps instead of scrolling it.
   const { height: windowHeight } = useWindowDimensions();
   const compactTop = windowHeight < 720;
@@ -3840,7 +3809,7 @@ export default function VoiceScreen() {
             ) : null}
             {basicQuestion ? (
               <Link href="/settings/upgrade" asChild>
-                <Button label={t.rewardedAds.upgrade} variant="ghost" size="sm" />
+                <Button label={t.credits.getPro} variant="ghost" size="sm" />
               </Link>
             ) : null}
             {error ? <Callout tone="negative">{error}</Callout> : null}
@@ -3848,6 +3817,11 @@ export default function VoiceScreen() {
               <Text variant="caption" tone="muted">
                 {t.voice.agentQuotaFallback}
               </Text>
+            ) : null}
+            {agentQuotaNote && phase !== 'agent' ? (
+              <Link href="/settings/credits" asChild>
+                <Button label={t.credits.buyTitle} variant="ghost" size="sm" />
+              </Link>
             ) : null}
             {/* What was heard heads the sheet in every step after the sentence; the
               cards below it change in place. The listening phase draws the same
@@ -4364,13 +4338,6 @@ export default function VoiceScreen() {
                 ) : null}
               </View>
             )}
-            {/* At least 32 dp clear of the mic, its status and the type-instead link above; the
-              auto margin pins it to the foot so the wave and transcript growing never move it. */}
-            {voiceAds.plan.inlineBanner ? (
-              <View style={{ marginTop: 'auto', paddingTop: 32 }}>
-                <AdSlot handle={voiceAds} format="inline_banner" slot={0} />
-              </View>
-            ) : null}
           </View>
         </ScrollView>
         <VoiceFooter spec={footerSpec} inset={insets.bottom} />
@@ -4380,7 +4347,6 @@ export default function VoiceScreen() {
           Sheet, so it presents, dims and dismisses exactly like every other
           sheet, and its scrim is a modal window that covers the system bars
           rather than a layer inside this screen. */}
-      {adOffer.sheet}
       <VoiceConsentSheet
         visible={consentSheetOpen}
         onAllow={voiceConsent.allow}

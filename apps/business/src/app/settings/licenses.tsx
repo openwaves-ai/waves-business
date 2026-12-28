@@ -94,7 +94,6 @@ const LICENSES: readonly { name: string; license: string }[] = [
   { name: 'react-native-document-scanner-plugin', license: 'MIT' },
   { name: 'react-native-draggable-flatlist', license: 'MIT' },
   { name: 'react-native-gesture-handler', license: 'MIT' },
-  { name: 'react-native-google-mobile-ads', license: 'Apache-2.0' },
   { name: 'react-native-maps', license: 'MIT' },
   { name: 'react-native-pager-view', license: 'MIT' },
   { name: 'react-native-purchases', license: 'MIT' },

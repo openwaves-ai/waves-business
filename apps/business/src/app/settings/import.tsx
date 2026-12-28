@@ -1,4 +1,3 @@
-import { useAdGate } from '@/lib/useAdGate';
 /**
  * Bringing a ledger in — from Splitwise, or from Waves itself (ADR-012).
  *
@@ -138,7 +137,6 @@ function fromWaves(group: WavesImportGroup, fallbackName: string): Loaded {
 }
 
 export default function ImportScreen() {
-  const adGate = useAdGate();
   const labelOf = useGroupLabeller();
   const theme = useTheme();
   // The bottom bar shows on this screen (it is a settings page, not a modal), and
@@ -486,7 +484,6 @@ export default function ImportScreen() {
       return;
     }
 
-    if (chosenTarget === NEW_GROUP && !(await adGate.requireAd('group_create_rewarded'))) return;
     const scheduled = beginImport({
       name,
       run: async () => {
@@ -573,7 +570,6 @@ export default function ImportScreen() {
 
   return (
     <Screen edges={[]}>
-      {adGate.sheet}
       <PlainHeader
         title={t.importLedger.ledgerTitle}
         collapse={collapse}
