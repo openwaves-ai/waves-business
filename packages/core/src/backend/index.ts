@@ -3,7 +3,7 @@
  *
  * Everything about a business lives in the Postgres schema `business`. A client is created with
  * `db: { schema: BUSINESS_SCHEMA }`, so a plain `.from()` or `.rpc()` can only reach business data.
- * The account (profile, devices, push tokens, two-step, app settings) is shared with personal Waves
+ * The account (profile, signed-in devices, two-step, app settings) is shared with personal Waves
  * and stays in `public`; the only way there is `accountDb(client)`.
  *
  * `packages/api-client/test/backend-calls.test.ts` checks every call in the apps against this.
@@ -32,12 +32,15 @@ export const SERVER_FUNCTIONS = {
   exportData: 'business-export-data',
   receiptParse: 'business-receipt-parse',
   market: 'business-market',
+  twoStepAuthenticator: 'business-two-step-authenticator',
+  twoStepTrust: 'business-two-step-trust',
   // Shared with personal Waves.
   accountDelete: 'account-delete',
+  /** Changing one's own profile photo, which is the account's file. */
+  accountFiles: 'r2-sign',
   contactUnlink: 'contact-unlink',
+  fxRate: 'fx-rate',
   phoneVerify: 'phone-verify',
-  twoStepAuthenticator: 'two-step-authenticator',
-  twoStepTrust: 'two-step-trust',
   twoStepVerify: 'two-step-verify',
 } as const;
 

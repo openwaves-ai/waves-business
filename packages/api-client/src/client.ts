@@ -635,7 +635,7 @@ export function createWavesClient({ supabase }: WavesClientOptions) {
      * different, the setting would become the oracle it exists to close.
      */
     async findPerson(channel: 'email' | 'phone', value: string): Promise<FoundPerson | null> {
-      const rows = await accountRpc<FoundPerson[] | null>('waves_find_person', {
+      const rows = await rpc<FoundPerson[] | null>('waves_find_person', {
         p_channel: channel,
         p_value: value,
       });

@@ -15,7 +15,7 @@ The owner wants the same database, with business data clearly apart and personal
 ## Decision
 
 1. **Same Supabase project, own schema.** Everything about a business lives in `business`.
-2. **Only the account is shared:** profile, sign-in, devices, push tokens and two-step.
+2. **Only the account is shared:** profile, sign-in, devices and two-step. Push tokens and mutes are separate per app.
 3. **Personal Waves does not change.** No personal table, rule or function is edited. Two triggers on
    `public.profiles` carry a rename or an account deletion to the business side.
 4. **Businesses already created in Waves stay in Waves.** Nothing is moved. A "copy to Waves Business"
