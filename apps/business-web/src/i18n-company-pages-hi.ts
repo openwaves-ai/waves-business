@@ -22,7 +22,7 @@ export const pagesHi: Pick<
     present: 'हाज़िर',
     half: 'आधा दिन',
     absent: 'गैरहाज़िर',
-    openTasks: 'खुले काम',
+    openTasks: { one: '{n} खुला काम', other: '{n} खुले काम' },
     companyOwes: 'कंपनी को देना है',
     owesCompany: 'कंपनी का बकाया',
     settled: 'हिसाब बराबर',

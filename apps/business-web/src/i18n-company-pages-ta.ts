@@ -22,7 +22,7 @@ export const pagesTa: Pick<
     present: 'வந்துள்ளார்',
     half: 'அரை நாள்',
     absent: 'வரவில்லை',
-    openTasks: 'திறந்த பணிகள்',
+    openTasks: { one: '{n} திறந்த பணி', other: '{n} திறந்த பணிகள்' },
     companyOwes: 'வணிகம் தர வேண்டியது',
     owesCompany: 'வணிகத்திற்குத் தர வேண்டியது',
     settled: 'தீர்ந்தது',

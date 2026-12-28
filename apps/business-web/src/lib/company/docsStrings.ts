@@ -166,7 +166,7 @@ export const docsEn = {
     sheetGo: 'Read sheet',
     sheetBad: 'That is not a Google Sheets link.',
     sheetPrivate:
-      'Waves cannot open this sheet. Share it as Anyone with the link can view, then try again.',
+      'Waves Business cannot open this sheet. Share it as Anyone with the link can view, then try again.',
     sheetTooBig: 'That sheet is too large (5 MB at most).',
     sheetNetwork: 'Could not reach Google Sheets. Check your connection.',
     fileTooLarge: 'That file is too large (5 MB at most).',
@@ -234,7 +234,7 @@ export const docsEn = {
     loading: 'Could not load storage. Pull to retry.',
     packElsewhere:
       'This store account already pays for storage for another business. Cancel it there first, or buy from a different account.',
-    buyInApp: 'Buy more storage in the Waves app.',
+    buyInApp: 'Buy more storage in the Waves Business app.',
   },
   export: {
     attendanceAbsent: 'Absent',
@@ -346,7 +346,7 @@ export const docsEn = {
     g_pdfHint: 'A clean, printable statement',
     g_preparing: 'Preparing…',
     g_ready: 'Export ready',
-    g_subtitle: 'Get a complete statement of this group',
+    g_subtitle: 'Get a complete statement of this business',
     noAccess: 'Only owners and managers can export business data.',
     download: 'Download',
     print: 'Print / save as PDF',
@@ -440,7 +440,7 @@ export const settingsEn = {
   logoTwoStepVerify: 'Verify now',
   companyRulesTitle: 'Business rules',
   moreSettings: 'More settings',
-  moreSettingsHint: 'Attendance, expenses, estimates, invoices and more',
+  moreSettingsHint: 'Attendance, expenses, estimates, bills and more',
   companySettings: 'Business settings',
   paidHolidays: 'Paid holidays',
   paidHolidaysHint: 'Holidays count as paid days in wage runs.',
