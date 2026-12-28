@@ -18,6 +18,7 @@
  * or an app fails.
  */
 
+import { accountDb } from '@waves/core';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { randomUUID } from 'expo-crypto';
 import { Platform } from 'react-native';
@@ -73,7 +74,7 @@ async function send(name: EventName, props?: EventProps): Promise<boolean> {
     version: buildIdentity().version,
   });
   if (!payload) return false;
-  const { error } = await backend.rpc('waves_track_event', payload);
+  const { error } = await accountDb(backend).rpc('waves_track_event', payload);
   return !error;
 }
 

@@ -8,7 +8,14 @@ import * as Crypto from 'expo-crypto';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { e2ee, materialiseMembers, SyncTable, variantFor, type FeatureFlag } from '@waves/core';
+import {
+  e2ee,
+  materialiseMembers,
+  SyncTable,
+  variantFor,
+  type FeatureFlag,
+  accountDb,
+} from '@waves/core';
 
 import { displayName, type MemberRow } from '@/data/types';
 
@@ -205,7 +212,7 @@ async function readV3Enabled(profileId: string): Promise<boolean> {
   const promise = (async () => {
     let enabled = false;
     try {
-      const { data, error } = await backend
+      const { data, error } = await accountDb(backend)
         .from('feature_flags')
         .select('key, enabled, rollout_percent, variants')
         .eq('key', 'e2ee_kv3')

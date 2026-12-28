@@ -81,6 +81,7 @@ import {
   toLedgerSnapshots as ledgerSnapshotsOf,
   type CurrencyCode,
   fallbackCurrency,
+  BUSINESS_SCHEMA,
 } from '@waves/core';
 
 import { isCrossCheckComparable } from '@/data/crossCheck';
@@ -1964,7 +1965,7 @@ export function useGroupRealtime(groupId: string): void {
         'postgres_changes',
         {
           event: '*',
-          schema: 'public',
+          schema: BUSINESS_SCHEMA,
           table,
           filter: `${GROUP_REALTIME_FILTERS[table]}=eq.${groupId}`,
         },
@@ -3689,7 +3690,7 @@ export function useItemClaims(receiptId: string | null) {
         'postgres_changes',
         {
           event: '*',
-          schema: 'public',
+          schema: BUSINESS_SCHEMA,
           table: 'receipt_item_claims',
           filter: `receipt_id=eq.${receiptId}`,
         },

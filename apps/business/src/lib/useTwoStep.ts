@@ -1,3 +1,4 @@
+import { SERVER_FUNCTIONS } from '@waves/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
@@ -67,7 +68,7 @@ export function useTrustPhone() {
 export async function startAuthenticator(
   profileId: string,
 ): Promise<{ secret: string; uri: string }> {
-  const { data, error } = await backend.functions.invoke('two-step-authenticator', {
+  const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.twoStepAuthenticator, {
     body: await authenticatorStartBody(profileId),
   });
   if (error) throw new Error((await functionErrorCode(error)) ?? 'FAILED');
@@ -75,7 +76,7 @@ export async function startAuthenticator(
 }
 
 export async function confirmAuthenticator(code: string): Promise<'ok' | 'badCode' | 'failed'> {
-  const { error } = await backend.functions.invoke('two-step-authenticator', {
+  const { error } = await backend.functions.invoke(SERVER_FUNCTIONS.twoStepAuthenticator, {
     body: { action: 'confirm', code },
   });
   if (!error) return 'ok';

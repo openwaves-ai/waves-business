@@ -16,6 +16,7 @@
  * call — so the seam is safe to ship before any R2 secret exists.
  */
 
+import { SERVER_FUNCTIONS } from '@waves/core';
 import { decode } from 'base64-arraybuffer';
 
 import { backend } from '@/lib/backend';
@@ -122,7 +123,7 @@ async function asStorageError(error: unknown): Promise<Error> {
 async function signCall(
   body: Record<string, unknown>,
 ): Promise<{ url?: string; headers?: Record<string, string> }> {
-  const { data, error } = await backend.functions.invoke('r2-sign', { body });
+  const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.files, { body });
   if (error) throw await asStorageError(error);
   return (data ?? {}) as { url?: string; headers?: Record<string, string> };
 }

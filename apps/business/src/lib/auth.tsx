@@ -22,6 +22,7 @@ import {
   readIdentifier,
   readOAuthCallback,
   type Viewer,
+  accountDb,
 } from '@waves/core';
 
 import { cancelFollowUpReminders } from '@/lib/followUpReminders';
@@ -175,7 +176,7 @@ async function oauthThroughBrowser(
 async function persistDisplayName(userId: string, name: string): Promise<void> {
   await backend.auth.updateUser({ data: { display_name: name } }).catch(() => undefined);
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    const { data, error } = await backend
+    const { data, error } = await accountDb(backend)
       .from('profiles')
       .update({ display_name: name })
       .eq('id', userId)
@@ -285,13 +286,15 @@ async function loadProfile(
     // Still nothing: the trigger is not going to write it. Write it here.
     // The same three columns the trigger writes, read the same way — a profile
     // must not depend on which of the three paths happened to create it.
-    const { error: insertError } = await backend.from('profiles').insert({
-      id: user.id,
-      // ADR-006: anonymous guests get an account too, just an unnamed one.
-      display_name: metadataName(user) ?? 'Guest',
-      avatar_url: metadataAvatar(user),
-      locale: metadataLocale(user) ?? 'en',
-    });
+    const { error: insertError } = await accountDb(backend)
+      .from('profiles')
+      .insert({
+        id: user.id,
+        // ADR-006: anonymous guests get an account too, just an unnamed one.
+        display_name: metadataName(user) ?? 'Guest',
+        avatar_url: metadataAvatar(user),
+        locale: metadataLocale(user) ?? 'en',
+      });
     // A conflict means the trigger won the race after all — the re-read below
     // picks up its row, so this is a success, not a failure.
     if (insertError && insertError.code !== '23505') throw new Error(insertError.message);
@@ -811,7 +814,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       async updateProfile(patch) {
         if (!session?.user) throw new Error('Not signed in');
-        const { error: updateError } = await backend
+        const { error: updateError } = await accountDb(backend)
           .from('profiles')
           .update(patch)
           .eq('id', session.user.id);

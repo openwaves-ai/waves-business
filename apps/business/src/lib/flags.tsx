@@ -15,7 +15,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import { variantFor, type FeatureFlag } from '@waves/core';
+import { variantFor, type FeatureFlag, accountDb } from '@waves/core';
 
 import { useAuth } from '@/lib/auth';
 import { backend } from '@/lib/backend';
@@ -28,7 +28,7 @@ interface FlagRow {
 }
 
 async function fetchFlags(): Promise<FeatureFlag[]> {
-  const { data, error } = await backend
+  const { data, error } = await accountDb(backend)
     .from('feature_flags')
     .select('key, enabled, rollout_percent, variants');
 
@@ -43,7 +43,9 @@ async function fetchFlags(): Promise<FeatureFlag[]> {
   // learns "on for me" and never anyone else's id. A server answer (table not
   // migrated yet, signed out) means "nobody listed"; no answer at all (offline)
   // throws so it is retried rather than cached as "not a tester".
-  const allow = await backend.from('feature_flag_allowlist').select('flag_key, profile_id');
+  const allow = await accountDb(backend)
+    .from('feature_flag_allowlist')
+    .select('flag_key, profile_id');
   if (allow.error && !allow.error.code) throw new Error(allow.error.message);
   const listed = new Map<string, string[]>();
   for (const row of allow.data ?? []) {

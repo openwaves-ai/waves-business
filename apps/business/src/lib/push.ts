@@ -26,6 +26,7 @@
  * which one it was.
  */
 
+import { accountDb } from '@waves/core';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
@@ -293,7 +294,7 @@ export async function refreshPushToken(): Promise<PushResult> {
   // row — the next one's write was refused, it silently got no pushes, and the
   // first account's pushes kept arriving on a device someone else now holds.
   // The function hands the token to whoever is signed in now.
-  const { error } = await backend.rpc('waves_register_push_token', {
+  const { error } = await accountDb(backend).rpc('waves_register_push_token', {
     p_token: token,
     p_platform: Platform.OS === 'ios' ? 'ios' : 'android',
     p_device_name: Device.modelName ?? null,
@@ -309,7 +310,7 @@ export async function revokePushToken(): Promise<void> {
   if (!id) return;
   try {
     const token = (await Notifications.getExpoPushTokenAsync({ projectId: id })).data;
-    await backend
+    await accountDb(backend)
       .from('push_tokens')
       .update({ revoked_at: new Date().toISOString() })
       .eq('expo_push_token', token);

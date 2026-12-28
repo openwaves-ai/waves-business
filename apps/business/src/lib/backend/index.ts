@@ -22,6 +22,7 @@
  * pinning exactly which calls the app makes is what makes a future swap legible.
  */
 
+import { accountDb } from '@waves/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { functionsBaseUrl, peekStoredSession, supabase, supabaseConfigured } from '@/lib/supabase';
@@ -67,7 +68,7 @@ type BackendAuth = Pick<
  */
 export type Backend = Pick<
   SupabaseClient,
-  'from' | 'rpc' | 'functions' | 'storage' | 'channel' | 'removeChannel'
+  'from' | 'rpc' | 'schema' | 'functions' | 'storage' | 'channel' | 'removeChannel'
 > & {
   auth: BackendAuth;
 };
@@ -113,6 +114,15 @@ export async function authedRpc(
   return backend.rpc(name, args);
 }
 
+/** The same, for a function of the account shared with personal Waves. */
+export async function authedAccountRpc(
+  name: string,
+  args?: Record<string, unknown>,
+): Promise<{ data: unknown; error: { message: string; code?: string } | null }> {
+  if (!(await hasSession())) return { data: null, error: NO_SESSION };
+  return accountDb(backend).rpc(name, args);
+}
+
 type ProfileRow = { data: Record<string, unknown> | null; error: { message: string } | null };
 
 /** `waves_my_profile` is a filterable set, so it cannot go through `authedRpc`. */
@@ -122,6 +132,6 @@ export async function authedMyProfile(
   mode: 'single' | 'maybe',
 ): Promise<ProfileRow> {
   if (!(await hasSession())) return { data: null, error: NO_SESSION };
-  const q = backend.rpc('waves_my_profile').select(columns).eq('id', id);
+  const q = accountDb(backend).rpc('waves_my_profile').select(columns).eq('id', id);
   return (mode === 'single' ? await q.single() : await q.maybeSingle()) as unknown as ProfileRow;
 }

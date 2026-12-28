@@ -37,6 +37,8 @@ import {
   type SpendingRow,
   type SplitParams,
   fallbackCurrency,
+  accountDb,
+  SERVER_FUNCTIONS,
 } from '@waves/core';
 
 import { isDemoGroupId, isDemoId } from '@/demo/ids';
@@ -540,7 +542,7 @@ export async function uploadAvatar(input: {
 
   await putImage({ bucket: AVATAR_BUCKET, path, base64: input.base64, contentType: mime });
 
-  const { error: linkError } = await backend
+  const { error: linkError } = await accountDb(backend)
     .from('profiles')
     .update({ avatar_url: path })
     .eq('id', input.profileId);
@@ -574,7 +576,10 @@ export async function removeAvatar(profileId: string, value: string | null): Pro
   if (value && !/^https?:\/\//.test(value)) {
     await removeImage(AVATAR_BUCKET, value);
   }
-  const { error } = await backend.from('profiles').update({ avatar_url: '' }).eq('id', profileId);
+  const { error } = await accountDb(backend)
+    .from('profiles')
+    .update({ avatar_url: '' })
+    .eq('id', profileId);
   if (error) throw new Error(error.message);
 }
 
@@ -1020,7 +1025,7 @@ export interface InvitePreview {
 }
 
 export async function previewInvite(token: string): Promise<InvitePreview> {
-  const { data, error } = await backend.functions.invoke('invite-accept', {
+  const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.inviteAccept, {
     body: { token, mode: 'preview' },
   });
   if (error) throw new Error(await readFunctionError(error));
@@ -1057,7 +1062,7 @@ export async function acceptInvite(input: {
   claimMemberId?: string | null;
   displayName?: string | null;
 }): Promise<AcceptedInvite> {
-  const { data, error } = await backend.functions.invoke('invite-accept', {
+  const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.inviteAccept, {
     body: { ...input, mode: 'join' },
   });
   if (error) throw new Error(await readFunctionError(error));
@@ -1412,7 +1417,9 @@ export async function exportData(input: {
   format: 'json' | 'csv' | 'pdf';
   csvSeparator?: string;
 }): Promise<ExportResult> {
-  const { data, error } = await backend.functions.invoke('export-data', { body: input });
+  const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.exportData, {
+    body: input,
+  });
   if (error) throw new Error(await readFunctionError(error));
   return data as ExportResult;
 }
@@ -1736,7 +1743,7 @@ export async function saveNotificationPrefs(
   profileId: string,
   prefs: NotificationPrefs,
 ): Promise<void> {
-  const { error } = await backend
+  const { error } = await accountDb(backend)
     .from('profiles')
     .update({ notification_prefs: prefs })
     .eq('id', profileId);
@@ -1814,7 +1821,7 @@ export class ContactUnlinkRefused extends Error {
 }
 
 export async function unlinkContact(channel: ContactChannel): Promise<void> {
-  const { data, error } = await backend.functions.invoke('contact-unlink', {
+  const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.contactUnlink, {
     body: { channel },
   });
   if (error) {
@@ -1856,7 +1863,9 @@ export async function unlinkContact(channel: ContactChannel): Promise<void> {
  */
 export async function fetchContactUnlinks(): Promise<Partial<Record<ContactChannel, string>>> {
   try {
-    const { data, error } = await backend.from('contact_unlinks').select('channel, unlinked_at');
+    const { data, error } = await accountDb(backend)
+      .from('contact_unlinks')
+      .select('channel, unlinked_at');
     if (error || !data) return {};
     const out: Partial<Record<ContactChannel, string>> = {};
     for (const row of data as { channel: string; unlinked_at: string }[]) {
@@ -1920,7 +1929,7 @@ export async function scanReceipt(input: {
     groupId: input.groupId,
   });
 
-  const { data, error } = await backend.functions.invoke('receipt-parse', {
+  const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.receiptParse, {
     body: {
       groupId: input.groupId,
       receiptId,
@@ -1943,7 +1952,7 @@ export async function scanReceiptNoGroup(input: {
   mimeType?: string | null;
   currency?: string;
 }): Promise<Omit<ScanResult, 'receiptId'>> {
-  const { data, error } = await backend.functions.invoke('receipt-parse', {
+  const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.receiptParse, {
     body: {
       imageBase64: input.base64,
       imageMime: normaliseImageMime(input.mimeType),
@@ -1968,7 +1977,7 @@ export async function scanReceiptText(input: {
    */
   source?: 'camera' | 'gallery' | 'text_paste';
 }): Promise<ScanResult> {
-  const { data, error } = await backend.functions.invoke('receipt-parse', {
+  const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.receiptParse, {
     body: {
       groupId: input.groupId,
       rawText: input.rawText,
@@ -2132,7 +2141,7 @@ export async function findPerson(
   channel: 'email' | 'phone',
   value: string,
 ): Promise<FoundPerson | null> {
-  const { data, error } = await backend.rpc('waves_find_person', {
+  const { data, error } = await accountDb(backend).rpc('waves_find_person', {
     p_channel: channel,
     p_value: value,
   });
@@ -2157,7 +2166,7 @@ export const DEFAULT_DISCOVERY: DiscoverySettings = {
 };
 
 export async function fetchDiscoverySettings(profileId: string): Promise<DiscoverySettings> {
-  const { data, error } = await backend
+  const { data, error } = await accountDb(backend)
     .from('profiles')
     .select('discoverable_by_phone, discoverable_by_email, contact_visibility')
     .eq('id', profileId)
@@ -2176,7 +2185,7 @@ export async function saveDiscoverySettings(
   profileId: string,
   next: DiscoverySettings,
 ): Promise<void> {
-  const { error } = await backend
+  const { error } = await accountDb(backend)
     .from('profiles')
     .update({
       discoverable_by_phone: next.discoverableByPhone,
@@ -2281,7 +2290,7 @@ export interface ReleaseRow {
  * a client too old to be trusted with the ledger is too old to sign in to it.
  */
 export async function fetchReleasePolicy(platform: 'ios' | 'android'): Promise<ReleaseRow | null> {
-  const { data, error } = await backend
+  const { data, error } = await accountDb(backend)
     .from('app_releases')
     .select('platform, latest_version, minimum_version, store_url, message')
     .eq('platform', platform)
@@ -2313,7 +2322,7 @@ export async function fetchReleasePolicy(platform: 'ios' | 'android'): Promise<R
  * housekeeping problem, not a delivery problem.
  */
 export async function fetchAppNotices(): Promise<unknown[]> {
-  const { data, error } = await backend
+  const { data, error } = await accountDb(backend)
     .from('app_notices')
     .select('id, kind, starts_at, ends_at, visible_from, visible_until, platforms, countries, body')
     .order('visible_from', { ascending: false })
@@ -2473,7 +2482,7 @@ export type PromoOutcome =
  * into is a paywall with a door in the back.
  */
 export async function redeemPromoCode(code: string): Promise<PromoOutcome> {
-  const { data, error } = await backend.rpc('waves_redeem_promo', { p_code: code });
+  const { data, error } = await accountDb(backend).rpc('waves_redeem_promo', { p_code: code });
   if (error) throw new Error(error.message);
   return data as PromoOutcome;
 }
@@ -2522,7 +2531,7 @@ export async function submitFeedback(input: {
    */
   topics: readonly string[];
 }): Promise<void> {
-  const { error } = await backend.rpc('waves_submit_feedback', {
+  const { error } = await accountDb(backend).rpc('waves_submit_feedback', {
     p_message: input.message,
     p_kind: input.kind,
     p_rating: input.rating,
@@ -2533,19 +2542,15 @@ export async function submitFeedback(input: {
   if (error) throw new Error(error.message);
 }
 
-export interface ErasurePreview {
-  groups_count: number;
-  expenses_authored: number;
-  settlements_involved: number;
-  outstanding_currencies: string[];
-}
-
-/** What erasure would leave behind, so the screen can say so before the button. */
-export async function erasurePreview(): Promise<ErasurePreview | null> {
-  const { data, error } = await backend.rpc('waves_my_erasure_preview');
+/** How many businesses this person is in, for the screen that deletes the account. */
+export async function businessCount(profileId: string): Promise<number> {
+  const { count, error } = await backend
+    .from('group_members')
+    .select('id', { count: 'exact', head: true })
+    .eq('profile_id', profileId)
+    .is('left_at', null);
   if (error) throw new Error(error.message);
-  const rows = (data ?? []) as ErasurePreview[];
-  return rows[0] ?? null;
+  return count ?? 0;
 }
 
 /**
@@ -2562,7 +2567,7 @@ export async function erasurePreview(): Promise<ErasurePreview | null> {
 export async function deleteMyAccount(
   reason: string | null,
 ): Promise<{ memberships_anonymised?: number }> {
-  const { data, error } = await backend.functions.invoke('account-delete', {
+  const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.accountDelete, {
     body: { reason },
   });
   if (error) throw new Error(await readFunctionError(error));
@@ -2598,7 +2603,7 @@ export async function registerDevice(identity: DeviceIdentity): Promise<DeviceLi
 
 /** The caller's devices seen in the last three months, newest first. */
 export async function fetchDevices(): Promise<DeviceSession[]> {
-  const { data, error } = await backend.rpc('waves_list_devices');
+  const { data, error } = await accountDb(backend).rpc('waves_list_devices');
   if (error) throw new Error(error.message);
   return (data ?? []) as DeviceSession[];
 }
@@ -2609,7 +2614,7 @@ export async function fetchDevices(): Promise<DeviceSession[]> {
  * sessions; doing both keeps the devices list honest about what just happened.
  */
 export async function signOutOtherDevices(currentDeviceId: string, erase = false): Promise<number> {
-  const { data, error } = await backend.rpc('waves_sign_out_other_devices', {
+  const { data, error } = await accountDb(backend).rpc('waves_sign_out_other_devices', {
     p_device_id: currentDeviceId,
     p_erase: erase,
   });
@@ -2627,7 +2632,7 @@ export async function signOutOtherDevices(currentDeviceId: string, erase = false
  * a first-run project or an offline phone is never locked out of phone sign-in.
  */
 export async function disabledCountries(): Promise<string[]> {
-  const { data, error } = await backend
+  const { data, error } = await accountDb(backend)
     .from('country_settings')
     .select('code')
     .eq('enabled', false);

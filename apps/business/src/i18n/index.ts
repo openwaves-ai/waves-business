@@ -8946,9 +8946,6 @@ export interface UiStrings {
     artworkTitle: string;
     licenseNote: string;
     previewGroups: PluralForms;
-    previewExpenses: PluralForms;
-    previewSettlements: PluralForms;
-    previewOutstanding: string;
     feedbackRow: string;
     feedbackRowHint: string;
     feedbackTitle: string;
@@ -8999,6 +8996,7 @@ export interface UiStrings {
     deleteIntro: string;
     deleteGoesTitle: string;
     deleteGoesBody: string;
+    deleteShared: string;
     deleteStaysTitle: string;
     deleteStaysBody: string;
     deleteExportFirst: string;
@@ -18311,16 +18309,7 @@ const en: UiStrings = {
       'Waves is built on open-source software. Thank you to the people who made and maintain these.',
     artworkTitle: 'Artwork',
     licenseNote: 'Each is used under its own license, kept unchanged.',
-    previewGroups: { one: 'You are in {n} group.', other: 'You are in {n} groups.' },
-    previewExpenses: {
-      one: 'You entered {n} expense that will stay.',
-      other: 'You entered {n} expenses that will stay.',
-    },
-    previewSettlements: {
-      one: 'You are named in {n} settlement.',
-      other: 'You are named in {n} settlements.',
-    },
-    previewOutstanding: 'You still have an unsettled balance in {list}.',
+    previewGroups: { one: 'You are in {n} business.', other: 'You are in {n} businesses.' },
     feedbackRow: 'Send feedback',
     feedbackRowHint: 'Tell us what is wrong, or what is missing',
     feedbackTitle: 'Send feedback',
@@ -18361,6 +18350,8 @@ const en: UiStrings = {
     deleteGoesTitle: 'What is removed',
     deleteGoesBody:
       'Your name, photo, payment handle, country, language and notification settings. Your sign-in, so this account can no longer be opened. Your devices, notification history, purchases and anything the AI scanner recorded about your usage.',
+    deleteShared:
+      'This sign-in is shared with the personal Waves app. Deleting it here deletes your account and your data there too.',
     deleteStaysTitle: 'What stays, and why',
     deleteStaysBody:
       "The expenses and settlements in your shared groups remain, along with the notes and comments on them and the images you added — receipts, proofs of payment, trip photos — because they are also other people's records — they are what says who owes whom, and removing them would silently change somebody else's balance to settle a debt nobody paid. You become an unnamed former member in those groups. Your name is gone from them; your share of the dinner is not.",

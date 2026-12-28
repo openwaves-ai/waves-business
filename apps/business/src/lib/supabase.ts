@@ -2,6 +2,8 @@ import 'react-native-url-polyfill/auto';
 
 import { createClient, type Session } from '@supabase/supabase-js';
 
+import { BUSINESS_SCHEMA } from '@waves/core';
+
 import { fetchWithTimeout } from '@/lib/fetchWithTimeout';
 import { AppState, Platform } from 'react-native';
 
@@ -54,6 +56,8 @@ export const supabase = createClient(
   url ?? 'https://placeholder.supabase.co',
   anonKey ?? 'placeholder-anon-key',
   {
+    // Business data only. The shared account is reached with accountDb(backend).
+    db: { schema: BUSINESS_SCHEMA },
     auth: {
       // Native keeps the session (incl. the long-lived refresh token) in the OS
       // keystore, not plaintext AsyncStorage; web falls back inside the adapter.
