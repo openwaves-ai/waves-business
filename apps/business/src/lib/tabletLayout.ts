@@ -22,7 +22,6 @@ const EDGE_TO_EDGE: ReadonlySet<string> = new Set([
   'intro',
   'scan',
   'voice',
-  'paywall',
 ]);
 
 /** The rail's full width: the system inset on the leading side is the left one, or right in Arabic. */

@@ -61,7 +61,6 @@ describe('following the route', () => {
     expect(spaceForRoute(['settings', 'categories'], null, companies)).toBeNull();
     expect(spaceForRoute(['group', '[id]', 'settings'], 'c1', companies)).toBeNull();
     expect(spaceForRoute(['companies'], null, companies)).toBeNull();
-    expect(spaceForRoute(['paywall'], null, companies)).toBeNull();
   });
   it('writes only on change and never undoes an explicit switch', async () => {
     const set = vi.mocked(AsyncStorage.setItem);

@@ -1,4 +1,4 @@
-import { isRouteAllowed, type RouteAccessFlags } from './routeAccess';
+import { isRouteAllowed } from './routeAccess';
 
 /**
  * What the root layout's session guard should do this render.
@@ -25,15 +25,14 @@ export function decideAuthRedirect(input: {
   loading: boolean;
   signedIn: boolean;
   dev: boolean;
-  flags: RouteAccessFlags;
   initialUrl: string | null | undefined;
 }): AuthRedirect {
-  const { segments, loading, signedIn, dev, flags, initialUrl } = input;
+  const { segments, loading, signedIn, dev, initialUrl } = input;
   if (loading) return 'wait';
   if (segments.length === 0) {
     if (initialUrl === undefined) return 'wait';
     if (initialUrl !== null) return 'stay';
   }
-  if (isRouteAllowed(segments, signedIn, dev, flags)) return 'stay';
+  if (isRouteAllowed(segments, signedIn, dev)) return 'stay';
   return signedIn ? 'home' : 'welcome';
 }

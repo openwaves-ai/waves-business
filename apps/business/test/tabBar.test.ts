@@ -89,7 +89,6 @@ describe('resolveTabBar', () => {
     expect(resolveTabBar(['new-group']).hidden).toBe(true);
     expect(resolveTabBar(['friends', 'contacts']).hidden).toBe(true);
     expect(resolveTabBar(['add-from-another-group']).hidden).toBe(true);
-    expect(resolveTabBar(['paywall']).hidden).toBe(true);
   });
 
   it('hides on the rise-from-bottom modals nested under a group', () => {

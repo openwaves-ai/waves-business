@@ -28,17 +28,6 @@ describe('settings', () => {
     await waitFor(() => expect(JSON.stringify(calledWith('updateProfile'))).toContain('Ana B'));
   });
 
-  it('redeems a code and shows a refusal', async () => {
-    seedGroup();
-    api.handlers.redeemPromo = () => {
-      throw new Error('That code is not valid');
-    };
-    await open('/settings/redeem');
-    fireEvent.change((await screen.findAllByRole('textbox'))[0]!, { target: { value: 'BADCODE' } });
-    fireEvent.click(screen.getByText('Redeem'));
-    await waitFor(() => expect(calledWith('redeemPromo').length).toBe(1));
-  });
-
   it('sends feedback', async () => {
     seedGroup();
     api.handlers.submitFeedback = () => ({});

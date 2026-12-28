@@ -12,7 +12,7 @@ describe('web feature flags', () => {
   it('hides personal and security links, nothing else', () => {
     for (const href of ['/me', '/me/import', '/settings/two-step', '/settings/devices'])
       expect(webHidden(href, off)).toBe(true);
-    for (const href of ['/', '/groups', '/settings', '/settings/plan', '/auth/two-step', '/menu'])
+    for (const href of ['/', '/groups', '/settings', '/auth/two-step', '/menu'])
       expect(webHidden(href, off)).toBe(false);
   });
 

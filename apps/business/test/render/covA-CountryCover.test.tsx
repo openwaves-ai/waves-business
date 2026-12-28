@@ -106,7 +106,6 @@ describe('GroupCoverSheet', () => {
     photoStatus: 'allowed' as const,
     onPickPhoto: vi.fn(),
     onRemovePhoto: vi.fn(),
-    onUpgrade: vi.fn(),
   };
 
   it('picks a quick icon and swatch, sees all, and commits', async () => {
@@ -136,13 +135,13 @@ describe('GroupCoverSheet', () => {
     expect(props.onRemovePhoto).toHaveBeenCalled();
   });
 
-  it('sends a locked photo to the upgrade, and reopens on the icon tab', async () => {
-    const props = { ...base, hasPhoto: false, photoStatus: 'locked' as const, onUpgrade: vi.fn() };
+  it('keeps a locked photo row off, says why, and reopens on the icon tab', async () => {
+    const props = { ...base, hasPhoto: false, photoStatus: 'locked' as const , onPickPhoto: vi.fn() };
     const m = await mount(<GroupCoverSheet {...props} />);
     await press(t.group.coverTabPhoto);
-    expect(m.text()).toContain(t.group.photoIsPaid);
+    expect(m.text()).toContain(t.company.logoLocked);
     await press(t.misc.addGroupPhoto);
-    expect(props.onUpgrade).toHaveBeenCalled();
+    expect(props.onPickPhoto).not.toHaveBeenCalled();
     await m.rerender(<GroupCoverSheet {...props} visible={false} />);
     await m.rerender(<GroupCoverSheet {...props} visible />);
     expect(m.text()).toContain(t.group.chooseColourStep);

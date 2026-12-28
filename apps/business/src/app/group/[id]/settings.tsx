@@ -916,7 +916,6 @@ function GroupSettingsScreen() {
         photoStatus={photoStatus}
         onPickPhoto={() => void changePhoto()}
         onRemovePhoto={() => void dropPhoto().then((message) => message && setStatus(message))}
-        onUpgrade={() => router.push('/settings/upgrade')}
       />
 
       {/* Everything that used to be laid out down this page and is not in the

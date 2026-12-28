@@ -36,7 +36,6 @@ export const TAB_BAR_HIDDEN_ROUTES: ReadonlySet<string> = new Set([
   'invite',
   'itemize',
   'voice',
-  'paywall',
   'entry',
 ]);
 

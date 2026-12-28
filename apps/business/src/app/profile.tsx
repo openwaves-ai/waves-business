@@ -319,15 +319,6 @@ function ProfileForm() {
               hint: t.account.yourAccountHint,
               route: '/settings/account',
             },
-            // \"Plan\", not \"Upgrade\": the row opened a page that sells nothing, so
-            // its old name promised a purchase the app doesn't have. The honest
-            // label states what it is; the hint says the plan is free.
-            {
-              icon: 'rocket-outline',
-              label: t.account.planRow,
-              hint: isPaid ? t.account.proHint : t.account.upgradeHint,
-              route: '/settings/upgrade',
-            },
             // The first company is free; the create flow shows the paywall for an extra one.
             ...(COMPANIES_ENABLED && profile?.id && !isGuest
               ? [

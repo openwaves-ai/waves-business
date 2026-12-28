@@ -142,54 +142,6 @@ export default function StorageUsageScreen() {
             fill={fill}
           />
         </MeterCard>
-
-        <SoftCard>
-          <Text style={{ fontSize: 15, fontWeight: '800', color: ink }}>
-            {t.storage.perksTitle}
-          </Text>
-          <Perk
-            icon="infinite"
-            fg={theme.color.brand}
-            bg={theme.color.brandSoft}
-            title={t.storage.perkUnlimited}
-            sub={t.storage.perkUnlimitedSub}
-          />
-          <Perk
-            icon="star-outline"
-            fg={theme.color.warning}
-            bg={theme.color.warningSoft}
-            title={fillText(t.planScreen.proFeatureDevices, { devices: PRO_DEVICE_LIMIT })}
-            sub={t.storage.perkDevicesSub}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.storage.upgrade}
-            onPress={() => router.push('/settings/upgrade')}
-            style={({ pressed }) => ({ marginTop: theme.spacing.xs, opacity: pressed ? 0.88 : 1 })}
-          >
-            <View
-              style={[
-                { backgroundColor: theme.color.brand },
-                {
-                  // The standard button height (and this screen's 44pt floor
-                  // for anything tappable) — the old 50pt disc read as a hero
-                  // action this screen doesn't have room for any more.
-                  height: 44,
-                  borderRadius: 12,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: theme.spacing.sm,
-                },
-              ]}
-            >
-              <Ionicons name="rocket-outline" size={18} color={theme.color.onBrand} />
-              <Text style={{ fontSize: 15, fontWeight: '700', color: theme.color.onBrand }}>
-                {t.storage.upgrade}
-              </Text>
-            </View>
-          </Pressable>
-        </SoftCard>
       </>
     );
   };

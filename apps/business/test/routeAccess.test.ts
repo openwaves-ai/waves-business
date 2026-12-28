@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { AUTH_ROUTES, isAuthRoute, isPublicRoute, isRouteAllowed } from '../src/lib/routeAccess';
 
-const flags = { paywall: false };
 
 describe('isAuthRoute', () => {
   it('names every door, so a session appearing on one moves the person into the app', () => {
@@ -55,39 +54,32 @@ describe('isPublicRoute', () => {
 describe('isRouteAllowed', () => {
   it('moves a signed-in person off every auth door', () => {
     for (const route of AUTH_ROUTES) {
-      expect(isRouteAllowed([route], true, true, flags)).toBe(false);
+      expect(isRouteAllowed([route], true, true)).toBe(false);
     }
   });
 
   it('keeps signed-in production users out of development-only routes', () => {
-    expect(isRouteAllowed(['dev', 'local-privacy'], true, false, flags)).toBe(false);
-    expect(isRouteAllowed(['dev', 'local-privacy'], true, true, flags)).toBe(true);
-  });
-
-  it('honours flagged routes for both direct links and signed-in navigation', () => {
-    expect(isRouteAllowed(['paywall'], true, false, { paywall: false })).toBe(false);
-    expect(isRouteAllowed(['paywall'], true, false, { paywall: true })).toBe(true);
-    expect(isRouteAllowed(['paywall'], false, false, { paywall: true })).toBe(false);
+    expect(isRouteAllowed(['dev', 'local-privacy'], true, false)).toBe(false);
+    expect(isRouteAllowed(['dev', 'local-privacy'], true, true)).toBe(true);
   });
 
   it('allows signed-in user, rider, traveller, and financer flows that are private', () => {
-    expect(isRouteAllowed(['(tabs)'], true, false, flags)).toBe(true);
-    expect(isRouteAllowed(['settings', 'account'], true, false, flags)).toBe(true);
-    expect(isRouteAllowed(['friends', 'person', 'guest-1'], true, false, flags)).toBe(true);
-    expect(isRouteAllowed(['group', 'abc', 'map'], true, false, flags)).toBe(true);
-    expect(isRouteAllowed(['group', 'abc', 'plan'], true, false, flags)).toBe(true);
-    expect(isRouteAllowed(['personal', 'transactions'], true, false, flags)).toBe(true);
-    expect(isRouteAllowed(['personal', 'source', 'salary'], true, false, flags)).toBe(true);
-    expect(isRouteAllowed(['voice'], true, false, flags)).toBe(true);
+    expect(isRouteAllowed(['(tabs)'], true, false)).toBe(true);
+    expect(isRouteAllowed(['settings', 'account'], true, false)).toBe(true);
+    expect(isRouteAllowed(['friends', 'person', 'guest-1'], true, false)).toBe(true);
+    expect(isRouteAllowed(['group', 'abc', 'map'], true, false)).toBe(true);
+    expect(isRouteAllowed(['group', 'abc', 'plan'], true, false)).toBe(true);
+    expect(isRouteAllowed(['personal', 'transactions'], true, false)).toBe(true);
+    expect(isRouteAllowed(['personal', 'source', 'salary'], true, false)).toBe(true);
+    expect(isRouteAllowed(['voice'], true, false)).toBe(true);
   });
 });
 
-describe('the voice screen, opened by the widget', () => {
+describe('the voice screen, opened by a link', () => {
   // A signed-in launch on `/voice` must not be redirected: the root layout
-  // replaces any disallowed route with the dashboard, which is where a widget
+  // replaces any disallowed route with the dashboard, which is where a spoken
   // capture would otherwise be lost.
   it('is allowed for a signed-in person, so the launch stays on it', () => {
-    expect(isRouteAllowed(['voice'], true, false, { paywall: false })).toBe(true);
-    expect(isRouteAllowed(['voice'], true, false, { paywall: true })).toBe(true);
+    expect(isRouteAllowed(['voice'], true, false)).toBe(true);
   });
 });

@@ -73,7 +73,6 @@ const BUSY_ROUTES: readonly string[] = [
   '/settings/language',
   '/country',
   // Paying.
-  '/paywall',
   // Forms and editors.
   '/new-company',
   '/profile',
@@ -92,7 +91,6 @@ const BUSY_ROUTES: readonly string[] = [
   // Account and security steps.
   '/settings/delete-account',
   '/settings/two-step',
-  '/settings/redeem',
   '/settings/feedback',
   '/settings/lock',
   '/dev/*',

@@ -76,7 +76,6 @@ describe('isCalmRoute', () => {
     '/join',
     '/auth',
     // payment
-    '/paywall',
     // a screen added later that reads like a form
     '/group/abc/thing-edit',
     '/widgets/add',

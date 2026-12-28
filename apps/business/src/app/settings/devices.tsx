@@ -18,9 +18,7 @@ import {
   activeDevices,
   DEVICE_ACTIVE_WINDOW_DAYS,
   deviceLimitFor,
-  FREE_DEVICE_LIMIT,
   isPaidTier,
-  PRO_DEVICE_LIMIT,
   type DeviceSession,
 } from '@waves/core';
 import {
@@ -409,8 +407,7 @@ export default function DevicesScreen() {
       >
         <Text variant="body" tone="muted">
           {fill(t.devices.learnBody, {
-            free: paid ? FREE_DEVICE_LIMIT : limit,
-            pro: paid ? limit : PRO_DEVICE_LIMIT,
+            limit,
             days: DEVICE_ACTIVE_WINDOW_DAYS,
           })}
         </Text>

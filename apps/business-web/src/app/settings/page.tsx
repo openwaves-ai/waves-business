@@ -107,7 +107,6 @@ function Settings() {
           title: t.account.payingTitle,
           hint: t.account.howPeoplePayYou,
         },
-        { href: '/settings/plan', title: t.billing.row, hint: t.billing.rowHint },
       ],
     },
     {

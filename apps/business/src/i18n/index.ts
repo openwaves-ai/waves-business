@@ -11487,7 +11487,7 @@ const en: UiStrings = {
     learnMore: 'Learn more',
     learnTitle: 'How device limits work',
     learnBody:
-      'The free plan allows {free} active devices at a time and Pro allows {pro}. A device you have not used in {days} days stops counting on its own, and signing a device out frees its place straight away.',
+      'You can use {limit} active devices at a time. A device you have not used in {days} days stops counting on its own, and signing a device out frees its place straight away.',
     activeTitle: 'Active devices ({active}/{limit})',
     otherTitle: 'Other devices',
     sortBy: 'Sort by',

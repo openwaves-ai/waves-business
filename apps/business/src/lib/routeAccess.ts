@@ -47,17 +47,6 @@ function isDevOnlyRoute(segments: readonly string[]): boolean {
   return first === 'dev' && second === 'local-privacy';
 }
 
-/** True while the route is behind a remotely-controlled feature flag. */
-function isFlaggedRoute(segments: readonly string[], flags: RouteAccessFlags): boolean {
-  const [first] = segments;
-  return first === 'paywall' && !flags.paywall;
-}
-
-/** Runtime switches that decide whether optional route files are reachable. */
-export interface RouteAccessFlags {
-  readonly paywall: boolean;
-}
-
 /**
  * True while the route is one a signed-out person may sit on.
  *
@@ -81,16 +70,14 @@ export function isPublicRoute(segments: readonly string[], dev: boolean): boolea
  *
  * This is the redirect-side mirror of the Stack groups in the root layout. It
  * covers the files expo-router can auto-include even when no `Stack.Screen` is
- * rendered for them, such as production dev tools and disabled feature routes.
+ * rendered for them, such as production dev tools.
  */
 export function isRouteAllowed(
   segments: readonly string[],
   signedIn: boolean,
   dev: boolean,
-  flags: RouteAccessFlags,
 ): boolean {
   if (!dev && isDevOnlyRoute(segments)) return false;
-  if (isFlaggedRoute(segments, flags)) return false;
   if (signedIn) return !isAuthRoute(segments);
   return isPublicRoute(segments, dev);
 }

@@ -78,7 +78,6 @@ export function WorkExportSheet({
   const { t, locale } = useStrings();
   const c = t.company;
   const { isPaid } = useEntitlement();
-  const proReports = useFlagEnabled('task_reports_pro');
   const [preset, setPreset] = useState<Preset>('week');
   const [custom, setCustom] = useState({ from: today, to: today });
   const [picking, setPicking] = useState<'from' | 'to' | null>(null);
@@ -99,7 +98,6 @@ export function WorkExportSheet({
     site: c.workRepSiteSub,
     overdue: c.workRepOverdueSub,
   };
-  const locked = (r: WorkReport) => proReports && r !== 'list' && !isPaid;
   const picked = preset === 'custom' ? custom : workRange(preset, today);
   // A reversed custom range reads as the same days the other way round.
   const range = picked.from <= picked.to ? picked : { from: picked.to, to: picked.from };
@@ -120,14 +118,9 @@ export function WorkExportSheet({
     noSite: c.workNoSite,
     statuses: { todo: c.workTodo, doing: c.workDoing, done: c.workDone, blocked: c.workBlocked },
   };
-  const upgrade = () => {
-    onClose();
-    router.push('/settings/upgrade');
-  };
 
   const run = async (): Promise<void> => {
     if (busy) return;
-    if (locked(report)) return upgrade();
     setError(null);
     if (format === 'pdf' && !printAvailable()) return setError(t.groupExport.updateNeeded);
     setBusy(true);
@@ -333,7 +326,7 @@ export function WorkExportSheet({
                   key={r}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: report === r }}
-                  onPress={() => (locked(r) ? upgrade() : setReport(r))}
+                  onPress={() => setReport(r)}
                   style={[
                     selectable(report === r, theme.radius.md),
                     { width: '49%', flexGrow: 1, padding: theme.spacing.sm, gap: 2 },
@@ -346,13 +339,7 @@ export function WorkExportSheet({
                       color={theme.color.brand}
                     />
                     <View style={{ flex: 1 }} />
-                    {locked(r) ? (
-                      <Text variant="micro" tone="brand" style={{ fontWeight: '700' }}>
-                        {c.workProBadge}
-                      </Text>
-                    ) : report === r ? (
-                      check
-                    ) : null}
+                    {report === r ? check : null}
                   </View>
                   <Text variant="caption" style={{ fontWeight: '700' }}>
                     {names[r]}

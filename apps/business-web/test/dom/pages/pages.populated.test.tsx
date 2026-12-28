@@ -31,9 +31,7 @@ const POPULATED: [route: string, ...visible: RegExp[]][] = [
   ['/settings/licenses', /Open source/],
   ['/settings/notifications', /Waves never emails you/],
   ['/settings/paying', /How people pay you/],
-  ['/settings/plan', /Nothing to buy yet/],
   ['/settings/privacy', /Your controls/],
-  ['/settings/redeem', /Redeem a code/],
   ['/settings/theme', /Appearance/, /Light/, /Dark/],
   ['/developers', /Developers/],
 ];

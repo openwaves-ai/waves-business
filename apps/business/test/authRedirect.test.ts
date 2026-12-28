@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { decideAuthRedirect } from '../src/lib/authRedirect';
 
-const base = { loading: false, signedIn: false, dev: false, flags: { paywall: false } };
+const base = { loading: false, signedIn: false, dev: false };
 const link = 'waves:///join?token=abc';
 
 describe('decideAuthRedirect', () => {

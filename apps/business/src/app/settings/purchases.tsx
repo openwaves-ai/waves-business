@@ -182,7 +182,6 @@ export default function PurchasesScreen() {
             title={p.emptyTitle}
             body={p.emptyBody}
             icon={<Ionicons name="receipt-outline" size={iconSize.xxl} color={theme.color.brand} />}
-            action={<Button label={p.seePlans} onPress={() => router.push('/settings/upgrade')} />}
           />
         ) : (
           <StandardCard style={{ gap: theme.spacing.sm }}>
@@ -203,9 +202,7 @@ export default function PurchasesScreen() {
                 {dateLine}
               </Text>
             ) : null}
-            {status === 'expired' || status === 'refunded' ? (
-              <Button label={p.seePlans} onPress={() => router.push('/settings/upgrade')} />
-            ) : kind !== 'none' ? (
+            {status !== 'expired' && status !== 'refunded' && kind !== 'none' ? (
               // Plans are switched in the store, so Manage is also "Change plan".
               <Button
                 label={t.upgradeScreen.manageSubscription}

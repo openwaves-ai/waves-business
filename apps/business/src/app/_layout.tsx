@@ -622,13 +622,6 @@ function AuthGate() {
   const router = useRouter();
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
-  // The paywall sells Pro through RevenueCat. Its route exists only
-  // where the `paywall` flag turns it on AND the build carries a RevenueCat
-  // key — a build with no key has nothing to sell, so a deep link cannot reach
-  // a screen that could only fail.
-  const paywallFlag = useFlagEnabled('paywall');
-  const paywallEnabled = paywallFlag && purchasesAvailable();
-
   // Cloud voice and the server's plan (scan limits, the plan badge) depend on
   // the subscription, and both answers are cached for minutes. When RevenueCat
   // reports a different plan (buy, restore, lapse), re-ask now and once more
@@ -707,7 +700,6 @@ function AuthGate() {
     loading,
     signedIn,
     dev: __DEV__,
-    flags: { paywall: paywallEnabled },
     initialUrl,
   });
 
@@ -916,13 +908,6 @@ function AuthGate() {
             <Stack.Screen name="link-requests" options={slide} />
             <Stack.Screen name="companies" options={slide} />
             <Stack.Screen name="new-company" options={slide} />
-            {/* The paywall is an unwired placeholder, so it stays unreachable
-                until its flag is on — a nested guard rather than a conditional,
-                because a `null` child is not a screen and the navigator warns
-                about one. */}
-            <Stack.Protected guard={paywallEnabled}>
-              <Stack.Screen name="paywall" options={slide} />
-            </Stack.Protected>
             <Stack.Screen
               name="group/[id]/index"
               options={({ route }) => {
@@ -977,9 +962,7 @@ function AuthGate() {
             <Stack.Screen name="settings/dollar" />
             <Stack.Screen name="settings/language" />
             <Stack.Screen name="settings/paying" />
-            <Stack.Screen name="settings/upgrade" />
             <Stack.Screen name="settings/purchases" />
-            <Stack.Screen name="settings/redeem" />
             <Stack.Screen name="settings/account" />
             <Stack.Screen name="settings/feedback" />
             <Stack.Screen name="settings/delete-account" />

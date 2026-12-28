@@ -634,9 +634,8 @@ function CloudPreview({
  *
  * The icon and colour are drafts held here and written together on Done, so
  * closing any other way changes nothing. The Photo half is the same flow it
- * always was, gate included (a photo is Pro, an icon is free): locked sends to
- * the upgrade screen, and while the answer is still in flight the row is
- * disabled rather than acting on a guess.
+ * always was, gate included (only an admin may set the logo): the row is
+ * disabled when the server says no, and while the answer is still in flight.
  */
 export function GroupCoverSheet({
   visible,
@@ -650,7 +649,6 @@ export function GroupCoverSheet({
   photoStatus,
   onPickPhoto,
   onRemovePhoto,
-  onUpgrade,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -665,7 +663,6 @@ export function GroupCoverSheet({
   photoStatus: PhotoGateStatus;
   onPickPhoto: () => void;
   onRemovePhoto: () => void;
-  onUpgrade: () => void;
 }) {
   const theme = useTheme();
   const { t } = useStrings();
@@ -843,7 +840,7 @@ export function GroupCoverSheet({
             <View>
               <ListRow
                 title={hasPhoto ? t.misc.changeGroupPhoto : t.misc.addGroupPhoto}
-                subtitle={photoStatus === 'locked' ? t.group.photoIsPaid : t.group.usePhotoHint}
+                subtitle={photoStatus === 'locked' ? t.company.logoLocked : t.group.usePhotoHint}
                 leading={chip(
                   <Ionicons
                     name={photoStatus === 'locked' ? 'lock-closed-outline' : 'camera-outline'}
@@ -853,12 +850,11 @@ export function GroupCoverSheet({
                   'brand',
                 )}
                 onPress={
-                  photoStatus === 'loading'
+                  photoStatus !== 'allowed'
                     ? undefined
                     : () => {
                         onClose();
-                        if (photoStatus === 'locked') onUpgrade();
-                        else onPickPhoto();
+                        onPickPhoto();
                       }
                 }
               />
