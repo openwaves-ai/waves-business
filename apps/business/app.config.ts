@@ -25,8 +25,10 @@
  *   2. `apps/business/google-services.json` — a local copy, for `expo prebuild`
  *      and `expo run:android` on a development machine.
  *
- * And when neither exists, the key is left off entirely. A `googleServicesFile`
- * pointing at a file that is not there fails the build outright, which would
+ * And when neither exists, the key is left off entirely (`app.json` names the file,
+ * so it is taken out here), with a warning. A store build is the exception: it stops
+ * with an error, because an app shipped without push cannot be fixed by an update.
+ * A `googleServicesFile` pointing at a file that is not there fails the build outright, which would
  * mean nobody could build this app until they had a Firebase account. Without
  * the key the app builds and runs; the only thing that does not work is
  * registering for push, and `lib/push.ts` says so in words rather than
@@ -47,6 +49,30 @@ function googleServicesFile(): string | undefined {
 
   const local = resolve(__dirname, 'google-services.json');
   return existsSync(local) ? local : undefined;
+}
+
+let warnedNoServices = false;
+
+/**
+ * No `google-services.json`: a store build on EAS stops here, anything else is told
+ * once what will not work and carries on.
+ */
+function reportMissingGoogleServices(): void {
+  const storeBuild =
+    process.env.EAS_BUILD === 'true' &&
+    process.env.EAS_BUILD_PROFILE === 'production' &&
+    process.env.EAS_BUILD_PLATFORM !== 'ios';
+  if (storeBuild)
+    throw new Error(
+      'google-services.json is missing, so this store build would ship without push notifications. ' +
+        'Add it as the EAS file secret GOOGLE_SERVICES_JSON and build again.',
+    );
+  if (warnedNoServices) return;
+  warnedNoServices = true;
+  console.warn(
+    'google-services.json was not found: the app builds and runs, but Android push notifications will not work. ' +
+      'Put the file in apps/business/, or set GOOGLE_SERVICES_JSON to its path.',
+  );
 }
 
 /**
@@ -267,9 +293,11 @@ export default ({ config: fromAppJson }: ConfigContext): ExpoConfig => {
   };
 
   const services = googleServicesFile();
+  if (!services) reportMissingGoogleServices();
+  const { googleServicesFile: _named, ...androidWithoutServices } = config.android ?? {};
   const androidBase = services
     ? { ...config.android, googleServicesFile: services }
-    : config.android;
+    : androidWithoutServices;
   const androidLinked = withExtraLinkHostsAndroid(androidBase);
 
   const plist = googleServicesPlist();
