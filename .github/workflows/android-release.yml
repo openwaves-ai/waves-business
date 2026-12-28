@@ -1,0 +1,215 @@
+name: Android release
+
+# Build the Waves Business AAB on a GitHub runner, sign it with this app's own Play
+# UPLOAD key, and send it to Google Play (scripts/play-upload.mjs).
+#
+# Not EAS: EAS signs with its own keystore, which Play would tie the listing to.
+# MANUAL ONLY. dry_run defaults to true: it builds, checks the signature and
+# validates the Play edit, then deletes the edit without publishing.
+#
+# The job runs in the `play-release` environment. Give it a required reviewer.
+# Every secret and variable, and where each comes from: docs/release.md.
+# Never put a Waves (app.waves.mobile) key, id or file here.
+# Every third-party `uses:` is pinned to a commit SHA.
+
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Play track
+        type: choice
+        default: internal
+        options:
+          - internal
+          - production
+      status:
+        description: draft = leave it for the Play Console, completed = roll out now
+        type: choice
+        default: draft
+        options:
+          - draft
+          - completed
+      dry_run:
+        description: Build and validate the Play edit, then delete it (publish nothing)
+        type: boolean
+        default: true
+      release_notes:
+        description: What's new (max 500 chars). Empty = docs/release/play-notes-<version>.txt
+        type: string
+        default: ''
+
+# Two releases must never overlap, and one is never cancelled halfway.
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  AAB: apps/business/android/app/build/outputs/bundle/release/app-release.aab
+  # app.config.ts stops the build when an ad id is missing or is a Google test id.
+  WAVES_STORE_BUILD: '1'
+  EAS_BUILD_PLATFORM: android
+
+jobs:
+  release:
+    name: build + ${{ inputs.dry_run && 'validate' || 'publish' }} (${{ inputs.track }})
+    runs-on: ubuntu-latest
+    environment: play-release
+    timeout-minutes: 90
+    steps:
+      # A missing value fails here, not after an hour of building.
+      - name: Check the setup
+        env:
+          HAS_GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES_JSON_B64 != '' }}
+          HAS_BUILD_ENV: ${{ secrets.BUSINESS_BUILD_ENV != '' }}
+          HAS_KEYSTORE: ${{ secrets.WAVES_BUSINESS_UPLOAD_KEYSTORE_B64 != '' }}
+          HAS_STORE_PASSWORD: ${{ secrets.WAVES_BUSINESS_UPLOAD_STORE_PASSWORD != '' }}
+          HAS_KEY_ALIAS: ${{ secrets.WAVES_BUSINESS_UPLOAD_KEY_ALIAS != '' }}
+          HAS_KEY_PASSWORD: ${{ secrets.WAVES_BUSINESS_UPLOAD_KEY_PASSWORD != '' }}
+          HAS_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY != '' }}
+          HAS_UPLOAD_SHA1: ${{ vars.WAVES_BUSINESS_UPLOAD_SHA1 != '' }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          REF: ${{ github.ref }}
+        run: |
+          missing=$(env | grep '^HAS_.*=false$' | cut -d= -f1 | sort | tr '\n' ' ')
+          if [ -n "$missing" ]; then
+            echo "::error::Not set up yet: $missing(see docs/release.md)"; exit 1
+          fi
+          if [ "$DRY_RUN" != "true" ] && [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::A real release runs from main only"; exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # The default JDK breaks the react-native-worklets CMake step; 17 works.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # android/ is generated, so setup-java's own gradle cache has nothing to
+      # hash; key on the lockfile instead.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      # pnpm 11 ignores .npmrc's node-linker; Expo autolinking needs hoisted.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --config.node-linker=hoisted
+
+      - name: Read versions
+        id: ver
+        run: |
+          name=$(node -p "require('./apps/business/app.json').expo.version")
+          vc=$(node -p "require('./apps/business/app.json').expo.android.versionCode")
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "vc=$vc" >> "$GITHUB_OUTPUT"
+          echo "Releasing $name, versionCode $vc"
+
+      - name: Release notes
+        env:
+          INPUT_NOTES: ${{ inputs.release_notes }}
+          VERSION: ${{ steps.ver.outputs.name }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          file="$RUNNER_TEMP/play-notes.txt"
+          repo_file="docs/release/play-notes-$VERSION.txt"
+          if [ -n "$INPUT_NOTES" ]; then printf '%s\n' "$INPUT_NOTES" > "$file"
+          elif [ -f "$repo_file" ]; then cp "$repo_file" "$file"
+          elif [ "$DRY_RUN" = "true" ]; then echo "Waves Business $VERSION" > "$file"
+          else echo "::error::No release notes: pass release_notes or add $repo_file"; exit 1
+          fi
+          echo "chars: $(wc -m < "$file")"
+
+      # The two files the generated project reads at prebuild / bundle time.
+      - name: Build environment files
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+          BUSINESS_BUILD_ENV: ${{ secrets.BUSINESS_BUILD_ENV }}
+        run: |
+          printf '%s' "$GOOGLE_SERVICES_JSON_B64" | base64 -d > apps/business/google-services.json
+          node -e "
+            const clients = require('./apps/business/google-services.json').client ?? [];
+            const names = clients.map((c) => c.client_info?.android_client_info?.package_name);
+            if (!names.includes('app.waves.business')) { console.error('::error::google-services.json is not for app.waves.business'); process.exit(1); }
+          "
+          # The public values every build shares come from eas.json, the rest from the secret.
+          {
+            node -p "Object.entries(require('./apps/business/eas.json').build.base.env).map(([k, v]) => k + '=' + v).join('\n')"
+            printf '%s\n' "$BUSINESS_BUILD_ENV"
+          } > apps/business/.env
+          # Without a Maps key the app closes the moment a map opens.
+          grep -qE '^GOOGLE_MAPS_ANDROID_KEY=.+' apps/business/.env || {
+            echo "::error::BUSINESS_BUILD_ENV has no GOOGLE_MAPS_ANDROID_KEY"; exit 1; }
+
+      - name: Prebuild the Android project
+        working-directory: apps/business
+        run: pnpm exec expo prebuild --platform android --clean
+
+      - name: Decode the upload keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.WAVES_BUSINESS_UPLOAD_KEYSTORE_B64 }}
+        run: |
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/waves-business-upload.jks"
+          chmod 600 "$RUNNER_TEMP/waves-business-upload.jks"
+
+      # Gradle props for withReleaseSigning.js, on this step only.
+      - name: Build the signed AAB
+        working-directory: apps/business/android
+        env:
+          ORG_GRADLE_PROJECT_WAVES_BUSINESS_UPLOAD_STORE_FILE: ${{ runner.temp }}/waves-business-upload.jks
+          ORG_GRADLE_PROJECT_WAVES_BUSINESS_UPLOAD_STORE_PASSWORD: ${{ secrets.WAVES_BUSINESS_UPLOAD_STORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_WAVES_BUSINESS_UPLOAD_KEY_ALIAS: ${{ secrets.WAVES_BUSINESS_UPLOAD_KEY_ALIAS }}
+          ORG_GRADLE_PROJECT_WAVES_BUSINESS_UPLOAD_KEY_PASSWORD: ${{ secrets.WAVES_BUSINESS_UPLOAD_KEY_PASSWORD }}
+          # Source maps go to Sentry when SENTRY_AUTH_TOKEN is set; without it the build still succeeds.
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ALLOW_FAILURE: 'true'
+        run: ./gradlew :app:bundleRelease --no-daemon
+
+      - name: Verify the AAB signature
+        env:
+          EXPECTED_SHA1: ${{ vars.WAVES_BUSINESS_UPLOAD_SHA1 }}
+        run: |
+          test -f "$AAB" || { echo "::error::missing $AAB"; exit 1; }
+          sha1=$(keytool -printcert -jarfile "$AAB" | sed -n 's/^[[:space:]]*SHA1:[[:space:]]*//p' | head -n1)
+          echo "signed by SHA1 $sha1"
+          if [ -z "$sha1" ] || [ "$sha1" != "$EXPECTED_SHA1" ]; then
+            echo "::error::Not signed with this app's upload key (expected $EXPECTED_SHA1)"; exit 1
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-release-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.vc }}
+          path: ${{ env.AAB }}
+          retention-days: 7
+
+      - name: Send to Google Play
+        env:
+          GOOGLE_SERVICE_ACCOUNT_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
+          TRACK: ${{ inputs.track }}
+          STATUS: ${{ inputs.status }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          VERSION: ${{ steps.ver.outputs.name }}
+        run: |
+          args=""
+          if [ "$DRY_RUN" = "true" ]; then args="--dry-run"; fi
+          node scripts/play-upload.mjs --aab "$AAB" \
+            --version "$VERSION" --notes "$RUNNER_TEMP/play-notes.txt" \
+            --track "$TRACK" --status "$STATUS" $args
+
+      - name: Remove secrets from the runner
+        if: ${{ always() }}
+        run: rm -f "$RUNNER_TEMP/waves-business-upload.jks" apps/business/google-services.json apps/business/.env

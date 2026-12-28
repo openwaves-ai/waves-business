@@ -1,0 +1,171 @@
+name: iOS build
+
+# Build the Waves Business iOS app on a GitHub-hosted macOS runner with
+# `eas build --local`, which does not count against the EAS cloud build quota.
+# Signing uses the credentials EAS holds for this app's own project.
+#
+# MANUAL ONLY. Never add pull_request: the secrets must not be reachable from forks.
+# The job runs in the `app-store-release` environment. Give it a required reviewer.
+# Every secret, and where each comes from: docs/release.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: EAS build profile
+        type: choice
+        default: preview
+        options:
+          - preview
+          - production
+      submit:
+        description: Send the IPA to App Store Connect (production from main only)
+        type: boolean
+        default: false
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: eas build --local (${{ inputs.profile }})
+    # eas.json builds on `macos-tahoe-26.6-xcode-27.2`; this is the matching image.
+    runs-on: xcode-27
+    environment: app-store-release
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: apps/business
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Check the setup
+        working-directory: .
+        env:
+          HAS_EXPO_TOKEN: ${{ secrets.EXPO_TOKEN != '' }}
+          HAS_PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 != '' }}
+          HAS_BUILD_ENV: ${{ secrets.BUSINESS_BUILD_ENV != '' }}
+          PROFILE: ${{ inputs.profile }}
+          SUBMIT: ${{ inputs.submit }}
+          REF: ${{ github.ref }}
+        run: |
+          missing=$(env | grep '^HAS_.*=false$' | cut -d= -f1 | sort | tr '\n' ' ')
+          if [ -n "$missing" ]; then
+            echo "::error::Not set up yet: $missing(see docs/release.md)"; exit 1
+          fi
+          if ! node -e "process.exit(require('./apps/business/app.json').expo.extra?.eas?.projectId ? 0 : 1)"; then
+            echo "::error::app.json has no extra.eas.projectId: create this app's own EAS project (docs/release.md)"; exit 1
+          fi
+          if [ "$SUBMIT" = "true" ]; then
+            if [ "$PROFILE" != "production" ] || [ "$REF" != "refs/heads/main" ]; then
+              echo "::error::submit needs profile=production and the main branch"; exit 1
+            fi
+            if ! node -e "process.exit(require('./apps/business/eas.json').submit.production.ios.ascAppId ? 0 : 1)"; then
+              echo "::error::eas.json has no submit.production.ios.ascAppId for this app (docs/release.md)"; exit 1
+            fi
+          fi
+
+      # Same Xcode as the EAS image; the runner default can be older.
+      - name: Select Xcode 27.2
+        working-directory: .
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # pnpm 11 ignores .npmrc's node-linker; the native build needs the hoisted layout.
+      - name: Install dependencies
+        working-directory: .
+        run: pnpm install --frozen-lockfile --config.node-linker=hoisted
+
+      - name: Set up EAS
+        uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # v9
+        with:
+          eas-version: 28.2.0 # satisfies eas.json cli.version >= 12.0.0
+
+      # `eas build --local` shells out to fastlane and CocoaPods.
+      - name: Native tooling
+        run: command -v fastlane >/dev/null || brew install fastlane
+
+      - name: Cache CocoaPods downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pods-${{ runner.os }}-
+
+      # `eas build --local` copies only git-tracked files, so git-ignored files would
+      # be left behind. Hand both over as environment variables instead.
+      - name: Build environment
+        env:
+          BUSINESS_BUILD_ENV: ${{ secrets.BUSINESS_BUILD_ENV }}
+          PLIST_B64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          printf '%s\n' "$BUSINESS_BUILD_ENV" | tr -d '\r' \
+            | grep -E '^(EXPO_PUBLIC_[A-Z0-9_]+|ADMOB_IOS_APP_ID|SENTRY_ORG|SENTRY_PROJECT)=' >> "$GITHUB_ENV" || true
+          printf '%s' "$PLIST_B64" | base64 -d > "$RUNNER_TEMP/GoogleService-Info.plist"
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print :BUNDLE_ID' "$RUNNER_TEMP/GoogleService-Info.plist")
+          if [ "$bundle" != "app.waves.business" ]; then
+            echo "::error::GoogleService-Info.plist is for $bundle, not app.waves.business"; exit 1
+          fi
+          {
+            echo "GOOGLE_SERVICES_INFO_PLIST=$RUNNER_TEMP/GoogleService-Info.plist"
+            echo "EAS_BUILD_PLATFORM=ios"
+            # app.config.ts stops a store build that would carry test ad ids.
+            if [ "$PROFILE" = "production" ]; then echo "WAVES_STORE_BUILD=1"; fi
+          } >> "$GITHUB_ENV"
+
+      - name: Build the IPA
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          PROFILE: ${{ inputs.profile }}
+          # Source maps go to Sentry when SENTRY_AUTH_TOKEN is set; without it the build still succeeds.
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ALLOW_FAILURE: 'true'
+        run: |
+          eas build --platform ios --profile "$PROFILE" --local --non-interactive \
+            --output "$RUNNER_TEMP/waves-business.ipa"
+
+      # What Apple reads is the built app, not app.json: show both in the log.
+      - name: Inspect the IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa" && unzip -q "$RUNNER_TEMP/waves-business.ipa" -d "$RUNNER_TEMP/ipa"
+          app=$(find "$RUNNER_TEMP/ipa/Payload" -maxdepth 1 -name '*.app' | head -n1)
+          id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+          echo "bundle id: $id"
+          test "$id" = "app.waves.business"
+          test -f "$app/PrivacyInfo.xcprivacy" || { echo "::error::no privacy manifest in the app"; exit 1; }
+          plutil -p "$app/PrivacyInfo.xcprivacy"
+          plutil -p "$app/Info.plist" | grep -E 'UsageDescription|NSBonjour|NSAllowsArbitraryLoads|GADApplicationIdentifier' || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-${{ inputs.profile }}
+          path: ${{ runner.temp }}/waves-business.ipa
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Submit to App Store Connect
+        if: ${{ inputs.submit }}
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          eas submit --platform ios --profile production \
+            --path "$RUNNER_TEMP/waves-business.ipa" --non-interactive
+
+      - name: Remove secrets from the runner
+        if: ${{ always() }}
+        working-directory: .
+        run: rm -f "$RUNNER_TEMP/GoogleService-Info.plist"

@@ -1,0 +1,6 @@
+The first version of Waves Business.
+- Mark attendance and leave, and work out wages
+- Assign tasks and follow them to done
+- Keep clients, estimates, bills and payments together
+- Track vendors, orders and what you owe
+- Staff see only what their role allows

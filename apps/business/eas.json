@@ -21,7 +21,6 @@
       "environment": "development",
       "developmentClient": true,
       "distribution": "internal",
-      "channel": "development",
       "android": {
         "buildType": "apk"
       },
@@ -33,7 +32,6 @@
       "extends": "base",
       "environment": "preview",
       "distribution": "internal",
-      "channel": "preview",
       "env": {
         "EXPO_PUBLIC_VOICE_DIAG": "true"
       },
@@ -48,7 +46,6 @@
       "extends": "base",
       "environment": "production",
       "distribution": "store",
-      "channel": "production",
       "autoIncrement": true,
       "android": {
         "buildType": "app-bundle"
