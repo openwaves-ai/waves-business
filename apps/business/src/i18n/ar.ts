@@ -6678,7 +6678,7 @@ export const ar: UiStrings = {
     deleteUnsettledHint: 'حساب هذه المجموعة لم يُسوَّ. حذفها يمحو سجل من يدين لمن، للجميع.',
     deleteAnyway: 'احذف على أي حال',
     deleteAdminOnly: 'يمكن لمشرف المنشأة وحده حذف هذه المنشأة.',
-    archivedTitle: 'المنشآت المؤرشفة',
+    archivedTitle: 'المجموعات المؤرشفة',
     archivedEmpty: 'لا توجد مجموعات مؤرشفة بعد',
     archivedEmptyBody: 'عندما تؤرشف مجموعة ستظهر هنا. يمكنك إلغاء أرشفتها في أي وقت.',
     archivedSubtitle: 'المجموعات التي أرشفتها مخفية عن قائمتك الرئيسية. لا شيء يُحذف.',

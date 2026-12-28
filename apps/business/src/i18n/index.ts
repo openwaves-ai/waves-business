@@ -16340,7 +16340,7 @@ const en: UiStrings = {
       'This group is not settled. Deleting it removes the record of who owes what for everyone.',
     deleteAnyway: 'Delete anyway',
     deleteAdminOnly: 'Only an owner can delete this business.',
-    archivedTitle: 'Archived businesses',
+    archivedTitle: 'Archived groups',
     archivedEmpty: 'No archived groups yet',
     archivedEmptyBody:
       'When you archive a group, it will appear here. You can unarchive it anytime.',
