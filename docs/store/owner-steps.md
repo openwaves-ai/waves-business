@@ -8,13 +8,17 @@ little. Times marked "store" are the stores' own; the others are left out.
 
 ## 1. Decide first
 
-- [ ] **Who sells the app: you as a person, or a company?** Everything below depends on it. Recommended: **a company**. - Apple says apps in regulated fields or that need sensitive information should come from
-      [a legal entity, not an individual (5.1.1(ix))](https://developer.apple.com/app-store/review/guidelines/).
-      This app holds wages and bank details. - On Google, a personal account made after 13 November 2023 must first run a
-      [closed test with 12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465).
-      An organisation account does not. - A company needs a [D-U-N-S number](https://support.google.com/googleplay/android-developer/answer/13628312). It is
-      free and can take up to 30 days (store), so ask for it first. - Google shows an organisation's name, address, phone and email in public. A personal account shows your name and
-      country, and your full address if you earn money with it.
+- [ ] **Who sells the app: you as a person, or a company?** Everything below depends on it. Recommended: **a company**.
+  - Apple says apps in regulated fields or that need sensitive information should come from
+    [a legal entity, not an individual (5.1.1(ix))](https://developer.apple.com/app-store/review/guidelines/).
+    This app holds wages and bank details.
+  - On Google, a personal account made after 13 November 2023 must first run a
+    [closed test with 12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465).
+    An organisation account does not.
+  - A company needs a [D-U-N-S number](https://support.google.com/googleplay/android-developer/answer/13628312). It is
+    free and can take up to 30 days (store), so ask for it first.
+  - Google shows an organisation's name, address, phone and email in public. A personal account shows your name and
+    country, and your full address if you earn money with it.
 - [ ] **When does the business space leave Waves?** While both apps have it, Apple can call this one a duplicate (4.3).
 - [ ] **Notifications:** the free Expo project (smallest), or new server code. See "Push notifications" in release.md.
 - [ ] **App use counts:** allow an on/off switch? Apple asks for consent and a way to withdraw it. Recommended: yes.
