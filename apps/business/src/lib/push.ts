@@ -342,13 +342,8 @@ export function routeForNotification(response: Notifications.NotificationRespons
 const ID = '[A-Za-z0-9-]+';
 /** Every `data.url` shape the server (DB fan-out) and local reminders send. */
 const NOTIFICATION_PATHS = [
-  /^\/activity$/,
-  /^\/captures$/,
-  /^\/me$/,
-  /^\/personal\/recurring$/,
-  /^\/personal\/recap\?kind=(week|month)$/,
   /^\/settings\/devices$/,
-  new RegExp(`^/group/${ID}(/(add-expense|company-followups|expense/${ID}))?$`),
+  new RegExp(`^/group/${ID}(/company-followups)?$`),
   // A join request waiting on an admin (ghost_claim_requested), and a
   // placeholder's page — "Who is Sam?" already open after Samuel joins
   // (group_invite_accepted) or a link answered (member_link_declined).

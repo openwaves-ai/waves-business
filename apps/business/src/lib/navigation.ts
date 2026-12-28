@@ -128,7 +128,7 @@ export function switchTab(href: Href): void {
   expoRouter.navigate(href);
 }
 
-/** Performs a `barMove` (lib/householdTab): the unguarded tab-switch moves, like `switchTab`. */
+/** Performs a `barMove` (lib/barMove): the unguarded tab-switch moves, like `switchTab`. */
 export function runBarMove(move: 'navigate' | 'push' | 'replace' | 'dismissTo', href: Href): void {
   if (move === 'navigate') expoRouter.navigate(href);
   else if (move === 'push') expoRouter.push(href);
