@@ -1,4 +1,5 @@
 /** Strings for the company home cards (money, working capital, attendance, time off, employee numbers), all four languages. */
+import type { PluralForms } from '@/i18n';
 import type { Localized } from './localized';
 
 export interface HomeCardStrings {
@@ -11,7 +12,7 @@ export interface HomeCardStrings {
   noPaymentsYet: string;
   vsLast: string;
   noAdvancesOut: string;
-  holdersN: string;
+  holdersN: PluralForms;
   capitalTitle: string;
   capitalLeft: string;
   capitalHint: string;
@@ -23,7 +24,7 @@ export interface HomeCardStrings {
   perWeek: string;
   perMonth: string;
   perYear: string;
-  perDays: string;
+  perDays: PluralForms;
   attTitle: string;
   attDate: string;
   attPresentOf: string;
@@ -37,8 +38,8 @@ export interface HomeCardStrings {
   seeAll: string;
   halfDay: string;
   pendingTag: string;
-  earnedDays: string;
-  earnedHours: string;
+  earnedDays: PluralForms;
+  earnedHours: PluralForms;
   advanceLeft: string;
   tilesHint: string;
   myWorkToday: string;
@@ -56,7 +57,7 @@ const en: HomeCardStrings = {
   noPaymentsYet: 'No payments yet',
   vsLast: '{pct} vs last month',
   noAdvancesOut: 'No advances out',
-  holdersN: '{n} people',
+  holdersN: { one: '{n} person', other: '{n} people' },
   capitalTitle: 'Working capital',
   capitalLeft: '{left} left of {total}',
   capitalHint: 'Set the money you keep for spending to see what is left.',
@@ -68,7 +69,7 @@ const en: HomeCardStrings = {
   perWeek: 'a week',
   perMonth: 'a month',
   perYear: 'a year',
-  perDays: 'in {n} days',
+  perDays: { one: 'in {n} day', other: 'in {n} days' },
   attTitle: 'Attendance',
   attDate: 'Day',
   attPresentOf: '{n} of {total} present',
@@ -82,8 +83,14 @@ const en: HomeCardStrings = {
   seeAll: 'See all',
   halfDay: 'half day',
   pendingTag: 'awaiting approval',
-  earnedDays: 'Earned this week: {days} days, {amount}',
-  earnedHours: 'Earned this week: {hours} hours, {amount}',
+  earnedDays: {
+    one: 'Earned this week: {n} day, {amount}',
+    other: 'Earned this week: {n} days, {amount}',
+  },
+  earnedHours: {
+    one: 'Earned this week: {n} hour, {amount}',
+    other: 'Earned this week: {n} hours, {amount}',
+  },
   advanceLeft: 'Advance left to give back: {amount}',
   tilesHint: 'An estimate. The wage run has the final figure.',
   myWorkToday: 'My work today',
@@ -101,7 +108,7 @@ const ta: HomeCardStrings = {
   noPaymentsYet: 'இன்னும் கொடுப்பனவு இல்லை',
   vsLast: 'கடந்த மாதத்தை விட {pct}',
   noAdvancesOut: 'முன்பணம் எதுவும் இல்லை',
-  holdersN: '{n} பேர்',
+  holdersN: { one: '{n} நபர்', other: '{n} பேர்' },
   capitalTitle: 'இயக்க மூலதனம்',
   capitalLeft: '{total} இல் {left} மீதம்',
   capitalHint: 'செலவுக்கு வைத்திருக்கும் தொகையை அமைத்தால் மீதம் தெரியும்.',
@@ -113,7 +120,7 @@ const ta: HomeCardStrings = {
   perWeek: 'ஒரு வாரத்துக்கு',
   perMonth: 'ஒரு மாதத்துக்கு',
   perYear: 'ஒரு வருடத்துக்கு',
-  perDays: '{n} நாட்களில்',
+  perDays: { one: '{n} நாளில்', other: '{n} நாட்களில்' },
   attTitle: 'வருகைப்பதிவு',
   attDate: 'நாள்',
   attPresentOf: '{total} பேரில் {n} பேர் வந்துள்ளனர்',
@@ -127,8 +134,8 @@ const ta: HomeCardStrings = {
   seeAll: 'அனைத்தும்',
   halfDay: 'அரை நாள்',
   pendingTag: 'ஒப்புதலுக்காகக் காத்திருக்கிறது',
-  earnedDays: 'இந்த வாரம் ஈட்டியது: {days} நாள், {amount}',
-  earnedHours: 'இந்த வாரம் ஈட்டியது: {hours} மணி, {amount}',
+  earnedDays: { other: 'இந்த வாரம் ஈட்டியது: {n} நாள், {amount}' },
+  earnedHours: { other: 'இந்த வாரம் ஈட்டியது: {n} மணி, {amount}' },
   advanceLeft: 'திருப்ப வேண்டிய முன்பணம்: {amount}',
   tilesHint: 'இது மதிப்பீடு. இறுதித் தொகை சம்பளப் பட்டியலில் இருக்கும்.',
   myWorkToday: 'இன்றைய என் வேலை',
@@ -146,7 +153,7 @@ const hi: HomeCardStrings = {
   noPaymentsYet: 'अभी कोई भुगतान नहीं',
   vsLast: 'पिछले महीने से {pct}',
   noAdvancesOut: 'कोई एडवांस बाकी नहीं',
-  holdersN: '{n} लोग',
+  holdersN: { one: '{n} व्यक्ति', other: '{n} लोग' },
   capitalTitle: 'कार्यशील पूँजी',
   capitalLeft: '{total} में से {left} बचे',
   capitalHint: 'खर्च के लिए रखी रकम तय करें, तो बची रकम दिखेगी।',
@@ -158,7 +165,7 @@ const hi: HomeCardStrings = {
   perWeek: 'प्रति सप्ताह',
   perMonth: 'प्रति माह',
   perYear: 'प्रति वर्ष',
-  perDays: '{n} दिन में',
+  perDays: { other: '{n} दिन में' },
   attTitle: 'हाज़िरी',
   attDate: 'दिन',
   attPresentOf: '{total} में से {n} हाज़िर',
@@ -172,8 +179,11 @@ const hi: HomeCardStrings = {
   seeAll: 'सब देखें',
   halfDay: 'आधा दिन',
   pendingTag: 'मंज़ूरी का इंतज़ार',
-  earnedDays: 'इस हफ़्ते की कमाई: {days} दिन, {amount}',
-  earnedHours: 'इस हफ़्ते की कमाई: {hours} घंटे, {amount}',
+  earnedDays: { other: 'इस हफ़्ते की कमाई: {n} दिन, {amount}' },
+  earnedHours: {
+    one: 'इस हफ़्ते की कमाई: {n} घंटा, {amount}',
+    other: 'इस हफ़्ते की कमाई: {n} घंटे, {amount}',
+  },
   advanceLeft: 'लौटाने को बचा एडवांस: {amount}',
   tilesHint: 'यह अंदाज़ा है। असली रकम वेतन रन में होगी।',
   myWorkToday: 'आज मेरा काम',
@@ -191,7 +201,7 @@ const ar: HomeCardStrings = {
   noPaymentsYet: 'لا مدفوعات بعد',
   vsLast: '{pct} مقارنة بالشهر الماضي',
   noAdvancesOut: 'لا سلف ممنوحة',
-  holdersN: '{n} أشخاص',
+  holdersN: { one: 'شخص واحد', two: 'شخصان', few: '{n} أشخاص', many: '{n} شخصاً', other: '{n} شخص' },
   capitalTitle: 'رأس المال العامل',
   capitalLeft: 'المتبقي {left} من {total}',
   capitalHint: 'حدّد المبلغ المخصص للإنفاق لترى المتبقي.',
@@ -203,7 +213,13 @@ const ar: HomeCardStrings = {
   perWeek: 'في الأسبوع',
   perMonth: 'في الشهر',
   perYear: 'في السنة',
-  perDays: 'خلال {n} أيام',
+  perDays: {
+    one: 'خلال يوم واحد',
+    two: 'خلال يومين',
+    few: 'خلال {n} أيام',
+    many: 'خلال {n} يوماً',
+    other: 'خلال {n} يوم',
+  },
   attTitle: 'الحضور',
   attDate: 'اليوم',
   attPresentOf: 'حضر {n} من {total}',
@@ -217,8 +233,20 @@ const ar: HomeCardStrings = {
   seeAll: 'عرض الكل',
   halfDay: 'نصف يوم',
   pendingTag: 'بانتظار الموافقة',
-  earnedDays: 'المكتسب هذا الأسبوع: {days} أيام، {amount}',
-  earnedHours: 'المكتسب هذا الأسبوع: {hours} ساعات، {amount}',
+  earnedDays: {
+    one: 'المكتسب هذا الأسبوع: يوم واحد، {amount}',
+    two: 'المكتسب هذا الأسبوع: يومان، {amount}',
+    few: 'المكتسب هذا الأسبوع: {n} أيام، {amount}',
+    many: 'المكتسب هذا الأسبوع: {n} يوماً، {amount}',
+    other: 'المكتسب هذا الأسبوع: {n} يوم، {amount}',
+  },
+  earnedHours: {
+    one: 'المكتسب هذا الأسبوع: ساعة واحدة، {amount}',
+    two: 'المكتسب هذا الأسبوع: ساعتان، {amount}',
+    few: 'المكتسب هذا الأسبوع: {n} ساعات، {amount}',
+    many: 'المكتسب هذا الأسبوع: {n} ساعة، {amount}',
+    other: 'المكتسب هذا الأسبوع: {n} ساعة، {amount}',
+  },
   advanceLeft: 'السلفة المتبقية للإرجاع: {amount}',
   tilesHint: 'تقدير فقط. الرقم النهائي في كشف الأجور.',
   myWorkToday: 'عملي اليوم',

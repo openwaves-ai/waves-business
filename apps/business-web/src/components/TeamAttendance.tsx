@@ -1,6 +1,7 @@
 'use client';
 
 /** Team attendance (web): mark people for a day, see week/month grids; an employee sees their own month. */
+import { useStrings } from '@/i18n-context';
 import { AddPerson } from '@/components/company/AddPerson';
 import { useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -14,7 +15,7 @@ import { useAttendanceStrings } from '@/lib/company/useCompanyStrings';
 import { useAttendanceSites } from '@/lib/company/attendanceSites';
 import { useAttendance, useWorkdayAccess, useWorkdayActions } from '@/lib/company/workday';
 import { memberName, todayIso, useCompanyView, type CompanyMember } from '@/lib/company/view';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
 
 type Period = 'daily' | 'weekly' | 'monthly';
@@ -70,6 +71,7 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
   const [draftNote, setDraftNote] = useState('');
   const [draftHours, setDraftHours] = useState('');
   const [draftOt, setDraftOt] = useState('');
+  const { locale } = useStrings();
   const B = useLocalized(b58);
   const [holidayName, setHolidayName] = useState<string | null>(null);
   const [inFlight, setInFlight] = useState(0);
@@ -166,7 +168,7 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
     const replacing = change.filter((p) => marks.has(`${p.id}|${date}`)).length;
     if (
       replacing &&
-      !window.confirm(`${S.overwriteTitle}\n${fill(S.overwriteBody, { n: replacing })}`)
+      !window.confirm(`${S.overwriteTitle}\n${plural(locale, replacing, S.overwriteBody)}`)
     )
       return;
     for (const p of change) await write(p.id, status, marks.get(`${p.id}|${date}`)?.note ?? null);

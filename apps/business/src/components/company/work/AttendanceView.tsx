@@ -279,7 +279,7 @@ export default function AttendanceView({
         title: t.company.attendanceOverwriteTitle,
         body: filtered
           ? fill(t.company.attendanceMarkShownBody, { n: String(people.length) })
-          : fill(t.company.attendanceOverwriteBody, { n: String(replacing) }),
+          : plural(locale, replacing, t.company.attendanceOverwriteBody),
         confirmLabel:
           status === 'present' ? t.company.attendanceMarkAll : t.company.attendanceMarkAllAbsent,
       }))

@@ -1,4 +1,5 @@
 /** English source for company.vendors (vendors, orders and details). Other languages copy it until translated. */
+import type { PluralForms } from '@/i18n';
 export const vendorStringsEn = {
   subtitle: 'Bills · Payments · Receipts',
   receipts: 'Receipts',
@@ -205,7 +206,7 @@ export const vendorStringsEn = {
   addItem: 'Add item',
   removeItem: 'Remove item',
   expectedDelivery: 'Expected delivery (optional)',
-  orderTotalItems: 'Total · {n} items',
+  orderTotalItems: { one: 'Total · {n} item', other: 'Total · {n} items' },
   orderNotBill: "An order doesn't add to what you owe. The vendor's bill does.",
   sendOrder: 'Send order',
   orderSent: 'Order sent',
@@ -233,7 +234,7 @@ export const vendorStringsEn = {
   expectedOn: 'Expected {date}',
   orderItems: 'Items',
   orderTotal: 'Total',
-  itemsCount: '{n} items',
+  itemsCount: { one: '{n} item', other: '{n} items' },
   takePhoto: 'Take photo',
   choosePhoto: 'Choose photo',
   removePhoto: 'Remove photo',
@@ -268,7 +269,7 @@ export const vendorStringsEn = {
     addMore: 'Add more details',
     peopleAccess: 'People & access',
     teamMembers: 'Team members',
-    members: '{n} members',
+    members: { one: '{n} member', other: '{n} members' },
     businessSetup: 'Business setup',
     billing: 'Billing & payments',
     billingSub: 'Payments, bills and statements',
@@ -289,5 +290,11 @@ export const vendorStringsEn = {
   },
 } as const;
 
-type Widen<T> = { -readonly [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
+type Widen<T> = {
+  -readonly [K in keyof T]: T[K] extends string
+    ? string
+    : T[K] extends { one: string; other: string }
+      ? PluralForms
+      : Widen<T[K]>;
+};
 export type VendorStrings = Widen<typeof vendorStringsEn>;

@@ -38,7 +38,7 @@ import { useLocalized } from '@/lib/company/localized';
 import { printHtml } from '@/lib/company/print';
 import { renderPayslipHtml, syncedSlip } from '@/lib/company/wagesPayslip';
 import { useStrings } from '@/i18n-context';
-import { isRtlLanguage } from '@/i18n';
+import { isRtlLanguage, plural } from '@/i18n';
 import { useWagesStrings } from '@/lib/company/useCompanyStrings';
 import { useWagesSites } from '@/lib/company/wagesSites';
 import { money } from '@/lib/money';
@@ -532,10 +532,14 @@ export default function CompanyWagesPage() {
                             {line && !paid
                               ? ` (${
                                   (line.calcMode === 'days_rate'
-                                    ? fillText(s.wagesRateTimesDays, {
-                                        rate: fmt(line.rateMinor ?? 0n),
-                                        n: line.days ?? '',
-                                      })
+                                    ? fillText(
+                                        plural(
+                                          locale,
+                                          Number(line.days ?? 0),
+                                          s.wagesRateTimesDays,
+                                        ),
+                                        { rate: fmt(line.rateMinor ?? 0n) },
+                                      )
                                     : line.calcMode === 'hours_rate'
                                       ? fillText(s.wagesHoursTimes, {
                                           rate: fmt(line.rateMinor ?? 0n),

@@ -1,5 +1,7 @@
 'use client';
 
+import { useStrings } from '@/i18n-context';
+import { plural } from '@/i18n';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -34,6 +36,7 @@ import { friendlyError } from '@/lib/errors';
 const GIVEN = new Set(['advance', 'wages', 'wage_payment', 'allocation']);
 
 export default function CompanyStatementPage() {
+  const { locale } = useStrings();
   const s = useWagesStrings();
   const { groupId, memberId } = useParams<{ groupId: string; memberId: string }>();
   const view = useCompanyView(groupId);
@@ -256,7 +259,7 @@ export default function CompanyStatementPage() {
                     <>
                       <p>
                         {[
-                          fillText(s.payCount, { count: preview.claims.length }),
+                          plural(locale, preview.claims.length, s.payCount),
                           preview.creditsMinor !== 0n
                             ? fillText(s.payCredits, { amount: fmt(preview.creditsMinor) })
                             : null,
@@ -299,7 +302,9 @@ export default function CompanyStatementPage() {
                             net: fmt(e.amount),
                           })
                         : e.calcMode === 'days_rate' && e.days && e.rateMinor !== null
-                          ? fillText(s.daysAt, { days: e.days, rate: fmt(e.rateMinor) })
+                          ? fillText(plural(locale, Number(e.days), s.daysAt), {
+                              rate: fmt(e.rateMinor),
+                            })
                           : null;
                     return (
                       <li key={e.id} style={{ opacity: waiting ? 0.7 : 1 }}>

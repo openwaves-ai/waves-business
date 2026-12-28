@@ -1,6 +1,7 @@
 'use client';
 
 /** One employee, minus the ledger: identity, edits, team, employment, removal, dates and attendance. */
+import { plural } from '@/i18n';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -789,7 +790,7 @@ function AttendanceMonth({ groupId, memberId }: { groupId: string; memberId: str
         </button>
       </div>
       <p className="faint">
-        {s.daysPresent.replace('{n}', String(present)).replace('{month}', monthName)}
+        {plural(locale, present, s.daysPresent).replace('{month}', monthName)}
       </p>
       {rows.length === 0 ? (
         <p className="faint">{s.noMarks}</p>

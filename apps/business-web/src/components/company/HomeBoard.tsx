@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 
 import { useMoney } from '@/components/company/Bits';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { useStrings } from '@/i18n-context';
 import { useCalendarItems } from '@/lib/company/calendarItems';
 import { useVendorsData } from '@/lib/company/useVendors';
@@ -61,7 +61,7 @@ export function HomeTop({
   owes: bigint;
   paidMonth: bigint;
 }) {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const h = t.company.home;
   const view = useCompanyView(groupId);
   const fmt = useMoney(view.currency);
@@ -96,7 +96,7 @@ export function HomeTop({
     <>
       <p className="home-greet">
         <strong>{greet}</strong>
-        <span className="pill-badge">{fill(h.members, { n: members })}</span>
+        <span className="pill-badge">{plural(locale, members, h.members)}</span>
       </p>
       <div className="stat-strip">
         {tiles.map((x) => (

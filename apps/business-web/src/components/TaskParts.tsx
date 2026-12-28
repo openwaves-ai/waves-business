@@ -1,6 +1,8 @@
 'use client';
 
 /** The Tasks screen's pieces: stat tiles, month calendar, empty art and the "Assign to people" dialog. */
+import { useStrings } from '@/i18n-context';
+import { plural } from '@/i18n';
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -224,6 +226,7 @@ function HelpersDialog({
   onChange: (next: string[]) => void;
   onClose: () => void;
 }) {
+  const { locale } = useStrings();
   const s = useWorkStrings();
   const ref = useRef<HTMLDialogElement>(null);
   const [q, setQ] = useState('');
@@ -345,7 +348,7 @@ function HelpersDialog({
           }}
         >
           <Users size={16} aria-hidden />
-          <span style={{ flex: 1 }}>{s.peopleSelected.replace('{n}', String(value.length))}</span>
+          <span style={{ flex: 1 }}>{plural(locale, value.length, s.peopleSelected)}</span>
           <button type="button" className="btn ghost" onClick={() => onChange([])}>
             {s.clear}
           </button>
@@ -370,6 +373,7 @@ export function HelpersField({
   onChange: (next: string[]) => void;
   disabled?: boolean;
 }) {
+  const { locale } = useStrings();
   const s = useWorkStrings();
   const [open, setOpen] = useState(false);
   return (
@@ -377,7 +381,7 @@ export function HelpersField({
       <span className="field-label">{s.helpers}</span>
       <button type="button" className="btn soft" disabled={disabled} onClick={() => setOpen(true)}>
         <Users size={16} aria-hidden />
-        {value.length > 0 ? s.peopleSelected.replace('{n}', String(value.length)) : s.assignTitle}
+        {value.length > 0 ? plural(locale, value.length, s.peopleSelected) : s.assignTitle}
       </button>
       {open ? (
         <HelpersDialog

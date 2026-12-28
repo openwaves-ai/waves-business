@@ -1,5 +1,6 @@
 'use client';
 
+import { useStrings } from '@/i18n-context';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -22,7 +23,7 @@ import { CapitalCaps } from '@/components/company/CapitalCaps';
 import { groupDistanceUnit } from '@/lib/company/distanceUnit';
 import { useCalendarStrings } from '@/lib/company/useCompanyStrings';
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import {
   addDepartment,
   applyPack,
@@ -192,6 +193,7 @@ function Section({ id, title, children }: { id?: string; title: string; children
 }
 
 export default function CompanySettingsPage() {
+  const { locale } = useStrings();
   const cal = useCalendarStrings();
   const { groupId } = useParams<{ groupId: string }>();
   const router = useRouter();
@@ -930,7 +932,7 @@ export default function CompanySettingsPage() {
                           }}
                         >
                           {missing > 0
-                            ? `${pretty(id)} · ${fill(s.packAdd, { n: missing })}`
+                            ? `${pretty(id)} · ${plural(locale, missing, s.packAdd)}`
                             : pretty(id)}
                         </button>
                       );

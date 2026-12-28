@@ -87,7 +87,7 @@ export function WorkingCapitalCard({ groupId }: { groupId: string }) {
               {fill(t.company.capUsage, {
                 used: fmt(u.used),
                 limit: fmt(u.limit),
-                period: capPeriodWord(t, u.period, u.days, 'usage'),
+                period: capPeriodWord(t, locale, u.period, u.days, 'usage'),
               })}
             </Text>
             <ProgressBar

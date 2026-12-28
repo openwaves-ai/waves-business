@@ -688,7 +688,7 @@ function Bubble({
           net: fmt(entry.amount),
         })
       : entry.calcMode === 'days_rate' && entry.days && entry.rateMinor !== null
-        ? fill(t.company.daysAt, { days: entry.days, rate: fmt(entry.rateMinor) })
+        ? fill(plural(locale, Number(entry.days), t.company.daysAt), { rate: fmt(entry.rateMinor) })
         : null;
   return (
     <Pressable

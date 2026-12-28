@@ -306,7 +306,7 @@ export interface UiStrings {
     kindBirthday: string;
     kindAnniversary: string;
     birthdayOf: string;
-    anniversaryOf: string;
+    anniversaryOf: PluralForms;
     overdue: string;
     overdueItems: PluralForms;
     totalDue: string;
@@ -2159,8 +2159,8 @@ export interface UiStrings {
     attendanceAbsent: string;
     attendanceMarkAll: string;
     approveAllShown: string;
-    approveAllTitle: string;
-    approveAllSkipped: string;
+    approveAllTitle: PluralForms;
+    approveAllSkipped: PluralForms;
     approvedMany: string;
     reviewedMany: string;
     sentToReview: string;
@@ -2168,8 +2168,8 @@ export interface UiStrings {
     swipeApprove: string;
     swipeReject: string;
     attendancePresentCount: string;
-    earnedWeekDays: string;
-    earnedWeekHours: string;
+    earnedWeekDays: PluralForms;
+    earnedWeekHours: PluralForms;
     shareSlip: string;
     payslipTitle: string;
     payslipEmployee: string;
@@ -2219,7 +2219,7 @@ export interface UiStrings {
     attendanceNext: string;
     attendanceSaved: string;
     attendanceOverwriteTitle: string;
-    attendanceOverwriteBody: string;
+    attendanceOverwriteBody: PluralForms;
     attendanceNoMatch: string;
     attendanceNoMatchBody: string;
     attendanceClearFilters: string;
@@ -2499,9 +2499,9 @@ export interface UiStrings {
     tileBrandingHint: string;
     pendingNone: string;
     pendingNoneBody: string;
-    pendingVendorBills: string;
-    pendingUnpaidBills: string;
-    pendingBlockedTasks: string;
+    pendingVendorBills: PluralForms;
+    pendingUnpaidBills: PluralForms;
+    pendingBlockedTasks: PluralForms;
     pendingUnmarked: string;
     countsLine: string;
     teamLine: string;
@@ -2510,7 +2510,7 @@ export interface UiStrings {
     ownersTitle: string;
     ownersHint: string;
     statOwes: string;
-    statPending: string;
+    statPending: PluralForms;
     statPaidMonth: string;
     statVsLast: string;
     statAdvances: string;
@@ -2534,7 +2534,7 @@ export interface UiStrings {
     ovEscExpense: string;
     ovEscPool: string;
     ovEscBill: string;
-    ovEscAbsent: string;
+    ovEscAbsent: PluralForms;
     ovEscBlocked: string;
     ovAgoNow: string;
     ovAgoMin: string;
@@ -2866,7 +2866,7 @@ export interface UiStrings {
     wagesAbsent: string;
     wagesDailyTag: string;
     wagesFixedTag: string;
-    wagesRateTimesDays: string;
+    wagesRateTimesDays: PluralForms;
     wagesHours: string;
     wagesPerPiece: string;
     wagesMonthly: string;
@@ -3008,7 +3008,7 @@ export interface UiStrings {
     industryConstruction: string;
     industryTransport: string;
     industryFieldSales: string;
-    packAdd: string;
+    packAdd: PluralForms;
     packAdded: string;
     savedAnother: string;
     addAnother: string;
@@ -3049,7 +3049,7 @@ export interface UiStrings {
     couldNotSave: string;
     privacyEmployee: string;
     privacyAdmin: string;
-    daysAt: string;
+    daysAt: PluralForms;
     forPerson: string;
     kMileage: string;
     formDistance: string;
@@ -3116,7 +3116,7 @@ export interface UiStrings {
     capEveryN: string;
     capDaysLabel: string;
     capPerDay: string;
-    capPerDays: string;
+    capPerDays: PluralForms;
     capPerWeek: string;
     capPerMonth: string;
     capPerYear: string;
@@ -3124,7 +3124,7 @@ export interface UiStrings {
     capUseWeek: string;
     capUseMonth: string;
     capUseYear: string;
-    capUseDays: string;
+    capUseDays: PluralForms;
     capUsage: string;
     capOver: string;
     capHintFlag: string;
@@ -3584,8 +3584,8 @@ export interface UiStrings {
     fOpeningBalance: string;
     previewTitle: string;
     cNew: string;
-    cDup: string;
-    cErr: string;
+    cDup: PluralForms;
+    cErr: PluralForms;
     importN: string;
     next: string;
     back: string;
@@ -3606,7 +3606,7 @@ export interface UiStrings {
     wManager: string;
     wEmpId: string;
     wStage: string;
-    warnLine: string;
+    warnLine: PluralForms;
     noAccess: string;
     errCsvRow: string;
     errCsvProblem: string;
@@ -3849,7 +3849,7 @@ export interface UiStrings {
     addItem: string;
     removeItem: string;
     expectedDelivery: string;
-    orderTotalItems: string;
+    orderTotalItems: PluralForms;
     orderNotBill: string;
     sendOrder: string;
     orderSent: string;
@@ -3877,7 +3877,7 @@ export interface UiStrings {
     expectedOn: string;
     orderItems: string;
     orderTotal: string;
-    itemsCount: string;
+    itemsCount: PluralForms;
   };
   companySlot: {
     addRow: string;
@@ -3924,7 +3924,7 @@ export interface UiStrings {
     upload: string;
     addLink: string;
     newFolder: string;
-    folderItems: string;
+    folderItems: PluralForms;
     empty: string;
     emptyBody: string;
     emptyFolder: string;
@@ -10290,7 +10290,7 @@ const en: UiStrings = {
     kindBirthday: 'Birthday',
     kindAnniversary: 'Work anniversary',
     birthdayOf: "{name}'s birthday",
-    anniversaryOf: '{name} · {n} years',
+    anniversaryOf: { one: '{name} · {n} year', other: '{name} · {n} years' },
     overdue: 'Overdue',
     overdueItems: { one: '{n} item overdue', other: '{n} items overdue' },
     totalDue: 'Total due {amount}',
@@ -12105,8 +12105,14 @@ const en: UiStrings = {
     attendanceAbsent: 'Absent',
     attendanceMarkAll: 'Mark all present',
     approveAllShown: 'Approve all shown',
-    approveAllTitle: 'Approve {n} requests, {amount}?',
-    approveAllSkipped: '{n} need a closer look and are left out.',
+    approveAllTitle: {
+      one: 'Approve {n} request, {amount}?',
+      other: 'Approve {n} requests, {amount}?',
+    },
+    approveAllSkipped: {
+      one: '{n} needs a closer look and is left out.',
+      other: '{n} need a closer look and are left out.',
+    },
     approvedMany: '{n} approved',
     reviewedMany: '{n} reviewed',
     sentToReview: 'Sent',
@@ -12114,8 +12120,14 @@ const en: UiStrings = {
     swipeApprove: 'Approve',
     swipeReject: 'Reject',
     attendancePresentCount: '{n} present',
-    earnedWeekDays: 'This week: {days} days, about {amount}',
-    earnedWeekHours: 'This week: {hours} hours, about {amount}',
+    earnedWeekDays: {
+      one: 'This week: {n} day, about {amount}',
+      other: 'This week: {n} days, about {amount}',
+    },
+    earnedWeekHours: {
+      one: 'This week: {n} hour, about {amount}',
+      other: 'This week: {n} hours, about {amount}',
+    },
     shareSlip: 'Share slip',
     payslipTitle: 'Payslip',
     payslipEmployee: 'Employee',
@@ -12165,7 +12177,10 @@ const en: UiStrings = {
     attendanceNext: 'Next',
     attendanceSaved: 'Saved',
     attendanceOverwriteTitle: 'Replace existing marks?',
-    attendanceOverwriteBody: '{n} people already have a different mark for this day. Replace them?',
+    attendanceOverwriteBody: {
+      one: '{n} person already has a different mark for this day. Replace it?',
+      other: '{n} people already have a different mark for this day. Replace them?',
+    },
     attendanceNoMatch: 'No one matches',
     attendanceNoMatchBody: 'Your search or filters hide everyone. Clear them to see the team.',
     attendanceClearFilters: 'Clear filters',
@@ -12451,9 +12466,9 @@ const en: UiStrings = {
     tileBrandingHint: 'Logo',
     pendingNone: 'Nothing is waiting',
     pendingNoneBody: 'Claims and budget requests that need you show up here.',
-    pendingVendorBills: '{n} vendor bills to confirm',
-    pendingUnpaidBills: '{n} unpaid bills',
-    pendingBlockedTasks: '{n} blocked tasks',
+    pendingVendorBills: { one: '{n} vendor bill to confirm', other: '{n} vendor bills to confirm' },
+    pendingUnpaidBills: { one: '{n} unpaid bill', other: '{n} unpaid bills' },
+    pendingBlockedTasks: { one: '{n} blocked task', other: '{n} blocked tasks' },
     pendingUnmarked: '{n} not marked today',
     countsLine: '{e} employees · {m} managers · {o} owners',
     teamLine: 'Your team · {employees}',
@@ -12461,7 +12476,7 @@ const en: UiStrings = {
     ownersTitle: 'Owners',
     ownersHint: 'Runs the company: pay, roles and settings',
     statOwes: 'Business owes employees',
-    statPending: '{n} pending payments',
+    statPending: { one: '{n} pending payment', other: '{n} pending payments' },
     statPaidMonth: 'Total paid this month',
     statVsLast: '{pct}% vs last month',
     statAdvances: 'Total advances outstanding',
@@ -12485,7 +12500,7 @@ const en: UiStrings = {
     ovEscExpense: 'Expense approval pending',
     ovEscPool: 'Fund request',
     ovEscBill: 'Vendor bill to confirm',
-    ovEscAbsent: 'Attendance missed for {n} days',
+    ovEscAbsent: { one: 'Attendance missed for {n} day', other: 'Attendance missed for {n} days' },
     ovEscBlocked: 'Task blocked: {title}',
     ovAgoNow: 'Just now',
     ovAgoMin: '{n}m ago',
@@ -12824,7 +12839,7 @@ const en: UiStrings = {
     wagesAbsent: 'Absent',
     wagesDailyTag: 'Daily',
     wagesFixedTag: 'Fixed',
-    wagesRateTimesDays: '{rate} × {n} days',
+    wagesRateTimesDays: { one: '{rate} × {n} day', other: '{rate} × {n} days' },
     wagesHours: 'Hours',
     wagesPerPiece: 'Per piece',
     wagesMonthly: 'Monthly',
@@ -12970,7 +12985,7 @@ const en: UiStrings = {
     industryConstruction: 'Construction',
     industryTransport: 'Transport & logistics',
     industryFieldSales: 'Field sales',
-    packAdd: 'Add {n} tags',
+    packAdd: { one: 'Add {n} tag', other: 'Add {n} tags' },
     packAdded: 'All of these are already added',
     savedAnother: 'Saved',
     addAnother: 'Add another',
@@ -13011,7 +13026,7 @@ const en: UiStrings = {
     couldNotSave: 'Could not save. Try again.',
     privacyEmployee: 'Only you and the business admins can see these entries.',
     privacyAdmin: 'Employees see only their own entries.',
-    daysAt: '{days} days x {rate}',
+    daysAt: { one: '{n} day x {rate}', other: '{n} days x {rate}' },
     forPerson: 'for {name}',
     kMileage: 'Mileage',
     formDistance: 'Distance (km)',
@@ -13076,7 +13091,7 @@ const en: UiStrings = {
     capEveryN: 'Every N days',
     capDaysLabel: 'Number of days',
     capPerDay: 'a day',
-    capPerDays: 'every {n} days',
+    capPerDays: { one: 'every {n} day', other: 'every {n} days' },
     capPerWeek: 'a week',
     capPerMonth: 'a month',
     capPerYear: 'a year',
@@ -13084,7 +13099,7 @@ const en: UiStrings = {
     capUseWeek: 'this week',
     capUseMonth: 'this month',
     capUseYear: 'this year',
-    capUseDays: 'in the last {n} days',
+    capUseDays: { one: 'in the last {n} day', other: 'in the last {n} days' },
     capUsage: '{used} of {limit} {period}',
     capOver: 'Over cap',
     capHintFlag: 'Business spending makes {actual} {period}; cap is {limit}',
@@ -13545,8 +13560,8 @@ const en: UiStrings = {
     fOpeningBalance: 'Opening balance (to pay)',
     previewTitle: 'Check before importing',
     cNew: '{n} new',
-    cDup: '{n} duplicates, skipped',
-    cErr: '{n} with errors, skipped',
+    cDup: { one: '{n} duplicate, skipped', other: '{n} duplicates, skipped' },
+    cErr: { one: '{n} with errors, skipped', other: '{n} with errors, skipped' },
     importN: 'Import {n}',
     next: 'Continue',
     back: 'Back',
@@ -13567,7 +13582,10 @@ const en: UiStrings = {
     wManager: 'Manager not found, left blank',
     wEmpId: 'Employee ID already used, left blank',
     wStage: 'Status not recognised, added as client',
-    warnLine: '{n} rows were added without some details.',
+    warnLine: {
+      one: '{n} row was added without some details.',
+      other: '{n} rows were added without some details.',
+    },
     noAccess: 'Only owners and managers can import.',
     errCsvRow: 'Row',
     errCsvProblem: 'Problem',
@@ -13805,7 +13823,7 @@ const en: UiStrings = {
     addItem: 'Add item',
     removeItem: 'Remove item',
     expectedDelivery: 'Expected delivery (optional)',
-    orderTotalItems: 'Total · {n} items',
+    orderTotalItems: { one: 'Total · {n} item', other: 'Total · {n} items' },
     orderNotBill: "An order doesn't add to what you owe. The vendor's bill does.",
     sendOrder: 'Send order',
     orderSent: 'Order sent',
@@ -13833,7 +13851,7 @@ const en: UiStrings = {
     expectedOn: 'Expected {date}',
     orderItems: 'Items',
     orderTotal: 'Total',
-    itemsCount: '{n} items',
+    itemsCount: { one: '{n} item', other: '{n} items' },
   },
   companySlot: {
     addRow: 'Add business',
@@ -13885,7 +13903,7 @@ const en: UiStrings = {
     upload: 'Upload',
     addLink: 'Add link',
     newFolder: 'New folder',
-    folderItems: '{n} items',
+    folderItems: { one: '{n} item', other: '{n} items' },
     empty: 'No files yet',
     emptyBody:
       'Upload documents, photos and sheets, or add a link, and choose who can see each one.',

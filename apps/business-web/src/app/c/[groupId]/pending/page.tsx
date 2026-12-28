@@ -15,7 +15,7 @@ import {
 import { CompanyFrame } from '@/components/CompanyFrame';
 import { EntryRow, ErrorLine, Page, useAction, useMoney } from '@/components/company/Bits';
 import { Rollups } from '@/components/company/Rollups';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { useStrings } from '@/i18n-context';
 import { pendingWords } from '@/lib/company/b5Pending';
 import { useLocalized } from '@/lib/company/localized';
@@ -42,7 +42,7 @@ export default function CompanyPendingPage() {
 }
 
 function Pending({ groupId }: { groupId: string }) {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const p = t.company.pending;
   const w = useLocalized(pendingWords);
   const view = useCompanyView(groupId);
@@ -222,12 +222,14 @@ function Pending({ groupId }: { groupId: string }) {
               <div role="group" aria-label={w.approveAllShown}>
                 <p>
                   <strong>
-                    {fill(w.approveAllTitle, { n: bulk.length, amount: fmt(bulkTotal) })}
+                    {fill(plural(locale, bulk.length, w.approveAllTitle), {
+                      amount: fmt(bulkTotal),
+                    })}
                   </strong>
                 </p>
                 {all.length > bulk.length ? (
                   <p className="faint">
-                    {fill(w.approveAllSkipped, { n: all.length - bulk.length })}
+                    {plural(locale, all.length - bulk.length, w.approveAllSkipped)}
                   </p>
                 ) : null}
                 <button

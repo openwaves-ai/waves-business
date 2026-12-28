@@ -24,7 +24,7 @@ import { useStrings } from '@/i18n-context';
 import { b513 } from '@/lib/company/b513Strings';
 import { useLocalized } from '@/lib/company/localized';
 import { removeMember } from '@/lib/groupWrites';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
 import { bankNotedKey, shouldShowBankNotice } from '@/lib/company/details';
 import { createVendorInviteLink, useAction, useVendorsData } from '@/lib/company/useVendors';
@@ -63,7 +63,7 @@ export default function VendorLedgerPage() {
 type Tab = 'tx' | 'orders' | 'bills';
 
 function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const s = t.company.vendors;
   const router = useRouter();
   const w = useLocalized(b513);
@@ -379,7 +379,7 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
             >
               <span className="grow">
                 <span className="title">{orderLabel(o.orderNo) || s.newOrder}</span>
-                <span className="meta">{fill(s.itemsCount, { n: String(o.items.length) })}</span>
+                <span className="meta">{plural(locale, o.items.length, s.itemsCount)}</span>
               </span>
               <span className="title">{f.money(orderTotal(o.items))}</span>
               <OrderStatusChip order={o} />

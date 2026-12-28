@@ -4,7 +4,7 @@ import { orderLabel, orderTotal } from '@waves/core';
 
 import { Pill } from '@/components/company/vendors/parts';
 import { ListRow } from '@/components/standard';
-import { fill, useStrings } from '@/i18n';
+import { fill, useStrings, plural } from '@/i18n';
 
 export function useOrderLabels() {
   const { t } = useStrings();
@@ -56,12 +56,12 @@ export function OrderRow({
   onPress: () => void;
   divider?: boolean;
 }) {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const s = t.companyVendors;
   return (
     <ListRow
       title={[orderLabel(order.orderNo), title].filter(Boolean).join(' · ') || s.newOrder}
-      subtitle={fill(s.itemsCount, { n: String(order.items.length) })}
+      subtitle={plural(locale, order.items.length, s.itemsCount)}
       amount={money(orderTotal(order.items))}
       footer={<OrderStatusChip order={order} />}
       onPress={onPress}

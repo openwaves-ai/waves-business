@@ -834,10 +834,14 @@ function CompanyWagesScreenInner() {
                             {line ? (
                               <Text variant="micro" tone="muted" numberOfLines={2}>
                                 {(line.calcMode === 'days_rate'
-                                  ? fill(t.company.wagesRateTimesDays, {
-                                      rate: fmt(line.rateMinor ?? 0n),
-                                      n: line.days ?? '',
-                                    })
+                                  ? fill(
+                                      plural(
+                                        locale,
+                                        Number(line.days ?? 0),
+                                        t.company.wagesRateTimesDays,
+                                      ),
+                                      { rate: fmt(line.rateMinor ?? 0n) },
+                                    )
                                   : line.calcMode === 'hours_rate'
                                     ? fill(t.company.wagesHoursTimes, {
                                         rate: fmt(line.rateMinor ?? 0n),

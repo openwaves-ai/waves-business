@@ -4,6 +4,7 @@
  * ta, hi and ar live in i18n-company-{ta,hi,ar}.ts.
  */
 
+import type { PluralForms } from '@/i18n';
 import { docsEn, settingsEn } from '@/lib/company/docsStrings';
 import { attendanceStrings } from '@/lib/company/attendanceStrings';
 import { calendarStrings } from '@/lib/company/calendarStrings';
@@ -42,9 +43,9 @@ export const companyEn = {
     create: 'New business',
     empty: 'No businesses yet',
     emptyBody: 'Create a business to track employee expenses, advances and wages.',
-    owners: '{n} owners',
-    managers: '{n} managers',
-    employees: '{n} employees',
+    owners: { one: '{n} owner', other: '{n} owners' },
+    managers: { one: '{n} manager', other: '{n} managers' },
+    employees: { one: '{n} employee', other: '{n} employees' },
   },
   create: {
     title: 'New business',
@@ -85,7 +86,7 @@ export const companyEn = {
     greetMorning: 'Good morning!',
     greetAfternoon: 'Good afternoon!',
     greetEvening: 'Good evening!',
-    members: '{n} members',
+    members: { one: '{n} member', other: '{n} members' },
     tilePayments: 'Payments due',
     tileTasks: 'Open tasks',
     tileAdvances: 'Advances outstanding',
@@ -561,6 +562,10 @@ export const companyEn = {
   },
 };
 
-type Widen<T> = T extends string ? string : { [K in keyof T]: Widen<T[K]> };
+type Widen<T> = T extends string
+  ? string
+  : T extends { one: string; other: string }
+    ? PluralForms
+    : { [K in keyof T]: Widen<T[K]> };
 
 export type CompanyStrings = Widen<typeof companyEn>;

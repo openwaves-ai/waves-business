@@ -18,7 +18,7 @@ import {
 
 import { CompanyFrame } from '@/components/CompanyFrame';
 import { useStrings } from '@/i18n-context';
-import { fill } from '@/i18n';
+import { plural } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
 import { useAction, useVendorsData } from '@/lib/company/useVendors';
 import { orderSetPayload, trimQty } from '@/lib/company/vendorOrders';
@@ -53,7 +53,7 @@ export default function NewOrderPage() {
 }
 
 function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const s = t.company.vendors;
   const router = useRouter();
   const orderId = useSearchParams().get('orderId');
@@ -183,7 +183,7 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
       </div>
       <div className="panel">
         <p>
-          {fill(s.orderTotalItems, { n: String(rows.length) })}{' '}
+          {plural(locale, rows.length, s.orderTotalItems)}{' '}
           <strong>{f.money(orderTotal(items))}</strong>
         </p>
         <p className="faint">{s.orderNotBill}</p>

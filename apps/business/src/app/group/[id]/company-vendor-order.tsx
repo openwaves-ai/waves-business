@@ -28,7 +28,7 @@ import {
 } from '@/components/standard';
 import { useCompanyVendors } from '@/data/companyVendors';
 import { useSetVendorOrder, useVendorOrders } from '@/data/companyVendorOrders';
-import { fill, useStrings } from '@/i18n';
+import { fill, useStrings, plural } from '@/i18n';
 import { useBottomClearance } from '@/lib/clearance';
 import { useDialog } from '@/lib/dialog';
 import { router } from '@/lib/navigation';
@@ -67,7 +67,7 @@ function OrderForm() {
   const theme = useTheme();
   const clearance = useBottomClearance();
   const [collapseRef, collapse] = useCollapsingTitle();
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const s = t.companyVendors;
   const view = useCompanyVendors(id);
   const orders = useVendorOrders(id);
@@ -278,7 +278,7 @@ function OrderForm() {
             </StandardCard>
             <StandardCard style={{ gap: theme.spacing.sm }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Text>{fill(s.orderTotalItems, { n: String(rows.length) })}</Text>
+                <Text>{plural(locale, rows.length, s.orderTotalItems)}</Text>
                 <Text tabular style={{ fontWeight: '800' }}>
                   {money(orderTotal(items))}
                 </Text>

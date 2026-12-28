@@ -26,7 +26,7 @@ import { useReviewCompanyEntry } from '@/data/companyEntries';
 import { useCompanyTags } from '@/data/companyTags';
 import type { CompanyView } from '@/data/companyEntries';
 import { displayName } from '@/data/types';
-import { fill, useStrings } from '@/i18n';
+import { fill, useStrings, plural } from '@/i18n';
 import { awaitingApprovals } from '@/lib/companyPending';
 import { useDialog } from '@/lib/dialog';
 import { useViewerId } from '@/lib/auth';
@@ -146,7 +146,7 @@ export function PendingApprovals({
   /** On Overview: the first few, with "View all" opening the Pending tab. */
   teaser?: boolean;
 }) {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const theme = useTheme();
   const { confirm } = useDialog();
   const { hidden, add } = useDeferredReview(groupId);
@@ -170,8 +170,8 @@ export function PendingApprovals({
     const total = bulk.reduce((sum, e) => sum + e.amount, 0n);
     const skipped = all.length - bulk.length;
     const ok = await confirm({
-      title: fill(t.company.approveAllTitle, { n: String(bulk.length), amount: fmt(total) }),
-      body: skipped > 0 ? fill(t.company.approveAllSkipped, { n: String(skipped) }) : undefined,
+      title: fill(plural(locale, bulk.length, t.company.approveAllTitle), { amount: fmt(total) }),
+      body: skipped > 0 ? plural(locale, skipped, t.company.approveAllSkipped) : undefined,
       confirmLabel: t.company.approve,
     });
     if (!ok) return;

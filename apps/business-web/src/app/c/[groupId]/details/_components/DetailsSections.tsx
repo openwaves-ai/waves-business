@@ -7,7 +7,7 @@ import { Building2, Check, ChevronRight, Pencil } from 'lucide-react';
 
 import { maskValue, type DetailsCard } from '@waves/core';
 
-import { fill } from '@/i18n';
+import { plural } from '@/i18n';
 import { useStrings } from '@/i18n-context';
 
 const GREEN = '#17703C';
@@ -86,7 +86,7 @@ export function DetailsSections({
   canEdit: boolean;
   onEdit: () => void;
 }) {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const s = t.company.vendors.details;
   const v = card?.values;
   const edit = canEdit ? onEdit : undefined;
@@ -193,7 +193,7 @@ export function DetailsSections({
       <div className="panel" style={{ marginBottom: 0 }}>
         <Row
           title={s.teamMembers}
-          sub={fill(s.members, { n: String(memberCount) })}
+          sub={plural(locale, memberCount, s.members)}
           href={`${base}/team`}
         />
       </div>

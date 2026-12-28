@@ -18,7 +18,7 @@ import {
 } from '@waves/core';
 
 import { useMoney } from '@/components/company/Bits';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { useStrings } from '@/i18n-context';
 import { useCalendar } from '@/lib/company/calendar';
 import {
@@ -88,7 +88,7 @@ export function MoneyCards({ groupId }: { groupId: string }) {
       value: fmt(stats.advancesOutstanding),
       caption:
         stats.advancesOutstanding > 0n
-          ? fill(s.holdersN, { n: String(stats.advanceHolders) })
+          ? plural(locale, stats.advanceHolders, s.holdersN)
           : s.noAdvancesOut,
       href: `${base}/team?seg=people`,
     },
@@ -114,18 +114,20 @@ export function MoneyCards({ groupId }: { groupId: string }) {
 
 function periodWord(
   s: HomeCardStrings,
+  locale: string,
   period: 'days' | 'week' | 'month' | 'year',
   days: number,
 ): string {
   if (period === 'week') return s.perWeek;
   if (period === 'month') return s.perMonth;
   if (period === 'year') return s.perYear;
-  return days <= 1 ? s.perDay : fill(s.perDays, { n: String(days) });
+  return days <= 1 ? s.perDay : plural(locale, days, s.perDays);
 }
 
 /** Working capital left and each company-wide cap; caps only warn. Changing them lives in settings. */
 export function WorkingCapitalCard({ groupId }: { groupId: string }) {
   const s = useLocalized(homeCardStrings);
+  const { locale } = useStrings();
   const view = useCompanyView(groupId);
   const fmt = useMoney(view.currency);
   const vendors = useVendorsData(groupId);
@@ -175,7 +177,7 @@ export function WorkingCapitalCard({ groupId }: { groupId: string }) {
               {fill(s.capUsage, {
                 used: fmt(u.used),
                 limit: fmt(u.limit),
-                period: periodWord(s, u.period, u.days),
+                period: periodWord(s, locale, u.period, u.days),
               })}
             </span>
             <span className="bar-track" aria-hidden="true">

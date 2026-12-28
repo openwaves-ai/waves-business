@@ -523,7 +523,7 @@ export function StatTriple({
           ink={theme.color.brand}
           label={t.company.statOwes}
           value={stats.owes === 0n ? t.company.overviewNoOwes : fmt(stats.owes)}
-          caption={fill(t.company.statPending, { n: String(stats.pendingPayments) })}
+          caption={plural(locale, stats.pendingPayments, t.company.statPending)}
           trailing={
             onOwes ? (
               <Ionicons

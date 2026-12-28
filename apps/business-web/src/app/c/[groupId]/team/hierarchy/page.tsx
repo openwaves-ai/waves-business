@@ -1,5 +1,7 @@
 'use client';
 
+import { useStrings } from '@/i18n-context';
+import { plural } from '@/i18n';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -29,6 +31,7 @@ export default function CompanyHierarchyPage() {
 }
 
 function Tree({ groupId }: { groupId: string }) {
+  const { locale } = useStrings();
   const s = useCalendarStrings();
   const view = useCompanyView(groupId);
   const { assign } = useEmployeeActions(groupId);
@@ -84,9 +87,7 @@ function Tree({ groupId }: { groupId: string }) {
             {row(
               mgr,
               s.manager,
-              team.length === 1
-                ? s.employeeOne
-                : s.employeeMany.replace('{n}', String(team.length)),
+              team.length === 1 ? s.employeeOne : plural(locale, team.length, s.employeeMany),
             )}
             {team.map((m) => row(m))}
           </div>

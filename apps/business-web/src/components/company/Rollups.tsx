@@ -1,10 +1,11 @@
 'use client';
 
 /** What needs a person beyond claims: vendor bills to confirm, unpaid bills, blocked tasks, people not marked today. */
+import { useStrings } from '@/i18n-context';
 import Link from 'next/link';
 import { unpaidBills } from '@waves/core';
 
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { pendingWords } from '@/lib/company/b5Pending';
 import { useCompanyDocs } from '@/lib/company/useCompanyDocs';
 import { useVendorsData } from '@/lib/company/useVendors';
@@ -13,6 +14,7 @@ import { useWorkdayCounts } from '@/lib/company/workday';
 import { useLocalized } from '@/lib/company/localized';
 
 export function useRollups(groupId: string) {
+  const { locale } = useStrings();
   const w = useLocalized(pendingWords);
   const vendors = useVendorsData(groupId);
   const docs = useCompanyDocs(groupId);
@@ -24,7 +26,10 @@ export function useRollups(groupId: string) {
     { n: blocked, label: w.blockedTasks, href: `${base}/team?seg=work` },
     { n: unmarked, label: w.unmarked, href: `${base}/team?seg=attendance` },
   ].filter((r) => r.n > 0);
-  return rows.map((r) => ({ ...r, text: fill(r.label, { n: r.n }) }));
+  return rows.map((r) => ({
+    ...r,
+    text: typeof r.label === 'string' ? fill(r.label, { n: r.n }) : plural(locale, r.n, r.label),
+  }));
 }
 
 export function Rollups({ groupId }: { groupId: string }) {

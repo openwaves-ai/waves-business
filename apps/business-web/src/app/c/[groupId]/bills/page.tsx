@@ -11,7 +11,7 @@ import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
 import { EmptyState } from '@/components/EmptyState';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { SkeletonRows } from '@/components/Skeleton';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { docStats, filterDocs, type DocFilter } from '@/lib/company/documents';
 import { useCompanyDocs } from '@/lib/company/useCompanyDocs';
 import { todayIso } from '@/lib/company/view';
@@ -60,15 +60,15 @@ export default function CompanyBillsPage() {
         <>
           <section className="panel">
             <p>
-              {c.total}: <b>{fmt(stats.total)}</b> ({fill(c.docsCount, { n: String(stats.count) })})
+              {c.total}: <b>{fmt(stats.total)}</b> ({plural(locale, stats.count, c.docsCount)})
             </p>
             <p>
               {c.unpaid}: <b>{fmt(stats.unpaidMinor)}</b> (
-              {fill(c.billsCount, { n: String(stats.unpaidCount) })})
+              {plural(locale, stats.unpaidCount, c.billsCount)})
             </p>
             <p>
               {c.paid}: <b>{fmt(stats.paidMinor)}</b> (
-              {fill(c.billsCount, { n: String(stats.paidCount) })})
+              {plural(locale, stats.paidCount, c.billsCount)})
             </p>
           </section>
           <SegmentedTabs<DocFilter>

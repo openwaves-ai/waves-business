@@ -13,7 +13,7 @@ import {
 } from '@waves/core';
 
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import {
   companyFileUrl,
   MAX_COMPANY_FILE_BYTES,
@@ -339,9 +339,7 @@ export default function CompanyFilesPage() {
                 <span className="title">{f.name}</span>
                 <span className="meta">
                   {s.folder} ·{' '}
-                  {fill(s.folderItems, {
-                    n: String(files.filter((x) => x.folderId === f.id).length),
-                  })}
+                  {plural(locale, files.filter((x) => x.folderId === f.id).length, s.folderItems)}
                   {f.visibility === 'everyone' ? '' : ` · ${visLabel[f.visibility]}`}
                 </span>
               </button>

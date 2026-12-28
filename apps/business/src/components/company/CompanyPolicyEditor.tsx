@@ -91,7 +91,7 @@ export function CompanyPolicyEditor({ groupId, view }: { groupId: string; view: 
                   : rule.type === 'company_cap'
                     ? fill(t.company.capRule, {
                         amount: fmt(BigInt(rule.limitMinor)),
-                        period: capPeriodWord(t, rule.period, rule.days ?? 1, 'rule'),
+                        period: capPeriodWord(t, locale, rule.period, rule.days ?? 1, 'rule'),
                       })
                     : fill(t.company.policyLimit, {
                         what: targetLabel(rule.target),

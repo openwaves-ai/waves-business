@@ -1,5 +1,8 @@
 'use client';
 
+import { useStrings } from '@/i18n-context';
+import { plural } from '@/i18n';
+import type { PluralForms } from '@/i18n';
 import { useMemo } from 'react';
 import type {
   MirrorEvent,
@@ -55,12 +58,13 @@ export function useCalendarItems(
   groupId: string,
   year: number,
   month: number,
-  labels: { birthdayOf: string; anniversaryOf: string },
+  labels: { birthdayOf: string; anniversaryOf: PluralForms },
   money: readonly MoneyDate[] = [],
 ): readonly CalendarItem[] {
   const cal = useCalendar(groupId);
   const tasks = useWorkTasks(groupId);
   const company = useCompanyView(groupId);
+  const { locale } = useStrings();
   return useMemo(() => {
     const first = dateKey(year, month, 1);
     const last = dateKey(year, month, new Date(Date.UTC(year, month, 0)).getUTCDate());
@@ -190,7 +194,7 @@ export function useCalendarItems(
               day: anniversary,
               kind: 'birthday',
               subKind: 'anniversary',
-              title: labels.anniversaryOf.replace('{name}', name).replace('{n}', String(years)),
+              title: plural(locale, years, labels.anniversaryOf).replace('{name}', name),
               memberId,
               time: null,
               ref: null,
@@ -201,5 +205,15 @@ export function useCalendarItems(
       }
     }
     return items.sort((a, b) => a.day.localeCompare(b.day) || a.title.localeCompare(b.title));
-  }, [cal, tasks, money, company.members, labels.birthdayOf, labels.anniversaryOf, year, month]);
+  }, [
+    cal,
+    tasks,
+    money,
+    company.members,
+    labels.birthdayOf,
+    labels.anniversaryOf,
+    locale,
+    year,
+    month,
+  ]);
 }
