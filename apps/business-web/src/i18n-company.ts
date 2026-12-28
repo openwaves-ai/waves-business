@@ -213,7 +213,10 @@ export const companyEn = {
     approved: '{actor} approved the claim of {name}',
     rejected: '{actor} rejected the claim of {name}',
     attendanceOne: '{actor} marked {name} {status}',
-    attendanceMany: '{actor} marked {count} people {status}',
+    attendanceMany: {
+      one: '{actor} marked {n} person {status}',
+      other: '{actor} marked {n} people {status}',
+    },
     taskAssigned: "Task '{title}' assigned to {name}",
     taskDone: "Task '{title}' done by {name}",
     taskBlocked: "Task '{title}' blocked for {name}",

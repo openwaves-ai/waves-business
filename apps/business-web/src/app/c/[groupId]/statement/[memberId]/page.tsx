@@ -141,11 +141,9 @@ export default function CompanyStatementPage() {
           view.members.find((m) => m.id === a.by),
           'Someone',
         );
-        return a.count === 1
-          ? fillText(s.payAlreadyOne, { name: payer })
-          : fillText(s.payAlreadyMany, { count: a.count, name: payer });
+        return fillText(plural(locale, a.count, s.payAlready), { name: payer });
       });
-  }, [lastPay, view.entries, view.members, s.payAlreadyOne, s.payAlreadyMany]);
+  }, [lastPay, view.entries, view.members, s.payAlready, locale]);
 
   const bubbles = [...statement.rows.map(({ entry }) => entry), ...statement.pending].sort(
     (a, b) =>

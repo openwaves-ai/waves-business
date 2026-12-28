@@ -301,7 +301,13 @@ export const claimAr: ClaimStrings = {
   periodAll: 'الكل',
   workOnly: 'مصروفات العمل فقط',
   expenses: 'المصروفات',
-  selected: { other: 'تم اختيار {n}' },
+  selected: {
+    one: 'تم اختيار {n}',
+    two: 'تم اختيار {n}',
+    few: 'تم اختيار {n}',
+    many: 'تم اختيار {n}',
+    other: 'تم اختيار {n}',
+  },
   emptyTitle: 'لا توجد مصروفات هنا',
   emptyBody: 'فعّل «مصروف عمل» عند إضافة مصروف وسيظهر هنا.',
   employer: 'جهة العمل (اختياري)',
@@ -338,6 +344,12 @@ export const claimAr: ClaimStrings = {
     approvedBy: 'اعتمدها',
     signedOn: 'التاريخ',
     generatedWith: 'أُنشئ بواسطة Waves',
-    photoCount: { other: '{n} صور' },
+    photoCount: {
+      one: 'صورة واحدة',
+      two: 'صورتان',
+      few: '{n} صور',
+      many: '{n} صورة',
+      other: '{n} صورة',
+    },
   },
 };

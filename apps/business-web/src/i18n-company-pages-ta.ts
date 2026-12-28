@@ -455,8 +455,10 @@ export const pagesTa: Pick<
     recordPayment: 'பணம் செலுத்தியதைப் பதிவு செய்',
     recordPaymentTotal: '{amount} செலுத்தியதைப் பதிவு செய்',
     payExternal: 'செயலிக்கு வெளியே (ரொக்கம், UPI அல்லது வங்கி) செலுத்திவிட்டு, இங்கே பதிவு செய்யுங்கள்.',
-    payAlreadyOne: '{name} இவற்றில் ஒன்றை ஏற்கனவே பதிவு செய்துள்ளார்.',
-    payAlreadyMany: '{name} இவற்றில் {count}ஐ ஏற்கனவே பதிவு செய்துள்ளார்.',
+    payAlready: {
+      one: '{name} இவற்றில் ஒன்றை ஏற்கனவே பதிவு செய்துள்ளார்.',
+      other: '{name} இவற்றில் {n}ஐ ஏற்கனவே பதிவு செய்துள்ளார்.',
+    },
     couldNotSave: 'சேமிக்க முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயலுங்கள்.',
     wagesProgress: '{total}-ல் {n} செலுத்துகிறது…',
     wagesPartial:

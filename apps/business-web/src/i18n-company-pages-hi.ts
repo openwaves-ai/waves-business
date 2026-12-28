@@ -449,8 +449,10 @@ export const pagesHi: Pick<
     recordPayment: 'भुगतान दर्ज करें',
     recordPaymentTotal: '{amount} का भुगतान दर्ज करें',
     payExternal: 'ऐप के बाहर (नकद, UPI या बैंक से) भुगतान करें, फिर यहाँ दर्ज करें।',
-    payAlreadyOne: '{name} इनमें से एक पहले ही दर्ज कर चुके हैं।',
-    payAlreadyMany: '{name} इनमें से {count} पहले ही दर्ज कर चुके हैं।',
+    payAlready: {
+      one: '{name} इनमें से एक पहले ही दर्ज कर चुके हैं।',
+      other: '{name} इनमें से {n} पहले ही दर्ज कर चुके हैं।',
+    },
     couldNotSave: 'सेव नहीं हो सका। थोड़ी देर में फिर कोशिश करें।',
     wagesProgress: '{total} में से {n} का भुगतान हो रहा है…',
     wagesPartial:

@@ -2009,7 +2009,7 @@ export interface UiStrings {
     approved: string;
     rejected: string;
     attendanceOne: string;
-    attendanceMany: string;
+    attendanceMany: PluralForms;
     taskAssigned: string;
     taskDone: string;
     taskBlocked: string;
@@ -3135,8 +3135,7 @@ export interface UiStrings {
     payTotal: string;
     payExternal: string;
     reimbursedOn: string;
-    payAlreadyOne: string;
-    payAlreadyMany: string;
+    payAlready: PluralForms;
     payNeedMore: string;
     payUpTo: string;
     payNone: string;
@@ -3615,8 +3614,6 @@ export interface UiStrings {
     subtitle: string;
     receipts: string;
     pendingN: string;
-    receiptOne: string;
-    receiptMany: string;
     periodMonth: string;
     periodLast: string;
     periodYear: string;
@@ -3624,8 +3621,7 @@ export interface UiStrings {
     allVendors: string;
     pageSubtitle: string;
     totalOutstanding: string;
-    toPayOne: string;
-    toPayMany: string;
+    toPayCount: PluralForms;
     viewPayments: string;
     allCategories: string;
     categoryFilter: string;
@@ -11926,7 +11922,7 @@ const en: UiStrings = {
     approved: '{actor} approved the claim of {name}',
     rejected: '{actor} rejected the claim of {name}',
     attendanceOne: '{actor} marked {name} {status}',
-    attendanceMany: '{actor} marked {count} people {status}',
+    attendanceMany: { other: '{actor} marked {n} people {status}' },
     taskAssigned: "Task '{title}' assigned to {name}",
     taskDone: "Task '{title}' done by {name}",
     taskBlocked: "Task '{title}' blocked for {name}",
@@ -13111,8 +13107,10 @@ const en: UiStrings = {
     payTotal: 'Record payment of {amount}',
     payExternal: 'Payment already made outside Waves Business',
     reimbursedOn: 'Reimbursed on {date}',
-    payAlreadyOne: '1 entry was already paid by {name}',
-    payAlreadyMany: '{count} entries were already paid by {name}',
+    payAlready: {
+      one: '1 entry was already paid by {name}',
+      other: '{n} entries were already paid by {name}',
+    },
     payNeedMore: 'Selected claims are less than advances already paid',
     payUpTo: 'All due up to {date}',
     payNone: 'Nothing due to pay',
@@ -13595,8 +13593,6 @@ const en: UiStrings = {
     subtitle: 'Bills · Payments · Receipts',
     receipts: 'Receipts',
     pendingN: '{n} Pending',
-    receiptOne: '{n} Receipt',
-    receiptMany: '{n} Receipts',
     periodMonth: 'This month',
     periodLast: 'Last month',
     periodYear: 'This year',
@@ -13604,8 +13600,7 @@ const en: UiStrings = {
     allVendors: 'All vendors',
     pageSubtitle: 'Manage your vendors and payments',
     totalOutstanding: 'Total outstanding',
-    toPayOne: '{n} vendor to pay',
-    toPayMany: '{n} vendors to pay',
+    toPayCount: { one: '{n} vendor to pay', other: '{n} vendors to pay' },
     viewPayments: 'View payments',
     allCategories: 'All categories',
     categoryFilter: 'Filter by category',

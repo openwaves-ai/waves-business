@@ -490,8 +490,13 @@ export const pagesAr: Pick<
     recordPayment: 'تسجيل دفعة',
     recordPaymentTotal: 'تسجيل دفعة بمبلغ {amount}',
     payExternal: 'ادفع خارج التطبيق (نقدًا أو UPI أو بنكيًا) ثم سجّل ذلك هنا.',
-    payAlreadyOne: '{name} سجّل واحدة من هذه بالفعل.',
-    payAlreadyMany: '{name} سجّل {count} من هذه بالفعل.',
+    payAlready: {
+      one: '{name} سجّل واحدة من هذه بالفعل.',
+      two: '{name} سجّل اثنتين من هذه بالفعل.',
+      few: '{name} سجّل {n} من هذه بالفعل.',
+      many: '{name} سجّل {n} من هذه بالفعل.',
+      other: '{name} سجّل {n} من هذه بالفعل.',
+    },
     couldNotSave: 'تعذّر الحفظ. حاول مرة أخرى بعد قليل.',
     wagesProgress: 'جارٍ دفع {n} من {total}…',
     wagesPartial:

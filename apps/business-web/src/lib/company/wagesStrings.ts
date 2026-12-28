@@ -24,8 +24,10 @@ export const wagesStrings = {
   recordPayment: 'Record payment',
   recordPaymentTotal: 'Record payment of {amount}',
   payExternal: 'Pay outside the app (cash, UPI or bank), then record it here.',
-  payAlreadyOne: '{name} already recorded one of these.',
-  payAlreadyMany: '{name} already recorded {count} of these.',
+  payAlready: {
+    one: '{name} already recorded one of these.',
+    other: '{name} already recorded {n} of these.',
+  },
   couldNotSave: 'Could not save. Try again in a moment.',
   wagesProgress: 'Paying {n} of {total}…',
   wagesPartial: '{paid} paid. {left} still unpaid: {names}. Press pay again to send the rest.',
