@@ -46,7 +46,7 @@ export function renderReceiptHtml(
     received: l.received,
     recorded: l.recorded,
   }[receiptStatus(r)]!;
-  return page(`<div class="brand">Waves</div><h1>${esc(l.receiptTitle!)} ${esc(receiptLabel(r.receiptNo))}</h1>
+  return page(`<div class="brand">${esc(company)}</div><h1>${esc(l.receiptTitle!)} ${esc(receiptLabel(r.receiptNo))}</h1>
 <div class="big">${esc(f.money(r.amount))}</div><table>
 ${row(l.companyLabel!, company)}${row(l.vendorLabel!, r.vendorName)}${row(l.dateLabel!, f.date(r.date))}
 ${r.method ? row(l.method!, methods[r.method] ?? r.method) : ''}${r.reference ? row(l.reference!, r.reference) : ''}
@@ -74,7 +74,7 @@ export function renderStatementHtml(
         )}</td><td class="num">${esc(f.money(r.balance))}</td></tr>`,
     )
     .join('');
-  return page(`<div class="brand">Waves</div><h1>${esc(l.statementTitle!)}</h1><p>${esc(company)} · ${esc(vendorName)}</p>
+  return page(`<div class="brand">${esc(company)}</div><h1>${esc(l.statementTitle!)}</h1><p>${esc(vendorName)}</p>
 <table><tr><th>${esc(l.dateLabel!)}</th><th></th><th class="num">${esc(l.amountLabel!)}</th><th class="num">${esc(l.balance!)}</th></tr>${body}</table>
 <p class="big">${esc(l.balance!)}: ${esc(f.money(balance))}</p>`);
 }
@@ -95,7 +95,7 @@ export function renderOrderHtml(
         )}</td><td class="num">${esc(f.money(orderLineTotal(i.qty, i.unitPrice)))}</td></tr>`,
     )
     .join('');
-  return page(`<div class="brand">Waves</div><h1>${esc(l.purchaseOrder!)} ${esc(orderLabel(o.orderNo))}</h1>
+  return page(`<div class="brand">${esc(company)}</div><h1>${esc(l.purchaseOrder!)} ${esc(orderLabel(o.orderNo))}</h1>
 <p>${esc(l.companyLabel!)}: ${esc(company)}<br>${esc(l.vendorLabel!)}: ${esc(vendorName)}${
     o.expectedOn ? `<br>${esc(l.expectedOn!.replace('{date}', f.date(o.expectedOn)))}` : ''
   }</p>

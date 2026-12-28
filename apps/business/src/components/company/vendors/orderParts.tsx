@@ -4,7 +4,7 @@ import { orderLabel, orderTotal } from '@waves/core';
 
 import { Pill } from '@/components/company/vendors/parts';
 import { ListRow } from '@/components/standard';
-import { fill, useStrings, plural } from '@/i18n';
+import { useStrings, plural } from '@/i18n';
 
 export function useOrderLabels() {
   const { t } = useStrings();

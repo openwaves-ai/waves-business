@@ -170,7 +170,7 @@ export const vendorStringsEn = {
   paymentRecorded: 'Payment recorded',
   receipt: 'Receipt',
   receiptTitle: 'Payment receipt',
-  receiptFooter: 'Payment recorded in Waves — not a bank confirmation or a tax invoice.',
+  receiptFooter: 'Payment recorded in Waves Business — not a bank confirmation or a tax invoice.',
   companyLabel: 'Business',
   vendorLabel: 'Vendor',
   balanceAfter: 'Balance after',

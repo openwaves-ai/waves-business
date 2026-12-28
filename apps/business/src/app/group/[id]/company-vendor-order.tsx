@@ -28,7 +28,7 @@ import {
 } from '@/components/standard';
 import { useCompanyVendors } from '@/data/companyVendors';
 import { useSetVendorOrder, useVendorOrders } from '@/data/companyVendorOrders';
-import { fill, useStrings, plural } from '@/i18n';
+import { useStrings, plural } from '@/i18n';
 import { useBottomClearance } from '@/lib/clearance';
 import { useDialog } from '@/lib/dialog';
 import { router } from '@/lib/navigation';

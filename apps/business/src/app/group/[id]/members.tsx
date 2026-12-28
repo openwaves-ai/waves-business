@@ -514,7 +514,7 @@ function MembersScreen() {
                   }
                   onPress={() =>
                     router.push(
-                      `/group/${groupId}/member/${member.id}${isGhost(member) && !isCompany && iAmAdmin ? '?focus=link' : ''}`,
+                      `/group/${groupId}/member/${member.id}${isGhost(member) && iAmAdmin ? '?focus=link' : ''}`,
                     )
                   }
                   titleAccessory={
@@ -530,7 +530,7 @@ function MembersScreen() {
                       ) : null}
                       {member.role === 'admin' && !isGhost(member) ? (
                         <Badge
-                          label={t.people.admin}
+                          label={isCompany ? t.company.pillOwner : t.people.admin}
                           tone="brand"
                           icon={(color) => (
                             <MaterialCommunityIcons name="crown" size={12} color={color} />

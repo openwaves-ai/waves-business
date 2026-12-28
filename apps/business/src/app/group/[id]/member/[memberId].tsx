@@ -976,7 +976,7 @@ function MemberScreen() {
         items={[
           {
             icon: 'settings-outline',
-            label: t.group.settings,
+            label: isCompany ? t.company.companySettings : t.group.settings,
             route: `/group/${groupId}/settings`,
           },
         ]}
@@ -1029,116 +1029,127 @@ function MemberScreen() {
           <Row style={{ alignItems: 'center' }}>
             {identityBlock}
 
-            <View
-              style={{
-                width: 1,
-                alignSelf: 'stretch',
-                backgroundColor: theme.color.border,
-                marginHorizontal: theme.spacing.sm,
-              }}
-            />
+            {/* A business has no who-owes-whom ledger: its money is on the statement. */}
+            {isCompany ? null : (
+              <>
+                <View
+                  style={{
+                    width: 1,
+                    alignSelf: 'stretch',
+                    backgroundColor: theme.color.border,
+                    marginHorizontal: theme.spacing.sm,
+                  }}
+                />
 
-            <View style={{ alignItems: 'flex-end' }}>
-              <Text variant="caption" style={{ color: heroInk, opacity: 0.85 }}>
-                {directionForViewer(balance, isMe) === BalanceDirection.OwedToYou
-                  ? isMe
-                    ? t.youAreOwed
-                    : t.tabs.owesYou
-                  : directionForViewer(balance, isMe) === BalanceDirection.YouOwe
-                    ? isMe
-                      ? t.youOwe
-                      : t.tabs.youOweThem
-                    : t.tabs.allSquare}
-              </Text>
-              <MoneyText
-                amount={balance}
-                currency={currency}
-                locale={locale}
-                mode="balance"
-                variant="title"
-                tone="default"
-                style={{ color: heroInk }}
-              />
-            </View>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text variant="caption" style={{ color: heroInk, opacity: 0.85 }}>
+                    {directionForViewer(balance, isMe) === BalanceDirection.OwedToYou
+                      ? isMe
+                        ? t.youAreOwed
+                        : t.tabs.owesYou
+                      : directionForViewer(balance, isMe) === BalanceDirection.YouOwe
+                        ? isMe
+                          ? t.youOwe
+                          : t.tabs.youOweThem
+                        : t.tabs.allSquare}
+                  </Text>
+                  <MoneyText
+                    amount={balance}
+                    currency={currency}
+                    locale={locale}
+                    mode="balance"
+                    variant="title"
+                    tone="default"
+                    style={{ color: heroInk }}
+                  />
+                </View>
+              </>
+            )}
           </Row>
         </Card>
 
-        {/* Two buttons: settling up (only when there is a direction to settle,
+        {isCompany ? null : (
+          <>
+            {/* Two buttons: settling up (only when there is a direction to settle,
             same condition as before) and the group's existing invite/QR share,
             now a one-tap shortcut from this page too. */}
-        <Row style={{ gap: 10 }}>
-          {showSettle ? (
-            <Button
-              label={t.settleUp}
-              variant="brand"
-              icon={
-                <Ionicons
-                  name="paper-plane-outline"
-                  size={iconSize.md}
-                  color={theme.color.onBrand}
+            <Row style={{ gap: 10 }}>
+              {showSettle ? (
+                <Button
+                  label={t.settleUp}
+                  variant="brand"
+                  icon={
+                    <Ionicons
+                      name="paper-plane-outline"
+                      size={iconSize.md}
+                      color={theme.color.onBrand}
+                    />
+                  }
+                  style={{ flex: 1.3, height: 46 }}
+                  onPress={() => router.push(settleHref(groupId))}
                 />
-              }
-              style={{ flex: 1.3, height: 46 }}
-              onPress={() => router.push(settleHref(groupId))}
-            />
-          ) : null}
-          <Button
-            label={t.people.shareGroup}
-            variant="secondary"
-            icon={<Ionicons name="qr-code-outline" size={iconSize.md} color={theme.color.brand} />}
-            style={{ flex: 1, height: 46 }}
-            onPress={() => router.push(`/group/${groupId}/invite`)}
-          />
-        </Row>
+              ) : null}
+              <Button
+                label={t.people.shareGroup}
+                variant="secondary"
+                icon={
+                  <Ionicons name="qr-code-outline" size={iconSize.md} color={theme.color.brand} />
+                }
+                style={{ flex: 1, height: 46 }}
+                onPress={() => router.push(`/group/${groupId}/invite`)}
+              />
+            </Row>
 
-        {/* Group summary: the same two facts the old "In this group" list
+            {/* Group summary: the same two facts the old "In this group" list
             carried (what they paid, how many expenses), now two tiles with
             their own chevron onto the group's spending breakdown. */}
-        <View style={{ gap: theme.spacing.sm }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${t.people.groupSummary}. ${t.people.viewDetails}`}
-            onPress={goToInsights}
-            style={({ pressed }) => ({
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text variant="subheading">{t.people.groupSummary}</Text>
-            <Row style={{ gap: 2, alignItems: 'center' }}>
-              <Text variant="caption" tone="muted">
-                {t.people.viewDetails}
-              </Text>
-              <Ionicons
-                name={directionalIcon('chevron-forward')}
-                size={iconSize.sm}
-                color={theme.color.textFaint}
-              />
-            </Row>
-          </Pressable>
-          <Card style={{ padding: theme.spacing.md }}>
-            <Row style={{ gap: 10 }}>
-              <SummaryTile
-                icon="card-outline"
-                iconBg={greenBg}
-                iconColor={greenIcon}
-                label={t.people.paidAcross}
-                value={paidSummaryValue}
+            <View style={{ gap: theme.spacing.sm }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${t.people.groupSummary}. ${t.people.viewDetails}`}
                 onPress={goToInsights}
-              />
-              <SummaryTile
-                icon="receipt-outline"
-                iconBg={amberBg}
-                iconColor={amberIcon}
-                label={t.people.expensesLabel}
-                value={String(involved.length)}
-                onPress={goToInsights}
-              />
-            </Row>
-          </Card>
-        </View>
+                style={({ pressed }) => ({
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  opacity: pressed ? 0.7 : 1,
+                })}
+              >
+                <Text variant="subheading">{t.people.groupSummary}</Text>
+                <Row style={{ gap: 2, alignItems: 'center' }}>
+                  <Text variant="caption" tone="muted">
+                    {t.people.viewDetails}
+                  </Text>
+                  <Ionicons
+                    name={directionalIcon('chevron-forward')}
+                    size={iconSize.sm}
+                    color={theme.color.textFaint}
+                  />
+                </Row>
+              </Pressable>
+              <Card style={{ padding: theme.spacing.md }}>
+                <Row style={{ gap: 10 }}>
+                  <SummaryTile
+                    icon="card-outline"
+                    iconBg={greenBg}
+                    iconColor={greenIcon}
+                    label={t.people.paidAcross}
+                    value={paidSummaryValue}
+                    onPress={goToInsights}
+                  />
+                  <SummaryTile
+                    icon="receipt-outline"
+                    iconBg={amberBg}
+                    iconColor={amberIcon}
+                    label={t.people.expensesLabel}
+                    value={String(involved.length)}
+                    onPress={goToInsights}
+                  />
+                </Row>
+              </Card>
+            </View>
+          </>
+        )}
 
         {/* The two editable facts, as rows that open a sheet — the same pattern
             the account screen uses, so a field is one line until somebody wants
@@ -1280,60 +1291,64 @@ function MemberScreen() {
           </Text>
         ) : null}
 
-        <View>
-          <SectionHeader
-            title={plural(locale, involved.length, t.expense.inCount)}
-            action={
-              <SortPill oldestFirst={oldestFirst} onToggle={() => setOldestFirst((v) => !v)} />
-            }
-          />
-          <Card padded={false} style={{ paddingHorizontal: theme.spacing.md }}>
-            {sortedInvolved.map((expense, index) => {
-              const share = expense.currentVersion?.shares.find(
-                (row) => row.member_id === member.id,
-              );
-              return (
-                <View key={expense.id}>
-                  <ListRow
-                    title={expenseTitle(
-                      expense.currentVersion?.description,
-                      expense.currentVersion?.category,
-                      t,
-                      expense.currentVersion?.category_meta,
-                    )}
-                    subtitle={
-                      expense.currentVersion
-                        ? dateTimeFormat(locale, {
-                            day: 'numeric',
-                            month: 'short',
-                          }).format(
-                            new Date(
-                              `${expense.currentVersion.expense_date.slice(0, 10)}T12:00:00`,
-                            ),
-                          )
-                        : undefined
-                    }
-                    leading={<Avatar name={expense.currentVersion?.description ?? '?'} size={36} />}
-                    onPress={() => router.push(`/group/${groupId}/expense/${expense.id}`)}
-                    trailing={
-                      share ? (
-                        <MoneyText
-                          amount={BigInt(share.amount)}
-                          currency={expense.currentVersion?.currency ?? currency}
-                          locale={locale}
-                          variant="caption"
-                        />
-                      ) : null
-                    }
-                  />
-                  {index < sortedInvolved.length - 1 ? (
-                    <View style={{ height: 1, backgroundColor: theme.color.border }} />
-                  ) : null}
-                </View>
-              );
-            })}
-          </Card>
-        </View>
+        {isCompany ? null : (
+          <View>
+            <SectionHeader
+              title={plural(locale, involved.length, t.expense.inCount)}
+              action={
+                <SortPill oldestFirst={oldestFirst} onToggle={() => setOldestFirst((v) => !v)} />
+              }
+            />
+            <Card padded={false} style={{ paddingHorizontal: theme.spacing.md }}>
+              {sortedInvolved.map((expense, index) => {
+                const share = expense.currentVersion?.shares.find(
+                  (row) => row.member_id === member.id,
+                );
+                return (
+                  <View key={expense.id}>
+                    <ListRow
+                      title={expenseTitle(
+                        expense.currentVersion?.description,
+                        expense.currentVersion?.category,
+                        t,
+                        expense.currentVersion?.category_meta,
+                      )}
+                      subtitle={
+                        expense.currentVersion
+                          ? dateTimeFormat(locale, {
+                              day: 'numeric',
+                              month: 'short',
+                            }).format(
+                              new Date(
+                                `${expense.currentVersion.expense_date.slice(0, 10)}T12:00:00`,
+                              ),
+                            )
+                          : undefined
+                      }
+                      leading={
+                        <Avatar name={expense.currentVersion?.description ?? '?'} size={36} />
+                      }
+                      onPress={() => router.push(`/group/${groupId}/expense/${expense.id}`)}
+                      trailing={
+                        share ? (
+                          <MoneyText
+                            amount={BigInt(share.amount)}
+                            currency={expense.currentVersion?.currency ?? currency}
+                            locale={locale}
+                            variant="caption"
+                          />
+                        ) : null
+                      }
+                    />
+                    {index < sortedInvolved.length - 1 ? (
+                      <View style={{ height: 1, backgroundColor: theme.color.border }} />
+                    ) : null}
+                  </View>
+                );
+              })}
+            </Card>
+          </View>
+        )}
       </ScrollView>
 
       {/* "Who is Renny?" — picks a person; what the pick means is decided

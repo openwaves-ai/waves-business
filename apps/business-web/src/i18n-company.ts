@@ -94,7 +94,7 @@ export const companyEn = {
     tilePresent: 'Present today',
     quick: 'Quick actions',
     qaRecord: 'Record payment',
-    qaBill: 'Add bill',
+    qaBill: 'Vendor bill',
     qaInvoice: 'Create invoice',
     qaTask: 'Add task',
     qaClient: 'Add client',

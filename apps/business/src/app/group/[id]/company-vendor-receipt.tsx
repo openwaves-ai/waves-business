@@ -104,8 +104,19 @@ export default function CompanyVendorReceiptScreen() {
         <LargeTitle collapse={collapse} title={s.receiptTitle} padded />
         <ScenicBody flush>
           <StandardCard style={{ gap: theme.spacing.md }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ color: theme.color.brand, fontWeight: '800' }}>waves</Text>
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                gap: theme.spacing.sm,
+              }}
+            >
+              <Text
+                numberOfLines={2}
+                style={{ color: theme.color.brand, fontWeight: '800', flexShrink: 1 }}
+              >
+                {company.name}
+              </Text>
               <Text tone="muted">
                 {s.receipt} {receiptLabel(r.receiptNo)}
               </Text>
