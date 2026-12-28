@@ -107,7 +107,7 @@ export async function mockBackend(page: Page, options: BackendOptions): Promise<
     const url = new URL(req.url());
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     if (url.pathname.startsWith('/auth/v1')) return json(route, {});
-    if (url.pathname === '/functions/v1/sync') {
+    if (url.pathname === '/functions/v1/business-sync') {
       const body = req.postDataJSON() as { mutations?: SentMutation[] };
       const mutations = body.mutations ?? [];
       const extra: Change[] = [];

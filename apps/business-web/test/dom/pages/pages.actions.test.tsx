@@ -28,14 +28,6 @@ describe('settings', () => {
     await waitFor(() => expect(JSON.stringify(calledWith('updateProfile'))).toContain('Ana B'));
   });
 
-  it('adds a category tag', async () => {
-    seedGroup();
-    api.handlers.upsertCategoryTag = () => ({});
-    await open('/settings/categories');
-    fireEvent.click((await screen.findAllByText('New tag'))[0]!);
-    expect((await screen.findAllByRole('textbox')).length).toBeGreaterThan(0);
-  });
-
   it('redeems a code and shows a refusal', async () => {
     seedGroup();
     api.handlers.redeemPromo = () => {

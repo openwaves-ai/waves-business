@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { SERVER_FUNCTIONS } from '@waves/core';
 import { useRouter } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
 
@@ -30,9 +31,12 @@ function Setup() {
   const [copied, setCopied] = useState(false);
 
   async function call(body: object) {
-    const { data, error: failure } = await supabase.functions.invoke('two-step-authenticator', {
-      body,
-    });
+    const { data, error: failure } = await supabase.functions.invoke(
+      SERVER_FUNCTIONS.twoStepAuthenticator,
+      {
+        body,
+      },
+    );
     if (!failure) return data as { secret?: string; uri?: string };
     const known = await invokeErrorCode(failure);
     if (known === 'TWO_STEP_REQUIRED') {

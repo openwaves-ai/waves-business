@@ -123,18 +123,12 @@ describe('delete account', () => {
 
   it('shows what stays, exports first, and erases only after the word is typed', async () => {
     seedGroup();
-    api.handlers.erasurePreview = () => ({
-      groups_count: 2,
-      expenses_authored: 1,
-      settlements_involved: 3,
-      outstanding_currencies: ['INR', 'EUR'],
-    });
+    api.handlers.businessCount = () => 2;
     api.handlers.exportData = () => ({ filename: 'a.json', mime: 'application/json', body: '{}' });
     api.handlers.deleteMyAccount = () => ({ memberships_anonymised: 2 });
     await open();
-    expect(await screen.findByText('You are in 2 groups.')).toBeTruthy();
-    expect(screen.getByText('You entered 1 expense that will stay.')).toBeTruthy();
-    expect(screen.getByText('You still have an unsettled balance in INR, EUR.')).toBeTruthy();
+    expect(await screen.findByText('You are in 2 businesses.')).toBeTruthy();
+    expect(screen.getByText(/shared with the personal Waves app/)).toBeTruthy();
 
     fireEvent.click(screen.getByText('Download JSON'));
     await waitFor(() => expect(saveFile).toHaveBeenCalledTimes(1));
@@ -155,7 +149,7 @@ describe('delete account', () => {
 
   it('still lets somebody leave without the counts, and reports failures', async () => {
     seedGroup();
-    api.handlers.erasurePreview = () => {
+    api.handlers.businessCount = () => {
       throw new Error('x');
     };
     api.handlers.exportData = () => {

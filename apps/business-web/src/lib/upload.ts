@@ -2,11 +2,12 @@
 
 /**
  * Image upload for the browser, ported from the phone's storage seam: with R2 on,
- * `r2-sign` brokers a presigned PUT (and enforces the storage cap at commit); with
+ * `business-r2-sign` brokers a presigned PUT (and enforces the storage cap at commit); with
  * it off, a direct Supabase Storage upload.
  */
 
 import { supabase } from '@/lib/waves';
+import { SERVER_FUNCTIONS } from '@waves/core';
 
 const r2Flag = process.env.NEXT_PUBLIC_R2_ENABLED === 'true';
 
@@ -65,7 +66,7 @@ async function asStorageError(error: unknown): Promise<Error> {
 async function signCall(
   body: Record<string, unknown>,
 ): Promise<{ url?: string; headers?: Record<string, string> }> {
-  const { data, error } = await supabase.functions.invoke('r2-sign', { body });
+  const { data, error } = await supabase.functions.invoke(SERVER_FUNCTIONS.files, { body });
   if (error) throw await asStorageError(error);
   return (data ?? {}) as { url?: string; headers?: Record<string, string> };
 }

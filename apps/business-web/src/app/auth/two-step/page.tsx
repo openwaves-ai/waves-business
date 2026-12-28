@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
+import { SERVER_FUNCTIONS } from '@waves/core';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 import { AppFrame } from '@/components/AppFrame';
@@ -33,7 +34,7 @@ function Verify() {
   async function submit() {
     setBusy(true);
     setError(null);
-    const { error: failure } = await supabase.functions.invoke('two-step-verify', {
+    const { error: failure } = await supabase.functions.invoke(SERVER_FUNCTIONS.twoStepVerify, {
       body: { code },
     });
     if (!failure) {

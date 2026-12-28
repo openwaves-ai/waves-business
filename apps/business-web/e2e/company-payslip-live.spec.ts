@@ -33,14 +33,21 @@ async function makeUser(label: string, name: string): Promise<string> {
     email_confirm: true,
   });
   if (error || !data.user) throw error ?? new Error('no user');
-  const named = await admin.from('profiles').update({ display_name: name }).eq('id', data.user.id);
+  const named = await admin
+    .schema('public')
+    .from('profiles')
+    .update({ display_name: name })
+    .eq('id', data.user.id);
   if (named.error) throw named.error;
   return email;
 }
 
 test.describe.serial('company payslip', () => {
   test.beforeAll(async ({ browser }) => {
-    admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
+    admin = createClient(url!, serviceKey!, {
+      db: { schema: 'business' },
+      auth: { persistSession: false },
+    });
     const ownerEmail = await makeUser('owner', 'Olivia Owner');
     const employeeEmail = await makeUser('emp', 'Ravi Employee');
     ownerCtx = await browser.newContext();
@@ -58,7 +65,11 @@ test.describe.serial('company payslip', () => {
     await page.close();
 
     // A weekly-paid employee: the wage run needs no attendance for a fixed weekly amount.
-    const { data: user } = await admin.from('profiles').select('id').eq('email', employeeEmail);
+    const { data: user } = await admin
+      .schema('public')
+      .from('profiles')
+      .select('id')
+      .eq('email', employeeEmail);
     const profileId =
       user?.[0]?.id ??
       (await admin.auth.admin.listUsers()).data.users.find((u) => u.email === employeeEmail)!.id;

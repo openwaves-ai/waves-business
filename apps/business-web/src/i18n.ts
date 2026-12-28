@@ -552,6 +552,7 @@ export interface WebStrings {
     /** The half people expect. */
     deleteGoesTitle: string;
     deleteGoesBody: string;
+    deleteShared: string;
     /** The half that surprises them, which is why it is said first on screen. */
     deleteStaysTitle: string;
     deleteStaysBody: string;
@@ -569,10 +570,7 @@ export interface WebStrings {
     deleteSummary: PluralForms;
     /** What erasure would leave behind, counted. */
     previewGroups: PluralForms;
-    previewExpenses: PluralForms;
-    previewSettlements: PluralForms;
     /** `{list}` is the currencies still unsettled. */
-    previewOutstanding: string;
     /**
      * The page itself, which the browser did not have: what is held about you,
      * who else touches it, and how long it stays. Each section is a summary and
@@ -1881,6 +1879,8 @@ const en: WebStrings = {
     deleteGoesTitle: 'What is removed',
     deleteGoesBody:
       'Your name, photo, payment handle, country, language and notification settings. Your sign-in, so this account can no longer be opened. Your devices, notification history, purchases and anything the AI scanner recorded about your usage.',
+    deleteShared:
+      'This sign-in is shared with the personal Waves app. Deleting it here deletes your account and your data there too.',
     deleteStaysTitle: 'What stays, and why',
     deleteStaysBody:
       "The expenses and settlements in your shared groups remain, along with the notes and comments on them and the images you added — receipts, proofs of payment, trip photos — because they are also other people's records — they are what says who owes whom, and removing them would silently change somebody else's balance to settle a debt nobody paid. You become an unnamed former member in those groups. Your name is gone from them; your share of the dinner is not.",
@@ -1896,16 +1896,7 @@ const en: WebStrings = {
       one: 'You are now a former member of {n} group.',
       other: 'You are now a former member of {n} groups.',
     },
-    previewGroups: { one: 'You are in {n} group.', other: 'You are in {n} groups.' },
-    previewExpenses: {
-      one: 'You entered {n} expense that will stay.',
-      other: 'You entered {n} expenses that will stay.',
-    },
-    previewSettlements: {
-      one: 'You are named in {n} settlement.',
-      other: 'You are named in {n} settlements.',
-    },
-    previewOutstanding: 'You still have an unsettled balance in {list}.',
+    previewGroups: { one: 'You are in {n} business.', other: 'You are in {n} businesses.' },
     row: 'Privacy',
     rowHint: 'What is stored, and how it is kept',
     title: 'Privacy',
@@ -3062,6 +3053,8 @@ const ta: WebStrings = {
     deleteGoesTitle: 'என்ன நீக்கப்படும்',
     deleteGoesBody:
       'உங்கள் பெயர், படம், பணமுகவரி, நாடு, மொழி, அறிவிப்பு அமைப்புகள். உங்கள் உள்நுழைவு — இந்தக் கணக்கை இனி திறக்க முடியாது. உங்கள் சாதனங்கள், அறிவிப்பு வரலாறு, கொள்முதல்கள்.',
+    deleteShared:
+      'இந்த உள்நுழைவு தனிப்பட்ட Waves செயலிக்கும் பொதுவானது. இங்கே நீக்கினால் அங்குள்ள உங்கள் கணக்கும் தரவும் நீக்கப்படும்.',
     deleteStaysTitle: 'என்ன இருக்கும், ஏன்',
     deleteStaysBody:
       'உங்கள் குழுக்களில் உள்ள செலவுகளும் தீர்வுகளும், அவற்றின் குறிப்புகள், கருத்துகள், நீங்கள் சேர்த்த படங்கள் — ரசீதுகள், பணம் கட்டிய சான்றுகள், பயணப் புகைப்படங்கள் — ஆகியவற்றுடன் இருக்கும், ஏனெனில் அவை மற்றவர்களின் பதிவுகளும் கூட — யார் யாருக்குக் கடன்பட்டவர் என்பதைச் சொல்வது அவைதான். அவற்றை நீக்கினால் யாரும் கட்டாத கடன் தானாகத் தீர்ந்துவிடும். நீங்கள் பெயரில்லாத முன்னாள் உறுப்பினராகிவிடுவீர்கள்.',
@@ -3078,18 +3071,9 @@ const ta: WebStrings = {
       other: 'நீங்கள் இப்போது {n} குழுக்களின் முன்னாள் உறுப்பினர்.',
     },
     previewGroups: {
-      one: 'நீங்கள் {n} குழுவில் உள்ளீர்கள்.',
-      other: 'நீங்கள் {n} குழுக்களில் உள்ளீர்கள்.',
+      one: 'நீங்கள் {n} வணிகத்தில் உள்ளீர்கள்.',
+      other: 'நீங்கள் {n} வணிகங்களில் உள்ளீர்கள்.',
     },
-    previewExpenses: {
-      one: 'நீங்கள் சேர்த்த {n} செலவு இருக்கும்.',
-      other: 'நீங்கள் சேர்த்த {n} செலவுகள் இருக்கும்.',
-    },
-    previewSettlements: {
-      one: '{n} தீர்வில் உங்கள் பெயர் உள்ளது.',
-      other: '{n} தீர்வுகளில் உங்கள் பெயர் உள்ளது.',
-    },
-    previewOutstanding: '{list} இல் இன்னும் தீராத நிலுவை உள்ளது.',
     row: 'தனியுரிமை',
     rowHint: 'என்ன சேமிக்கப்படுகிறது, எப்படி பாதுகாக்கப்படுகிறது',
     title: 'தனியுரிமை',
@@ -4242,6 +4226,8 @@ const hi: WebStrings = {
     deleteGoesTitle: 'क्या हटता है',
     deleteGoesBody:
       'आपका नाम, फ़ोटो, भुगतान पता, देश, भाषा और सूचना सेटिंग्स। आपका साइन-इन, ताकि यह खाता फिर न खुले। आपके उपकरण, सूचना इतिहास और ख़रीद।',
+    deleteShared:
+      'यह साइन-इन निजी Waves ऐप के साथ साझा है। यहाँ हटाने पर वहाँ का आपका खाता और डेटा भी हट जाएगा।',
     deleteStaysTitle: 'क्या रहता है, और क्यों',
     deleteStaysBody:
       'आपके साझा समूहों के ख़र्चे और भुगतान, उन पर लिखे नोट और टिप्पणियाँ तथा आपकी जोड़ी हुई तस्वीरें — रसीदें, भुगतान के सबूत, यात्रा की फ़ोटो — रहती हैं, क्योंकि वे दूसरों के भी रिकॉर्ड हैं — वही बताते हैं कि कौन किसका देनदार है। उन्हें हटाने से किसी और का हिसाब चुपचाप बदल जाएगा और वह कर्ज़ चुक जाएगा जो किसी ने चुकाया ही नहीं। आप उन समूहों में एक अनाम पूर्व-सदस्य बन जाते हैं।',
@@ -4257,16 +4243,7 @@ const hi: WebStrings = {
       one: 'अब आप {n} समूह के पूर्व-सदस्य हैं।',
       other: 'अब आप {n} समूहों के पूर्व-सदस्य हैं।',
     },
-    previewGroups: { one: 'आप {n} समूह में हैं।', other: 'आप {n} समूहों में हैं।' },
-    previewExpenses: {
-      one: 'आपका डाला {n} ख़र्च बना रहेगा।',
-      other: 'आपके डाले {n} ख़र्चे बने रहेंगे।',
-    },
-    previewSettlements: {
-      one: '{n} भुगतान में आपका नाम है।',
-      other: '{n} भुगतानों में आपका नाम है।',
-    },
-    previewOutstanding: '{list} में अब भी बकाया है।',
+    previewGroups: { one: 'आप {n} कंपनी में हैं।', other: 'आप {n} कंपनियों में हैं।' },
     row: 'निजता',
     rowHint: 'क्या रखा जाता है, और कैसे सुरक्षित रहता है',
     title: 'निजता',
@@ -5415,6 +5392,8 @@ const ar: WebStrings = {
     deleteGoesTitle: 'ما الذي يُحذف',
     deleteGoesBody:
       'اسمك وصورتك وعنوان الدفع والبلد واللغة وإعدادات الإشعارات. وتسجيل دخولك، فلا يُفتح هذا الحساب بعدها. وأجهزتك وسجل إشعاراتك ومشترياتك.',
+    deleteShared:
+      'تسجيل الدخول هذا مشترك مع تطبيق Waves الشخصي. حذفه هنا يحذف حسابك وبياناتك هناك أيضًا.',
     deleteStaysTitle: 'ما الذي يبقى، ولماذا',
     deleteStaysBody:
       'تبقى المصروفات والتسويات في مجموعاتك المشتركة، ومعها الملاحظات والتعليقات والصور التي أضفتها — إيصالات وإثباتات دفع وصور رحلات — لأنها سجلات الآخرين أيضًا — وهي ما يحدد من يدين لمن. وحذفها يغيّر حساب شخص آخر بصمت ويُسقط دَينًا لم يسدده أحد. تصبح عضوًا سابقًا بلا اسم في تلك المجموعات.',
@@ -5435,30 +5414,13 @@ const ar: WebStrings = {
       other: 'أنت الآن عضو سابق في {n} مجموعة.',
     },
     previewGroups: {
-      zero: 'أنت في {n} مجموعة.',
-      one: 'أنت في مجموعة واحدة.',
-      two: 'أنت في مجموعتين.',
-      few: 'أنت في {n} مجموعات.',
-      many: 'أنت في {n} مجموعة.',
-      other: 'أنت في {n} مجموعة.',
+      zero: 'أنت في {n} شركة.',
+      one: 'أنت في شركة واحدة.',
+      two: 'أنت في شركتين.',
+      few: 'أنت في {n} شركات.',
+      many: 'أنت في {n} شركة.',
+      other: 'أنت في {n} شركة.',
     },
-    previewExpenses: {
-      zero: 'ستبقى {n} من المصروفات التي أدخلتها.',
-      one: 'سيبقى مصروف واحد أدخلته.',
-      two: 'سيبقى مصروفان أدخلتهما.',
-      few: 'ستبقى {n} مصروفات أدخلتها.',
-      many: 'ستبقى {n} مصروفًا أدخلته.',
-      other: 'ستبقى {n} من المصروفات التي أدخلتها.',
-    },
-    previewSettlements: {
-      zero: 'اسمك مذكور في {n} تسوية.',
-      one: 'اسمك مذكور في تسوية واحدة.',
-      two: 'اسمك مذكور في تسويتين.',
-      few: 'اسمك مذكور في {n} تسويات.',
-      many: 'اسمك مذكور في {n} تسوية.',
-      other: 'اسمك مذكور في {n} تسوية.',
-    },
-    previewOutstanding: 'لا يزال لديك رصيد غير مسوّى بـ {list}.',
     row: 'الخصوصية',
     rowHint: 'ما الذي يُحفظ، وكيف يُحمى',
     title: 'الخصوصية',

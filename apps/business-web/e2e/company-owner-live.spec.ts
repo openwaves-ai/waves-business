@@ -84,7 +84,11 @@ async function makePerson(label: string, name: string): Promise<Person> {
     email_confirm: true,
   });
   if (error || !data.user) throw error ?? new Error('no user');
-  const named = await admin.from('profiles').update({ display_name: name }).eq('id', data.user.id);
+  const named = await admin
+    .schema('public')
+    .from('profiles')
+    .update({ display_name: name })
+    .eq('id', data.user.id);
   if (named.error) throw named.error;
   return { id: data.user.id, email, name };
 }
@@ -114,7 +118,10 @@ async function addMember(who: Person, role: 'manager' | 'member', managerId: str
 
 /** A user-scoped API client, so Row Level Security applies as it does in the app. */
 async function apiAs(who: Person): Promise<SupabaseClient> {
-  const api = createClient(url!, anonKey!, { auth: { persistSession: false } });
+  const api = createClient(url!, anonKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
   expect(
     (await api.auth.signInWithPassword({ email: who.email, password: PASSWORD })).error,
   ).toBeNull();
@@ -182,7 +189,10 @@ const statementRows = (page: Page) => page.locator('li:has(a[href*="/entry/"])')
 
 test.describe.serial('company owner, one browser per person', () => {
   test.beforeAll(async ({ browser }) => {
-    admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
+    admin = createClient(url!, serviceKey!, {
+      db: { schema: 'business' },
+      auth: { persistSession: false },
+    });
     owner = await makePerson('owner', 'Olivia Owner');
     manager = await makePerson('mgr', 'Mira Manager');
     ravi = await makePerson('ravi', 'Ravi Employee');

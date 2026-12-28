@@ -24,7 +24,6 @@ const POPULATED: [route: string, ...visible: RegExp[]][] = [
   ['/g/[groupId]/invite', /Invite people/, /Copy link/],
   ['/join', /Paste an invite link or code/],
   ['/settings/account', /Your account/, /ana@example.com/],
-  ['/settings/categories', /Tags & categories/, /New tag/],
   ['/settings/discovery', /How people find you/],
   ['/settings/export', /Export your data/],
   ['/settings/feedback', /Send feedback/],

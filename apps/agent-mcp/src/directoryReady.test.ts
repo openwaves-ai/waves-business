@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { BusinessClient } from './client';
 import { describe, expect, it } from 'vitest';
 
 import { checkAgentSession, refusalResponse } from './session';
@@ -15,7 +15,7 @@ import { buildBusinessServer } from './tools';
 
 type Call = { fn: string; args: Record<string, unknown> };
 
-function rpcRecorder(calls: Call[]): SupabaseClient {
+function rpcRecorder(calls: Call[]): BusinessClient {
   const rows = { data: [{ default_currency: 'INR', type: 'other' }], error: null };
   const query: Record<string, unknown> = {
     then: (resolve: (v: unknown) => unknown) => resolve(rows),
@@ -29,10 +29,10 @@ function rpcRecorder(calls: Call[]): SupabaseClient {
       calls.push({ fn, args });
       return { data: randomUUID(), error: null };
     },
-  } as unknown as SupabaseClient;
+  } as unknown as BusinessClient;
 }
 
-async function connect(supabase: SupabaseClient, readOnly: boolean) {
+async function connect(supabase: BusinessClient, readOnly: boolean) {
   const server = buildBusinessServer(supabase, randomUUID(), readOnly);
   const [c, s] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'test', version: '0.0.0' });
@@ -90,7 +90,7 @@ describe('view-only connection', () => {
 
 describe('per-connection request limit', () => {
   const rpc = (data: unknown, error: { message: string } | null = null) =>
-    ({ rpc: async () => ({ data, error }) }) as unknown as SupabaseClient;
+    ({ schema: () => ({ rpc: async () => ({ data, error }) }) }) as unknown as BusinessClient;
 
   it('lets a request through and carries the view-only flag', async () => {
     expect(await checkAgentSession(rpc({ allowed: true, readOnly: true, retryAfter: 0 }))).toEqual({

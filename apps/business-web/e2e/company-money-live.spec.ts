@@ -77,7 +77,11 @@ async function makePerson(label: string, name: string): Promise<Person> {
   });
   if (error || !data.user) throw error ?? new Error('no user');
   // The profile row is made by the auth trigger; the name is what the app shows.
-  const named = await admin.from('profiles').update({ display_name: name }).eq('id', data.user.id);
+  const named = await admin
+    .schema('public')
+    .from('profiles')
+    .update({ display_name: name })
+    .eq('id', data.user.id);
   if (named.error) throw named.error;
   return { id: data.user.id, email, name };
 }
@@ -122,7 +126,10 @@ async function saveEntry(page: Page, amount: string) {
 
 test.describe.serial('company money, one browser per person', () => {
   test.beforeAll(async ({ browser }) => {
-    admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
+    admin = createClient(url!, serviceKey!, {
+      db: { schema: 'business' },
+      auth: { persistSession: false },
+    });
     owner = await makePerson('owner', 'Olivia Owner');
     employee = await makePerson('emp', 'Ravi Employee');
     client = await makePerson('client', 'Carla Client');
@@ -146,7 +153,10 @@ test.describe.serial('company money, one browser per person', () => {
     expect(added.error).toBeNull();
     empMemberId = added.data!.id;
 
-    ownerApi = createClient(url!, anonKey!, { auth: { persistSession: false } });
+    ownerApi = createClient(url!, anonKey!, {
+      db: { schema: 'business' },
+      auth: { persistSession: false },
+    });
     const signed = await ownerApi.auth.signInWithPassword({
       email: owner.email,
       password: PASSWORD,
@@ -214,7 +224,10 @@ test.describe.serial('company money, one browser per person', () => {
     await expect(page.getByText(inr(3000))).toHaveCount(0);
 
     // Row-level security: the employee's API sees only their own rows.
-    const empApi = createClient(url!, anonKey!, { auth: { persistSession: false } });
+    const empApi = createClient(url!, anonKey!, {
+      db: { schema: 'business' },
+      auth: { persistSession: false },
+    });
     expect(
       (await empApi.auth.signInWithPassword({ email: employee.email, password: PASSWORD })).error,
     ).toBeNull();
@@ -319,7 +332,10 @@ test.describe.serial('company money, one browser per person', () => {
     await expect(page.getByRole('heading', { name: COMPANY })).toHaveCount(0);
     await page.close();
 
-    const api = createClient(url!, anonKey!, { auth: { persistSession: false } });
+    const api = createClient(url!, anonKey!, {
+      db: { schema: 'business' },
+      auth: { persistSession: false },
+    });
     expect(
       (await api.auth.signInWithPassword({ email: client.email, password: PASSWORD })).error,
     ).toBeNull();

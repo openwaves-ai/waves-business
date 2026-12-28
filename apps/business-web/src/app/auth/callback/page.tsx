@@ -49,7 +49,7 @@ import { friendlyError } from '@/lib/errors';
 import { clearAfterSignIn, lastProvider, queueRejoin, rememberProvider } from '@/lib/guestSwitch';
 
 /**
- * How many expenses the guest in this browser added themselves. Those stay
+ * How many entries the guest in this browser added themselves. Those stay
  * with the guest when they switch, so the screen says so before they choose.
  * `null` when the question could not be answered: the screen then says it
  * without a number, rather than reading a failure as "nothing to lose".
@@ -64,7 +64,7 @@ async function guestExpenseCount(guestId: string): Promise<number | null> {
     const ids = (members ?? []).map((row: { id: string }) => row.id);
     if (ids.length === 0) return 0;
     const { count, error } = await supabase
-      .from('expenses')
+      .from('company_entries')
       .select('id', { count: 'exact', head: true })
       .in('created_by', ids)
       .is('deleted_at', null);
@@ -76,30 +76,16 @@ async function guestExpenseCount(guestId: string): Promise<number | null> {
 }
 
 /**
- * Whether a membership has anything attached: an expense it created, a share,
- * a payment or a settlement. Any failed read counts as "yes", so a guest is
- * only ever taken out of a group it demonstrably never touched.
+ * Whether a membership has anything attached: an entry it made or that is about
+ * it. A failed read counts as "yes", so a guest is only ever taken out of a
+ * business it demonstrably never touched.
  */
 async function memberHasHistory(memberId: string): Promise<boolean> {
-  const counts = await Promise.all([
-    supabase
-      .from('expenses')
-      .select('id', { count: 'exact', head: true })
-      .eq('created_by', memberId),
-    supabase
-      .from('expense_shares')
-      .select('member_id', { count: 'exact', head: true })
-      .eq('member_id', memberId),
-    supabase
-      .from('expense_payers')
-      .select('member_id', { count: 'exact', head: true })
-      .eq('member_id', memberId),
-    supabase
-      .from('settlements')
-      .select('id', { count: 'exact', head: true })
-      .or(`from_member_id.eq.${memberId},to_member_id.eq.${memberId}`),
-  ]);
-  return counts.some(({ count, error }) => Boolean(error) || count === null || count > 0);
+  const { count, error } = await supabase
+    .from('company_entries')
+    .select('id', { count: 'exact', head: true })
+    .or(`created_by.eq.${memberId},member_id.eq.${memberId}`);
+  return Boolean(error) || count === null || count > 0;
 }
 
 /**

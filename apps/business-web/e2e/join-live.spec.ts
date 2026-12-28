@@ -41,7 +41,10 @@ const stamp = Date.now();
 test('a link opened signed out needs sign up or log in, and logging in joins the group', async ({
   browser,
 }) => {
-  const admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
+  const admin = createClient(url!, serviceKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
   const person = async (label: string) => {
     const email = `e2e-join-${label}-${stamp}@example.com`;
     const { data, error } = await admin.auth.admin.createUser({
@@ -56,7 +59,10 @@ test('a link opened signed out needs sign up or log in, and logging in joins the
   const b = await person('b');
 
   // 1. A makes a group and an invite link.
-  const clientA = createClient(url!, anonKey!, { auth: { persistSession: false } });
+  const clientA = createClient(url!, anonKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
   const signedA = await clientA.auth.signInWithPassword({ email: a.email, password: PASSWORD });
   expect(signedA.error).toBeNull();
   const created = await clientA.rpc('waves_create_group', {
@@ -66,7 +72,7 @@ test('a link opened signed out needs sign up or log in, and logging in joins the
   });
   expect(created.error).toBeNull();
   const groupId = created.data as string;
-  const minted = await clientA.functions.invoke('invite-mint', { body: { groupId } });
+  const minted = await clientA.functions.invoke('business-invite-mint', { body: { groupId } });
   expect(minted.error).toBeNull();
   const token = (minted.data as { token: string }).token;
 
@@ -80,10 +86,15 @@ test('a link opened signed out needs sign up or log in, and logging in joins the
   await expect(page.getByRole('button', { name: /guest/i })).toHaveCount(0);
 
   // 3. The API refuses an anonymous caller outright.
-  const anon = createClient(url!, anonKey!, { auth: { persistSession: false } });
+  const anon = createClient(url!, anonKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
   const anonSession = await anon.auth.signInAnonymously();
   expect(anonSession.error).toBeNull();
-  const refused = await anon.functions.invoke('invite-accept', { body: { token, mode: 'join' } });
+  const refused = await anon.functions.invoke('business-invite-accept', {
+    body: { token, mode: 'join' },
+  });
   expect(refused.error).not.toBeNull();
   const refusal = await (refused.error as { context: Response }).context.json();
   expect(refusal.code).toBe('ACCOUNT_REQUIRED');
@@ -112,7 +123,10 @@ test('a link opened signed out needs sign up or log in, and logging in joins the
   // 5. A guest session on the link is asked to create an account.
   const guestContext = await browser.newContext();
   const guestPage = await guestContext.newPage();
-  const guestClient = createClient(url!, anonKey!, { auth: { persistSession: false } });
+  const guestClient = createClient(url!, anonKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
   const guestSession = await guestClient.auth.signInAnonymously();
   expect(guestSession.error).toBeNull();
   const storageKey = `sb-${new URL(url!).hostname.split('.')[0]}-auth-token`;

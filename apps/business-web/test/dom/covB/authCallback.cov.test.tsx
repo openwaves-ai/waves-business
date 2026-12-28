@@ -58,10 +58,7 @@ describe('auth callback', () => {
       data: [{ id: 'gm1', joined_via: 'invite' }],
       error: null,
     });
-    api.handlers['from:expenses'] = () => ({ count: 2, error: null });
-    api.handlers['from:expense_shares'] = () => ({ count: 0, error: null });
-    api.handlers['from:expense_payers'] = () => ({ count: 0, error: null });
-    api.handlers['from:settlements'] = () => ({ count: 0, error: null });
+    api.handlers['from:company_entries'] = () => ({ count: 2, error: null });
     api.handlers['auth.signOut'] = () => ({ error: null });
     await open('?error=server_error&error_code=identity_already_exists');
     await screen.findByText('This Google account already has Waves');
