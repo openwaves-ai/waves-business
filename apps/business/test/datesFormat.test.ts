@@ -1,12 +1,8 @@
-import { afterEach,describe,expect,it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { dateTimeFormat } from '../src/lib/dateTimeFormat';
-import { setPhoneClockForTests,withPhoneClock } from '../src/lib/dates/clock';
-import {
-dayAsUtc,
-formatDateTime,
-formatDay
-} from '../src/lib/dates/format';
+import { setPhoneClockForTests, withPhoneClock } from '../src/lib/dates/clock';
+import { dayAsUtc, formatDateTime, formatDay } from '../src/lib/dates/format';
 
 afterEach(() => setPhoneClockForTests(undefined));
 

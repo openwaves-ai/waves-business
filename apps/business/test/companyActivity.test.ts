@@ -1,9 +1,10 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { CompanyEntry } from '@waves/core';
 
 import {
-buildCompanyActivity,type ActivityInput,
-type ActivityRole
+  buildCompanyActivity,
+  type ActivityInput,
+  type ActivityRole,
 } from '../src/lib/companyActivity';
 
 const entry = (o: Partial<CompanyEntry>): CompanyEntry =>

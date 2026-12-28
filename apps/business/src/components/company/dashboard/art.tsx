@@ -4,7 +4,6 @@ import { withAlpha } from '@/components/company/dashboard/overviewKit';
 
 /** Small vector empty-state illustrations in the house violet palette (no image weight). */
 
-
 /** The illustration palette, read from the lilac tint so it follows light/dark. */
 export function useArt() {
   const theme = useTheme();

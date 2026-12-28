@@ -3,11 +3,11 @@
  * a nameless group, who a feed row's actor is, and where a member is paid.
  */
 
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { RailId } from '@waves/core';
 
-import { groupLabel,payableAt,type MemberRow } from '@/data/types';
+import { groupLabel, payableAt, type MemberRow } from '@/data/types';
 
 function member(id: string, over: Partial<MemberRow> = {}): MemberRow {
   return {

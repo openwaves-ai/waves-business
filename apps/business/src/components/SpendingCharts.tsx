@@ -8,14 +8,12 @@
  */
 
 import { useState } from 'react';
-import { View,type LayoutChangeEvent } from 'react-native';
-import Svg,{ Circle,Defs,LinearGradient,Path,Stop } from 'react-native-svg';
+import { View, type LayoutChangeEvent } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { useTheme } from '@waves/ui';
 
-import {
-smoothPath
-} from '@/lib/spendingChart';
+import { smoothPath } from '@/lib/spendingChart';
 
 /** A soft purple area under a smooth line; the last point wears a dot. */
 export function Sparkline({ values, height = 64 }: { values: readonly number[]; height?: number }) {

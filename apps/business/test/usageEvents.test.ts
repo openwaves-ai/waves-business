@@ -170,9 +170,7 @@ describe('feature_used call sites', () => {
   ];
 
   it('every feature word has a site, and every site a word', () => {
-    expect([...Object.keys(SITES), ...WAVES_ONLY].sort()).toEqual(
-      [...FEATURES].sort(),
-    );
+    expect([...Object.keys(SITES), ...WAVES_ONLY].sort()).toEqual([...FEATURES].sort());
   });
 
   it.each(Object.entries(SITES))(

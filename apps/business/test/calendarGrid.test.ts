@@ -8,11 +8,9 @@
  * Greenwich. Each of those has a wrong answer that looks perfectly plausible.
  */
 
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-gregorianFormatter
-} from '@/lib/calendarGrid';
+import { gregorianFormatter } from '@/lib/calendarGrid';
 
 describe('gregorianFormatter', () => {
   it('names the Gregorian month even where the locale prefers another calendar', () => {

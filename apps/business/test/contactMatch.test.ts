@@ -8,13 +8,14 @@
  * uses.
  */
 
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import {
-digitsOf,
-fold,matchesContactQuery,
-sameAddress,
-samePhone
+  digitsOf,
+  fold,
+  matchesContactQuery,
+  sameAddress,
+  samePhone,
 } from '../src/lib/contactMatch';
 
 describe('folding text', () => {

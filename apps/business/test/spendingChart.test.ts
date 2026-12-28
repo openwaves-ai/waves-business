@@ -1,6 +1,5 @@
 import { currencySymbol } from '@waves/core';
-import { describe,expect,it } from 'vitest';
-
+import { describe, expect, it } from 'vitest';
 
 describe('currencySymbol in Arabic', () => {
   it('finds the symbol even where the locale prints it after the digits', () => {

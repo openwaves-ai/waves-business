@@ -6,7 +6,7 @@
  * everyone, so what it says is worth pinning down.
  */
 
-import { plural,type PluralForms } from '@/i18n';
+import { plural, type PluralForms } from '@/i18n';
 import type { DialogRow } from '@/lib/dialogQueue';
 
 /**

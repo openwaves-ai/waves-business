@@ -1,10 +1,6 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-parseVoiceExpenseDate,
-parseVoiceExpenses,
-type VoiceGroupRef
-} from '@/lib/voiceExpense';
+import { parseVoiceExpenseDate, parseVoiceExpenses, type VoiceGroupRef } from '@/lib/voiceExpense';
 
 const groups: VoiceGroupRef[] = [{ id: 'g-goa', name: 'Goa Trip' }];
 

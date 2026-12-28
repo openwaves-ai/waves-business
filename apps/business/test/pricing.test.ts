@@ -4,14 +4,11 @@
  * src/lib/pricing.ts.
  */
 
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { PlanTier } from '@waves/core';
 
-import {
-activeProductId,revenueCatApiKey,
-tierFromCustomerInfo
-} from '../src/lib/pricing';
+import { activeProductId, revenueCatApiKey, tierFromCustomerInfo } from '../src/lib/pricing';
 
 describe('tierFromCustomerInfo', () => {
   const info = (active: Record<string, { isActive?: boolean; productIdentifier?: string }>) => ({

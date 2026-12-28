@@ -1,9 +1,6 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-parseVoiceExpense,
-parseVoiceExpenses
-} from '@/lib/voiceExpense';
+import { parseVoiceExpense, parseVoiceExpenses } from '@/lib/voiceExpense';
 
 describe('the amounts people said that used to go wrong', () => {
   it.each([

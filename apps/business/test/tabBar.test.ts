@@ -1,8 +1,6 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-resolveTabBar
-} from '../src/lib/tabBar';
+import { resolveTabBar } from '../src/lib/tabBar';
 
 describe('resolveTabBar', () => {
   it('draws no bar at all for someone signed out, whatever the route', () => {

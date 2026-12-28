@@ -10,18 +10,19 @@
  * a test rather than by watching the screen.
  */
 
-import { useEffect,useRef,useState,type ReactNode,type Ref } from 'react';
-import { Pressable,type PressableProps,type View,type ViewStyle } from 'react-native';
-import Animated,{
-Easing,useAnimatedStyle,
-useSharedValue,
-withDelay,
-withSpring,
-withTiming,
-type EntryExitAnimationFunction
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { Pressable, type PressableProps, type View, type ViewStyle } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withSpring,
+  withTiming,
+  type EntryExitAnimationFunction,
 } from 'react-native-reanimated';
 
-import { minorUnitScale,type CurrencyCode } from '@waves/core';
+import { minorUnitScale, type CurrencyCode } from '@waves/core';
 
 import { useReducedMotion } from './reducedMotion';
 import { rollFrame } from './motionMath';

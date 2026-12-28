@@ -1,10 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-onboardingSeen,rememberTourSeen,
-tourSeen
-} from '@/lib/onboardingSeen';
+import { onboardingSeen, rememberTourSeen, tourSeen } from '@/lib/onboardingSeen';
 
 /** The device-wide keys that used to answer on everybody's behalf. */
 const OLD_INTRO_KEY = 'waves.onboarding_seen';

@@ -14,9 +14,7 @@
  * (supabase/functions/revenuecat-webhook) — see docs/pricing.md.
  */
 
-import {
-PlanTier,tierFromEntitlementIds
-} from '@waves/core';
+import { PlanTier, tierFromEntitlementIds } from '@waves/core';
 
 /** The fields of RevenueCat's `CustomerInfo` the app reads. */
 export interface CustomerInfoLike {

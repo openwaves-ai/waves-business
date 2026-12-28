@@ -1,8 +1,8 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { currencyForCountry,dialingCodeForCountry } from '@waves/core';
+import { currencyForCountry, dialingCodeForCountry } from '@waves/core';
 
-import { accountDefaultCurrency,regionSeed } from '@/lib/seedRegionPure';
+import { accountDefaultCurrency, regionSeed } from '@/lib/seedRegionPure';
 
 const now = Date.parse('2026-11-30T12:00:00Z');
 const base = {

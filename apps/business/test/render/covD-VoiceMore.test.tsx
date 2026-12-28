@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import { createElement } from 'react';
-import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
-import { micLabel,statusText,VoiceSheetBody,VoiceTop } from '@/components/voice/VoiceStage';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { micLabel, statusText, VoiceSheetBody, VoiceTop } from '@/components/voice/VoiceStage';
 
-import { mount,type Mounted } from './covD-mount';
-import { clearBody,en,tap } from './covD-F1-util';
+import { mount, type Mounted } from './covD-mount';
+import { clearBody, en, tap } from './covD-F1-util';
 
 const s = vi.hoisted(() => ({
   push: vi.fn(),
@@ -47,7 +47,6 @@ afterEach(async () => {
 const vs = en.voiceScreen;
 
 describe('UndoRing, VoiceFooter, VoiceStage', () => {
-
   it('names every status and mic mode, and draws the top and body', async () => {
     const keys = [
       'ready',

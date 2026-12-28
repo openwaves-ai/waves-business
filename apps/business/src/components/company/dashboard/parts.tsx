@@ -5,23 +5,23 @@
  * it, so every action here says "record".
  */
 
-import { useMemo,useRef,useState,type ReactNode,type RefObject } from 'react';
+import { useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable,View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-format,
-money,
-type CompanyEntry,
-type CurrencyCode,
-type DashboardStats,
+  format,
+  money,
+  type CompanyEntry,
+  type CurrencyCode,
+  type DashboardStats,
 } from '@waves/core';
-import { Text,directionalIcon,iconSize,useTheme,type TintName } from '@waves/ui';
+import { Text, directionalIcon, iconSize, useTheme, type TintName } from '@waves/ui';
 
 import { CompanyStorageBanner } from '@/components/company/CompanyStorageBanner';
-import { ReportCompanySheet,SuspendedBanner } from '@/components/company/SuspendedBanner';
-import { OverflowMenu,type OverflowMenuItem } from '@/components/OverflowMenu';
+import { ReportCompanySheet, SuspendedBanner } from '@/components/company/SuspendedBanner';
+import { OverflowMenu, type OverflowMenuItem } from '@/components/OverflowMenu';
 import { useVoiceDefaultSpace } from '@/lib/voiceSpaceStore';
 import { type MenuAnchor } from '@/components/SortMenu';
 import { measureAnchor } from '@/lib/measureAnchor';
@@ -32,10 +32,10 @@ import { useHeroStatusBar } from '@/components/ScreenHero';
 import { kindLabel } from '@/components/company/CompanyStatementView';
 import { useCompanyTags } from '@/data/companyTags';
 import { useGroup } from '@/data/hooks';
-import { useCompanyProjects,type CompanyView } from '@/data/companyEntries';
+import { useCompanyProjects, type CompanyView } from '@/data/companyEntries';
 import { companyCountsLine } from '@/lib/companyCounts';
-import { displayName,type MemberRow } from '@/data/types';
-import { fill,plural,useStrings } from '@/i18n';
+import { displayName, type MemberRow } from '@/data/types';
+import { fill, plural, useStrings } from '@/i18n';
 import { useCompanyActivityUnread } from '@/data/companyActivity';
 import { showDate } from '@/lib/expenseDay';
 import { router } from '@/lib/navigation';

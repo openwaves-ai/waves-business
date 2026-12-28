@@ -1,6 +1,6 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { isCompanyRoute,visibleGroups } from '../src/lib/companiesGate';
+import { isCompanyRoute, visibleGroups } from '../src/lib/companiesGate';
 
 const groups = [
   { id: 'a', type: 'trip', archived_at: null, deleted_at: null },

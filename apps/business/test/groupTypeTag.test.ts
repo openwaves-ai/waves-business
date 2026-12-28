@@ -1,11 +1,8 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-GROUP_TAG_MAX,normaliseGroupTag
-} from '../src/lib/groupTypeTag';
+import { GROUP_TAG_MAX, normaliseGroupTag } from '../src/lib/groupTypeTag';
 
 describe('custom tag', () => {
-
   it('normalises: trims, collapses spaces, caps, and nulls the empty', () => {
     expect(normaliseGroupTag('  Office   offsite ')).toBe('Office offsite');
     expect(normaliseGroupTag('')).toBeNull();
