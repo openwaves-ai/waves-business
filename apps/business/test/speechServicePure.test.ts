@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-
-import { formatVoiceDiag } from '@/lib/voiceDiagPure';
 import {
   isServiceStartError,
   pickRecognitionService,
@@ -46,21 +44,5 @@ describe('service start errors', () => {
     expect(serviceWord('com.google.android.googlequicksearchbox')).toBe('google_app');
     expect(serviceWord(undefined)).toBe('default');
     expect(serviceWord('com.foo')).toBe('other');
-  });
-});
-
-describe('diag strip', () => {
-  it('shows the Android service only for the phone engine', () => {
-    const base = { firstFrameMs: 10, attachMs: null, attachFailed: null, chars: 4 };
-    expect(
-      formatVoiceDiag({
-        ...base,
-        engine: 'phone',
-        service: 'com.google.android.googlequicksearchbox',
-      }),
-    ).toContain('svc googlequicksearchbox');
-    expect(formatVoiceDiag({ ...base, engine: 'cloud-stream', service: 'com.x' })).not.toContain(
-      'svc',
-    );
   });
 });

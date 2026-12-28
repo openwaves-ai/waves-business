@@ -70,9 +70,9 @@ vi.mock('expo-crypto', () => ({
 }));
 vi.mock('@/lib/observability', () => ({ reportHandled: h.report }));
 vi.mock('@/lib/startupMarks', () => ({ startupMark: vi.fn() }));
-vi.mock('@/sync/legacyDatabase', () => ({
-  DATABASE_NAME: 'waves.db',
-  migrateLegacyDatabaseFile: vi.fn(async () => undefined),
+vi.mock('@/sync/databaseFile', () => ({
+  DATABASE_NAME: 'waves-business.db',
+  removeOldDatabaseFiles: vi.fn(async () => undefined),
 }));
 
 async function fresh() {

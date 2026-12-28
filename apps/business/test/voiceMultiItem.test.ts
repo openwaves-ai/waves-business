@@ -5,12 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import type { VoiceAgentAction } from '@waves/core';
-
-import { leaveUpdatesDraft, worthFiling } from '@/lib/voiceDraftPure';
-import { mergeAgentExpenses } from '@/lib/voiceAgentPlan';
 import { parseVoiceExpenses } from '@/lib/voiceExpense';
-import { payerRowEntries, payerRowValue } from '@/lib/voiceReviewRows';
 
 const groups = [
   { id: 'g1', name: 'QA Goa Trip', currency: 'INR' },
@@ -80,40 +75,6 @@ describe('who owes what stays one split, not a list', () => {
   });
 });
 
-describe("the agent's actions are merged the same way", () => {
-  const add = (description: string, amountMinor: string, over: Partial<VoiceAgentAction> = {}) =>
-    ({
-      type: 'add_expense',
-      groupId: 'g1',
-      description,
-      amountMinor,
-      currency: 'INR',
-      paidByMemberId: 'm-me',
-      split: { mode: 'equal', shares: [{ memberId: 'm-me' }, { memberId: 'm-alice' }] },
-      ...over,
-    }) as VoiceAgentAction;
-
-  it('sums one currency, lists the items, one expense per currency', () => {
-    const merged = mergeAgentExpenses([
-      add('dress', '1000'),
-      add('tea', '1600', { currency: 'USD' }),
-      add('cab', '500'),
-    ]);
-    expect(merged).toHaveLength(2);
-    expect(merged[0]).toMatchObject({ amountMinor: '1500', description: 'dress 10, cab 5' });
-    expect(merged[1]).toMatchObject({ amountMinor: '1600', currency: 'USD' });
-  });
-
-  it('does not merge different payers or split modes', () => {
-    const actions = [
-      add('a', '1000'),
-      add('b', '2000', { paidByMemberId: 'm-alice' }),
-      add('c', '3000', { split: { mode: 'exact', shares: [{ memberId: 'm-me', value: '3000' }] } }),
-    ];
-    expect(mergeAgentExpenses(actions)).toHaveLength(3);
-  });
-});
-
 describe('amount forms', () => {
   it('"lunch fifty" is 50, and a number word after a noun in a list', () => {
     expect(rows('lunch fifty')).toEqual([[50, null, 'lunch']]);
@@ -142,22 +103,5 @@ describe('group names stay out of descriptions', () => {
     const items = parseVoiceExpenses('tea 20, mpq snacks 50 qa goa trip', groups).items;
     expect(items[0].note).not.toMatch(/goa|trip/i);
     expect(items[0].note).toContain('mpq snacks 50');
-  });
-});
-
-describe("typed text is not filed behind the reader's back", () => {
-  it('worthFiling and leaving skip typed text', () => {
-    expect(worthFiling('coffee 80')).toBe(true);
-    expect(worthFiling('coffee 80', true)).toBe(false);
-    expect(leaveUpdatesDraft('review', 1, true)).toBe(true);
-    expect(leaveUpdatesDraft('review', 1, true, true)).toBe(false);
-  });
-});
-
-describe('Paid by shows the name', () => {
-  it('maps member ids to names, never ids', () => {
-    const entries = payerRowEntries(['m-alice'], members);
-    expect(payerRowValue(entries, 'You', '{count} people')).toBe('Alice');
-    expect(payerRowValue(payerRowEntries(['m-me'], members), 'You', '{count} people')).toBe('You');
   });
 });

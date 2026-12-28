@@ -5,10 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AudioWaveform, WAVEFORM_HEIGHT } from '@/components/voice/AudioWaveform';
 import { SlideToCancel } from '@/components/voice/SlideToCancel';
-import { isoDay, VoiceDetailRows } from '@/components/voice/VoiceDetailRows';
 
-import { flush, mount } from './covD-mount';
-import { clearBody, en, tap } from './covD-F1-util';
+import { mount } from './covD-mount';
+import { clearBody } from './covD-F1-util';
 
 const s = vi.hoisted(() => ({
   androidOpen: vi.fn(),
@@ -91,79 +90,6 @@ describe('SlideToCancel', () => {
     h.onPanResponderRelease!(null, { dx: -400, dy: 0 });
     expect(onCancel).toHaveBeenCalledTimes(1);
     cap.spy.mockRestore();
-    await m.unmount();
-  });
-});
-
-describe('VoiceDetailRows', () => {
-  it('formats local days as ISO', () => {
-    expect(isoDay(new Date(2026, 0, 5))).toBe('2026-01-05');
-  });
-
-  it('shows today and the category; picks a category from the sheet', async () => {
-    const onCategory = vi.fn();
-    const m = await mount(
-      <VoiceDetailRows
-        category={null}
-        categoryLabel={null}
-        onCategory={onCategory}
-        date={null}
-        onDate={vi.fn()}
-      />,
-    );
-    expect(m.text()).toContain(en.voice.confirmToday);
-    expect(m.text()).toContain('—');
-    await tap(new RegExp(`^${en.voiceScreen.category}:`));
-    await tap('cat-food');
-    expect(onCategory).toHaveBeenCalledWith('food');
-    expect(m.text()).not.toContain('cat-food');
-    await tap(new RegExp(`^${en.voiceScreen.category}:`));
-    await tap('cat-close');
-    expect(m.text()).not.toContain('cat-close');
-    await m.unmount();
-  });
-
-  it('on Android opens the native date dialog and applies a picked day', async () => {
-    (Platform as { OS: string }).OS = 'android';
-    const onDate = vi.fn();
-    const m = await mount(
-      <VoiceDetailRows
-        category="food"
-        categoryLabel="Food"
-        onCategory={vi.fn()}
-        date="2026-01-10"
-        onDate={onDate}
-      />,
-    );
-    expect(m.text()).toContain('Food');
-    await tap(new RegExp(`^${en.voiceScreen.date}:`));
-    const arg = s.androidOpen.mock.calls[0]![0] as {
-      onChange: (e: { type: string }, d?: Date) => void;
-    };
-    arg.onChange({ type: 'dismissed' });
-    expect(onDate).not.toHaveBeenCalled();
-    arg.onChange({ type: 'set' }, new Date(2026, 0, 3));
-    expect(onDate).toHaveBeenCalledWith('2026-01-03');
-    await m.unmount();
-  });
-
-  it('on iOS shows the inline picker in a sheet', async () => {
-    (Platform as { OS: string }).OS = 'ios';
-    const onDate = vi.fn();
-    const m = await mount(
-      <VoiceDetailRows
-        category={null}
-        categoryLabel={null}
-        onCategory={vi.fn()}
-        date={null}
-        onDate={onDate}
-      />,
-    );
-    await tap(new RegExp(`^${en.voiceScreen.date}:`));
-    expect(document.body.textContent).toContain('native-picker');
-    s.picker!({ type: 'set' }, new Date(2026, 1, 2));
-    await flush(1);
-    expect(onDate).toHaveBeenCalledWith('2026-02-02');
     await m.unmount();
   });
 });

@@ -60,7 +60,14 @@ vi.mock('expo-notifications', () => ({
   getExpoPushTokenAsync: h.getExpoPushTokenAsync,
 }));
 vi.mock('../src/lib/backend', () => ({
-  backend: { auth: { getSession: h.getSession }, from: h.from, rpc: h.rpc },
+  backend: {
+    schema() {
+      return this;
+    },
+    auth: { getSession: h.getSession },
+    from: h.from,
+    rpc: h.rpc,
+  },
 }));
 
 type Push = typeof import('../src/lib/push');

@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authedRpc, NO_SESSION } from '../src/lib/backend/index';
-import { GROUP_REALTIME_FILTERS, GROUP_REALTIME_TABLES } from '../src/lib/groupRealtimeTables';
 
 const state = vi.hoisted(() => ({
   session: null as unknown,
@@ -73,18 +72,5 @@ describe('signed-out RPC guard', () => {
       }
     }
     expect(offenders).toEqual([]);
-  });
-});
-
-describe('group realtime mapping', () => {
-  // That each table is published is checked in the Waves repo, which owns the migrations.
-  it.each(GROUP_REALTIME_TABLES)('%s has a filter column', (table) => {
-    expect(GROUP_REALTIME_FILTERS[table]).toBeTruthy();
-  });
-
-  it('subscribes only with a session', () => {
-    const hooks = readFileSync(join(__dirname, '../src/data/hooks.ts'), 'utf8');
-    expect(hooks).toMatch(/isDemoGroupId\(groupId\) \|\| !viewerId\) return;/);
-    expect(hooks).toContain('GROUP_REALTIME_FILTERS[table]');
   });
 });

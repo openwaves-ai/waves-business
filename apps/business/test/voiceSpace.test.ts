@@ -7,16 +7,7 @@ import {
   markSeen,
   newVoiceIds,
 } from '../src/lib/voiceAdded';
-import {
-  canAddInto,
-  canMoveInto,
-  copyStep,
-  mapMove,
-  mayRemoveOriginal,
-  moveTargets,
-  planMove,
-  resolveVoiceSpace,
-} from '../src/lib/voiceSpace';
+import { canAddInto, canMoveInto, moveTargets, resolveVoiceSpace } from '../src/lib/voiceSpace';
 
 describe('resolveVoiceSpace', () => {
   const members = new Set(['a', 'b']);
@@ -32,21 +23,10 @@ describe('resolveVoiceSpace', () => {
   });
 });
 
-describe('moveTargets / mapMove', () => {
+describe('moveTargets', () => {
   it('lists other open spaces only', () => {
     const rows = [{ id: 'a' }, { id: 'b' }, { id: 'c', archived_at: 'x' }];
     expect(moveTargets(rows, 'a').map((r) => r.id)).toEqual(['b']);
-  });
-  const src = { amount: 1250n, currency: 'INR', date: '2026-11-01', note: 'tea', category: null };
-  it('keeps amount, date and note; a company entry always has a category', () => {
-    expect(mapMove(src, { type: 'company' })).toMatchObject({
-      kind: 'company',
-      amount: 1250n,
-      date: '2026-11-01',
-      note: 'tea',
-      category: 'other',
-    });
-    expect(mapMove(src, { type: 'trip' })).toMatchObject({ kind: 'group', category: null });
   });
 });
 
@@ -65,8 +45,7 @@ describe('canMoveInto', () => {
   });
   it('needs the same currency where a rate would be needed', () => {
     expect(canMoveInto(company, 'member', 'USD')).toBe(false);
-    expect(canMoveInto({ ...group, convert_to_group_currency: true }, 'member', 'USD')).toBe(false);
-    expect(canMoveInto(group, 'member', 'USD')).toBe(true);
+    expect(canMoveInto(company, 'member', 'INR')).toBe(true);
   });
 });
 
@@ -86,44 +65,6 @@ describe('new voice count', () => {
 });
 
 describe('blocker rules', () => {
-  const members = [
-    { id: 'm1', profile_id: 'p1' },
-    { id: 'm2', profile_id: 'p2' },
-    { id: 'm3', profile_id: null },
-  ];
-  const base = {
-    splitKind: 'equal',
-    payerProfileIds: ['p1'],
-    participantProfileIds: ['p1', 'p2'],
-    photoCount: 0,
-  };
-  it('1 and 4: removes the original only when the copy landed; a retry resumes', () => {
-    expect(mayRemoveOriginal(false)).toBe(false);
-    expect(mayRemoveOriginal(true)).toBe(true);
-    expect(copyStep({ landed: true, queuedId: null })).toBe('resume');
-    expect(copyStep({ landed: false, queuedId: 'q' })).toBe('wait');
-    expect(copyStep({ landed: false, queuedId: null })).toBe('create');
-  });
-  it('2: a split expense keeps one bill, a company entry keeps them all', () => {
-    expect(planMove({ ...base, photoCount: 2 }, { type: 'trip' }, members, 'p1')).toBeNull();
-    const solo = { ...base, participantProfileIds: ['p1'], photoCount: 3 };
-    expect(planMove(solo, { type: 'company' }, members, 'p1')).toEqual({
-      payerId: 'm1',
-      participantIds: ['m1'],
-    });
-  });
-  it('3: carries the same people when all exist there, else offers nothing', () => {
-    expect(planMove(base, { type: 'trip' }, members, 'p1')).toEqual({
-      payerId: 'm1',
-      participantIds: ['m1', 'm2'],
-    });
-    expect(planMove(base, { type: 'trip' }, members.slice(0, 1), 'p1')).toBeNull();
-    expect(planMove({ ...base, splitKind: 'exact' }, { type: 'trip' }, members, 'p1')).toBeNull();
-    expect(
-      planMove({ ...base, participantProfileIds: ['p1', null] }, { type: 'trip' }, members, 'p1'),
-    ).toBeNull();
-    expect(planMove(base, { type: 'company' }, members, 'p1')).toBeNull();
-  });
   it('5: a default must pass the can-add check', () => {
     const company = { id: 'c', type: 'company' };
     expect(canAddInto(company, 'member')).toBe(true);

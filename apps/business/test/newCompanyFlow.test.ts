@@ -12,7 +12,6 @@ describe('create company flow', () => {
       expect(src).not.toContain(word);
     }
     expect(src).toContain('guard.blockAddGroup()');
-    expect(src).toContain('AdGateCancelledError');
     expect(src).toContain('GroupType.Company');
   });
 });

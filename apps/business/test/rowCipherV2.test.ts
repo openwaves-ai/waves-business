@@ -115,9 +115,9 @@ vi.mock('expo-sqlite', () => ({
 vi.mock('@/lib/observability', () => ({ reportHandled: vi.fn() }));
 vi.mock('@/lib/startupMarks', () => ({ startupMark: vi.fn() }));
 vi.mock('@/sync/deferredTables', () => ({ DEFERRED_TABLES: [] }));
-vi.mock('@/sync/legacyDatabase', () => ({
-  DATABASE_NAME: 'waves.db',
-  migrateLegacyDatabaseFile: vi.fn(async () => undefined),
+vi.mock('@/sync/databaseFile', () => ({
+  DATABASE_NAME: 'waves-business.db',
+  removeOldDatabaseFiles: vi.fn(async () => undefined),
 }));
 
 const load = async () => {

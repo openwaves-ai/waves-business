@@ -5,27 +5,10 @@
  */
 
 import { describe, expect, it, vi } from 'vitest';
-
-import {
-  requestAddFromAnotherGroup,
-  takeAddFromAnotherGroupRequest,
-} from '../src/lib/addFromAnotherGroupBridge';
 import { requestContacts, takeContactRequest } from '../src/lib/contactPickerBridge';
 import { requestCountry, takeCountryRequest } from '../src/lib/countryPickerBridge';
 
 describe('picker bridges', () => {
-  it('hands the add-from-another-group screen the request once, then nothing', () => {
-    expect(takeAddFromAnotherGroupRequest()).toBeNull();
-    const onPicked = vi.fn();
-    requestAddFromAnotherGroup({ groupId: 'g1', onPicked });
-
-    const taken = takeAddFromAnotherGroupRequest();
-    expect(taken?.groupId).toBe('g1');
-    taken?.onPicked([]);
-    expect(onPicked).toHaveBeenCalledWith([]);
-    expect(takeAddFromAnotherGroupRequest()).toBeNull();
-  });
-
   it('hands the contact picker the request once, then nothing', () => {
     const request = { initial: [], existing: new Set(['a@b.co']), onPicked: vi.fn() };
     requestContacts(request);

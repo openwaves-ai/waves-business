@@ -24,7 +24,15 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => '3f2b8c1e-5d4a-4e7b-9c6a-1b2c3d4e5f60' }));
-vi.mock('@/lib/backend', () => ({ backend: { rpc: h.rpc }, backendConfigured: true }));
+vi.mock('@/lib/backend', () => ({
+  backend: {
+    schema() {
+      return this;
+    },
+    rpc: h.rpc,
+  },
+  backendConfigured: true,
+}));
 vi.mock('@/lib/buildIdentity', () => ({ buildIdentity: () => ({ version: '1.4.0' }) }));
 vi.mock('@/lib/installReferrer', () => ({ installCampaign: async () => ({}) }));
 

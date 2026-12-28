@@ -34,9 +34,8 @@ describe('OtherCurrenciesSheetBody', () => {
     expect(RATES).toContain('name="ellipsis-vertical"');
   });
 
-  it('leads with the group currency row, and shows the convert switch only while off', () => {
+  it('leads with the group currency row', () => {
     expect(BODY).toMatch(/<SettlesInRow\s+tile/);
-    expect(BODY).toMatch(/convertOn \? null : \(\s*<SettleInCurrencyRow/);
     expect(BODY.indexOf('<SettlesInRow')).toBeLessThan(BODY.indexOf('<TripRatesCard'));
     // Locked: not pressable, no chevron.
     expect(RATES).toContain('disabled={locked}');

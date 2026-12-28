@@ -26,7 +26,15 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => '3f2b8c1e-5d4a-4e7b-9c6a-1b2c3d4e5f60' }));
-vi.mock('@/lib/backend', () => ({ backend: { rpc: h.rpc }, backendConfigured: true }));
+vi.mock('@/lib/backend', () => ({
+  backend: {
+    schema() {
+      return this;
+    },
+    rpc: h.rpc,
+  },
+  backendConfigured: true,
+}));
 vi.mock('@/lib/buildIdentity', () => ({ buildIdentity: () => ({ version: '1.4.0' }) }));
 vi.mock('@/lib/installReferrer', () => ({ installCampaign: async () => ({}) }));
 
@@ -139,25 +147,25 @@ describe('feature_used call sites', () => {
   const SRC = join(__dirname, '..', 'src');
   const SITES: Record<string, string> = {
     group_created: 'data/hooks.ts',
-    expense_group: 'data/hooks.ts',
-    settle_up: 'data/hooks.ts',
-    budget_set: 'data/hooks.ts',
     expense_voice: 'app/voice.tsx',
-    receipt_scan: 'data/api.ts',
     space_switched: 'lib/useSpaces.ts',
   };
 
   /** Words sent through their own helper rather than `trackFeature`. */
   const OTHER_SITES: Record<string, [file: string, call: string]> = {
     widget_tap: ['app/+native-intent.ts', 'm.trackWidgetTap(kind)'],
-    review_prompt_shown: ['components/ReviewPromptHost.tsx', "trackFeature('review_prompt_shown')"],
-    review_prompt_yes: ['components/ReviewPromptHost.tsx', "'review_prompt_yes'"],
-    review_prompt_not_really: ['components/ReviewPromptHost.tsx', "'review_prompt_not_really'"],
-    review_prompt_not_now: ['components/ReviewPromptHost.tsx', "'review_prompt_not_now'"],
   };
 
   /** Words only Waves sends: the event list is shared, the screens are not here. */
   const WAVES_ONLY = [
+    'expense_group',
+    'settle_up',
+    'budget_set',
+    'receipt_scan',
+    'review_prompt_shown',
+    'review_prompt_yes',
+    'review_prompt_not_really',
+    'review_prompt_not_now',
     'expense_personal',
     'statement_import',
     'ask_question',

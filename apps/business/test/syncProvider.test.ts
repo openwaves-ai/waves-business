@@ -17,17 +17,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MutationKind, type QueuedMutation } from '@waves/core';
 
-import {
-  clearDraft,
-  SyncProvider,
-  useDraft,
-  useLastSyncedAt,
-  useRestoredDraft,
-  useSync,
-} from '@/sync/provider';
+import { SyncProvider, useSync } from '@/sync/provider';
 import { forgetSignOutMark, markDeliberateSignOut } from '@/sync/retention';
 
-import { contextOf, renderHook, type FakeElement } from './support/fakeReact';
+import { renderHook, type FakeElement } from './support/fakeReact';
 
 vi.mock('react', async () => (await import('./support/fakeReact')).reactModule());
 vi.mock('react/jsx-runtime', async () => (await import('./support/fakeReact')).jsxModule());
@@ -97,7 +90,6 @@ const h = vi.hoisted(() => {
     appStateRemoved: vi.fn(),
     networkRemoved: vi.fn(),
     reportHandled: vi.fn(),
-    flushReceiptQueue: vi.fn(async () => ({ uploadedExpenseIds: [] as string[] })),
     clearImageCache: vi.fn(),
     scheduleThumbPrefetch: vi.fn(),
     evictGroupThumbs: vi.fn(),
@@ -126,17 +118,10 @@ vi.mock('expo-network', () => ({
 vi.mock('expo-crypto', () => ({ randomUUID: () => h.uuid() }));
 vi.mock('@/lib/auth', () => ({ useAuth: () => ({ session: h.auth.session }) }));
 vi.mock('@/lib/observability', () => ({ reportHandled: h.reportHandled }));
-vi.mock('@/lib/receiptQueue', () => ({ flushReceiptQueue: h.flushReceiptQueue }));
 vi.mock('@/lib/storage/imageCache', () => ({ clearImageCache: h.clearImageCache }));
 vi.mock('@/lib/storage/thumbPrefetch', () => ({ scheduleThumbPrefetch: h.scheduleThumbPrefetch }));
 vi.mock('@/lib/storage/thumbStore', () => ({ evictGroupThumbs: h.evictGroupThumbs }));
 vi.mock('@/sync/engine', () => ({ syncEngine: h.engine }));
-vi.mock('@/e2ee/runtime', () => ({
-  startE2ee: async () => undefined,
-  stopE2ee: () => undefined,
-  syncE2ee: async () => undefined,
-  hasCoupleSpace: () => false,
-}));
 vi.mock('@/sync/localWipe', () => ({ clearLocalPrivateData: h.clearLocalPrivateData }));
 
 /** Let the provider's fire-and-forget async chains run to their end. */
@@ -183,7 +168,6 @@ beforeEach(() => {
   h.networkListeners.length = 0;
   h.appState.current = 'active';
   h.auth.session = null;
-  h.flushReceiptQueue.mockResolvedValue({ uploadedExpenseIds: [] });
   h.engine.retainedWork.mockResolvedValue(null);
   forgetSignOutMark();
 });
@@ -193,7 +177,7 @@ afterEach(() => {
 });
 
 describe('SyncProvider — a signed-in launch', () => {
-  it('hydrates, starts the poll, flushes and resumes parked receipt uploads', async () => {
+  it('hydrates, starts the poll and flushes', async () => {
     signIn('alice');
     mount();
     await settle();
@@ -202,26 +186,14 @@ describe('SyncProvider — a signed-in launch', () => {
     expect(h.engine.hydrate).toHaveBeenCalledTimes(1);
     expect(h.engine.start).toHaveBeenCalledTimes(1);
     expect(h.engine.flush).toHaveBeenCalled();
-    expect(h.flushReceiptQueue).toHaveBeenCalledTimes(1);
   });
 
-  it('pulls the mirror again when a parked receipt upload lands', async () => {
-    h.flushReceiptQueue.mockResolvedValue({ uploadedExpenseIds: ['e1'] });
-    signIn('alice');
-    mount();
-    await settle();
-    // Once for the launch flush, once more for the uploaded receipt's row.
-    expect(h.engine.flush).toHaveBeenCalledTimes(2);
-  });
-
-  it('reports rather than throws when the receipt queue or hydrate fail', async () => {
-    h.flushReceiptQueue.mockRejectedValue(new Error('disk'));
+  it('reports rather than throws when hydrate fails', async () => {
     h.engine.hydrate.mockRejectedValueOnce(new Error('sqlite'));
     signIn('alice');
     mount();
     await settle();
     expect(h.reportHandled).toHaveBeenCalledWith(expect.any(Error), 'sync.hydrate');
-    expect(h.reportHandled).toHaveBeenCalledWith(expect.any(Error), 'sync.resumeReceiptUploads');
     // A failed hydrate still starts the engine — flush records the failure.
     expect(h.engine.start).toHaveBeenCalled();
   });
@@ -488,7 +460,6 @@ describe('SyncProvider — foreground and network triggers', () => {
     await settle();
     expect(h.engine.resume).toHaveBeenCalledTimes(1);
     h.engine.flush.mockClear();
-    h.flushReceiptQueue.mockClear();
 
     const onChange = h.appStateListeners[0]!;
     onChange('inactive');
@@ -499,7 +470,6 @@ describe('SyncProvider — foreground and network triggers', () => {
     await settle();
     expect(h.engine.resume).toHaveBeenCalledTimes(2);
     expect(h.engine.flush).toHaveBeenCalledTimes(1);
-    expect(h.flushReceiptQueue).toHaveBeenCalledTimes(1);
   });
 
   it('flushes when a connection comes back, and not when it drops', async () => {
@@ -616,95 +586,5 @@ describe('SyncProvider — the value it provides', () => {
 describe('useSync / useLastSyncedAt', () => {
   it('refuses to run outside the provider', () => {
     expect(() => renderHook(() => useSync())).toThrow(/inside SyncProvider/);
-  });
-
-  it('reads what the provider hands down', () => {
-    signIn('alice');
-    h.engine.emit({ lastSyncedAt: '2026-09-01T00:00:00Z' });
-    const provider = mount();
-    const outer = provider.result.current;
-    const inner = outer.props.children as FakeElement;
-    const contexts: [unknown, unknown][] = [
-      [contextOf(outer), outer.props.value],
-      [contextOf(inner), inner.props.value],
-    ];
-
-    expect(renderHook(() => useSync(), { contexts }).result.current).toBe(provider.value());
-    expect(renderHook(() => useLastSyncedAt(), { contexts }).result.current).toBe(
-      '2026-09-01T00:00:00Z',
-    );
-  });
-});
-
-describe('drafts', () => {
-  it('saves a draft 300ms after the last change, and only the last value', async () => {
-    vi.useFakeTimers();
-    const rendered = renderHook((value: { amount: string }) => useDraft('k', value), {
-      props: { amount: '1' },
-    });
-    rendered.rerender({ amount: '12' });
-    rendered.rerender({ amount: '123' });
-    vi.advanceTimersByTime(299);
-    expect(h.engine.saveDraft).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1);
-    expect(h.engine.saveDraft).toHaveBeenCalledTimes(1);
-    expect(h.engine.saveDraft).toHaveBeenCalledWith('k', { amount: '123' });
-  });
-
-  it('does not reset the debounce when the same value is rebuilt', () => {
-    vi.useFakeTimers();
-    const rendered = renderHook((value: { amount: string }) => useDraft('k', value), {
-      props: { amount: '1' },
-    });
-    vi.advanceTimersByTime(200);
-    rendered.rerender({ amount: '1' });
-    vi.advanceTimersByTime(100);
-    expect(h.engine.saveDraft).toHaveBeenCalledTimes(1);
-  });
-
-  it('saves nothing when disabled or when the value does not serialise', () => {
-    vi.useFakeTimers();
-    renderHook(() => useDraft('k', { a: 1 }, { enabled: false }));
-    renderHook(() => useDraft('k', undefined));
-    vi.advanceTimersByTime(1000);
-    expect(h.engine.saveDraft).not.toHaveBeenCalled();
-  });
-
-  it('reports a draft the disk refused instead of throwing', async () => {
-    vi.useFakeTimers();
-    h.engine.saveDraft.mockRejectedValueOnce(new Error('busy'));
-    renderHook(() => useDraft('k', { a: 1 }));
-    vi.advanceTimersByTime(300);
-    await settle();
-    expect(h.reportHandled).toHaveBeenCalledWith(expect.any(Error), 'sync.saveDraft');
-  });
-
-  it('restores a saved draft once', async () => {
-    h.engine.readDraft.mockResolvedValueOnce({ amount: '5' });
-    const rendered = renderHook(() => useRestoredDraft<{ amount: string }>('k'));
-    expect(rendered.result.current).toEqual({ draft: null, loading: true });
-    await settle();
-    expect(rendered.result.current).toEqual({ draft: { amount: '5' }, loading: false });
-  });
-
-  it('stops loading and reports when the read fails', async () => {
-    h.engine.readDraft.mockRejectedValueOnce(new Error('read'));
-    const rendered = renderHook(() => useRestoredDraft('k'));
-    await settle();
-    expect(rendered.result.current).toEqual({ draft: null, loading: false });
-    expect(h.reportHandled).toHaveBeenCalledWith(expect.any(Error), 'sync.readDraft');
-  });
-
-  it('ignores a read that lands after unmount', async () => {
-    h.engine.readDraft.mockResolvedValueOnce({ late: true });
-    const rendered = renderHook(() => useRestoredDraft('k'));
-    rendered.unmount();
-    await settle();
-    expect(rendered.result.current).toEqual({ draft: null, loading: true });
-  });
-
-  it('clearDraft delegates to the engine', async () => {
-    await clearDraft('k');
-    expect(h.engine.clearDraft).toHaveBeenCalledWith('k');
   });
 });

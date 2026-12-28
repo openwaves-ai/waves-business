@@ -11,14 +11,21 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SERVER_FUNCTIONS } from '@waves/core';
+
 const h = vi.hoisted(() => ({ invoke: vi.fn() }));
 
 vi.mock('@/lib/backend', () => ({
-  backend: { functions: { invoke: h.invoke } },
+  backend: {
+    schema() {
+      return this;
+    },
+    functions: { invoke: h.invoke },
+  },
   backendConfigured: true,
 }));
 
-const { NotUploaderError, putImage, removeImage, removeRestrictedImage } =
+const { imageUrl, NotUploaderError, putImage, removeImage, removeRestrictedImage } =
   await import('../src/lib/storage');
 
 const ORIGINAL_R2_ENABLED = process.env.EXPO_PUBLIC_R2_ENABLED;
@@ -43,7 +50,7 @@ describe('removeRestrictedImage — best-effort delete', () => {
       removeRestrictedImage('expense-attachments', 'expense-1', 'expense-1/receipt.webp'),
     ).resolves.toBeUndefined();
     expect(h.invoke).toHaveBeenCalledWith(
-      'r2-sign',
+      SERVER_FUNCTIONS.files,
       expect.objectContaining({
         body: expect.objectContaining({
           action: 'delete',
@@ -114,5 +121,15 @@ describe('a receipt somebody else kept', () => {
     const failure = removeImage('receipts', 'group-1/expense-1.jpg');
     await expect(failure).rejects.toThrow('refused');
     await expect(failure).rejects.not.toBeInstanceOf(NotUploaderError);
+  });
+});
+
+describe('a profile photo', () => {
+  it('is shown through the business signer and removed through the account signer', async () => {
+    h.invoke.mockResolvedValue({ data: { url: 'https://r2.example/x' }, error: null });
+    await imageUrl('avatars', 'u1/avatar-1.jpg');
+    expect(h.invoke.mock.lastCall![0]).toBe(SERVER_FUNCTIONS.files);
+    await removeImage('avatars', 'u1/avatar-1.jpg');
+    expect(h.invoke.mock.lastCall![0]).toBe(SERVER_FUNCTIONS.accountFiles);
   });
 });

@@ -15,8 +15,6 @@ import { findAll, renderHook, textOf, type FakeElement } from './support/fakeRea
 import { STRINGS_BY_LANGUAGE } from '../src/i18n';
 import { ChatBubble } from '@/components/chat/ChatBubble';
 import { ChatCard, ChatHeaderAction } from '@/components/chat/ChatCard';
-import { ReviewQuestionCard } from '@/components/voice/ReviewQuestion';
-import { StageStrip } from '@/components/voice/StageStrip';
 
 vi.mock('react', async () => (await import('./support/fakeReact')).reactModule());
 vi.mock('react/jsx-runtime', async () => (await import('./support/fakeReact')).jsxModule());
@@ -111,83 +109,11 @@ describe('the answer card', () => {
   });
 });
 
-describe('the review question', () => {
-  it('VL-06: is an alert answer card with a warning label and Ask chips that answer on tap', () => {
-    const onSelect = vi.fn();
-    const onAction = vi.fn();
-    const tree = render(() =>
-      ReviewQuestionCard({
-        title: 'No group called “Goa”. Choose one.',
-        options: [
-          { key: 'g1', label: 'Goa trip' },
-          { key: 'g2', label: 'Flat' },
-        ],
-        onSelect,
-        action: { label: en.voice.chooseGroup, onPress: onAction },
-      }),
-    ) as unknown as FakeElement;
-    expect(tree.props.accessibilityRole).toBe('alert');
-    expect(tree.props.label).toMatchObject({ text: en.voiceScreen.statusCheck, tone: 'warning' });
-    const chips = nodes(tree, 'Chip');
-    expect(chips.map((c) => c.props.label)).toEqual(['Goa trip', 'Flat', en.voice.chooseGroup]);
-    expect(chips.every((c) => c.props.onCard === true && !c.props.selected)).toBe(true);
-    (chips[1].props.onPress as () => void)();
-    expect(onSelect).toHaveBeenCalledWith('g2');
-    (chips[2].props.onPress as () => void)();
-    expect(onAction).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('Speak | Done', () => {
-  it('VL-07: is Ask chips with exactly one selected, and the count from two', () => {
-    const onTab = vi.fn();
-    const speak = nodes(
-      render(() => StageStrip({ tab: 'speak', onTab, count: 1 })),
-      'Chip',
-    );
-    expect(speak.map((c) => [c.props.label, c.props.selected])).toEqual([
-      [en.voiceScreen.stripSpeak, true],
-      [en.voiceScreen.stripAdded, false],
-    ]);
-    const done = nodes(
-      render(() => StageStrip({ tab: 'added', onTab, count: 3 })),
-      'Chip',
-    );
-    expect(done.map((c) => [c.props.label, c.props.selected])).toEqual([
-      [en.voiceScreen.stripSpeak, false],
-      [`${en.voiceScreen.stripAdded} · 3`, true],
-    ]);
-    (done[0].props.onPress as () => void)();
-    expect(onTab).toHaveBeenCalledWith('speak');
-    const kept = nodes(
-      render(() => StageStrip({ tab: 'speak', onTab, count: 0, kept: true })),
-      'Chip',
-    );
-    expect(kept[1].props.label).toBe(en.voiceScreen.stripSaved);
-  });
-});
-
 describe('wiring', () => {
   const voice = src('app/voice.tsx');
 
   it('VL-08: the voice screen draws the person’s words with the one shared bubble', () => {
     expect(voice).toContain('<ChatBubble');
     expect(voice).toContain('editLabel={t.voiceScreen.editHeard}');
-  });
-
-  it('VL-09: the voice screen wears Ask’s header with back at the start', () => {
-    expect(voice).toContain('<PlainHeader');
-    expect(voice).toContain('title={t.voice.title}');
-    expect(voice).toContain('onBack={dismiss}');
-    expect(voice).not.toContain('VoiceHeader');
-    expect(src('components/voice/VoiceStage.tsx')).not.toContain('export function VoiceHeader');
-  });
-
-  it('VL-10: Waves’ replies are chat cards, not the old warning panel', () => {
-    expect(src('components/voice/ReviewQuestion.tsx')).not.toContain('warningSoft');
-    expect(src('components/VoiceClarifyCard.tsx')).toContain('<ChatCard');
-    expect(src('components/VoiceClarifyCard.tsx')).toContain('<Chip');
-    expect(src('components/VoiceConfirmCard.tsx')).toContain('chatCardStyle(theme)');
-    expect(src('components/voice/ExpensePreviewCard.tsx')).toContain('chatCardStyle(theme)');
   });
 });

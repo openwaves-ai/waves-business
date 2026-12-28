@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  canAddInto,
-  canMoveInto,
-  copyStep,
-  mapMove,
-  moveTargets,
-  planMove,
-  resolveVoiceSpace,
-} from '../src/lib/voiceSpace';
+import { canAddInto, canMoveInto, moveTargets, resolveVoiceSpace } from '../src/lib/voiceSpace';
 
 describe('voice space rules', () => {
   it('prefers launch space and accepts a saved space only while membership remains', () => {
@@ -27,31 +19,5 @@ describe('voice space rules', () => {
     expect(
       canMoveInto({ id: 'c', type: 'company', default_currency: 'INR' }, 'member', 'USD'),
     ).toBe(false);
-    expect(
-      canMoveInto(
-        { id: 'g', default_currency: 'INR', convert_to_group_currency: true },
-        'member',
-        'USD',
-      ),
-    ).toBe(false);
-  });
-  it('only removes an original after confirmed copy and maps company category defaults', () => {
-    expect(copyStep({ landed: true, queuedId: null })).toBe('resume');
-    expect(copyStep({ landed: false, queuedId: 'q' })).toBe('wait');
-    expect(copyStep({ landed: false, queuedId: null })).toBe('create');
-    expect(
-      mapMove(
-        { amount: 50n, currency: 'INR', date: 'today', note: '', category: null },
-        { type: 'company' },
-      ).category,
-    ).toBe('other');
-    expect(
-      planMove(
-        { splitKind: 'equal', payerProfileIds: ['p'], participantProfileIds: ['p'], photoCount: 0 },
-        {},
-        [{ id: 'm', profile_id: 'p' }],
-        'p',
-      ),
-    ).toEqual({ payerId: 'm', participantIds: ['m'] });
   });
 });

@@ -93,6 +93,9 @@ vi.mock('@/lib/backend', () => {
         .eq('id', id)
         [mode === 'single' ? 'single' : 'maybeSingle'](),
     backend: {
+      schema() {
+        return this;
+      },
       auth: new Proxy(
         {},
         {

@@ -114,8 +114,8 @@ describe('purposeFor', () => {
     ['abc.supabase.co', '/auth/v1/otp', 'sign-in'],
     ['abc.supabase.co', '/storage/v1/object/x', 'files'],
     ['abc.supabase.co', '/functions/v1/fx-rate', 'exchange-rates'],
-    ['abc.supabase.co', '/functions/v1/r2-sign', 'files'],
-    ['abc.supabase.co', '/functions/v1/sync', 'sync'],
+    ['abc.supabase.co', '/functions/v1/business-r2-sign', 'files'],
+    ['abc.supabase.co', '/functions/v1/business-sync', 'sync'],
     ['abc.supabase.co', '/functions/v1/phone-verify', 'sign-in'],
     ['abc.supabase.co', '/functions/v1/receipt-parse', 'server-task'],
     ['abc.supabase.co', '/functions/v1/parse-statement', 'server-task'],
@@ -334,10 +334,9 @@ describe('call names', () => {
   const en = STRINGS_BY_LANGUAGE.en.netlog.calls;
   const cases: [string, string, NetLogEntry['p'], string][] = [
     ['abc.supabase.co', '/functions/v1/fx-rate', 'exchange-rates', 'Exchange rate'],
-    ['abc.supabase.co', '/functions/v1/parse-statement', 'server-task', 'Read a statement'],
-    ['abc.supabase.co', '/functions/v1/receipt-parse', 'server-task', 'Read a receipt'],
+    ['abc.supabase.co', '/functions/v1/business-receipt-parse', 'server-task', 'Read a receipt'],
     ['abc.supabase.co', '/functions/v1/voice-stream-token', 'server-task', 'Voice'],
-    ['abc.supabase.co', '/functions/v1/r2-sign', 'files', 'Upload a file'],
+    ['abc.supabase.co', '/functions/v1/business-r2-sign', 'files', 'Upload a file'],
     ['abc.supabase.co', '/functions/v1/phone-verify', 'sign-in', 'Sign in'],
     ['abc.supabase.co', '/auth/v1/token', 'sign-in', 'Sign in'],
     ['abc.supabase.co', '/auth/v1/user/oauth/grants', 'sign-in', 'Connected apps'],
@@ -432,7 +431,7 @@ describe('sync counting', () => {
       durationMs: 1,
       status: 200,
     });
-    expect(toEntry(call('https://a.supabase.co/functions/v1/sync'))?.p).toBe('sync');
+    expect(toEntry(call('https://a.supabase.co/functions/v1/business-sync'))?.p).toBe('sync');
     expect(toEntry(call('https://a.supabase.co/rest/v1/groups'))?.p).toBe('sync');
   });
 });

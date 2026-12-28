@@ -13,7 +13,6 @@ describe('VoiceCapture first-pass states', () => {
       text(
         <VoiceCapture
           hints={[{ label: 'Add groceries', amount: 2400, currency: 'USD' }] as never}
-          groupNames={['Weekend trip']}
           onDone={vi.fn()}
         />,
       ),

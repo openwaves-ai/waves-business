@@ -20,7 +20,7 @@ describe('web E2EE storage', () => {
       createdAt: 'now',
     } as never;
     await Storage.setItem(
-      'waves:e2ee:store',
+      'waves-business:e2ee:store',
       JSON.stringify({ records: [], outbox: [], pending: [] }),
     );
     vi.spyOn(Storage, 'setItem').mockRejectedValue(new Error('disk full'));
@@ -36,7 +36,7 @@ describe('web E2EE storage', () => {
     const store = createLocalStore();
     const old = { op: 'del', id: 'old', hlc: '1:0:a' };
     await Storage.setItem(
-      'waves:e2ee:store',
+      'waves-business:e2ee:store',
       JSON.stringify({ records: [], outbox: [], pending: [['g', [old]]], counters: [] }),
     );
     vi.spyOn(Storage, 'setItem').mockRejectedValue(new Error('disk full'));
@@ -55,19 +55,19 @@ describe('web E2EE storage', () => {
   it('sets aside an undecodable combined value instead of overwriting it', async () => {
     const { createLocalStore } = await import('../src/sync/driver.web');
     const Storage = (await import('@react-native-async-storage/async-storage')).default;
-    await Storage.setItem('waves:e2ee:store', '{not json');
+    await Storage.setItem('waves-business:e2ee:store', '{not json');
     const store = createLocalStore();
     expect(await store.readE2eeRecords()).toEqual([]);
-    expect(await Storage.getItem('waves:e2ee:store.unreadable')).toBe('{not json');
+    expect(await Storage.getItem('waves-business:e2ee:store.unreadable')).toBe('{not json');
   }, 30_000);
 
   it('wipes the unreadable quarantine and legacy E2EE keys', async () => {
     const { createLocalStore } = await import('../src/sync/driver.web');
     const Storage = (await import('@react-native-async-storage/async-storage')).default;
-    await Storage.setItem('waves:e2ee:store.unreadable', '{old');
-    await Storage.setItem('waves:e2ee:records', '[]');
+    await Storage.setItem('waves-business:e2ee:store.unreadable', '{old');
+    await Storage.setItem('waves-business:e2ee:records', '[]');
     await createLocalStore().wipeE2ee();
-    expect(await Storage.getItem('waves:e2ee:store.unreadable')).toBeNull();
-    expect(await Storage.getItem('waves:e2ee:records')).toBeNull();
+    expect(await Storage.getItem('waves-business:e2ee:store.unreadable')).toBeNull();
+    expect(await Storage.getItem('waves-business:e2ee:records')).toBeNull();
   }, 30_000);
 });

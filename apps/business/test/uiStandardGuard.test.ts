@@ -46,7 +46,6 @@ function ownHeader(text: string): boolean {
 
 const EXCEPTION =
   'not a list row: a form, editor, wizard, summary or hero card that matches the heuristic';
-const PARTIAL = 'partly migrated: the rest needs a ListItem radio role, dimming or tint support';
 
 const RULES: GuardRules = {
   'per-row cards (use ListCard + ListItem)': {
@@ -55,15 +54,12 @@ const RULES: GuardRules = {
       'app/group/[id]/company-market.tsx': EXCEPTION,
       'app/group/[id]/company-vendor-order.tsx': EXCEPTION,
       'app/group/[id]/settings.tsx': EXCEPTION,
-      'app/settings/credits.tsx': EXCEPTION,
       'app/settings/pending-changes.tsx': EXCEPTION,
     },
   },
   'hand-drawn row dividers (use ListCard + ListItem)': {
     test: adHocRowDivider,
-    legacy: {
-      'app/settings/import.tsx': PARTIAL,
-    },
+    legacy: {},
   },
   'hand-drawn cards (use StandardCard / ListCard)': {
     test: adHocCard,
@@ -74,8 +70,6 @@ const RULES: GuardRules = {
       'app/new-company.tsx': EXCEPTION,
       'app/phone.tsx': EXCEPTION,
       'app/settings/delete-account.tsx': EXCEPTION,
-      'app/settings/invite.tsx': EXCEPTION,
-      'app/voice.tsx': EXCEPTION,
     },
   },
   'own screen header (use the standard header)': {
@@ -98,11 +92,7 @@ describe('no uppercase captions', () => {
 });
 
 /** Screens already moved onto theme tokens: no hex colours, raw corner radii or font sizes. */
-const TOKEN_CLEAN = [
-  'app/settings/import.tsx',
-  'app/settings/account.tsx',
-  'app/group/[id]/settings.tsx',
-];
+const TOKEN_CLEAN = ['app/settings/account.tsx', 'app/group/[id]/settings.tsx'];
 
 describe('token-clean screens', () => {
   for (const path of TOKEN_CLEAN) {

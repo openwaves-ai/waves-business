@@ -67,21 +67,7 @@ vi.mock('@/sync', () => ({
     getState: () => ({ status: s.engineStatus, lastError: new Error('x') }),
   },
 }));
-vi.mock('@/lib/receiptQueue', () => ({
-  usePendingReceipts: () => s.receipts,
-  flushReceiptQueue: async () => {
-    s.calls.push('receipts');
-  },
-  getPendingReceiptsSnapshot: () => s.pendingAfter,
-}));
 vi.mock('@/data/hooks', () => ({ useLocalSmsDrafts: () => s.sms }));
-vi.mock('@/lib/backup/recoveryKey', () => ({ loadRecoveryKey: async () => s.key }));
-vi.mock('@/lib/backup/settings', () => ({ loadBackupSettings: async () => s.settings }));
-vi.mock('@/lib/backup/coupleBridge', () => ({
-  coupleBridge: { risk: async () => ({}), formerCount: () => 1 },
-}));
-vi.mock('@/lib/backup/couplePrompt', () => ({ shouldPromptCoupleBackup: () => s.coupleRisk }));
-vi.mock('@/e2ee/runtime', () => ({ coupleRecordCount: () => 2 }));
 vi.mock('@/lib/deviceCopy', () => ({
   saveDeviceCopy: async () => {
     s.calls.push('copy');
@@ -123,7 +109,6 @@ describe('SignOutSheet', () => {
 
   it('lists every risk, names the groups and runs every door', async () => {
     s.work = { total: 6, personal: 2, other: 3, refused: 1 };
-    s.receipts = [{ status: 'queued' }, { status: 'sent' }];
     s.sms = [{ id: 's1' }];
     H.stateRules.push((init) => (init === false ? true : H.NONE));
     const out = text(sheet());
@@ -131,9 +116,7 @@ describe('SignOutSheet', () => {
     expect(out).toContain('…');
     await H.runEffects();
     await H.fire();
-    expect(s.calls).toEqual(
-      expect.arrayContaining(['receipts', 'flush', 'copy', 'signout', 'close']),
-    );
+    expect(s.calls).toEqual(expect.arrayContaining(['flush', 'copy', 'signout', 'close']));
   });
 
   it('reports a sync that ends in error, leftover receipts or a throw', async () => {

@@ -13,7 +13,6 @@ const SCREENS = [
   'app/settings/account.tsx',
   'app/settings/notifications.tsx',
   'app/settings/privacy.tsx',
-  'app/settings/import.tsx',
   'app/settings/security.tsx',
   'app/settings/data.tsx',
   'app/settings/sync.tsx',

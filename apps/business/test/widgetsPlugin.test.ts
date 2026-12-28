@@ -337,13 +337,6 @@ describe('withWavesWidgets — emitted native sources', () => {
     expect(kotlin).not.toContain('EXTRA_PARTIAL_RESULTS');
   });
 
-  it('the drop folder matches the one the app reads', () => {
-    const { VOICE_DROP_DIR: plugin } = _internals as { VOICE_DROP_DIR: string };
-    const app = readFileSync(join(__dirname, '../src/lib/widgetVoiceInbox.ts'), 'utf8');
-    expect(app).toContain(`export const VOICE_DROP_DIR = '${plugin}';`);
-    expect(STRINGS).toHaveProperty('waves_widget_voice_saved', 'Saved to Review: %1$s');
-  });
-
   it('the scan tile unlocks first on the lock screen, then opens the scanner', () => {
     const kotlin = readFileSync(join(kotlinDir, 'ScanTileService.kt'), 'utf8');
     expect(kotlin).toContain('unlockAndRun');
