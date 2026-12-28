@@ -36,7 +36,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
-  delete process.env.EXPO_PUBLIC_R2_ENABLED;
 });
 
 describe('presigned PUT timeout (120 s)', () => {
@@ -48,7 +47,6 @@ describe('presigned PUT timeout (120 s)', () => {
   } as const;
 
   beforeEach(() => {
-    process.env.EXPO_PUBLIC_R2_ENABLED = 'true';
     h.invoke.mockImplementation(async (_name: string, { body }: { body: { action: string } }) => ({
       data: body.action === 'put' ? { url: 'https://r2.example/put', headers: {} } : {},
       error: null,

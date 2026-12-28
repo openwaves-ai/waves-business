@@ -1,15 +1,13 @@
 'use client';
 
 /**
- * Image upload for the browser, ported from the phone's storage seam: with R2 on,
- * `business-r2-sign` brokers a presigned PUT (and enforces the storage cap at commit); with
- * it off, a direct Supabase Storage upload.
+ * Image upload for the browser, ported from the phone's storage seam: `business-r2-sign` brokers a
+ * presigned PUT and enforces the storage cap at commit. There is no direct Supabase Storage path:
+ * its policies only know the businesses of personal Waves.
  */
 
 import { supabase } from '@/lib/waves';
 import { SERVER_FUNCTIONS } from '@waves/core';
-
-const r2Flag = process.env.NEXT_PUBLIC_R2_ENABLED === 'true';
 
 export type LogicalBucket =
   | 'receipts'
@@ -25,9 +23,6 @@ const RESTRICTED: ReadonlySet<LogicalBucket> = new Set([
   'expense-attachments',
   'company-entry-images',
 ]);
-
-/** The party-only buckets exist only on R2, so the flag cannot turn them off. */
-const usesR2 = (bucket: LogicalBucket): boolean => r2Flag || RESTRICTED.has(bucket);
 
 /** The free-tier storage ceiling was hit: the one refusal the person can act on. */
 export class StorageCapError extends Error {
@@ -82,22 +77,11 @@ export async function removeRestrictedImage(
   subjectId: string,
   path: string,
 ): Promise<void> {
-  if (!usesR2(bucket)) return;
   await signCall({ action: 'delete', bucket, subjectId, path }).catch(() => {});
 }
 
 /** Delete a replaced group-scoped or own object (an old logo). Best-effort: never throws. */
 export async function removeImage(bucket: LogicalBucket, path: string): Promise<void> {
-  if (!usesR2(bucket)) {
-    await supabase.storage
-      .from(bucket)
-      .remove([path])
-      .then(
-        () => undefined,
-        () => undefined,
-      );
-    return;
-  }
   await signCall({ action: 'delete', bucket, path }).catch(() => {});
 }
 
@@ -106,14 +90,6 @@ export async function putImage(input: PutImageInput): Promise<string> {
   const size = input.body instanceof Blob ? input.body.size : input.body.byteLength;
   if (RESTRICTED.has(input.bucket)) {
     if (!input.subjectId) throw new Error('A private attachment needs its subject');
-  }
-
-  if (!usesR2(input.bucket)) {
-    const { error } = await supabase.storage
-      .from(input.bucket)
-      .upload(input.path, input.body, { contentType: input.contentType, upsert: true });
-    if (error) throw new Error(error.message);
-    return input.path;
   }
 
   const { url, headers } = await signCall({

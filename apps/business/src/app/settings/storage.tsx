@@ -37,7 +37,6 @@ import { PRO_DEVICE_LIMIT } from '@waves/core';
 import { fill as fillText, useStrings } from '@/i18n';
 import { useCrossfade } from '@/lib/anim';
 import { router } from '@/lib/navigation';
-import { r2Enabled } from '@/lib/storage';
 import { SPEC_INK, SPEC_MUTED } from '@/lib/specPalette';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -62,11 +61,9 @@ export default function StorageUsageScreen() {
   // the safe default: the meter shows, and the cap is enforced server-side anyway.
   const isPaid = paid.data ?? (paid.isError ? false : undefined);
 
-  // The meter only means anything once storage is on R2, where per-user bytes are
-  // tracked; before that there is no tally to show. It is also pointless for a
-  // paid account, which is never charged bytes — so the query only runs for a
-  // free account with R2 live.
-  const shouldMeasure = r2Enabled() && isPaid === false;
+  // Pointless for a paid account, which is never charged bytes, so the query only
+  // runs for a free one.
+  const shouldMeasure = isPaid === false;
   const usage = useQuery({
     queryKey: ['storage-usage'],
     queryFn: myStorageUsage,
@@ -76,13 +73,13 @@ export default function StorageUsageScreen() {
   const header = <PlainHeader title={t.storage.title} collapse={collapse} />;
 
   const body = () => {
-    // Paid, or R2 not yet live: no ceiling applies, so state it plainly rather
+    // Paid: no ceiling applies, so state it plainly rather
     // than drawing an empty bar. Still a skeleton's business to stand in for —
     // `isPaid === undefined` falls through to the meter-shaped skeleton below
     // instead of a card of its own, because the common case (a free account)
     // ends on that shape and a skeleton is for what is *likely* coming, not a
     // third shape nobody else on the screen ever shows.
-    if (isPaid || (isPaid !== undefined && !r2Enabled())) {
+    if (isPaid) {
       return (
         <MeterCard>
           <Text style={{ fontSize: 20, fontWeight: '800', color: ink }}>{t.storage.unlimited}</Text>
