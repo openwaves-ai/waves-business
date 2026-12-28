@@ -60,7 +60,7 @@ export const pushSupported = Platform.OS === 'ios' || Platform.OS === 'android';
 export async function ensureAndroidChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync('default', {
-    name: 'Waves',
+    name: 'Waves Business',
     importance: AndroidImportance.DEFAULT,
     vibrationPattern: [0, 200, 100, 200],
     lightColor: '#378FE9',

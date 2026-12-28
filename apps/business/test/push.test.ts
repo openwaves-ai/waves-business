@@ -114,7 +114,7 @@ describe('the Android channel', () => {
     await (await load('android')).ensureAndroidChannel();
     expect(h.setNotificationChannelAsync).toHaveBeenCalledWith(
       'default',
-      expect.objectContaining({ name: 'Waves', importance: 3 }),
+      expect.objectContaining({ name: 'Waves Business', importance: 3 }),
     );
     h.setNotificationChannelAsync.mockClear();
     await (await load('ios')).ensureAndroidChannel();

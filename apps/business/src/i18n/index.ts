@@ -5218,15 +5218,12 @@ export interface UiStrings {
     /** The door's line under the headline, and its divider's capitalised form. */
     doorBody: string;
     orContinueWithCap: string;
-    tagline: string;
     doorTitle: string;
     welcomeBody: string;
     startNow: string;
     haveAccount: string;
     /** The muted question before the "Log in" link on the sign-up welcome. */
     haveAccountPrompt: string;
-    /** The muted question before the "Create account" link on the login welcome. */
-    newHerePrompt: string;
     welcomeBack: string;
     keepOnNextPhone: string;
     guestAddWay: string;
@@ -11030,18 +11027,18 @@ const en: UiStrings = {
   },
   onboarding: [
     {
-      title: 'Split any expense',
-      body: 'Track who paid and who owes — no account needed.',
+      title: 'Run your team',
+      body: 'Attendance, wages and tasks for everyone in one place.',
     },
     {
       title: 'Invite with a link',
-      body: 'Friends can join from a link, even without installing the app.',
+      body: 'Your staff join from a link and see only what is theirs.',
     },
     {
       // "payment app", not "UPI app": this is the first screen somebody in Dubai
       // or São Paulo sees, and UPI means nothing there.
-      title: 'Settle faster',
-      body: "Send the exact amount to your payment app when it's time to pay.",
+      title: 'Get paid on time',
+      body: 'Send estimates and bills, and see who still owes you.',
     },
   ],
   exportData: {
@@ -14875,7 +14872,7 @@ const en: UiStrings = {
       'This device cannot receive push notifications. Everything still lands in Activity.',
     failNotSignedIn: 'Sign in first, so we know which phone is yours.',
     failNotConfigured:
-      'Push is not set up in this build of Waves. Nothing you did — everything still lands in Activity.',
+      'Push is not set up in this build of Waves Business. Nothing you did — everything still lands in Activity.',
     failSaveFailed: 'Could not save this phone. Check your connection and try again.',
     footnote:
       'Everything here is also in your inbox, which is the record of what the app has told you whether or not a notification arrived.',
@@ -15063,14 +15060,12 @@ const en: UiStrings = {
     doorBills: 'Send estimates and bills, and see who has paid',
     doorBody: 'Attendance, wages, vendors and bills in one place.',
     orContinueWithCap: 'Or continue with',
-    tagline: 'Waves · what is left over',
     doorTitle: 'Run your team\nand your business',
     welcomeBody:
       'No account needed to start — add one later and everything you have entered comes with you.',
     startNow: 'Start now',
     haveAccount: 'I already have an account',
     haveAccountPrompt: 'Have an account?',
-    newHerePrompt: 'New to Waves?',
     welcomeBack: 'Welcome back',
     keepOnNextPhone: 'Keep this account on your next phone',
     guestAddWay: 'Add a way to sign in, so this account is still yours on your next phone.',
@@ -15133,12 +15128,13 @@ const en: UiStrings = {
       phoneTaken: 'That number is already on another Waves account.',
     },
     accountTakenTitle: 'This {provider} account already has Waves',
-    accountTakenBody: 'Switch to it and the groups you joined as a guest are joined again, as you.',
+    accountTakenBody:
+      'Switch to it and the businesses you joined as a guest are joined again, as you.',
     accountTakenNote: 'Anything you added as a guest stays with the guest account.',
     switchAccount: 'Switch account',
     stayGuest: 'Stay as guest',
-    restartToMirror: 'Close and open Waves once to mirror the layout.',
-    restartToUnmirror: 'Close and open Waves once to turn the layout back.',
+    restartToMirror: 'Close and open Waves Business once to mirror the layout.',
+    restartToUnmirror: 'Close and open Waves Business once to turn the layout back.',
   },
   tabs: {
     guestBanner: 'You are using Waves as a guest',
