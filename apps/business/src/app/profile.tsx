@@ -32,7 +32,6 @@ import { useAvatarEditor } from '@/lib/avatarEditor';
 import { profileCompletion, type ProfileItem } from '@/lib/profileCompletion';
 import { buildStamp } from '@/lib/buildIdentity';
 import { loadUpdates } from '@/lib/restart';
-import { r2Enabled } from '@/lib/storage';
 import { describeGrace, useLock } from '@/lib/lock';
 import { SyncNetworkPreference, useSyncNetwork } from '@/lib/syncNetwork';
 import { THEME_HIDDEN, useThemePreference } from '@/lib/theme';
@@ -351,17 +350,11 @@ function ProfileForm() {
                   },
                 ]
               : []),
-            // Only once storage is on R2 is there a per-user byte tally to meter;
-            // before that the row would open a screen with nothing to show.
-            ...(r2Enabled()
-              ? [
-                  {
-                    icon: 'folder-open-outline' as const,
-                    label: t.storage.row,
-                    route: '/settings/storage',
-                  },
-                ]
-              : []),
+            {
+              icon: 'folder-open-outline' as const,
+              label: t.storage.row,
+              route: '/settings/storage',
+            },
           ]}
         />
 

@@ -946,7 +946,6 @@ function AuthGate() {
             <Stack.Screen name="group/[id]/settings" />
             <Stack.Screen name="group/[id]/members" />
             <Stack.Screen name="group/[id]/member/[memberId]" />
-            <Stack.Screen name="group/[id]/photo-viewer" options={slide} />
             <Stack.Screen name="group/[id]/invite" options={slide} />
             <Stack.Screen name="group/[id]/export" options={slide} />
             <Stack.Screen name="group/[id]/company-entry" />

@@ -9,7 +9,7 @@
  * edit dropped the `.catch`.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SERVER_FUNCTIONS } from '@waves/core';
 
@@ -28,18 +28,8 @@ vi.mock('@/lib/backend', () => ({
 const { imageUrl, NotUploaderError, putImage, removeImage, removeRestrictedImage } =
   await import('../src/lib/storage');
 
-const ORIGINAL_R2_ENABLED = process.env.EXPO_PUBLIC_R2_ENABLED;
-
 beforeEach(() => {
   h.invoke.mockReset();
-  process.env.EXPO_PUBLIC_R2_ENABLED = 'true';
-});
-
-afterEach(() => {
-  // Restore whatever the process started with, so a test that flips the flag
-  // never leaks it into a later file.
-  if (ORIGINAL_R2_ENABLED === undefined) delete process.env.EXPO_PUBLIC_R2_ENABLED;
-  else process.env.EXPO_PUBLIC_R2_ENABLED = ORIGINAL_R2_ENABLED;
 });
 
 describe('removeRestrictedImage — best-effort delete', () => {
@@ -77,15 +67,6 @@ describe('removeRestrictedImage — best-effort delete', () => {
       removeRestrictedImage('expense-attachments', 'expense-2', 'expense-2/photo.webp'),
     ).resolves.toBeUndefined();
     expect(h.invoke).toHaveBeenCalledTimes(1);
-  });
-
-  it('is a no-op — never calls r2-sign at all — when R2 is disabled', async () => {
-    process.env.EXPO_PUBLIC_R2_ENABLED = 'false';
-
-    await expect(
-      removeRestrictedImage('expense-attachments', 'expense-3', 'expense-3/photo.webp'),
-    ).resolves.toBeUndefined();
-    expect(h.invoke).not.toHaveBeenCalled();
   });
 });
 

@@ -12,7 +12,7 @@
 
 import { COMPANY_EXPENSE_CATEGORIES, parseSpendQuery, type CompanyEntry } from '@waves/core';
 
-import { compactMoney, shortDate } from '@/lib/assistantAnswers';
+import { compactMoney, shortDate } from '@/lib/spokenFormat';
 import { fill } from '@/i18n';
 
 export type CompanyVoiceAsk = 'approvals' | 'unsupported';

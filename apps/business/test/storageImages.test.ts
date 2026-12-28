@@ -1,12 +1,10 @@
 /**
- * The one seam every stored image goes through (A44), on both backends.
+ * The one seam every stored image goes through (A44).
  *
- * With R2 off it must be exactly the old direct Supabase Storage call, so the
- * seam is safe to ship before any R2 secret exists. With R2 on, a write is a
- * presigned PUT bracketed by `r2-sign` calls — and a PUT that never lands must
- * release the bytes it reserved against the free-tier cap, or a network blip
- * leaks storage until the sweep. The cap refusal itself comes back as a
- * `StorageCapError`, the one failure a person can act on.
+ * A write is a presigned PUT bracketed by `business-r2-sign` calls, and a PUT that never
+ * lands must release the bytes it reserved against the storage cap, or a network blip leaks
+ * storage until the sweep. The cap refusal itself comes back as a `StorageCapError`, the one
+ * failure a person can act on.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,7 +12,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   imageUrl,
   putImage,
-  r2Enabled,
   removeImage,
   restrictedImageUrl,
   StorageCapError,
@@ -23,21 +20,15 @@ import { signedUrls } from '@/lib/signedUrlCache';
 
 const h = vi.hoisted(() => ({
   invoke: vi.fn(),
-  upload: vi.fn(),
-  createSignedUrl: vi.fn(),
-  remove: vi.fn(),
-  from: vi.fn(),
 }));
 
 vi.mock('@/lib/backend', () => ({
   backend: {
     functions: { invoke: h.invoke },
-    storage: { from: h.from },
   },
   backendConfigured: true,
 }));
 
-const ORIGINAL = process.env.EXPO_PUBLIC_R2_ENABLED;
 const BASE64 = Buffer.from('image-bytes').toString('base64');
 
 let fetchCalls: { url: string; init: RequestInit }[] = [];
@@ -61,17 +52,6 @@ const actions = () =>
 beforeEach(() => {
   vi.clearAllMocks();
   signedUrls.clear();
-  h.from.mockReturnValue({
-    upload: h.upload,
-    createSignedUrl: h.createSignedUrl,
-    remove: h.remove,
-  });
-  h.upload.mockResolvedValue({ error: null });
-  h.remove.mockResolvedValue({ error: null });
-  h.createSignedUrl.mockResolvedValue({
-    data: { signedUrl: 'https://supabase/signed' },
-    error: null,
-  });
   fetchCalls = [];
   fetchImpl = async () => ({ ok: true, status: 200 });
   vi.stubGlobal(
@@ -85,93 +65,9 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  if (ORIGINAL === undefined) delete process.env.EXPO_PUBLIC_R2_ENABLED;
-  else process.env.EXPO_PUBLIC_R2_ENABLED = ORIGINAL;
 });
 
-describe('with R2 off — the old direct Supabase calls', () => {
-  beforeEach(() => {
-    process.env.EXPO_PUBLIC_R2_ENABLED = 'false';
-  });
-
-  it('reports R2 as off', () => {
-    expect(r2Enabled()).toBe(false);
-  });
-
-  it('uploads straight to the bucket, upserting, and returns the path unchanged', async () => {
-    const path = await putImage({
-      bucket: 'avatars',
-      path: 'me/a.webp',
-      base64: BASE64,
-      contentType: 'image/webp',
-    });
-    expect(path).toBe('me/a.webp');
-    expect(h.from).toHaveBeenCalledWith('avatars');
-    expect(h.upload).toHaveBeenCalledWith('me/a.webp', expect.any(ArrayBuffer), {
-      contentType: 'image/webp',
-      upsert: true,
-    });
-    expect(h.invoke).not.toHaveBeenCalled();
-  });
-
-  it('throws the storage error message', async () => {
-    h.upload.mockResolvedValue({ error: { message: 'bucket full' } });
-    await expect(
-      putImage({ bucket: 'avatars', path: 'x', base64: BASE64, contentType: 'image/webp' }),
-    ).rejects.toThrow('bucket full');
-  });
-
-  it('refuses a private attachment, which only R2 can hold', async () => {
-    await expect(
-      putImage({
-        bucket: 'settlement-proofs',
-        path: 'x',
-        base64: BASE64,
-        contentType: 'image/webp',
-        subjectId: 's',
-      }),
-    ).rejects.toThrow(/cloud storage/);
-  });
-
-  it('signs a URL, once per object, and answers null on failure or no path', async () => {
-    expect(await imageUrl('avatars', 'p1')).toBe('https://supabase/signed');
-    expect(await imageUrl('avatars', 'p1')).toBe('https://supabase/signed');
-    expect(h.createSignedUrl).toHaveBeenCalledTimes(1);
-
-    h.createSignedUrl.mockResolvedValueOnce({ data: null, error: { message: 'nope' } });
-    expect(await imageUrl('avatars', 'p2')).toBeNull();
-    h.createSignedUrl.mockResolvedValueOnce({ data: null, error: null });
-    expect(await imageUrl('avatars', 'p3')).toBeNull();
-    expect(await imageUrl('avatars', null)).toBeNull();
-  });
-
-  it('removes from the bucket, and throws when the delete fails', async () => {
-    await removeImage('avatars', 'p1');
-    expect(h.remove).toHaveBeenCalledWith(['p1']);
-    h.remove.mockResolvedValueOnce({ error: { message: 'locked' } });
-    await expect(removeImage('avatars', 'p1')).rejects.toThrow('locked');
-    await removeImage('avatars', null);
-    expect(h.remove).toHaveBeenCalledTimes(2);
-  });
-
-  it('has no restricted URL to give', async () => {
-    expect(await restrictedImageUrl('settlement-proofs', 's1', 'p')).toBeNull();
-    expect(h.invoke).not.toHaveBeenCalled();
-  });
-
-  it('drops a cached URL when the object is overwritten', async () => {
-    await imageUrl('avatars', 'cover');
-    await putImage({ bucket: 'avatars', path: 'cover', base64: BASE64, contentType: 'image/webp' });
-    await imageUrl('avatars', 'cover');
-    expect(h.createSignedUrl).toHaveBeenCalledTimes(2);
-  });
-});
-
-describe('with R2 on — presigned, brokered by r2-sign', () => {
-  beforeEach(() => {
-    process.env.EXPO_PUBLIC_R2_ENABLED = 'true';
-  });
-
+describe('presigned, brokered by business-r2-sign', () => {
   it('asks for a PUT URL, uploads the bytes there, then commits', async () => {
     h.invoke.mockResolvedValue({ data: { url: 'https://r2/put' }, error: null });
     const path = await putImage({
@@ -319,10 +215,6 @@ describe('with R2 on — presigned, brokered by r2-sign', () => {
 });
 
 describe('a missing object with R2 on', () => {
-  beforeEach(() => {
-    process.env.EXPO_PUBLIC_R2_ENABLED = 'true';
-  });
-
   it('is asked about once, not on every look', async () => {
     h.invoke.mockResolvedValue({
       data: null,

@@ -3,13 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import {
-  barMove,
-  householdBackRoute,
-  householdBarRoute,
-  isHouseholdHome,
-  isHouseholdMode,
-} from '@/lib/householdTab';
+import { barMove } from '@/lib/barMove';
 import {
   companyActiveKey,
   companyBackRoute,
@@ -35,17 +29,13 @@ import {
  */
 
 const COMPANIES = ['A', 'B', 'C'];
-const FAMILY = 'F';
-const COUPLE = 'K';
 const GROUPS: Record<string, { type: string }> = {
   A: { type: 'company' },
   B: { type: 'company' },
   C: { type: 'company' },
-  F: { type: 'home' },
-  K: { type: 'couple' },
   G: { type: 'group' },
 };
-const SPACES: Space[] = ['personal', FAMILY, COUPLE, ...COMPANIES];
+const SPACES: Space[] = ['personal', ...COMPANIES];
 const label = (s: Space): string =>
   s === 'personal' ? 'people' : s === 'money' ? 'personal' : `${GROUPS[s]?.type}:${s}`;
 
@@ -111,14 +101,6 @@ class Stack {
       if (back === null) return null;
       return () => (back === '/' ? this.run('dismissTo', '/') : this.run(barMove(s, back), back));
     }
-    if (isHouseholdMode(s, id, id ? GROUPS[id] : undefined) && id) {
-      const back = householdBackRoute(s, q, id);
-      if (back !== null) return () => this.run(barMove(s, back), back);
-      // The household Home: pop, or With-people Home when nothing is under it (AppTabBar).
-      if (isHouseholdHome(s, q))
-        return () => (this.entries.length > 1 ? this.entries.pop() : this.run('replace', '/'));
-      return null;
-    }
     if (isPersonalMode(s, q.space)) {
       const key = personalActiveKey(s, q.space);
       if (isNestedPersonal(s, q.returnTo)) return null;
@@ -144,20 +126,13 @@ function spaceOf(e: Entry): Space {
   return isPersonalMode(e.segments, e.q.space) ? 'money' : 'personal';
 }
 
-function barOf(e: Entry): 'shared' | 'personal' | 'household' | 'company' | 'hidden' {
+function barOf(e: Entry): 'shared' | 'personal' | 'company' | 'hidden' {
   if (resolveTabBar(e.segments).hidden) return 'hidden';
   if (isCompanyMode(e.segments, e.id, COMPANIES, roleIn(e.id))) return 'company';
-  if (isHouseholdMode(e.segments, e.id, e.id ? GROUPS[e.id] : undefined)) return 'household';
   return isPersonalMode(e.segments, e.q.space) ? 'personal' : 'shared';
 }
 const EXPECT_BAR = (s: Space) =>
-  s === 'personal'
-    ? 'shared'
-    : s === 'money'
-      ? 'personal'
-      : COMPANIES.includes(s)
-        ? 'company'
-        : 'household';
+  s === 'personal' ? 'shared' : s === 'money' ? 'personal' : 'company';
 
 /** Walks Back until the app exits; returns each screen visited. */
 function backChain(stack: Stack, limit = 12) {
@@ -274,17 +249,6 @@ describe('hardware Back inside a space', () => {
     expect(seen.length).toBeLessThanOrEqual(3);
     expect(seen[seen.length - 1]).toMatch(atHome);
   });
-  it.each([FAMILY, COUPLE])('household %s: tabs back to Home, Home back to Home', (g) => {
-    const stack = new Stack(['/']);
-    stack.run('push', `/group/${g}`);
-    for (const tab of ['transactions', 'planning', 'reports', 'money']) {
-      const href = householdBarRoute(g, tab);
-      stack.run(barMove(stack.top.segments, href), href);
-    }
-    const { seen, exited } = backChain(stack);
-    expect(exited).toBe(true);
-    expect(seen[seen.length - 1]).toMatch(atHome);
-  });
   it('Personal: a tab backs to Personal Home, Home back to With people', () => {
     const stack = new Stack(['/']);
     stack.run('push', '/me');
@@ -303,11 +267,6 @@ describe('deep link then Back', () => {
     '/group/A',
     '/group/A/company-vendors',
     '/group/B/company-team',
-    '/group/F',
-    '/group/F?view=ledger&nav=tab',
-    '/group/F/insights',
-    '/group/K',
-    '/group/K/money',
   ];
   it.each(links)('cold open on %s: Back reaches With-people Home before leaving', (href) => {
     const { seen, exited } = backChain(new Stack([href]));
@@ -324,7 +283,6 @@ describe('cold start resuming the last space', () => {
     ['A', false, 'wait'],
     ['A', true, 'A'],
     ['gone', true, 'personal'],
-    [FAMILY, true, 'personal'], // only companies resume; a household falls back to Home
   ])('stored %s ready=%s -> %s', (stored, ready, want) => {
     expect(coldStartPlan(stored as string | null, ready as boolean, COMPANIES)).toBe(want);
   });
@@ -338,7 +296,7 @@ describe('cold start resuming the last space', () => {
 });
 
 describe('the sheet routes every row through spaceMove', () => {
-  it('Family and Couple rows use the same move as companies (no bare push)', () => {
+  it('rows use the same move as companies (no bare push)', () => {
     const sheet = readFileSync(join(__dirname, '../src/components/SpaceSwitcher.tsx'), 'utf8');
     expect(sheet).toMatch(/onPress=\{\(\) => go\(g\.id\)\}/);
     expect(sheet).not.toMatch(/router\.push\(`\/group\/\$\{g\.id\}`\)/);

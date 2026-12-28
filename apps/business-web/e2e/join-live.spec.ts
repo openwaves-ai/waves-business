@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
  * An invite link needs an account — against a real Supabase stack (ADR-006
  * amendment, 2026-10-11).
  *
- * Needs a stack with the migrations applied and `invite-accept` / `invite-mint`
+ * Needs a stack with the migrations applied and `business-invite-accept` / `business-invite-mint`
  * served (`supabase start`, `supabase functions serve`), and:
  *
  *   E2E_SUPABASE_URL          e.g. http://127.0.0.1:54321

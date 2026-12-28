@@ -26,7 +26,7 @@ import {
   isCompanyMode,
 } from '@/lib/companyTab';
 import { usePendingCount } from '@/lib/companyPending';
-import { barMove } from '@/lib/householdTab';
+import { barMove } from '@/lib/barMove';
 import { router, runBarMove, setBackOverride } from '@/lib/navigation';
 import { useReducedMotion } from '@/lib/reducedMotion';
 import { installTabBack, type TabBackDeps } from '@/lib/tabBack';

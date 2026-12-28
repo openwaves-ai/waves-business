@@ -43,7 +43,6 @@ vi.mock('@/i18n', async (importOriginal) => {
   return { ...actual, useStrings: () => ({ locale: 'en-IN', t: actual.STRINGS_BY_LANGUAGE.en }) };
 });
 vi.mock('@/lib/currency', () => ({ useDefaultCurrency: () => 'INR' }));
-vi.mock('@/components/Category', () => ({ CategoryBadge: 'CategoryBadge' }));
 
 const words = STRINGS_BY_LANGUAGE.en.voiceScreen;
 const nodes = (tree: unknown, type: string) => findAll(tree, (n) => n.type === type);

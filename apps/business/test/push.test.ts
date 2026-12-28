@@ -293,10 +293,10 @@ describe('routeForNotification', () => {
   it('turns the waves:// link into an in-app path', async () => {
     const push = await load();
     expect(push.routeForNotification(response({ url: 'waves://group/g1' }))).toBe('/group/g1');
-    expect(push.routeForNotification(response({ url: 'waves://group/g1/expense/e1' }))).toBe(
-      '/group/g1/expense/e1',
-    );
-    expect(push.routeForNotification(response({ url: 'waves://activity' }))).toBe('/activity');
+    // Pages only personal Waves has.
+    for (const url of ['waves://group/g1/expense/e1', 'waves://activity', '/captures']) {
+      expect(push.routeForNotification(response({ url }))).toBeNull();
+    }
   });
 
   it('opens the join-request and placeholder pages the server links to', async () => {

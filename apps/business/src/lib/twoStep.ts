@@ -3,7 +3,7 @@
  *
  * The phone holds a secret in the keystore and proves itself with a 6-digit
  * code made from it (RFC 6238, the same code an authenticator app shows). The
- * server contract is `two-step-trust`; nothing here blocks the app starting and
+ * server contract is `business-two-step-trust`; nothing here blocks the app starting and
  * every failure is quiet: the sync banner is what tells the person.
  */
 
