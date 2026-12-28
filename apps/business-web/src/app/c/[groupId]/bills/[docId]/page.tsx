@@ -6,6 +6,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
 
 import {
+  ltrText,
   billDueMinor,
   billUpiLink,
   computeDocTotals,
@@ -230,6 +231,7 @@ function BillPage() {
       labels: c,
       formatMoney: fmt,
       formatDate: day,
+      locale,
     };
     const png = upiLink && vpa ? qrRef.current?.toDataURL('image/png') : null;
     printHtml(
@@ -238,7 +240,11 @@ function BillPage() {
         png && vpa
           ? {
               ...options,
-              upi: { id: vpa, qrDataUrl: png, scanLabel: fill(c.upiScan, { amount: fmt(due) }) },
+              upi: {
+                id: vpa,
+                qrDataUrl: png,
+                scanLabel: fill(c.upiScan, { amount: ltrText(fmt(due)) }),
+              },
             }
           : options,
       ),

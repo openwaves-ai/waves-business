@@ -10,7 +10,8 @@ import { CompanyFrame } from '@/components/CompanyFrame';
 import { useStrings } from '@/i18n-context';
 import { fill } from '@/i18n';
 import { useVendorsData } from '@/lib/company/useVendors';
-import { printHtml, renderReceiptHtml } from '@/lib/company/vendorPrint';
+import { printHtml } from '@/lib/company/print';
+import { renderReceiptHtml } from '@/lib/company/vendorPrint';
 import { whatsappUrl } from '@/lib/company/vendors';
 import { BackLink, labelsOf, Page, Pill, useVendorFormat } from '../../../_components/parts';
 

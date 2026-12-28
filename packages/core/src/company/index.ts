@@ -1118,6 +1118,7 @@ export function employeeIdTaken(
   );
 }
 export * from './documents';
+export * from './printHtml';
 export * from './billUpi';
 export * from './leaveBalance';
 export * from './files';

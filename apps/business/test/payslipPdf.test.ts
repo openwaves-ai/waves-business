@@ -38,7 +38,11 @@ const data: PayslipData = {
   net: 1000n,
 };
 const html = (value = data) =>
-  renderPayslipHtml(value, labels, { money: (minor) => `${minor} <₹`, date: (iso) => iso });
+  renderPayslipHtml(value, labels, {
+    money: (minor) => `${minor} <₹`,
+    date: (iso) => iso,
+    locale: 'en',
+  });
 
 describe('payslip PDF', () => {
   it('escapes text, formatted values, and logo attributes', () => {
@@ -54,8 +58,7 @@ describe('payslip PDF', () => {
     const rtl = renderPayslipHtml(data, labels, {
       money: String,
       date: String,
-      lang: 'ar',
-      rtl: true,
+      locale: 'ar',
     });
     expect(rtl).toContain('<html lang="ar" dir="rtl">');
     expect(html()).toContain('<html lang="en" dir="ltr">');

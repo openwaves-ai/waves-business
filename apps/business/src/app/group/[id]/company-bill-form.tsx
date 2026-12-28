@@ -46,7 +46,7 @@ import { decideBillPayment, type BillPayChoice } from '@/lib/billPayment';
 import { useBottomClearance } from '@/lib/clearance';
 import { renderCompanyDocHtml } from '@/lib/companyDocPdf';
 import { percentToMinor } from '@/lib/discount';
-import { dateFrom, isoDate, showDate } from '@/lib/expenseDay';
+import { dateFrom, isoDate, printDate, showDate } from '@/lib/expenseDay';
 import { router } from '@/lib/navigation';
 import { printAvailable, printHtml } from '@/lib/print';
 
@@ -322,7 +322,8 @@ function DocumentForm({
           taxNumber,
           labels: c,
           formatMoney: fmt,
-          formatDate: (d) => showDate(d, locale),
+          formatDate: (d) => printDate(d, locale),
+          locale,
         },
       ),
     ).catch(() => setError(t.groupExport.exportFailed));

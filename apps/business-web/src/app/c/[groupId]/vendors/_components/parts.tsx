@@ -33,6 +33,7 @@ export function useVendorFormat(currency: string) {
   const s = t.company.vendors;
   return {
     s,
+    locale,
     money: (minor: bigint) => money(minor, currency, locale),
     date: (iso: string) => formatDay(iso, locale),
     methods: { upi: s.mUpi, bank: s.mBank, cash: s.mCash, other: s.mOther } as Record<

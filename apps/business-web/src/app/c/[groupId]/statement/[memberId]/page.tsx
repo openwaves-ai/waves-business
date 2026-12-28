@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
+  ltrText,
   buildReimbursementPreview,
   companyStatement,
   reimbursementOutcome,
@@ -19,6 +20,10 @@ import { CompanyFrame } from '@/components/CompanyFrame';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { SkeletonRows } from '@/components/Skeleton';
 import { useEntryActions } from '@/lib/company/entryActions';
+import { buildCompanyExport, renderCompanyExportHtml } from '@/lib/company/export';
+import { companyExportLabels, exportTagLabel } from '@/lib/company/exportLabels';
+import { printHtml } from '@/lib/company/print';
+import { parseCompanyTags } from '@/lib/company/settings';
 import { employeeDue } from '@/lib/company/employee';
 import {
   kindLabel,
@@ -38,7 +43,7 @@ import { formatDay } from '@/lib/company/dates';
 const GIVEN = new Set(['advance', 'wages', 'wage_payment', 'allocation']);
 
 export default function CompanyStatementPage() {
-  const { locale } = useStrings();
+  const { locale, t } = useStrings();
   const s = useWagesStrings();
   const { groupId, memberId } = useParams<{ groupId: string; memberId: string }>();
   const view = useCompanyView(groupId);
@@ -164,6 +169,35 @@ export default function CompanyStatementPage() {
     } catch {
       // A dismissed share sheet is not an error.
     }
+  };
+  /** The statement itself as a page, not a picture of this screen with its forms. */
+  const print = (): void => {
+    const e = t.company.docs.export;
+    const { from, to } = periodRange(period, todayIso());
+    const tags = parseCompanyTags((view.group as { company_tags?: unknown } | null)?.company_tags);
+    const model = buildCompanyExport({
+      scope: 'employee',
+      memberId,
+      employeeName: who,
+      entries: view.entries,
+      company: view.name,
+      currency: view.currency,
+      locale,
+      from,
+      to,
+      generatedOn: todayIso(),
+      periodLabel: { month: s.periodMonth, last: s.periodLast, all: s.periodAll }[period],
+      labels: companyExportLabels(e, exportTagLabel(e, tags)),
+    });
+    // "The business owes you" is only true for the person themselves.
+    printHtml(
+      renderCompanyExportHtml(
+        mine
+          ? model
+          : { ...model, headline: [[s.balance, sideText.replace(fmt(abs), ltrText(fmt(abs)))]] },
+        e.none,
+      ),
+    );
   };
   const slug = who.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
 
@@ -353,7 +387,7 @@ export default function CompanyStatementPage() {
                   >
                     {s.downloadCsv}
                   </button>{' '}
-                  <button type="button" className="btn soft" onClick={() => window.print()}>
+                  <button type="button" className="btn soft" onClick={print}>
                     {s.print}
                   </button>
                 </div>

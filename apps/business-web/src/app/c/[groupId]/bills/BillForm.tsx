@@ -269,6 +269,7 @@ function Form({
           labels: c,
           formatMoney: fmt,
           formatDate: (d) => formatDay(d, locale),
+          locale,
         },
       ),
     );

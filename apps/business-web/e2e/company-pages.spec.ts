@@ -7,6 +7,7 @@ import {
   OWNER_PROFILE,
   change,
   employeeMirror,
+  entry,
   mockBackend,
   ownerMirror,
   people,
@@ -52,6 +53,33 @@ test.describe('company pages say why, and fit a phone (fixtures, no real account
       await expect(page.getByText('Vendor unavailable'), path).toBeVisible(slow);
       await expect(page.locator('main input[type="date"], .app-main input'), path).toHaveCount(0);
     }
+  });
+
+  test('an owner prints the statement itself, right to left in Arabic', async ({ browser }) => {
+    const context = await browser.newContext({ locale: 'ar-IN' });
+    const page = await context.newPage();
+    // What the browser would be asked to print, from the hidden frame.
+    await page.addInitScript(() => {
+      window.print = () => {
+        (window.top as unknown as { printed?: string }).printed =
+          document.documentElement.outerHTML;
+      };
+    });
+    await signInAs(page, OWNER_PROFILE);
+    await mockBackend(page, {
+      changes: [...ownerMirror(), entry({ status: 'approved', note: 'Fuel +91 90000 00001' })],
+      rpc: { waves_company_people: people },
+    });
+    await page.goto(`/c/${GROUP}/statement/${EMP_MEMBER}`);
+    await page.getByRole('button', { name: 'طباعة' }).click(slow);
+    const printed = () =>
+      page.evaluate(() => (window as unknown as { printed?: string }).printed ?? '');
+    await expect.poll(printed).toContain('dir="rtl"');
+    const html = await printed();
+    expect(html).toContain('<table');
+    // The page's own buttons and forms stay off the paper.
+    expect(html).not.toMatch(/<(button|input|nav)/);
+    await context.close();
   });
 
   test('tasks and calendar stay inside a phone-width page', async ({ page }) => {
