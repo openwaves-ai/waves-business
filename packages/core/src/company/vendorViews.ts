@@ -198,13 +198,28 @@ export function splitVendorPayment(
 
 // ---- receipt ----
 
+/**
+ * The id of the advance saved together with a payment, when more was handed over than was owed: the payment's
+ * id with its last bit flipped. The two rows have no other link (the server knows them as separate lines), and
+ * the receipt must show both. Null for an id that is not a UUID.
+ */
+export function pairedAdvanceId(paymentId: string): string | null {
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(paymentId)) return null;
+  return paymentId.slice(0, -1) + (parseInt(paymentId.slice(-1), 16) ^ 1).toString(16);
+}
+
 export const receiptLabel = (no: number | null | undefined): string => (no ? `#R-${no}` : '');
 
 export interface VendorReceipt {
   readonly receiptNo: number | null;
   readonly vendorName: string;
   readonly date: string;
+  /** The part that paid what was owed. */
   readonly amount: bigint;
+  /** What was handed over beyond that, kept as an advance (0 when nothing was). */
+  readonly advance: bigint;
+  /** Everything handed over: `amount` plus `advance`. */
+  readonly total: bigint;
   readonly method: VendorPayMethod | null;
   readonly reference: string | null;
   readonly note: string | null;
@@ -218,15 +233,27 @@ export interface VendorReceipt {
   readonly pending: boolean;
 }
 
-/** A payment's receipt: the balance is what remained once every line up to and including it counted. */
+/**
+ * A payment's receipt: the balance is what remained once every line up to and including it, and the advance
+ * handed over with it, counted.
+ */
 export function buildReceipt(
   line: VendorLine,
   vendor: Pick<Vendor, 'name'>,
   lines: readonly VendorLine[],
 ): VendorReceipt {
+  const advanceId = pairedAdvanceId(line.id);
+  const extra = lines.find(
+    (l) =>
+      l.id === advanceId &&
+      l.kind === 'advance' &&
+      l.vendorId === line.vendorId &&
+      vendorLineCounts(l),
+  );
   const upTo = lines.filter(
     (l) =>
       l.id === line.id ||
+      l.id === extra?.id ||
       l.occurredOn < line.occurredOn ||
       (l.occurredOn === line.occurredOn && l.createdAt <= line.createdAt),
   );
@@ -235,6 +262,8 @@ export function buildReceipt(
     vendorName: vendor.name,
     date: line.occurredOn,
     amount: line.amount,
+    advance: extra?.amount ?? 0n,
+    total: line.amount + (extra?.amount ?? 0n),
     method: line.method ?? null,
     reference: line.reference ?? null,
     note: line.note,
@@ -242,7 +271,7 @@ export function buildReceipt(
     received: !!line.receivedAt,
     disputed: !!line.disputedAt,
     disputeNote: line.disputedAt ? (line.disputeNote ?? null) : null,
-    pending: !!line.pending,
+    pending: !!line.pending || !!extra?.pending,
   };
 }
 

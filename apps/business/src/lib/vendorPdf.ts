@@ -43,6 +43,7 @@ export interface ReceiptLabels {
   method: string;
   reference: string;
   balanceAfter: string;
+  payment: string;
   advance: string;
   statusLabel: string;
   recorded: string;
@@ -63,8 +64,9 @@ export function renderReceiptHtml(
   const row = (k: string, v: string) => `<tr><td class="k">${esc(k)}</td><td>${esc(v)}</td></tr>`;
   return `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body>
 <div class="brand">${esc(company)}</div><h1>${esc(l.receiptTitle)} ${esc(receiptLabel(r.receiptNo))}</h1>
-<div class="big">${esc(f.money(r.amount))}</div><table>
+<div class="big">${esc(f.money(r.total))}</div><table>
 ${row(l.companyLabel, company)}${row(l.vendorLabel, r.vendorName)}${row(l.dateLabel, f.date(r.date))}
+${r.advance > 0n ? row(l.payment, f.money(r.amount)) + row(l.advance, f.money(r.advance)) : ''}
 ${r.method ? row(l.method, l.methods[r.method] ?? r.method) : ''}${r.reference ? row(l.reference, r.reference) : ''}
 ${row(l.balanceAfter, r.balanceAfter < 0n ? `${f.money(-r.balanceAfter)} ${l.advance}` : f.money(r.balanceAfter))}
 ${row(l.statusLabel, { pending: l.waitingSync, disputed: l.notReceived, received: l.received, recorded: l.recorded }[receiptStatus(r)])}

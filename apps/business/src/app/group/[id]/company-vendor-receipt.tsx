@@ -56,6 +56,12 @@ export default function CompanyVendorReceiptScreen() {
   const rows: [string, string][] = [
     [s.companyLabel, company.name],
     [s.vendorLabel, vendor.name],
+    ...(r.advance > 0n
+      ? ([
+          [s.payment, f.money(r.amount)],
+          [s.advance, f.money(r.advance)],
+        ] as [string, string][])
+      : []),
     [s.dateLabel, f.date(r.date)],
     ...(r.method ? [[s.method, methods[r.method] ?? r.method] as [string, string]] : []),
     ...(r.reference ? [[s.reference, r.reference] as [string, string]] : []),
@@ -89,7 +95,7 @@ export default function CompanyVendorReceiptScreen() {
     }
   };
   const whatsapp = () => {
-    const text = `${s.receiptTitle} ${receiptLabel(r.receiptNo)}: ${f.money(r.amount)} · ${company.name}`;
+    const text = `${s.receiptTitle} ${receiptLabel(r.receiptNo)}: ${f.money(r.total)} · ${company.name}`;
     const urls = reminderUrls(vendor.phone, text);
     if (urls.length) void Linking.openURL(urls[1]!);
   };
@@ -122,7 +128,7 @@ export default function CompanyVendorReceiptScreen() {
               </Text>
             </View>
             <Text tabular style={{ fontSize: 30, fontWeight: '800' }}>
-              {f.money(r.amount)}
+              {f.money(r.total)}
             </Text>
             <Text tone="muted">{fill(s.paidTo, { name: vendor.name })}</Text>
             <Pill

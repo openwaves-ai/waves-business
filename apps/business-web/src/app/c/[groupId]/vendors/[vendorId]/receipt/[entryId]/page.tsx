@@ -64,6 +64,12 @@ function Inner({
   const rows: [string, string][] = [
     [s.companyLabel, d.access.name],
     [s.vendorLabel, vendor.name],
+    ...(r.advance > 0n
+      ? ([
+          [s.payment, f.money(r.amount)],
+          [s.advance, f.money(r.advance)],
+        ] as [string, string][])
+      : []),
     [s.dateLabel, f.date(r.date)],
     ...(r.method ? [[s.method, f.methods[r.method] ?? r.method] as [string, string]] : []),
     ...(r.reference ? [[s.reference, r.reference] as [string, string]] : []),
@@ -75,7 +81,7 @@ function Inner({
   ];
   const wa = whatsappUrl(
     vendor.phone,
-    `${s.receiptTitle} ${receiptLabel(r.receiptNo)}: ${f.money(r.amount)} · ${d.access.name}`,
+    `${s.receiptTitle} ${receiptLabel(r.receiptNo)}: ${f.money(r.total)} · ${d.access.name}`,
   );
   return (
     <Page title={s.receiptTitle}>
@@ -84,7 +90,7 @@ function Inner({
         <p className="faint">
           {s.receipt} {receiptLabel(r.receiptNo)}
         </p>
-        <p style={{ fontSize: 30, lineHeight: 1.3, fontWeight: 800 }}>{f.money(r.amount)}</p>
+        <p style={{ fontSize: 30, lineHeight: 1.3, fontWeight: 800 }}>{f.money(r.total)}</p>
         <p className="faint">{fill(s.paidTo, { name: vendor.name })}</p>
         <Pill tone={r.disputed && !r.pending ? 'bad' : r.received ? 'good' : undefined}>
           {status}

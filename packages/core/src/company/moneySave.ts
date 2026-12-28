@@ -2,7 +2,7 @@
  * Saving money in a form that may be sent more than once. The server treats an id it has seen as
  * "already done", so an id may only be sent again with the same content.
  */
-import { splitVendorPayment } from './vendorViews';
+import { pairedAdvanceId, splitVendorPayment } from './vendorViews';
 
 /**
  * One id for one request: sending the same content again (a retry after a lost answer) gets the same id,
@@ -44,7 +44,8 @@ export class VendorPaymentDraft {
   private savedCount = 0;
 
   constructor(newId: () => string) {
-    this.ids = [newId(), newId()];
+    const first = newId();
+    this.ids = [first, pairedAdvanceId(first) ?? newId()];
   }
 
   get saved(): readonly VendorPaymentPart[] {
