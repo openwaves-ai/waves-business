@@ -258,5 +258,5 @@ deleted account. Three things to know:
 - **"Up to about 12 months" for backups is a promise in the app now.** It follows the backup plan in the Waves repo. If
   the live backups differ, change the text here and in the app.
 - Hindi, Tamil and Arabic were not read by a native speaker.
-- The web app's privacy page has the new text about what is stored, kept and left behind. Its paragraphs on protection
-  and on services are still the short Waves ones.
+- The web app's privacy page has the new text in all four languages, including who handles the data and what the
+  export leaves out. It does not name the host of the web app.

@@ -1857,7 +1857,7 @@ const en: WebStrings = {
       'This cannot be undone. Please read what it does and does not remove — the second part is the one that surprises people.',
     deleteGoesTitle: 'What is removed',
     deleteGoesBody:
-      'Your name, photo, payment handle, country, language and notification settings. Your sign-in, so this account can no longer be opened. Your devices, notification history, purchases and anything the AI scanner recorded about your usage.',
+      'Your name, photo, payment handle, country, language and notification settings. Your sign-in, so this account can no longer be opened. Your devices, notification history and purchases.',
     deleteShared:
       'This sign-in is shared with the personal Waves app. Deleting it here deletes your account and your data there too.',
     deleteStaysTitle: 'What stays, and why',
@@ -1880,7 +1880,7 @@ const en: WebStrings = {
     rowHint: 'What is stored, and how it is kept',
     title: 'Privacy',
     intro:
-      'Waves holds as little about you as it can and still work. This describes what that is, in plain terms.',
+      'Waves Business holds as little about you as it can and still work. This describes what that is, in plain terms.',
     controlsSection: 'Your controls',
     expandLabel: 'Read more',
     collapseLabel: 'Show less',
@@ -1895,21 +1895,21 @@ const en: WebStrings = {
     protectTitle: 'How it is kept',
     protectSummary: 'Database rules on every read, private receipt links, scrubbed crash reports.',
     protectBody:
-      'Every table is behind row-level security in the database, so a request can only ever read rows your own account is entitled to — not a filter applied by the page, but a rule the database enforces. The key this page carries can do nothing your signed-in session could not already do. Receipt images sit in a private bucket reached through short-lived signed links. Crash reports are scrubbed of addresses, phone numbers, payment handles and keys before they leave the browser, and nothing here records your screen. Each receipt can be visible to everybody in the group, or only to the people on that expense — you choose per image.',
+      'Every table is behind row-level security in the database, so a request can only ever read rows your own account is entitled to — not a filter applied by the page, but a rule the database enforces. The key this page carries can do nothing your signed-in session could not already do. Receipt images and files sit in private storage reached through short-lived signed links. Crash reports are scrubbed of email addresses, phone numbers, payment handles and keys before they leave the browser, and nothing here records your screen. In a business, what a member can see depends on the role they are given. This browser keeps your sign-in and small choices such as theme and language, not a copy of your business records.',
     servicesTitle: 'Who else touches your data',
     servicesSummary:
-      'Supabase for the database, Sentry for crashes. No analytics tag, nothing sold.',
+      'Supabase for the database, Cloudflare for photos and files, Sentry for crashes. No analytics tag, nothing sold.',
     servicesBody:
-      'Waves runs on Supabase — the database and sign-in, on servers we control. Crash reports go to Sentry, scrubbed of your details before they leave the page. This site carries no analytics tag: there is no screen recording, no advertising identifier and no ad networks. The mobile app shows no ads either. Your data is never sold.',
+      'Waves Business runs on Supabase, which holds the database and sign-in. It shares its account system with the Waves app, so one sign-in works in both. Receipts, photos and files sit in Cloudflare R2. Crash reports and a sample of page timings go to Sentry; crash reports are scrubbed of your details before they leave the page. Sign-in codes by email go through Resend. The sign-in page can load a button from Google, and you can choose to sign in with Google or Apple. If you connect an AI assistant, it gets the business data you allow it to read, until you disconnect it. This site carries no analytics tag: there is no screen recording, no advertising identifier and no ad networks. The mobile app shows no ads either. Your data is never sold.',
     retentionTitle: 'How long we keep it',
     retentionSummary:
       'Kept while your account is open. Business records stay on without your profile.',
     retentionBody:
-      "Your data stays while your account is open. Export or delete everything yourself, any time, from Settings. Some of what you leave behind survives deleting your account, and you should know it before you do. What you added to a business stays with that business — entries, bills, payments, attendance, notes and comments, and the images and files you added — because it is also that business's own record. Your profile name, photo, contact details and payment handles are removed, and you become an unnamed former member. A staff record the business typed about you stays with the business, and notifications and activity already written to other people can still carry the name you had at the time. And if you write an answer into the box asking why you are leaving, that answer is kept exactly as you typed it, with the link back to you removed. We also keep scrambled codes made from your email, phone number and device, so that free trials and limits cannot be restarted with a new account, and the app store's record of your subscriptions. Encrypted backups can hold deleted data for up to about 12 months. Nothing is kept for advertising.",
+      "Your data stays while your account is open. You can export records or delete your account yourself, any time, from Settings. Some of what you leave behind survives deleting your account, and you should know it before you do. What you added to a business stays with that business — entries, bills, payments, attendance, notes and comments, and the images and files you added — because it is also that business's own record. Your profile name, photo, contact details and payment handles are removed, and you become an unnamed former member. A staff record the business typed about you stays with the business, and notifications and activity already written to other people can still carry the name you had at the time. And if you write an answer into the box asking why you are leaving, that answer is kept exactly as you typed it, with the link back to you removed. We also keep scrambled codes made from your email, phone number and device, so that free trials and limits cannot be restarted with a new account, and the app store's record of your subscriptions. Encrypted backups can hold deleted data for up to about 12 months. Nothing is kept for advertising.",
     choicesTitle: 'What you can do',
-    choicesSummary: 'Export everything, mute anything, or delete your account.',
+    choicesSummary: 'Export your records, mute anything, or delete your account.',
     choicesBody:
-      'Export everything you have entered, at any time, in full fidelity and for free. Turn off any notification. Delete your account and the personal data in it. Export and deletion both live in Settings, and the export is offered again on the way out. Write to us with anything you want changed.',
+      'Export your profile and the entries, people, leave, calendar and vendor accounts you can see, at any time and for free. Attendance, clients, bills, tasks and files are not in that export yet. Turn off any notification. Delete your account and the personal data in it. Export and deletion both live in Settings, and the export is offered again on the way out. Write to us with anything you want changed.',
   },
   connectedApps: {
     title: 'Connected apps',
@@ -3048,7 +3048,7 @@ const ta: WebStrings = {
     rowHint: 'என்ன சேமிக்கப்படுகிறது, எப்படி பாதுகாக்கப்படுகிறது',
     title: 'தனியுரிமை',
     intro:
-      'Waves வேலை செய்ய எவ்வளவு தேவையோ அவ்வளவு மட்டுமே உங்களைப் பற்றி வைத்திருக்கிறது. அது என்ன என்பது இங்கே.',
+      'Waves Business வேலை செய்ய எவ்வளவு தேவையோ அவ்வளவு மட்டுமே உங்களைப் பற்றி வைத்திருக்கிறது. அது என்ன என்பது இங்கே.',
     controlsSection: 'உங்கள் கட்டுப்பாடுகள்',
     expandLabel: 'மேலும் படிக்க',
     collapseLabel: 'சுருக்கு',
@@ -3064,20 +3064,20 @@ const ta: WebStrings = {
     protectSummary:
       'ஒவ்வொரு வாசிப்பிலும் தரவுத்தள விதிகள், தனிப்பட்ட ரசீது இணைப்புகள், சுத்தம் செய்யப்பட்ட பிழை அறிக்கைகள்.',
     protectBody:
-      'ஒவ்வொரு அட்டவணையும் தரவுத்தளத்தின் வரிசை-நிலைப் பாதுகாப்புக்குப் பின்னால் உள்ளது; எனவே ஒரு கோரிக்கை உங்கள் கணக்குக்கு உரிமையுள்ள வரிசைகளை மட்டுமே படிக்க முடியும் — இது பக்கம் செய்யும் வடிகட்டல் அல்ல, தரவுத்தளமே நடைமுறைப்படுத்தும் விதி. இந்தப் பக்கம் கொண்டு செல்லும் திறவுகோல், உள்நுழைந்த உங்கள் அமர்வால் ஏற்கெனவே செய்ய முடியாத எதையும் செய்ய முடியாது. ரசீது படங்கள் குறுகிய கால கையொப்ப இணைப்புகள் வழியாக மட்டும் அடையக்கூடிய தனிப்பட்ட இடத்தில் இருக்கின்றன. செயலிழப்பு அறிக்கைகள் உலாவியை விட்டு வெளியேறும் முன் முகவரிகள், தொலைபேசி எண்கள், கட்டண முகவரிகள், திறவுகோல்கள் நீக்கப்படுகின்றன; இங்கே உங்கள் திரை பதிவு செய்யப்படுவதில்லை. ஒவ்வொரு ரசீதும் குழுவில் உள்ள அனைவருக்கும், அல்லது அந்தச் செலவில் உள்ளவர்களுக்கு மட்டும் தெரியலாம் — படத்துக்குப் படம் நீங்களே முடிவு செய்கிறீர்கள்.',
+      'ஒவ்வொரு அட்டவணையும் தரவுத்தளத்தின் வரிசை-நிலைப் பாதுகாப்புக்குப் பின்னால் உள்ளது; எனவே ஒரு கோரிக்கை உங்கள் கணக்குக்கு உரிமையுள்ள வரிசைகளை மட்டுமே படிக்க முடியும் — இது பக்கம் செய்யும் வடிகட்டல் அல்ல, தரவுத்தளமே நடைமுறைப்படுத்தும் விதி. இந்தப் பக்கம் கொண்டு செல்லும் திறவுகோல், உள்நுழைந்த உங்கள் அமர்வால் ஏற்கெனவே செய்ய முடியாத எதையும் செய்ய முடியாது. ரசீது படங்களும் கோப்புகளும் குறுகிய கால கையொப்ப இணைப்புகள் வழியாக மட்டும் அடையக்கூடிய தனிப்பட்ட இடத்தில் இருக்கின்றன. செயலிழப்பு அறிக்கைகள் உலாவியை விட்டு வெளியேறும் முன் மின்னஞ்சல் முகவரிகள், தொலைபேசி எண்கள், கட்டண முகவரிகள், திறவுகோல்கள் நீக்கப்படுகின்றன; இங்கே உங்கள் திரை பதிவு செய்யப்படுவதில்லை. வணிகத்தில் ஓர் உறுப்பினர் எதைப் பார்க்கலாம் என்பது அவருக்குக் கொடுக்கப்பட்ட பொறுப்பைப் பொறுத்தது. இந்த உலாவி உங்கள் உள்நுழைவையும், தோற்றம், மொழி போன்ற சிறிய விருப்பங்களையும் மட்டுமே வைத்திருக்கிறது; உங்கள் வணிகப் பதிவுகளின் நகலை அல்ல.',
     servicesTitle: 'உங்கள் தரவை வேறு யார் தொடுகிறார்கள்',
     servicesSummary:
-      'தரவுத்தளத்துக்கு Supabase, செயலிழப்புகளுக்கு Sentry. பகுப்பாய்வு குறியீடு இல்லை, எதுவும் விற்கப்படுவதில்லை.',
+      'தரவுத்தளத்துக்கு Supabase, படங்கள் மற்றும் கோப்புகளுக்கு Cloudflare, செயலிழப்புகளுக்கு Sentry. பகுப்பாய்வு குறியீடு இல்லை, எதுவும் விற்கப்படுவதில்லை.',
     servicesBody:
-      'Waves, Supabase மீது இயங்குகிறது — தரவுத்தளமும் உள்நுழைவும், நாங்கள் கட்டுப்படுத்தும் சேவையகங்களில். செயலிழப்பு அறிக்கைகள் Sentry-க்குச் செல்கின்றன, உங்கள் விவரங்கள் பக்கத்தை விட்டு வெளியேறும் முன் நீக்கப்பட்ட பிறகு. இந்தத் தளத்தில் பகுப்பாய்வு குறியீடு எதுவும் இல்லை: திரைப் பதிவு இல்லை, விளம்பர அடையாளம் இல்லை, விளம்பர வலையமைப்புகள் இல்லை. மொபைல் செயலியிலும் விளம்பரங்கள் இல்லை. உங்கள் தரவு ஒருபோதும் விற்கப்படுவதில்லை.',
+      'Waves Business, Supabase மீது இயங்குகிறது; தரவுத்தளமும் உள்நுழைவும் அங்கே உள்ளன. இதன் கணக்கு அமைப்பு Waves செயலியுடன் பகிரப்படுகிறது; அதனால் ஒரே உள்நுழைவு இரண்டிலும் செயல்படும். ரசீதுகள், படங்கள், கோப்புகள் Cloudflare R2-இல் இருக்கும். செயலிழப்பு அறிக்கைகளும், பக்க வேக அளவீடுகளின் ஒரு மாதிரியும் Sentry-க்குச் செல்கின்றன; செயலிழப்பு அறிக்கைகளிலிருந்து உங்கள் விவரங்கள் பக்கத்தை விட்டு வெளியேறும் முன் நீக்கப்படுகின்றன. மின்னஞ்சல் உள்நுழைவுக் குறியீடுகள் Resend வழியாகச் செல்கின்றன. உள்நுழைவுப் பக்கம் Google-இடமிருந்து ஒரு பொத்தானை ஏற்றலாம்; Google அல்லது Apple மூலம் உள்நுழைய நீங்கள் தேர்ந்தெடுக்கலாம். நீங்கள் ஒரு AI உதவியாளரை இணைத்தால், அதைத் துண்டிக்கும் வரை, நீங்கள் படிக்க அனுமதிக்கும் வணிகத் தரவு அதற்குக் கிடைக்கும். இந்தத் தளத்தில் பகுப்பாய்வு குறியீடு எதுவும் இல்லை: திரைப் பதிவு இல்லை, விளம்பர அடையாளம் இல்லை, விளம்பர வலையமைப்புகள் இல்லை. மொபைல் செயலியிலும் விளம்பரங்கள் இல்லை. உங்கள் தரவு ஒருபோதும் விற்கப்படுவதில்லை.',
     retentionTitle: 'எவ்வளவு காலம் வைத்திருக்கிறோம்',
     retentionSummary: 'கணக்கு திறந்திருக்கும் வரை. வணிகப் பதிவுகள் உங்கள் சுயவிவரம் இல்லாமல் தொடரும்.',
     retentionBody:
-      'உங்கள் கணக்கு திறந்திருக்கும் வரை தரவு இருக்கும். அமைப்புகளில் எப்போது வேண்டுமானாலும் எல்லாவற்றையும் ஏற்றுமதி செய்யலாம் அல்லது நீக்கலாம். கணக்கை நீக்கிய பிறகும் நீங்கள் விட்டுச் செல்வதில் சில தொடரும்; நீக்கும் முன் அதைத் தெரிந்து கொள்ளுங்கள். வணிகத்தில் நீங்கள் சேர்த்தவை — பதிவுகள், பில்கள், கொடுப்பனவுகள், வருகை, குறிப்புகள், கருத்துகள், நீங்கள் சேர்த்த படங்கள் மற்றும் கோப்புகள் — அந்த வணிகத்திடமே இருக்கும், ஏனெனில் அவை அந்த வணிகத்தின் பதிவும் கூட. உங்கள் சுயவிவரப் பெயர், புகைப்படம், தொடர்பு விவரங்கள், பணம் பெறும் முகவரி ஆகியவை நீக்கப்படும்; நீங்கள் பெயரில்லாத முன்னாள் உறுப்பினராகிவிடுவீர்கள். உங்களைப் பற்றி வணிகம் எழுதிய ஊழியர் பதிவு அந்த வணிகத்திடம் இருக்கும்; ஏற்கெனவே மற்றவர்களுக்குச் சென்ற அறிவிப்புகளிலும் செயல்பாட்டிலும் அப்போதைய உங்கள் பெயர் இருக்கலாம். ஏன் விலகுகிறீர்கள் என்ற பெட்டியில் நீங்கள் எழுதினால், அந்தப் பதில் நீங்கள் எழுதியபடியே, உங்களுடனான தொடர்பு நீக்கப்பட்டு வைக்கப்படும். புதிய கணக்கு மூலம் இலவசச் சோதனைகளையும் வரம்புகளையும் மீண்டும் தொடங்காமல் இருக்க, உங்கள் மின்னஞ்சல், தொலைபேசி எண், சாதனம் ஆகியவற்றிலிருந்து உருவாக்கிய மாற்றப்பட்ட குறியீடுகளையும், உங்கள் சந்தாக்கள் பற்றிய ஆப் ஸ்டோரின் பதிவையும் வைத்திருக்கிறோம். மறையாக்கம் செய்த காப்புப் பிரதிகளில் நீக்கப்பட்ட தரவு சுமார் 12 மாதங்கள் வரை இருக்கலாம். விளம்பரத்திற்காக எதுவும் வைக்கப்படுவதில்லை.',
+      'உங்கள் கணக்கு திறந்திருக்கும் வரை தரவு இருக்கும். அமைப்புகளில் எப்போது வேண்டுமானாலும் பதிவுகளை ஏற்றுமதி செய்யலாம் அல்லது கணக்கை நீக்கலாம். கணக்கை நீக்கிய பிறகும் நீங்கள் விட்டுச் செல்வதில் சில தொடரும்; நீக்கும் முன் அதைத் தெரிந்து கொள்ளுங்கள். வணிகத்தில் நீங்கள் சேர்த்தவை — பதிவுகள், பில்கள், கொடுப்பனவுகள், வருகை, குறிப்புகள், கருத்துகள், நீங்கள் சேர்த்த படங்கள் மற்றும் கோப்புகள் — அந்த வணிகத்திடமே இருக்கும், ஏனெனில் அவை அந்த வணிகத்தின் பதிவும் கூட. உங்கள் சுயவிவரப் பெயர், புகைப்படம், தொடர்பு விவரங்கள், பணம் பெறும் முகவரி ஆகியவை நீக்கப்படும்; நீங்கள் பெயரில்லாத முன்னாள் உறுப்பினராகிவிடுவீர்கள். உங்களைப் பற்றி வணிகம் எழுதிய ஊழியர் பதிவு அந்த வணிகத்திடம் இருக்கும்; ஏற்கெனவே மற்றவர்களுக்குச் சென்ற அறிவிப்புகளிலும் செயல்பாட்டிலும் அப்போதைய உங்கள் பெயர் இருக்கலாம். ஏன் விலகுகிறீர்கள் என்ற பெட்டியில் நீங்கள் எழுதினால், அந்தப் பதில் நீங்கள் எழுதியபடியே, உங்களுடனான தொடர்பு நீக்கப்பட்டு வைக்கப்படும். புதிய கணக்கு மூலம் இலவசச் சோதனைகளையும் வரம்புகளையும் மீண்டும் தொடங்காமல் இருக்க, உங்கள் மின்னஞ்சல், தொலைபேசி எண், சாதனம் ஆகியவற்றிலிருந்து உருவாக்கிய மாற்றப்பட்ட குறியீடுகளையும், உங்கள் சந்தாக்கள் பற்றிய ஆப் ஸ்டோரின் பதிவையும் வைத்திருக்கிறோம். மறையாக்கம் செய்த காப்புப் பிரதிகளில் நீக்கப்பட்ட தரவு சுமார் 12 மாதங்கள் வரை இருக்கலாம். விளம்பரத்திற்காக எதுவும் வைக்கப்படுவதில்லை.',
     choicesTitle: 'நீங்கள் என்ன செய்யலாம்',
-    choicesSummary: 'எல்லாவற்றையும் ஏற்றுமதி செய்யுங்கள், அறிவிப்புகளை நிறுத்துங்கள், கணக்கை நீக்குங்கள்.',
+    choicesSummary: 'உங்கள் பதிவுகளை ஏற்றுமதி செய்யுங்கள், அறிவிப்புகளை நிறுத்துங்கள், கணக்கை நீக்குங்கள்.',
     choicesBody:
-      'நீங்கள் உள்ளிட்ட அனைத்தையும் எப்போது வேண்டுமானாலும், முழுமையாக, இலவசமாக ஏற்றுமதி செய்யலாம். எந்த அறிவிப்பையும் நிறுத்தலாம். உங்கள் கணக்கையும் அதிலுள்ள தனிப்பட்ட தரவையும் நீக்கலாம். ஏற்றுமதியும் நீக்கமும் அமைப்புகளில் உள்ளன; வெளியேறும் வழியிலும் ஏற்றுமதி மீண்டும் வழங்கப்படும்.',
+      'உங்கள் சுயவிவரத்தையும், நீங்கள் பார்க்கக்கூடிய பதிவுகள், நபர்கள், விடுப்பு, நாட்காட்டி, விற்பனையாளர் கணக்குகளையும் எப்போது வேண்டுமானாலும் இலவசமாக ஏற்றுமதி செய்யலாம். வருகை, வாடிக்கையாளர்கள், பில்கள், பணிகள், கோப்புகள் அந்த ஏற்றுமதியில் இன்னும் இல்லை. எந்த அறிவிப்பையும் நிறுத்தலாம். உங்கள் கணக்கையும் அதிலுள்ள தனிப்பட்ட தரவையும் நீக்கலாம். ஏற்றுமதியும் நீக்கமும் அமைப்புகளில் உள்ளன; வெளியேறும் வழியிலும் ஏற்றுமதி மீண்டும் வழங்கப்படும்.',
   },
   connectedApps: {
     title: 'இணைக்கப்பட்ட செயலிகள்',
@@ -4207,7 +4207,8 @@ const hi: WebStrings = {
     row: 'निजता',
     rowHint: 'क्या रखा जाता है, और कैसे सुरक्षित रहता है',
     title: 'निजता',
-    intro: 'Waves आपके बारे में उतना ही रखता है जितना काम करने के लिए ज़रूरी है। वह क्या है, सीधे शब्दों में।',
+    intro:
+      'Waves Business आपके बारे में उतना ही रखता है जितना काम करने के लिए ज़रूरी है। वह क्या है, सीधे शब्दों में।',
     controlsSection: 'आपके नियंत्रण',
     expandLabel: 'और पढ़ें',
     collapseLabel: 'कम दिखाएँ',
@@ -4221,20 +4222,20 @@ const hi: WebStrings = {
     protectTitle: 'कैसे सुरक्षित रहता है',
     protectSummary: 'हर पठन पर डेटाबेस नियम, निजी रसीद लिंक, साफ़ की गई क्रैश रिपोर्ट।',
     protectBody:
-      'हर टेबल डेटाबेस की रो-लेवल सुरक्षा के पीछे है, इसलिए कोई भी अनुरोध केवल वही पंक्तियाँ पढ़ सकता है जिनका हक़ आपके अपने खाते को है — यह पेज का लगाया फ़िल्टर नहीं, डेटाबेस का लागू किया नियम है. यह पेज जो कुंजी लेकर चलता है वह इससे ज़्यादा कुछ नहीं कर सकती जो आपका साइन-इन सत्र पहले से न कर सकता हो. रसीद की तस्वीरें एक निजी जगह में रहती हैं, जहाँ थोड़ी देर चलने वाले हस्ताक्षरित लिंक से ही पहुँचा जाता है. क्रैश रिपोर्ट से पते, फ़ोन नंबर, भुगतान हैंडल और कुंजियाँ ब्राउज़र छोड़ने से पहले हटा दी जाती हैं, और यहाँ आपकी स्क्रीन कहीं रिकॉर्ड नहीं होती. हर रसीद पूरे समूह को दिख सकती है, या सिर्फ़ उन लोगों को जो उस ख़र्च में हैं — हर तस्वीर के लिए आप तय करते हैं.',
+      'हर टेबल डेटाबेस की रो-लेवल सुरक्षा के पीछे है, इसलिए कोई भी अनुरोध केवल वही पंक्तियाँ पढ़ सकता है जिनका हक़ आपके अपने खाते को है — यह पेज का लगाया फ़िल्टर नहीं, डेटाबेस का लागू किया नियम है. यह पेज जो कुंजी लेकर चलता है वह इससे ज़्यादा कुछ नहीं कर सकती जो आपका साइन-इन सत्र पहले से न कर सकता हो. रसीद की तस्वीरें और फ़ाइलें एक निजी जगह में रहती हैं, जहाँ थोड़ी देर चलने वाले हस्ताक्षरित लिंक से ही पहुँचा जाता है. क्रैश रिपोर्ट से ईमेल पते, फ़ोन नंबर, भुगतान हैंडल और कुंजियाँ ब्राउज़र छोड़ने से पहले हटा दी जाती हैं, और यहाँ आपकी स्क्रीन कहीं रिकॉर्ड नहीं होती. बिज़नेस में कोई सदस्य क्या देख सकता है, यह उसे दी गई भूमिका पर निर्भर करता है. यह ब्राउज़र सिर्फ़ आपका साइन-इन और थीम व भाषा जैसी छोटी पसंद रखता है, आपके बिज़नेस रिकॉर्ड की कॉपी नहीं.',
     servicesTitle: 'आपका डेटा और कौन छूता है',
     servicesSummary:
-      'डेटाबेस के लिए Supabase, क्रैश के लिए Sentry. कोई एनालिटिक्स टैग नहीं, कुछ भी बेचा नहीं जाता.',
+      'डेटाबेस के लिए Supabase, तस्वीरों और फ़ाइलों के लिए Cloudflare, क्रैश के लिए Sentry. कोई एनालिटिक्स टैग नहीं, कुछ भी बेचा नहीं जाता.',
     servicesBody:
-      'Waves, Supabase पर चलता है — डेटाबेस और साइन-इन, उन सर्वरों पर जो हमारे नियंत्रण में हैं. क्रैश रिपोर्ट Sentry को जाती हैं, आपके ब्योरे पेज छोड़ने से पहले हटा दिए जाने के बाद. इस साइट पर कोई एनालिटिक्स टैग नहीं है: न स्क्रीन रिकॉर्डिंग, न विज्ञापन पहचानकर्ता, न विज्ञापन नेटवर्क. मोबाइल ऐप में भी कोई विज्ञापन नहीं. आपका डेटा कभी नहीं बेचा जाता.',
+      'Waves Business, Supabase पर चलता है; डेटाबेस और साइन-इन वहीं हैं. इसका खाता सिस्टम Waves ऐप के साथ साझा है, इसलिए एक ही साइन-इन दोनों में चलता है. रसीदें, तस्वीरें और फ़ाइलें Cloudflare R2 में रहती हैं. क्रैश रिपोर्ट और पेज की गति के कुछ नमूने Sentry को जाते हैं; क्रैश रिपोर्ट से आपके ब्योरे पेज छोड़ने से पहले हटा दिए जाते हैं. ईमेल वाले साइन-इन कोड Resend से जाते हैं. साइन-इन पेज Google से एक बटन लोड कर सकता है, और आप चाहें तो Google या Apple से साइन इन कर सकते हैं. अगर आप कोई AI असिस्टेंट जोड़ते हैं, तो उसे वह बिज़नेस डेटा मिलता है जिसे पढ़ने की अनुमति आप देते हैं, जब तक आप उसे डिस्कनेक्ट न करें. इस साइट पर कोई एनालिटिक्स टैग नहीं है: न स्क्रीन रिकॉर्डिंग, न विज्ञापन पहचानकर्ता, न विज्ञापन नेटवर्क. मोबाइल ऐप में भी कोई विज्ञापन नहीं. आपका डेटा कभी नहीं बेचा जाता.',
     retentionTitle: 'हम इसे कब तक रखते हैं',
     retentionSummary: 'खाता खुला रहने तक। बिज़नेस के रिकॉर्ड आपकी प्रोफ़ाइल के बिना बने रहते हैं।',
     retentionBody:
-      'जब तक आपका खाता खुला है, आपका डेटा रहता है। सेटिंग्स में कभी भी सब कुछ ख़ुद निर्यात या हटा सकते हैं। खाता मिटाने के बाद भी आपकी छोड़ी हुई कुछ चीज़ें बनी रहती हैं, और मिटाने से पहले यह जान लेना चाहिए। बिज़नेस में आपने जो जोड़ा — एंट्री, बिल, भुगतान, हाज़िरी, नोट और टिप्पणियाँ, और आपकी जोड़ी तस्वीरें व फ़ाइलें — वह उस बिज़नेस के पास रहता है, क्योंकि वह उसका अपना रिकॉर्ड भी है। आपका प्रोफ़ाइल नाम, फ़ोटो, संपर्क विवरण और भुगतान पता हटा दिए जाते हैं, और आप एक अनाम पूर्व सदस्य बन जाते हैं। बिज़नेस ने आपके बारे में जो कर्मचारी रिकॉर्ड लिखा है, वह बिज़नेस के पास रहता है, और जो सूचनाएँ व गतिविधि पहले ही दूसरों तक पहुँच चुकी हैं, उनमें उस समय का आपका नाम रह सकता है। और अगर आप “क्यों जा रहे हैं” वाले बॉक्स में कुछ लिखते हैं, तो वह जवाब जैसा आपने लिखा वैसा ही रखा जाता है, आपसे उसका नाता हटाकर। हम आपके ईमेल, फ़ोन नंबर और उपकरण से बने बदले हुए कोड भी रखते हैं, ताकि नया खाता बनाकर मुफ़्त ट्रायल और सीमाएँ फिर से शुरू न की जा सकें, और ऐप स्टोर से मिला आपके सब्सक्रिप्शन का रिकॉर्ड भी। एन्क्रिप्टेड बैकअप में हटाया गया डेटा लगभग 12 महीने तक रह सकता है। विज्ञापन के लिए कुछ नहीं रखा जाता।',
+      'जब तक आपका खाता खुला है, आपका डेटा रहता है। सेटिंग्स में कभी भी ख़ुद रिकॉर्ड निर्यात कर सकते हैं या खाता मिटा सकते हैं। खाता मिटाने के बाद भी आपकी छोड़ी हुई कुछ चीज़ें बनी रहती हैं, और मिटाने से पहले यह जान लेना चाहिए। बिज़नेस में आपने जो जोड़ा — एंट्री, बिल, भुगतान, हाज़िरी, नोट और टिप्पणियाँ, और आपकी जोड़ी तस्वीरें व फ़ाइलें — वह उस बिज़नेस के पास रहता है, क्योंकि वह उसका अपना रिकॉर्ड भी है। आपका प्रोफ़ाइल नाम, फ़ोटो, संपर्क विवरण और भुगतान पता हटा दिए जाते हैं, और आप एक अनाम पूर्व सदस्य बन जाते हैं। बिज़नेस ने आपके बारे में जो कर्मचारी रिकॉर्ड लिखा है, वह बिज़नेस के पास रहता है, और जो सूचनाएँ व गतिविधि पहले ही दूसरों तक पहुँच चुकी हैं, उनमें उस समय का आपका नाम रह सकता है। और अगर आप “क्यों जा रहे हैं” वाले बॉक्स में कुछ लिखते हैं, तो वह जवाब जैसा आपने लिखा वैसा ही रखा जाता है, आपसे उसका नाता हटाकर। हम आपके ईमेल, फ़ोन नंबर और उपकरण से बने बदले हुए कोड भी रखते हैं, ताकि नया खाता बनाकर मुफ़्त ट्रायल और सीमाएँ फिर से शुरू न की जा सकें, और ऐप स्टोर से मिला आपके सब्सक्रिप्शन का रिकॉर्ड भी। एन्क्रिप्टेड बैकअप में हटाया गया डेटा लगभग 12 महीने तक रह सकता है। विज्ञापन के लिए कुछ नहीं रखा जाता।',
     choicesTitle: 'आप क्या कर सकते हैं',
-    choicesSummary: 'सब कुछ निर्यात करें, कोई भी सूचना बंद करें, या खाता हटाएँ।',
+    choicesSummary: 'अपने रिकॉर्ड निर्यात करें, कोई भी सूचना बंद करें, या खाता हटाएँ।',
     choicesBody:
-      'जो कुछ आपने डाला है, कभी भी, पूरा और मुफ़्त निर्यात करें। कोई भी सूचना बंद करें। अपना खाता और उसमें रखा निजी डेटा मिटाएँ। निर्यात और खाता मिटाना, दोनों सेटिंग्स में हैं; जाते समय निर्यात फिर से पूछा जाता है।',
+      'अपनी प्रोफ़ाइल और जो एंट्री, लोग, छुट्टियाँ, कैलेंडर और विक्रेता खाते आप देख सकते हैं, उन्हें कभी भी मुफ़्त निर्यात करें। हाज़िरी, ग्राहक, बिल, काम और फ़ाइलें अभी उस निर्यात में नहीं हैं। कोई भी सूचना बंद करें। अपना खाता और उसमें रखा निजी डेटा मिटाएँ। निर्यात और खाता मिटाना, दोनों सेटिंग्स में हैं; जाते समय निर्यात फिर से पूछा जाता है।',
   },
   connectedApps: {
     title: 'जुड़े हुए ऐप',
@@ -5377,7 +5378,7 @@ const ar: WebStrings = {
     row: 'الخصوصية',
     rowHint: 'ما الذي يُحفظ، وكيف يُحمى',
     title: 'الخصوصية',
-    intro: 'يحتفظ Waves بأقل قدر ممكن عنك مع بقائه صالحًا للعمل. وهذا بيان بما يحتفظ به.',
+    intro: 'يحتفظ Waves Business بأقل قدر ممكن عنك مع بقائه صالحًا للعمل. وهذا بيان بما يحتفظ به.',
     controlsSection: 'أدواتك',
     expandLabel: 'اقرأ المزيد',
     collapseLabel: 'إظهار أقل',
@@ -5391,20 +5392,20 @@ const ar: WebStrings = {
     protectTitle: 'كيف يُحمى',
     protectSummary: 'قواعد قاعدة البيانات عند كل قراءة، وروابط إيصالات خاصة، وتقارير أعطال منقّاة.',
     protectBody:
-      'كل جدول محميّ بأمان على مستوى الصف داخل قاعدة البيانات، فلا يستطيع أي طلب أن يقرأ إلا الصفوف التي يحق لحسابك الاطلاع عليها — وهذه ليست تصفية تجريها الصفحة، بل قاعدة تفرضها قاعدة البيانات نفسها. والمفتاح الذي تحمله هذه الصفحة لا يفعل شيئًا لم تكن جلستك المسجَّلة قادرة عليه أصلًا. صور الإيصالات محفوظة في مساحة خاصة لا يُوصل إليها إلا عبر روابط موقَّعة قصيرة العمر. وتقارير الأعطال تُنظَّف من العناوين وأرقام الهواتف ومعرِّفات الدفع والمفاتيح قبل أن تغادر المتصفح، ولا شيء هنا يسجّل شاشتك. ويمكن لكل إيصال أن يكون ظاهرًا لكل من في المجموعة، أو لمن في تلك النفقة وحدهم — والاختيار لك صورةً صورة.',
+      'كل جدول محميّ بأمان على مستوى الصف داخل قاعدة البيانات، فلا يستطيع أي طلب أن يقرأ إلا الصفوف التي يحق لحسابك الاطلاع عليها — وهذه ليست تصفية تجريها الصفحة، بل قاعدة تفرضها قاعدة البيانات نفسها. والمفتاح الذي تحمله هذه الصفحة لا يفعل شيئًا لم تكن جلستك المسجَّلة قادرة عليه أصلًا. صور الإيصالات والملفات محفوظة في مساحة خاصة لا يُوصل إليها إلا عبر روابط موقَّعة قصيرة العمر. وتقارير الأعطال تُنظَّف من عناوين البريد الإلكتروني وأرقام الهواتف ومعرِّفات الدفع والمفاتيح قبل أن تغادر المتصفح، ولا شيء هنا يسجّل شاشتك. وما يراه العضو في المنشأة يعتمد على الدور الممنوح له. ويحتفظ هذا المتصفح بتسجيل دخولك وبخيارات صغيرة مثل المظهر واللغة، لا بنسخة من سجلات منشأتك.',
     servicesTitle: 'من غيرنا يلمس بياناتك',
     servicesSummary:
-      'قاعدة البيانات على Supabase، وتقارير الأعطال إلى Sentry. لا وسم تحليلات، ولا شيء يُباع.',
+      'قاعدة البيانات على Supabase، والصور والملفات على Cloudflare، وتقارير الأعطال إلى Sentry. لا وسم تحليلات، ولا شيء يُباع.',
     servicesBody:
-      'يعمل Waves على Supabase — قاعدة البيانات وتسجيل الدخول، على خوادم نتحكم بها. وتذهب تقارير الأعطال إلى Sentry بعد تنظيفها من تفاصيلك قبل مغادرتها الصفحة. لا يحمل هذا الموقع أي وسم تحليلات: لا تسجيل للشاشة، ولا معرِّف إعلاني، ولا شبكات إعلانات. ولا إعلانات في تطبيق الجوال أيضًا. وبياناتك لا تُباع أبدًا.',
+      'يعمل Waves Business على Supabase، وفيه قاعدة البيانات وتسجيل الدخول. ويشترك في نظام الحسابات مع تطبيق Waves، لذا يعمل تسجيل دخول واحد في كليهما. الإيصالات والصور والملفات محفوظة في Cloudflare R2. وتذهب تقارير الأعطال وعيّنة من قياسات سرعة الصفحات إلى Sentry، وتُنظَّف تقارير الأعطال من تفاصيلك قبل مغادرتها الصفحة. وتُرسل رموز الدخول بالبريد عبر Resend. وقد تحمّل صفحة الدخول زرًّا من Google، ويمكنك اختيار الدخول عبر Google أو Apple. وإذا ربطت مساعد ذكاء اصطناعي، فإنه يحصل على بيانات المنشأة التي تسمح له بقراءتها إلى أن تفصله. لا يحمل هذا الموقع أي وسم تحليلات: لا تسجيل للشاشة، ولا معرِّف إعلاني، ولا شبكات إعلانات. ولا إعلانات في تطبيق الجوال أيضًا. وبياناتك لا تُباع أبدًا.',
     retentionTitle: 'كم نحتفظ بها',
     retentionSummary: 'تُحفظ ما دام حسابك مفتوحًا. وتبقى سجلات المنشأة دون ملفك الشخصي.',
     retentionBody:
-      'تبقى بياناتك ما دام حسابك مفتوحًا. يمكنك تصدير كل شيء أو حذفه بنفسك في أي وقت من الإعدادات. ويبقى بعض ما تتركه خلفك حتى بعد حذف حسابك، ومن حقك معرفته قبل أن تحذف. ما أضفته إلى منشأة — القيود والفواتير والمدفوعات والحضور والملاحظات والتعليقات والصور والملفات التي أضفتها — يبقى لدى تلك المنشأة، لأنه سجلّها هي أيضًا. أما اسم ملفك الشخصي وصورتك وبيانات التواصل وعناوين الدفع فتُزال، وتصبح عضوًا سابقًا بلا اسم. ويبقى سجل الموظف الذي كتبته المنشأة عنك لدى المنشأة، وقد تظل الإشعارات وسجل النشاط التي وصلت إلى آخرين من قبل تحمل اسمك وقتها. وإذا كتبت شيئًا في خانة سبب المغادرة، فيُحفظ ما كتبته كما هو بعد إزالة ما يربطه بك. ونحتفظ أيضًا برموز محوّلة من بريدك ورقم هاتفك وجهازك، حتى لا يُعاد بدء الفترات المجانية والحدود بحساب جديد، وبسجل متجر التطبيقات لاشتراكاتك. وقد تبقى البيانات المحذوفة في النسخ الاحتياطية المشفّرة حتى نحو 12 شهرًا. لا يُحتفظ بشيء لأغراض إعلانية.',
+      'تبقى بياناتك ما دام حسابك مفتوحًا. يمكنك تصدير السجلات أو حذف حسابك بنفسك في أي وقت من الإعدادات. ويبقى بعض ما تتركه خلفك حتى بعد حذف حسابك، ومن حقك معرفته قبل أن تحذف. ما أضفته إلى منشأة — القيود والفواتير والمدفوعات والحضور والملاحظات والتعليقات والصور والملفات التي أضفتها — يبقى لدى تلك المنشأة، لأنه سجلّها هي أيضًا. أما اسم ملفك الشخصي وصورتك وبيانات التواصل وعناوين الدفع فتُزال، وتصبح عضوًا سابقًا بلا اسم. ويبقى سجل الموظف الذي كتبته المنشأة عنك لدى المنشأة، وقد تظل الإشعارات وسجل النشاط التي وصلت إلى آخرين من قبل تحمل اسمك وقتها. وإذا كتبت شيئًا في خانة سبب المغادرة، فيُحفظ ما كتبته كما هو بعد إزالة ما يربطه بك. ونحتفظ أيضًا برموز محوّلة من بريدك ورقم هاتفك وجهازك، حتى لا يُعاد بدء الفترات المجانية والحدود بحساب جديد، وبسجل متجر التطبيقات لاشتراكاتك. وقد تبقى البيانات المحذوفة في النسخ الاحتياطية المشفّرة حتى نحو 12 شهرًا. لا يُحتفظ بشيء لأغراض إعلانية.',
     choicesTitle: 'ما الذي يمكنك فعله',
-    choicesSummary: 'صدّر كل شيء، أوقف أي إشعار، أو احذف حسابك.',
+    choicesSummary: 'صدّر سجلاتك، أوقف أي إشعار، أو احذف حسابك.',
     choicesBody:
-      'تصدير كل ما أدخلته، في أي وقت، كاملًا ومجانًا. إيقاف أي إشعار. حذف حسابك والبيانات الشخصية التي فيه. التصدير والحذف كلاهما في الإعدادات، ويُعرض التصدير مرة أخرى عند المغادرة.',
+      'تصدير ملفك الشخصي وما يمكنك رؤيته من القيود والأشخاص والإجازات والتقويم وحسابات الموردين، في أي وقت ومجانًا. أما الحضور والعملاء والفواتير والمهام والملفات فليست في هذا التصدير بعد. إيقاف أي إشعار. حذف حسابك والبيانات الشخصية التي فيه. التصدير والحذف كلاهما في الإعدادات، ويُعرض التصدير مرة أخرى عند المغادرة.',
   },
   connectedApps: {
     title: 'التطبيقات المتصلة',
