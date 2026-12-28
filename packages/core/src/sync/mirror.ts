@@ -16,6 +16,7 @@
  */
 
 import type { GroupUnits } from '../group/units';
+import { dayOf } from '../time/day';
 import { computeShares } from '../split/computeShares';
 import { parseSplitParams } from '../split/wire';
 import { resolvePayee } from '../expense/payee';
@@ -2292,7 +2293,7 @@ export function materialiseCompanyEntries(
               ? (options.myMemberId ?? null)
               : null
             : (data.fundingManagerId ?? null),
-        occurred_on: data.occurredOn ?? mutation.clientCreatedAt.slice(0, 10),
+        occurred_on: data.occurredOn ?? dayOf(mutation.clientCreatedAt),
         direction:
           payload.entryKind === 'reimbursement' ? (data.direction ?? 'company_to_employee') : null,
         status:
@@ -3145,7 +3146,7 @@ export function materialiseCalendar(
         paid: t.paid,
         allowOverdraw: t.allowOverdraw,
         active: t.active,
-        startsOn: old?.startsOn ?? m.clientCreatedAt.slice(0, 10),
+        startsOn: old?.startsOn ?? dayOf(m.clientCreatedAt),
         pending: true,
       });
     } else if (m.kind === 'company_leave_type.remove')
@@ -3402,7 +3403,7 @@ export function materialiseCompanyDocs(
           ...ex,
           id: p.billId,
           docType: 'bill',
-          docDate: mutation.clientCreatedAt.slice(0, 10),
+          docDate: p.localDay ?? dayOf(mutation.clientCreatedAt),
           number: null,
           status: 'unpaid',
           payments: [],

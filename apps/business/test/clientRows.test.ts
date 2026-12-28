@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import type { CompanyClient } from '@waves/core';
 
@@ -175,5 +175,23 @@ describe('client look', () => {
       r('lost'),
     ] as never);
     expect(c).toEqual({ all: 3, active: 1, followup: 1, inactive: 1 });
+  });
+});
+
+describe('the last activity day', () => {
+  const before = process.env.TZ;
+  afterEach(() => {
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
+  });
+  it.each([
+    ['Asia/Kolkata', '2026-12-28T22:30:00Z'],
+    ['America/New_York', '2026-12-30T03:00:00Z'],
+  ])("is the reader's own day in %s", (zone, at) => {
+    process.env.TZ = zone;
+    const [added] = buildClientRows([client('a', { createdAt: at })], []);
+    expect(added?.lastDay).toBe('2026-12-29');
+    const [noted] = buildClientRows([client('a')], [], [{ clientId: 'a', createdAt: at }]);
+    expect(noted?.lastDay).toBe('2026-12-29');
   });
 });

@@ -10,6 +10,7 @@ import {
   inquiryStatus,
   sortInquiries,
   type MirrorWorkTask,
+  dayOf,
 } from '@waves/core';
 import { Button, palette, Row, Screen, Text, useTheme, directionalIcon } from '@waves/ui';
 
@@ -249,7 +250,7 @@ export function ClientDetail({ groupId, clientId }: { groupId: string; clientId:
     ? [
         {
           key: 'created',
-          at: client.createdAt.slice(0, 10),
+          at: dayOf(client.createdAt),
           title: s.evCreated,
           icon: 'sparkles-outline' as const,
         },
@@ -257,7 +258,7 @@ export function ClientDetail({ groupId, clientId }: { groupId: string; clientId:
           .filter((n) => n.clientId === clientId)
           .map((n) => ({
             key: n.id,
-            at: n.createdAt.slice(0, 10),
+            at: dayOf(n.createdAt),
             title: s.evNote,
             sub: n.body,
             icon: 'create-outline' as const,

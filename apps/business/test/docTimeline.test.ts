@@ -44,6 +44,27 @@ describe('docTimeline', () => {
     } as MirrorCompanyDoc;
     expect(docTimeline(bill).map((e) => e.kind)).toEqual(['payment', 'created']);
   });
+  it('keeps a payment after what happened earlier that day, east and west of Greenwich', () => {
+    const before = process.env.TZ;
+    try {
+      for (const [zone, createdAt] of [
+        ['Asia/Kolkata', '2026-12-29T06:30:00Z'],
+        ['America/New_York', '2026-12-30T03:00:00Z'],
+      ]) {
+        process.env.TZ = zone;
+        const bill = {
+          ...base,
+          docType: 'bill',
+          createdAt,
+          payments: [{ id: 'p', amountMinor: 5n, paidOn: '2026-12-29' }],
+        } as MirrorCompanyDoc;
+        expect(docTimeline(bill).map((e) => e.kind)).toEqual(['payment', 'created']);
+      }
+    } finally {
+      if (before === undefined) delete process.env.TZ;
+      else process.env.TZ = before;
+    }
+  });
   it('stamps only closed documents', () => {
     expect(closingStamp(base)).toBeNull();
     expect(closingStamp({ ...base, status: 'accepted' })?.kind).toBe('accepted');

@@ -12,6 +12,7 @@ import {
   type LeaveBalanceRule,
   type LeaveCheck,
   type MirrorLeaveType,
+  dayOf,
 } from '@waves/core';
 
 import { useSync } from '@/lib/sync';
@@ -47,10 +48,12 @@ export function useLeaveTypes(groupId: string, activeOnly = false): readonly Mir
 /** A person's joining date: the one entered, else the day they were added. */
 export function useJoinedOn(groupId: string): (memberId: string) => string {
   const cal = useCalendar(groupId);
-  const { members } = useCompanyView(groupId);
+  const { members, group } = useCompanyView(groupId);
+  // The server counts the day somebody was added where the business is.
   return (memberId) =>
     cal.dates.get(memberId)?.joinedOn ??
-    (String(members.find((m) => m.id === memberId)?.created_at ?? '').slice(0, 10) || '1970-01-01');
+    (dayOf(String(members.find((m) => m.id === memberId)?.created_at ?? ''), group?.time_zone) ||
+      '1970-01-01');
 }
 
 export function useLeaveBalances(groupId: string, memberId: string | null): TypeBalance[] {

@@ -18,6 +18,7 @@
  * its own count rather than inheriting somebody else's patience.
  */
 
+import { localDay } from '@waves/core';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /** Days to wait after the 1st and 2nd "Later"; the 3rd ends the unprompted asks. */
@@ -95,14 +96,6 @@ function daysBetween(from: string, to: string): number {
 /** The state after one more "Later" today. */
 export function withLater(state: PhonePromptState, today: string): PhonePromptState {
   return { laterCount: state.laterCount + 1, lastLaterOn: today };
-}
-
-/** Today as `YYYY-MM-DD` in the device's own zone — the unit "Later" counts in. */
-export function localDay(now: Date = new Date()): string {
-  // Local getters, not `Intl` (its en-CA format is not guaranteed on Hermes, and
-  // an unparseable day made "Later" never stick) and not `toISOString` (UTC).
-  const pad = (value: number): string => String(value).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
 const slot = (ownerId: string): string => `waves.phone_prompt.${ownerId}`;

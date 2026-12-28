@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { localDay } from '@waves/core';
+
 const backend = vi.hoisted(() => ({
   rpc: vi.fn(),
   functions: { invoke: vi.fn() },
@@ -264,6 +266,7 @@ describe('company employment', () => {
       p_clear_employee_id: false,
       p_new_employee_id: null,
       p_reason: null,
+      p_local_day: localDay(),
     });
     backend.rpc.mockResolvedValueOnce(fail('t'));
     await expect(

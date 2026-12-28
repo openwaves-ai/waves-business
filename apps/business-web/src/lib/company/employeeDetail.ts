@@ -1,7 +1,7 @@
 'use client';
 
 /** Employee detail writes (rate, team, id, employment, type, sites) with payloads exactly as the mobile hooks send them. */
-import { employeeIdTaken, MutationKind, normaliseEmployeeId } from '@waves/core';
+import { employeeIdTaken, MutationKind, normaliseEmployeeId, localDay } from '@waves/core';
 
 import { useSync } from '@/lib/sync';
 import { supabase } from '@/lib/waves';
@@ -49,6 +49,7 @@ export function useEmployeeActions(groupId: string) {
         p_clear_employee_id: i.clearEmployeeId ?? false,
         p_new_employee_id: i.newEmployeeId?.trim() || null,
         p_reason: i.reason ?? null,
+        p_local_day: localDay(),
       });
       if (error) throw new Error(error.message);
       await refresh();

@@ -283,7 +283,7 @@ export default function CompanyBillScreen() {
   const stamp = (at: string, dayOnly?: boolean) =>
     dayOnly
       ? showDate(at, locale)
-      : `${dateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(dateFrom(at.slice(0, 10)))} · ${showTime(Date.parse(at), locale)}`;
+      : `${dateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(at))} · ${showTime(Date.parse(at), locale)}`;
   const editHref = `/group/${id}/company-bill-form?docId=${doc.id}` as const;
   const tone = pillTone(theme, doc.status);
   const closed = closingStamp(doc);

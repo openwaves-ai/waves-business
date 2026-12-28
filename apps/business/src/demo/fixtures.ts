@@ -17,7 +17,7 @@
  * the viewer inside their own demo trip exactly as it would in a real one.
  */
 
-import { deviceTimeZone } from '@waves/core';
+import { deviceTimeZone, localDay } from '@waves/core';
 
 import {
   GroupType,
@@ -77,7 +77,7 @@ const rupeesTo = (n: bigint): bigint => n / DEMO_DIVISOR[demoCurrency()]!;
 
 /** Days ago → `YYYY-MM-DD`, local calendar — the shape `expense_date` wants. */
 function daysAgo(days: number): string {
-  return new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+  return localDay(Date.now() - days * 86_400_000);
 }
 
 /** Days ago, as a full timestamp — the shape `created_at` wants. A few minutes

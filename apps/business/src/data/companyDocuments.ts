@@ -17,6 +17,7 @@ import {
   type DocItemInput,
   type DocTax,
   type MirrorCompanyDoc,
+  localDay,
 } from '@waves/core';
 
 import { useCompanyEntries } from '@/data/companyEntries';
@@ -136,7 +137,11 @@ export function useConvertToBill(groupId: string) {
   return useMutation({
     mutationFn: async (input: { docId: string }) => {
       const billId = randomUUID();
-      await mutate(MutationKind.CompanyDocConvert, groupId, { docId: input.docId, billId });
+      await mutate(MutationKind.CompanyDocConvert, groupId, {
+        docId: input.docId,
+        billId,
+        localDay: localDay(),
+      });
       return billId;
     },
   });

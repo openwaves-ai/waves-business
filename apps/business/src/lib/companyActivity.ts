@@ -17,6 +17,7 @@ import {
   type MirrorCompanyDoc,
   type Vendor,
   type VendorLine,
+  localDay,
 } from '@waves/core';
 
 export type ActivityGroup = 'money' | 'attendance' | 'tasks' | 'people' | 'vendors';
@@ -424,13 +425,6 @@ export function buildCompanyActivity(input: ActivityInput): CompanyActivityEvent
   }
 
   return out.sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : 1));
-}
-
-/** Local calendar day of an instant, `YYYY-MM-DD`. */
-export function localDay(at: number): string {
-  const d = new Date(at);
-  const p = (n: number): string => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
 /** What the bell counts: things somebody else did after the last look; 0 while the last look is unknown. */

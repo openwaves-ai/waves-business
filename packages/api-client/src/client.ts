@@ -31,6 +31,7 @@ import {
   type GroupUnits,
   type DeviceSession,
   type Viewer,
+  localDay,
 } from '@waves/core';
 
 import type { AcceptedInvite, InvitePreview, Member } from './types';
@@ -705,7 +706,10 @@ export function createWavesClient({ supabase }: WavesClientOptions) {
       format: 'json' | 'csv' | 'pdf';
       csvSeparator?: string;
     }): Promise<ExportResult> {
-      return callFunction<ExportResult>(SERVER_FUNCTIONS.exportData, input);
+      return callFunction<ExportResult>(SERVER_FUNCTIONS.exportData, {
+        ...input,
+        localDay: localDay(),
+      });
     },
 
     /**

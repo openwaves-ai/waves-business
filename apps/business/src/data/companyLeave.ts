@@ -17,10 +17,12 @@ import {
   type LeaveCheck,
   type MirrorLeave,
   type MirrorLeaveType,
+  dayOf,
 } from '@waves/core';
 
 import { useCalendar } from '@/data/companyCalendar';
 import { useCompanyEntries } from '@/data/companyEntries';
+import { useGroup } from '@/data/hooks';
 import { todayIso } from '@/data/personal';
 import { useSync } from '@/sync';
 
@@ -53,10 +55,11 @@ export function useLeaveTypes(groupId: string, activeOnly = false): readonly Mir
 export function useJoinedOn(groupId: string): (memberId: string) => string {
   const cal = useCalendar(groupId);
   const { members } = useCompanyEntries(groupId);
+  // The server counts the day somebody was added where the business is.
+  const zone = useGroup(groupId).group.data?.time_zone;
   return (memberId) =>
     cal.dates.get(memberId)?.joinedOn ??
-    members.find((m) => m.id === memberId)?.created_at?.slice(0, 10) ??
-    '1970-01-01';
+    (dayOf(members.find((m) => m.id === memberId)?.created_at, zone) || '1970-01-01');
 }
 
 /** Per-type balance of one person as of today. Empty while that person's leave is not readable. */
