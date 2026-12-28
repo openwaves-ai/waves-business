@@ -127,7 +127,7 @@ export const startStrings: Localized<StartStrings> = {
     attendance: 'الحضور',
     tasks: 'المهام',
     sites: 'المواقع والميزانيات',
-    firstTitle: 'جهّز نشاطك',
+    firstTitle: 'جهّز منشأتك',
     firstBody: 'نفّذها بأي ترتيب. يمكنك تغيير كل شيء لاحقًا.',
     stepPeople: 'أضف العاملين لديك',
     stepPeopleBody: 'الاسم والأجر اليومي. لا يحتاجون إلى التطبيق.',

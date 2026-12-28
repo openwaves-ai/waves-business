@@ -1,20 +1,22 @@
 'use client';
 
 /** Team attendance (web): mark people for a day, see week/month grids; an employee sees their own month. */
+import { useStrings } from '@/i18n-context';
 import { AddPerson } from '@/components/company/AddPerson';
 import { useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { AttendanceStatus } from '@waves/core';
+import { isOnSite, memberSiteNames, type AttendanceStatus } from '@waves/core';
 
 import { useCalendar, useCalendarAccess, useCalendarActions } from '@/lib/company/calendar';
 import { useDepartments, departmentName } from '@/lib/company/departments';
+import { homeCardStrings } from '@/lib/company/b53Strings';
 import { b58 } from '@/lib/company/b58Strings';
 import { useLocalized } from '@/lib/company/localized';
 import { useAttendanceStrings } from '@/lib/company/useCompanyStrings';
 import { useAttendanceSites } from '@/lib/company/attendanceSites';
 import { useAttendance, useWorkdayAccess, useWorkdayActions } from '@/lib/company/workday';
 import { memberName, todayIso, useCompanyView, type CompanyMember } from '@/lib/company/view';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
 
 type Period = 'daily' | 'weekly' | 'monthly';
@@ -56,6 +58,7 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
   const calActions = useCalendarActions(groupId);
   const departments = useDepartments(groupId);
   const { sites, siteMembers } = useAttendanceSites(groupId);
+  const home = useLocalized(homeCardStrings);
 
   const today = todayIso();
   const [period, setPeriod] = useState<Period>('daily');
@@ -70,6 +73,7 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
   const [draftNote, setDraftNote] = useState('');
   const [draftHours, setDraftHours] = useState('');
   const [draftOt, setDraftOt] = useState('');
+  const { locale } = useStrings();
   const B = useLocalized(b58);
   const [holidayName, setHolidayName] = useState<string | null>(null);
   const [inFlight, setInFlight] = useState(0);
@@ -97,7 +101,7 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
           (p.employee_id ?? '').toLowerCase().includes(q)) &&
         (!department || p.department_id === department) &&
         (!manager || p.manager_id === manager) &&
-        (!site || (siteMembers.get(site) ?? []).includes(p.id)) &&
+        (!site || isOnSite(p.id, site, siteMembers)) &&
         (!statusFilter ||
           (matches(mark, statusFilter) &&
             // Someone on approved leave is not "pending".
@@ -166,7 +170,7 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
     const replacing = change.filter((p) => marks.has(`${p.id}|${date}`)).length;
     if (
       replacing &&
-      !window.confirm(`${S.overwriteTitle}\n${fill(S.overwriteBody, { n: replacing })}`)
+      !window.confirm(`${S.overwriteTitle}\n${plural(locale, replacing, S.overwriteBody)}`)
     )
       return;
     for (const p of change) await write(p.id, status, marks.get(`${p.id}|${date}`)?.note ?? null);
@@ -274,12 +278,12 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
 
   const dayLabel =
     period === 'monthly'
-      ? new Date(`${date.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString(undefined, {
+      ? new Date(`${date.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString(locale, {
           month: 'long',
           year: 'numeric',
           timeZone: 'UTC',
         })
-      : new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, {
+      : new Date(`${date}T00:00:00Z`).toLocaleDateString(locale, {
           weekday: 'short',
           day: 'numeric',
           month: 'short',
@@ -305,6 +309,7 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
         </div>
         <input
           type="date"
+          aria-label={home.attDate}
           value={date}
           max={today}
           onChange={(e) => e.target.value && go(e.target.value)}
@@ -432,7 +437,7 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
             </button>
           </div>
           {people.length === 0 ? <p className="muted">{S.noOne}</p> : null}
-          <div className="card">
+          <div className="card" hidden={people.length === 0}>
             {people.map((p) => {
               const mark = marks.get(`${p.id}|${date}`);
               const lv = leaveOf(p.id);
@@ -450,15 +455,19 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
                 >
                   <div style={{ flex: 1, minWidth: 140 }}>
                     <div>{memberName(p, '')}</div>
-                    <div className="muted">{p.employee_id ?? ''}</div>
+                    <div className="muted">
+                      {[p.employee_id, memberSiteNames(p.id, sites, siteMembers)]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </div>
                   </div>
                   {lv ? (
                     <span className="muted">{lv === 'approved' ? S.onLeave : S.leaveApplied}</span>
                   ) : null}
                   {mark?.status === 'half' ? <span className="muted">{S.half}</span> : null}
                   {mark?.note ? (
-                    <span className="muted" title={mark.note}>
-                      note
+                    <span className="muted" dir="auto">
+                      {mark.note}
                     </span>
                   ) : null}
                   <button
@@ -599,13 +608,14 @@ function Grid({
   onDate: (d: string) => void;
   onCycle?: ((memberId: string, day: string) => void) | undefined;
 }) {
+  const { locale } = useStrings();
   const S = useAttendanceStrings();
   const weekly = period === 'weekly';
   const cols = weekly ? weekDays(date) : monthDays(date);
   const prev = weekly ? shift(cols[0]!, -7) : shiftMonth(date, -1);
   const next = weekly ? shift(cols[0]!, 7) : shiftMonth(date, 1);
   const show = (d: string, o: Intl.DateTimeFormatOptions) =>
-    new Date(`${d}T00:00:00Z`).toLocaleDateString(undefined, { ...o, timeZone: 'UTC' });
+    new Date(`${d}T00:00:00Z`).toLocaleDateString(locale, { ...o, timeZone: 'UTC' });
   const title = weekly
     ? `${show(cols[0]!, { month: 'short', day: 'numeric' })} - ${show(cols[6]!, { month: 'short', day: 'numeric', year: 'numeric' })}`
     : show(date, { month: 'long', year: 'numeric' });

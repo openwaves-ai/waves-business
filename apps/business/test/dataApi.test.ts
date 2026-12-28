@@ -911,7 +911,7 @@ describe('startAddingContact', () => {
   it('explains "manual linking is disabled" as configuration, not a mistake', async () => {
     h.updateUser.mockResolvedValue({ error: { message: 'Manual linking is disabled' } });
     await expect(api.startAddingContact(api.ContactChannel.Email, 'a@b.co')).rejects.toThrow(
-      'Linking a contact is switched off for this Waves server. Nothing is lost — carry on as a guest.',
+      'Linking a contact is switched off on this server. Nothing is lost — carry on as a guest.',
     );
   });
 

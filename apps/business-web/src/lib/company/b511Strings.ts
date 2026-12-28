@@ -1,4 +1,5 @@
 /** Slice 5.11: working capital and company-wide caps, in four languages (wording from the phone). */
+import type { PluralForms } from '@/i18n';
 import type { Localized } from '@/lib/company/localized';
 
 export interface CapWords {
@@ -12,7 +13,7 @@ export interface CapWords {
   capAddHint: string;
   capRule: string;
   capPerDay: string;
-  capPerDays: string;
+  capPerDays: PluralForms;
   capPerWeek: string;
   capPerMonth: string;
   capPerYear: string;
@@ -25,7 +26,7 @@ export interface CapWords {
   capDaysLabel: string;
   capUsage: string;
   capUseToday: string;
-  capUseDays: string;
+  capUseDays: PluralForms;
   capUseWeek: string;
   capUseMonth: string;
   capUseYear: string;
@@ -44,7 +45,7 @@ export const capWords: Localized<CapWords> = {
     capAddHint: 'Warns when business spending passes an amount',
     capRule: 'Business spending over {amount} {period}',
     capPerDay: 'a day',
-    capPerDays: 'every {n} days',
+    capPerDays: { one: 'every {n} day', other: 'every {n} days' },
     capPerWeek: 'a week',
     capPerMonth: 'a month',
     capPerYear: 'a year',
@@ -57,7 +58,7 @@ export const capWords: Localized<CapWords> = {
     capDaysLabel: 'Number of days',
     capUsage: '{used} of {limit} {period}',
     capUseToday: 'today',
-    capUseDays: 'in the last {n} days',
+    capUseDays: { one: 'in the last {n} day', other: 'in the last {n} days' },
     capUseWeek: 'this week',
     capUseMonth: 'this month',
     capUseYear: 'this year',
@@ -74,7 +75,7 @@ export const capWords: Localized<CapWords> = {
     capAddHint: 'வணிக செலவு ஒரு தொகையைத் தாண்டினால் எச்சரிக்கும்',
     capRule: 'வணிக செலவு {amount} மேல் {period}',
     capPerDay: 'ஒரு நாளுக்கு',
-    capPerDays: 'ஒவ்வொரு {n} நாட்களுக்கும்',
+    capPerDays: { one: 'ஒவ்வொரு {n} நாளுக்கும்', other: 'ஒவ்வொரு {n} நாட்களுக்கும்' },
     capPerWeek: 'ஒரு வாரத்துக்கு',
     capPerMonth: 'ஒரு மாதத்துக்கு',
     capPerYear: 'ஒரு ஆண்டுக்கு',
@@ -87,7 +88,7 @@ export const capWords: Localized<CapWords> = {
     capDaysLabel: 'நாட்களின் எண்ணிக்கை',
     capUsage: '{limit}-இல் {used} {period}',
     capUseToday: 'இன்று',
-    capUseDays: 'கடந்த {n} நாட்களில்',
+    capUseDays: { one: 'கடந்த {n} நாளில்', other: 'கடந்த {n} நாட்களில்' },
     capUseWeek: 'இந்த வாரம்',
     capUseMonth: 'இந்த மாதம்',
     capUseYear: 'இந்த ஆண்டு',
@@ -104,7 +105,7 @@ export const capWords: Localized<CapWords> = {
     capAddHint: 'कंपनी का खर्च किसी रकम से ऊपर जाने पर चेतावनी',
     capRule: 'कंपनी खर्च {amount} से ऊपर {period}',
     capPerDay: 'प्रति दिन',
-    capPerDays: 'हर {n} दिन',
+    capPerDays: { other: 'हर {n} दिन' },
     capPerWeek: 'प्रति सप्ताह',
     capPerMonth: 'प्रति माह',
     capPerYear: 'प्रति वर्ष',
@@ -117,7 +118,7 @@ export const capWords: Localized<CapWords> = {
     capDaysLabel: 'दिनों की संख्या',
     capUsage: '{limit} में से {used} {period}',
     capUseToday: 'आज',
-    capUseDays: 'पिछले {n} दिनों में',
+    capUseDays: { other: 'पिछले {n} दिनों में' },
     capUseWeek: 'इस सप्ताह',
     capUseMonth: 'इस महीने',
     capUseYear: 'इस साल',
@@ -134,7 +135,13 @@ export const capWords: Localized<CapWords> = {
     capAddHint: 'ينبه عندما يتجاوز إنفاق الشركة مبلغًا',
     capRule: 'إنفاق الشركة فوق {amount} {period}',
     capPerDay: 'في اليوم',
-    capPerDays: 'كل {n} أيام',
+    capPerDays: {
+      one: 'كل يوم واحد',
+      two: 'كل يومين',
+      few: 'كل {n} أيام',
+      many: 'كل {n} يوماً',
+      other: 'كل {n} يوم',
+    },
     capPerWeek: 'في الأسبوع',
     capPerMonth: 'في الشهر',
     capPerYear: 'في السنة',
@@ -147,7 +154,13 @@ export const capWords: Localized<CapWords> = {
     capDaysLabel: 'عدد الأيام',
     capUsage: '{used} من {limit} {period}',
     capUseToday: 'اليوم',
-    capUseDays: 'في آخر {n} أيام',
+    capUseDays: {
+      one: 'في آخر يوم واحد',
+      two: 'في آخر يومين',
+      few: 'في آخر {n} أيام',
+      many: 'في آخر {n} يوماً',
+      other: 'في آخر {n} يوم',
+    },
     capUseWeek: 'هذا الأسبوع',
     capUseMonth: 'هذا الشهر',
     capUseYear: 'هذه السنة',

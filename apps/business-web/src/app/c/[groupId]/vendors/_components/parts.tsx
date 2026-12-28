@@ -19,6 +19,7 @@ import {
 import { useSync } from '@/lib/sync';
 import { money } from '@/lib/money';
 import { waves } from '@/lib/waves';
+import { formatDay } from '@/lib/company/dates';
 
 /** The flat string labels of company.vendors (the print renderers take a plain map). */
 export const labelsOf = (s: object): Record<string, string> =>
@@ -33,7 +34,7 @@ export function useVendorFormat(currency: string) {
   return {
     s,
     money: (minor: bigint) => money(minor, currency, locale),
-    date: (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale),
+    date: (iso: string) => formatDay(iso, locale),
     methods: { upi: s.mUpi, bank: s.mBank, cash: s.mCash, other: s.mOther } as Record<
       string,
       string
@@ -91,7 +92,9 @@ export function OrderStatusChip({ order }: { order: Pick<VendorOrder, 'status' |
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <p>
-      <Link href={href}>{children}</Link>
+      <Link className="back-link" href={href}>
+        {children}
+      </Link>
     </p>
   );
 }

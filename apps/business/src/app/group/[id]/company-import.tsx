@@ -48,7 +48,7 @@ import { useDepartments } from '@/data/companyDepartments';
 import { useCompanyImportWriter } from '@/data/companyImport';
 import { useCompanyEntries } from '@/data/companyEntries';
 import { useCompanyVendors } from '@/data/companyVendors';
-import { deviceCountry, fill, useStrings } from '@/i18n';
+import { deviceCountry, fill, useStrings, plural } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { requestContacts } from '@/lib/contactPickerBridge';
 import { fetchSheetTable, SheetError } from '@/lib/companyImport/sheet';
@@ -67,7 +67,7 @@ const nextFrame = (): Promise<void> =>
 
 export default function CompanyImportScreen() {
   const theme = useTheme();
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const g = t.companyImport;
   const toast = useToast();
   const guard = useGuestGuard();
@@ -561,14 +561,14 @@ export default function CompanyImportScreen() {
                     divider
                   />
                   <ListRow
-                    title={fill(g.cDup, { n: String(counts.duplicates) })}
+                    title={plural(locale, counts.duplicates, g.cDup)}
                     leading={
                       <Ionicons name="copy-outline" size={22} color={theme.color.textMuted} />
                     }
                     divider
                   />
                   <ListRow
-                    title={fill(g.cErr, { n: String(counts.errors) })}
+                    title={plural(locale, counts.errors, g.cErr)}
                     leading={
                       <Ionicons name="alert-circle" size={22} color={theme.color.negative} />
                     }
@@ -590,7 +590,7 @@ export default function CompanyImportScreen() {
                 ) : null}
                 {warned > 0 ? (
                   <Text variant="caption" tone="muted">
-                    {fill(g.warnLine, { n: String(warned) })}
+                    {plural(locale, warned, g.warnLine)}
                   </Text>
                 ) : null}
                 {rows

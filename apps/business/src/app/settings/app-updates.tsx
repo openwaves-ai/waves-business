@@ -133,7 +133,7 @@ export default function AppUpdatesScreen() {
         <LargeTitle collapse={collapse} title={t.otaUpdates.row} />
         <StandardCard style={{ backgroundColor: theme.color.brandSoft, borderWidth: 0 }}>
           <Text variant="heading" style={{ fontWeight: '800' }} selectable>
-            {`Waves ${installed}`}
+            {`Waves Business ${installed}`}
           </Text>
           <Text variant="body" tone="muted">
             {[

@@ -1,5 +1,7 @@
 'use client';
 
+import { useStrings } from '@/i18n-context';
+import { plural } from '@/i18n';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -8,6 +10,7 @@ import {
   companyStatement,
   reimbursementOutcome,
   type CompanyEntry,
+  RequestIds,
 } from '@waves/core';
 
 import { CompanyEmployeePanel } from '@/components/CompanyEmployeePanel';
@@ -30,10 +33,12 @@ import { fillText } from '@/lib/company/wagesStrings';
 import { useWagesStrings } from '@/lib/company/useCompanyStrings';
 import { money } from '@/lib/money';
 import { friendlyError } from '@/lib/errors';
+import { formatDay } from '@/lib/company/dates';
 
 const GIVEN = new Set(['advance', 'wages', 'wage_payment', 'allocation']);
 
 export default function CompanyStatementPage() {
+  const { locale } = useStrings();
   const s = useWagesStrings();
   const { groupId, memberId } = useParams<{ groupId: string; memberId: string }>();
   const view = useCompanyView(groupId);
@@ -53,7 +58,7 @@ export default function CompanyStatementPage() {
   const member = view.members.find((m) => m.id === memberId) ?? null;
   const mine = !!member && view.me?.id === member.id;
   const who = memberName(member ?? undefined, 'Someone');
-  const fmt = (minor: bigint): string => money(minor, view.currency);
+  const fmt = (minor: bigint): string => money(minor, view.currency, locale);
 
   const statement = useMemo(() => {
     const { from, to } = periodRange(period, todayIso());
@@ -95,15 +100,15 @@ export default function CompanyStatementPage() {
     setPicked(new Set(due.filter((e) => e.occurredOn <= date).map((e) => e.id)));
   };
 
+  // A retry after a lost answer must not record the money twice.
+  const [ids] = useState(() => new RequestIds(() => crypto.randomUUID()));
   const pay = async (): Promise<void> => {
     setError(null);
     setBusy(true);
     const versioned = (rows: readonly CompanyEntry[]) =>
       rows.map((e) => ({ entryId: e.id, expectedVersion: e.version }));
     try {
-      const reimbursementId = crypto.randomUUID();
-      await actions.reimburse({
-        reimbursementId,
+      const body = {
         memberId,
         claims: versioned(preview.claims),
         adjustments: versioned(preview.adjustments),
@@ -111,7 +116,10 @@ export default function CompanyStatementPage() {
         paidOn: todayIso(),
         expectedAmountMinor: preview.payoutMinor.toString(),
         note: null,
-      });
+      };
+      const reimbursementId = ids.for(body);
+      await actions.reimburse({ reimbursementId, ...body });
+      ids.done();
       setLastPay({ reimbursementId, claimIds: preview.claims.map((e) => e.id) });
       setSelecting(false);
       setPicked(new Set());
@@ -133,11 +141,9 @@ export default function CompanyStatementPage() {
           view.members.find((m) => m.id === a.by),
           'Someone',
         );
-        return a.count === 1
-          ? fillText(s.payAlreadyOne, { name: payer })
-          : fillText(s.payAlreadyMany, { count: a.count, name: payer });
+        return fillText(plural(locale, a.count, s.payAlready), { name: payer });
       });
-  }, [lastPay, view.entries, view.members, s.payAlreadyOne, s.payAlreadyMany]);
+  }, [lastPay, view.entries, view.members, s.payAlready, locale]);
 
   const bubbles = [...statement.rows.map(({ entry }) => entry), ...statement.pending].sort(
     (a, b) =>
@@ -246,7 +252,7 @@ export default function CompanyStatementPage() {
                           />
                         ) : null}{' '}
                         <Link href={`/c/${groupId}/entry/${e.id}`}>
-                          {kindLabel(s, e)} · {e.occurredOn} · {fmt(e.amount)}
+                          {kindLabel(s, e)} · {formatDay(e.occurredOn, locale)} · {fmt(e.amount)}
                           {view.receiptEntryIds.has(e.id) ? ` · ${s.receipt}` : ''}
                         </Link>
                       </li>
@@ -256,7 +262,7 @@ export default function CompanyStatementPage() {
                     <>
                       <p>
                         {[
-                          fillText(s.payCount, { count: preview.claims.length }),
+                          plural(locale, preview.claims.length, s.payCount),
                           preview.creditsMinor !== 0n
                             ? fillText(s.payCredits, { amount: fmt(preview.creditsMinor) })
                             : null,
@@ -299,7 +305,9 @@ export default function CompanyStatementPage() {
                             net: fmt(e.amount),
                           })
                         : e.calcMode === 'days_rate' && e.days && e.rateMinor !== null
-                          ? fillText(s.daysAt, { days: e.days, rate: fmt(e.rateMinor) })
+                          ? fillText(plural(locale, Number(e.days), s.daysAt), {
+                              rate: fmt(e.rateMinor),
+                            })
                           : null;
                     return (
                       <li key={e.id} style={{ opacity: waiting ? 0.7 : 1 }}>
@@ -307,7 +315,7 @@ export default function CompanyStatementPage() {
                           {fmt(e.amount)} ·{' '}
                           {wage ? s.paidWages : gave ? s.gaveMoney : kindLabel(s, e)}
                           {formula ? ` · ${formula}` : ''}
-                          {e.note ? ` · ${e.note}` : ''} · {e.occurredOn}
+                          {e.note ? ` · ${e.note}` : ''} · {formatDay(e.occurredOn, locale)}
                           {waiting ? ` · ${e.status === 'rejected' ? s.rejected : s.awaiting}` : ''}
                           {view.receiptEntryIds.has(e.id) ? ` · ${s.receipt}` : ''}
                           {runningById.has(e.id)

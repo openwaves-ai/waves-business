@@ -91,7 +91,7 @@ export const employeeStrings = {
   present: 'Present',
   half: 'Half day',
   absent: 'Absent',
-  daysPresent: '{n} days present in {month}',
+  daysPresent: { one: '{n} day present in {month}', other: '{n} days present in {month}' },
   noMarks: 'No attendance marked this month.',
   date: 'Date',
   status: 'Status',

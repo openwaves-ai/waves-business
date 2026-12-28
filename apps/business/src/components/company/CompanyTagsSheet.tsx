@@ -12,7 +12,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, Chip, IconButton, iconSize, Sheet, Text, useTheme } from '@waves/ui';
 
 import { OverflowMenu } from '@/components/OverflowMenu';
-import { fill, useStrings } from '@/i18n';
+import { fill, useStrings, plural } from '@/i18n';
 import { useRowAnchors } from '@/lib/useOverflowAnchor';
 
 export interface TagRow {
@@ -56,7 +56,7 @@ export function CompanyTagsSheet({
   onPick: (key: string) => void;
 }) {
   const theme = useTheme();
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
@@ -194,7 +194,7 @@ export function CompanyTagsSheet({
                   onCard
                   label={
                     industry.missing > 0
-                      ? `${industry.label} · ${fill(t.company.packAdd, { n: industry.missing })}`
+                      ? `${industry.label} · ${plural(locale, industry.missing, t.company.packAdd)}`
                       : industry.label
                   }
                   onPress={industry.missing > 0 ? () => onAddPack(industry.id) : undefined}

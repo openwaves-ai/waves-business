@@ -94,7 +94,7 @@ export const entryStrings = {
   reimbursed: 'Reimbursed',
   reimbursedOn: 'Reimbursed on {date}',
   companyPayer: 'Business',
-  daysAt: '{days} days at {rate}',
+  daysAt: { one: '{n} day at {rate}', other: '{n} days at {rate}' },
   mileageAt: '{km} km at {rate}',
   mileageAtMi: '{km} mi at {rate}',
   reviewNote: "Reviewer's note",

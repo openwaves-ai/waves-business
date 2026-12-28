@@ -1,5 +1,6 @@
 'use client';
 
+import { useStrings } from '@/i18n-context';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -22,7 +23,7 @@ import { CapitalCaps } from '@/components/company/CapitalCaps';
 import { groupDistanceUnit } from '@/lib/company/distanceUnit';
 import { useCalendarStrings } from '@/lib/company/useCompanyStrings';
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import {
   addDepartment,
   applyPack,
@@ -49,6 +50,7 @@ import { NO_QUEUE, useSync } from '@/lib/sync';
 import { needsTwoStep, type TwoStepStatus } from '@/lib/twoStep';
 import { putImage, removeImage } from '@/lib/upload';
 import { supabase, waves } from '@/lib/waves';
+import { formatDay, formatMoment } from '@/lib/company/dates';
 
 const INDUSTRIES: CompanyIndustry[] = ['construction', 'transport', 'field_sales'];
 const pretty = (s: string) => s.replace(/_/g, ' ').replace(/^./, (ch) => ch.toUpperCase());
@@ -192,6 +194,7 @@ function Section({ id, title, children }: { id?: string; title: string; children
 }
 
 export default function CompanySettingsPage() {
+  const { locale } = useStrings();
   const cal = useCalendarStrings();
   const { groupId } = useParams<{ groupId: string }>();
   const router = useRouter();
@@ -423,18 +426,24 @@ export default function CompanySettingsPage() {
 
           <Section title={s.title}>
             <p>
-              <Link className="btn soft" href={`/c/${groupId}/import`}>
-                {s.import}
-              </Link>{' '}
+              {view.isAdmin ? (
+                <Link className="btn soft" href={`/c/${groupId}/import`}>
+                  {s.import}
+                </Link>
+              ) : null}{' '}
               <Link className="btn soft" href={`/c/${groupId}/export`}>
                 {s.export}
               </Link>{' '}
-              <Link className="btn soft" href={`/c/${groupId}/storage`}>
-                {s.storage}
-              </Link>{' '}
-              <Link className="btn soft" href={`/c/${groupId}/bills`}>
-                {docs.title}
-              </Link>
+              {view.isAdmin ? (
+                <Link className="btn soft" href={`/c/${groupId}/storage`}>
+                  {s.storage}
+                </Link>
+              ) : null}{' '}
+              {view.isAdmin ? (
+                <Link className="btn soft" href={`/c/${groupId}/bills`}>
+                  {docs.title}
+                </Link>
+              ) : null}
             </p>
           </Section>
 
@@ -930,7 +939,7 @@ export default function CompanySettingsPage() {
                           }}
                         >
                           {missing > 0
-                            ? `${pretty(id)} · ${fill(s.packAdd, { n: missing })}`
+                            ? `${pretty(id)} · ${plural(locale, missing, s.packAdd)}`
                             : pretty(id)}
                         </button>
                       );
@@ -983,6 +992,7 @@ interface AgentWrite {
 }
 
 function AgentAccess({ groupId }: { groupId: string }) {
+  const { locale } = useStrings();
   const { t, err } = useCompanyText('INR');
   const s = t.company.settings;
   const [problem, setProblem] = useState('');
@@ -1061,7 +1071,7 @@ function AgentAccess({ groupId }: { groupId: string }) {
                 <br />
                 <span className="faint">
                   {l.lastUsedAt
-                    ? fill(s.agentsLastUsed, { when: new Date(l.lastUsedAt).toLocaleDateString() })
+                    ? fill(s.agentsLastUsed, { when: formatDay(l.lastUsedAt, locale) })
                     : s.agentsNeverUsed}
                 </span>
               </span>
@@ -1079,7 +1089,7 @@ function AgentAccess({ groupId }: { groupId: string }) {
             ) : (
               (writes ?? []).map((w) => (
                 <p key={w.id} className="faint">
-                  {new Date(w.created_at).toLocaleString()} · {w.person} · {w.action}
+                  {formatMoment(w.created_at, locale)} · {w.person} · {w.action}
                 </p>
               ))
             )

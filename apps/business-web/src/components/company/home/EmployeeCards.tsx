@@ -10,7 +10,7 @@ import Link from 'next/link';
 import { outstandingAdvance, type CurrencyCode } from '@waves/core';
 
 import { useMoney } from '@/components/company/Bits';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { useStrings } from '@/i18n-context';
 import { usePayRule } from '@/lib/company/calendar';
 import { homeCardStrings } from '@/lib/company/b53Strings';
@@ -63,12 +63,12 @@ export function EarnedAndAdvance({ groupId }: { groupId: string }) {
       {lines.earned ? (
         <p>
           <strong>
-            {fill(lines.earned.kind === 'days' ? s.earnedDays : s.earnedHours, {
-              ...(lines.earned.kind === 'days'
-                ? { days: lines.earned.days }
-                : { hours: lines.earned.hours }),
-              amount: fmt(lines.earned.amount),
-            })}
+            {fill(
+              lines.earned.kind === 'days'
+                ? plural(locale, Number(lines.earned.days), s.earnedDays)
+                : plural(locale, Number(lines.earned.hours), s.earnedHours),
+              { amount: fmt(lines.earned.amount) },
+            )}
           </strong>
         </p>
       ) : null}

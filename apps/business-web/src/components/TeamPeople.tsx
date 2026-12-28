@@ -23,10 +23,13 @@ import { startStrings } from '@/lib/company/startStrings';
 import { useTeamStrings } from '@/lib/company/useCompanyStrings';
 import { memberName, todayIso, useCompanyView, type CompanyMember } from '@/lib/company/view';
 import { useAttendance, useWorkTasks } from '@/lib/company/workday';
+import { useStrings } from '@/i18n-context';
+import { plural } from '@/i18n';
 
 const SETTLED: Balance = { kind: 'settled', amount: 0n };
 
 export function TeamPeople({ groupId }: { groupId: string }) {
+  const { locale } = useStrings();
   const s = useTeamStrings();
   const b = useLocalized(b58);
   const start = useLocalized(startStrings);
@@ -115,7 +118,7 @@ export function TeamPeople({ groupId }: { groupId: string }) {
               {r.mark
                 ? ` · ${r.mark === 'present' ? s.present : r.mark === 'half' ? s.half : s.absent}`
                 : ''}
-              {r.tasks ? ` · ${r.tasks} ${s.openTasks}` : ''}
+              {r.tasks ? ` · ${plural(locale, r.tasks, s.openTasks)}` : ''}
             </span>
           </span>
           <span>{r.balance ? balanceText(r.balance) : ''}</span>
@@ -126,7 +129,7 @@ export function TeamPeople({ groupId }: { groupId: string }) {
   const balanceText = (b: Balance | null) =>
     !b || b.kind === 'settled'
       ? s.settled
-      : `${b.kind === 'companyOwes' ? s.companyOwes : s.owesCompany} ${wholeMoney(b.amount, view.currency, 'en-IN')}`;
+      : `${b.kind === 'companyOwes' ? s.companyOwes : s.owesCompany} ${wholeMoney(b.amount, view.currency, locale)}`;
 
   return (
     <div>

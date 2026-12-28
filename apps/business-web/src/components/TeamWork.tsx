@@ -42,6 +42,8 @@ import {
 import { NO_QUEUE, useSync } from '@/lib/sync';
 import { StorageCapError } from '@/lib/upload';
 import { friendlyError } from '@/lib/errors';
+import { useStrings } from '@/i18n-context';
+import { formatDay } from '@/lib/company/dates';
 
 type Payload = CompanyWorkSetPayload;
 type Status = Payload['status'];
@@ -123,6 +125,7 @@ function Photos({
 }
 
 export function TeamWork({ groupId }: { groupId: string }) {
+  const { locale } = useStrings();
   const s = useWorkStrings();
   const view = useCompanyView(groupId);
   const access = useWorkdayAccess(groupId);
@@ -230,7 +233,18 @@ export function TeamWork({ groupId }: { groupId: string }) {
   const row = (t: MirrorWorkTask) => {
     const late = t.status !== 'done' && t.day < today;
     return (
-      <div key={t.id} className="card row" style={{ gap: 8, alignItems: 'center', padding: 8 }}>
+      <div
+        key={t.id}
+        className="card"
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: 8,
+          alignItems: 'center',
+          padding: 8,
+        }}
+      >
         <input
           type="checkbox"
           aria-label={s.done}
@@ -241,7 +255,14 @@ export function TeamWork({ groupId }: { groupId: string }) {
         <button
           type="button"
           className="btn soft"
-          style={{ flex: 1, textAlign: 'start' }}
+          style={{
+            flex: '1 1 220px',
+            minWidth: 0,
+            display: 'block',
+            height: 'auto',
+            whiteSpace: 'normal',
+            textAlign: 'start',
+          }}
           disabled={busy}
           onClick={() =>
             canEdit(t) && canChange(t)
@@ -264,7 +285,11 @@ export function TeamWork({ groupId }: { groupId: string }) {
           {t.title}
           <small style={{ display: 'block', opacity: 0.7 }}>
             {[
-              late ? s.lateOn.replace('{date}', t.day) : t.day === today ? s.today : t.day,
+              late
+                ? s.lateOn.replace('{date}', formatDay(t.day, locale))
+                : t.day === today
+                  ? s.today
+                  : formatDay(t.day, locale),
               t.dueTime,
               siteName(t.projectId),
               personName(t.memberId),
@@ -318,7 +343,7 @@ export function TeamWork({ groupId }: { groupId: string }) {
       : sec.kind === 'day'
         ? sec.ref === today
           ? s.today
-          : new Date(`${sec.ref}T12:00:00`).toLocaleDateString(undefined, {
+          : new Date(`${sec.ref}T12:00:00`).toLocaleDateString(locale, {
               weekday: 'short',
               month: 'short',
               day: 'numeric',

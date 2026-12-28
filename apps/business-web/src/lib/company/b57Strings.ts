@@ -1,4 +1,5 @@
 /** Strings for the company Files page (row 5.7), in all four languages: the phone's strings plus a few web-only keys. */
+import type { PluralForms } from '@/i18n';
 import type { Localized } from './localized';
 
 export type FilesStrings = {
@@ -13,7 +14,7 @@ export type FilesStrings = {
   upload: string;
   addLink: string;
   newFolder: string;
-  folderItems: string;
+  folderItems: PluralForms;
   empty: string;
   emptyBody: string;
   emptyFolder: string;
@@ -74,7 +75,7 @@ export const filesStrings: Localized<FilesStrings> = {
     upload: 'Upload',
     addLink: 'Add link',
     newFolder: 'New folder',
-    folderItems: '{n} items',
+    folderItems: { one: '{n} item', other: '{n} items' },
     empty: 'No files yet',
     emptyBody:
       'Upload documents, photos and sheets, or add a link, and choose who can see each one.',
@@ -135,7 +136,7 @@ export const filesStrings: Localized<FilesStrings> = {
     upload: 'பதிவேற்று',
     addLink: 'இணைப்பைச் சேர்',
     newFolder: 'புதிய கோப்புறை',
-    folderItems: '{n} உருப்படிகள்',
+    folderItems: { one: '{n} உருப்படி', other: '{n} உருப்படிகள்' },
     empty: 'இன்னும் கோப்புகள் இல்லை',
     emptyBody:
       'ஆவணங்கள், படங்கள், தாள்களைப் பதிவேற்றுங்கள் அல்லது இணைப்பைச் சேர்த்து, யார் பார்க்கலாம் என்று தேர்ந்தெடுங்கள்.',
@@ -196,7 +197,7 @@ export const filesStrings: Localized<FilesStrings> = {
     upload: 'अपलोड',
     addLink: 'लिंक जोड़ें',
     newFolder: 'नया फ़ोल्डर',
-    folderItems: '{n} आइटम',
+    folderItems: { other: '{n} आइटम' },
     empty: 'अभी कोई फ़ाइल नहीं',
     emptyBody: 'दस्तावेज़, फ़ोटो और शीट अपलोड करें या लिंक जोड़ें, और चुनें कि हर एक को कौन देख सकता है।',
     emptyFolder: 'यह फ़ोल्डर खाली है',
@@ -256,7 +257,13 @@ export const filesStrings: Localized<FilesStrings> = {
     upload: 'رفع',
     addLink: 'إضافة رابط',
     newFolder: 'مجلد جديد',
-    folderItems: '{n} عنصر',
+    folderItems: {
+      one: 'عنصر واحد',
+      two: 'عنصران',
+      few: '{n} عناصر',
+      many: '{n} عنصراً',
+      other: '{n} عنصر',
+    },
     empty: 'لا توجد ملفات بعد',
     emptyBody: 'ارفع مستندات وصورًا وجداول، أو أضف رابطًا، واختر من يمكنه رؤية كل منها.',
     emptyFolder: 'هذا المجلد فارغ',

@@ -306,7 +306,7 @@ export interface UiStrings {
     kindBirthday: string;
     kindAnniversary: string;
     birthdayOf: string;
-    anniversaryOf: string;
+    anniversaryOf: PluralForms;
     overdue: string;
     overdueItems: PluralForms;
     totalDue: string;
@@ -2004,7 +2004,7 @@ export interface UiStrings {
     approved: string;
     rejected: string;
     attendanceOne: string;
-    attendanceMany: string;
+    attendanceMany: PluralForms;
     taskAssigned: string;
     taskDone: string;
     taskBlocked: string;
@@ -2154,8 +2154,8 @@ export interface UiStrings {
     attendanceAbsent: string;
     attendanceMarkAll: string;
     approveAllShown: string;
-    approveAllTitle: string;
-    approveAllSkipped: string;
+    approveAllTitle: PluralForms;
+    approveAllSkipped: PluralForms;
     approvedMany: string;
     reviewedMany: string;
     sentToReview: string;
@@ -2163,8 +2163,8 @@ export interface UiStrings {
     swipeApprove: string;
     swipeReject: string;
     attendancePresentCount: string;
-    earnedWeekDays: string;
-    earnedWeekHours: string;
+    earnedWeekDays: PluralForms;
+    earnedWeekHours: PluralForms;
     shareSlip: string;
     payslipTitle: string;
     payslipEmployee: string;
@@ -2214,7 +2214,7 @@ export interface UiStrings {
     attendanceNext: string;
     attendanceSaved: string;
     attendanceOverwriteTitle: string;
-    attendanceOverwriteBody: string;
+    attendanceOverwriteBody: PluralForms;
     attendanceNoMatch: string;
     attendanceNoMatchBody: string;
     attendanceClearFilters: string;
@@ -2494,9 +2494,9 @@ export interface UiStrings {
     tileBrandingHint: string;
     pendingNone: string;
     pendingNoneBody: string;
-    pendingVendorBills: string;
-    pendingUnpaidBills: string;
-    pendingBlockedTasks: string;
+    pendingVendorBills: PluralForms;
+    pendingUnpaidBills: PluralForms;
+    pendingBlockedTasks: PluralForms;
     pendingUnmarked: string;
     countsLine: string;
     teamLine: string;
@@ -2505,7 +2505,7 @@ export interface UiStrings {
     ownersTitle: string;
     ownersHint: string;
     statOwes: string;
-    statPending: string;
+    statPending: PluralForms;
     statPaidMonth: string;
     statVsLast: string;
     statAdvances: string;
@@ -2529,7 +2529,7 @@ export interface UiStrings {
     ovEscExpense: string;
     ovEscPool: string;
     ovEscBill: string;
-    ovEscAbsent: string;
+    ovEscAbsent: PluralForms;
     ovEscBlocked: string;
     ovAgoNow: string;
     ovAgoMin: string;
@@ -2544,7 +2544,6 @@ export interface UiStrings {
     ovComingUp: string;
     ovOverdue: string;
     ovBlocked: string;
-    ovPendingPayments: string;
     ovNothingToPay: string;
     ovNoPaymentsYet: string;
     ovNoAdvancesOut: string;
@@ -2861,7 +2860,7 @@ export interface UiStrings {
     wagesAbsent: string;
     wagesDailyTag: string;
     wagesFixedTag: string;
-    wagesRateTimesDays: string;
+    wagesRateTimesDays: PluralForms;
     wagesHours: string;
     wagesPerPiece: string;
     wagesMonthly: string;
@@ -3003,7 +3002,7 @@ export interface UiStrings {
     industryConstruction: string;
     industryTransport: string;
     industryFieldSales: string;
-    packAdd: string;
+    packAdd: PluralForms;
     packAdded: string;
     savedAnother: string;
     addAnother: string;
@@ -3044,7 +3043,7 @@ export interface UiStrings {
     couldNotSave: string;
     privacyEmployee: string;
     privacyAdmin: string;
-    daysAt: string;
+    daysAt: PluralForms;
     forPerson: string;
     kMileage: string;
     formDistance: string;
@@ -3111,7 +3110,7 @@ export interface UiStrings {
     capEveryN: string;
     capDaysLabel: string;
     capPerDay: string;
-    capPerDays: string;
+    capPerDays: PluralForms;
     capPerWeek: string;
     capPerMonth: string;
     capPerYear: string;
@@ -3119,7 +3118,7 @@ export interface UiStrings {
     capUseWeek: string;
     capUseMonth: string;
     capUseYear: string;
-    capUseDays: string;
+    capUseDays: PluralForms;
     capUsage: string;
     capOver: string;
     capHintFlag: string;
@@ -3131,8 +3130,7 @@ export interface UiStrings {
     payTotal: string;
     payExternal: string;
     reimbursedOn: string;
-    payAlreadyOne: string;
-    payAlreadyMany: string;
+    payAlready: PluralForms;
     payNeedMore: string;
     payUpTo: string;
     payNone: string;
@@ -3579,8 +3577,8 @@ export interface UiStrings {
     fOpeningBalance: string;
     previewTitle: string;
     cNew: string;
-    cDup: string;
-    cErr: string;
+    cDup: PluralForms;
+    cErr: PluralForms;
     importN: string;
     next: string;
     back: string;
@@ -3601,7 +3599,7 @@ export interface UiStrings {
     wManager: string;
     wEmpId: string;
     wStage: string;
-    warnLine: string;
+    warnLine: PluralForms;
     noAccess: string;
     errCsvRow: string;
     errCsvProblem: string;
@@ -3611,8 +3609,6 @@ export interface UiStrings {
     subtitle: string;
     receipts: string;
     pendingN: string;
-    receiptOne: string;
-    receiptMany: string;
     periodMonth: string;
     periodLast: string;
     periodYear: string;
@@ -3620,8 +3616,7 @@ export interface UiStrings {
     allVendors: string;
     pageSubtitle: string;
     totalOutstanding: string;
-    toPayOne: string;
-    toPayMany: string;
+    toPayCount: PluralForms;
     viewPayments: string;
     allCategories: string;
     categoryFilter: string;
@@ -3826,6 +3821,8 @@ export interface UiStrings {
     quickOverdue: string;
     stillToPay: string;
     paidBy: string;
+    partSaved: string;
+    saveRest: string;
     recordsNote: string;
     waitingVendor: string;
     /** Receipt: to the vendor's ledger. No name in it, so the full-width button never cuts it. */
@@ -3844,7 +3841,7 @@ export interface UiStrings {
     addItem: string;
     removeItem: string;
     expectedDelivery: string;
-    orderTotalItems: string;
+    orderTotalItems: PluralForms;
     orderNotBill: string;
     sendOrder: string;
     orderSent: string;
@@ -3872,7 +3869,7 @@ export interface UiStrings {
     expectedOn: string;
     orderItems: string;
     orderTotal: string;
-    itemsCount: string;
+    itemsCount: PluralForms;
   };
   companySlot: {
     addRow: string;
@@ -3919,7 +3916,7 @@ export interface UiStrings {
     upload: string;
     addLink: string;
     newFolder: string;
-    folderItems: string;
+    folderItems: PluralForms;
     empty: string;
     emptyBody: string;
     emptyFolder: string;
@@ -10093,7 +10090,7 @@ const en: UiStrings = {
     kindBirthday: 'Birthday',
     kindAnniversary: 'Work anniversary',
     birthdayOf: "{name}'s birthday",
-    anniversaryOf: '{name} · {n} years',
+    anniversaryOf: { one: '{name} · {n} year', other: '{name} · {n} years' },
     overdue: 'Overdue',
     overdueItems: { one: '{n} item overdue', other: '{n} items overdue' },
     totalDue: 'Total due {amount}',
@@ -10353,7 +10350,7 @@ const en: UiStrings = {
   memberCount: { one: '{n} member', other: '{n} members' },
   memberLeftCount: '{n} left',
   draftCount: { one: '{n} draft', other: '{n} drafts' },
-  notJoinedYet: 'Not on Waves yet',
+  notJoinedYet: 'Not joined yet',
   ghostRemind: {
     message:
       'Hi {name}, a reminder: you owe {amount} in {group} on Waves. Join to see the details and settle up: {link}',
@@ -10365,7 +10362,7 @@ const en: UiStrings = {
     title: 'Remind {name}',
     owes: '{amount} owed',
     waves: 'Notify in Waves',
-    notOnWaves: 'Not on Waves yet',
+    notOnWaves: 'Not joined yet',
     whatsapp: 'WhatsApp',
     sms: 'SMS',
     share: 'Share…',
@@ -10918,7 +10915,7 @@ const en: UiStrings = {
     membersTitle: 'Members',
     noneYet: 'Nothing here yet',
     deletedTag: 'deleted',
-    footer: 'Generated by Waves',
+    footer: 'Generated by Waves Business',
     colDate: 'Date',
     colDescription: 'Description',
     colCategory: 'Category',
@@ -11251,14 +11248,14 @@ const en: UiStrings = {
       twoStep: 'Verify two-step on this phone, then this change will be saved.',
       companyGroup:
         "This is a business group, so this can't be added as a shared expense. Add it as a business entry instead.",
-      adminOnly: 'Only the group admin can make this change.',
+      adminOnly: 'Only an owner can make this change.',
       notMember: "You're no longer in this group, so this change can't be saved.",
-      archived: "This group was closed or deleted, so this change can't be saved.",
+      archived: "This business was closed or deleted, so this change can't be saved.",
       notFound: "Something this change refers to was removed, so it can't be saved.",
       conflict: 'Someone else changed this at the same time. Review it and try again.',
       guestExpired: 'Your guest trial has ended. Sign up to keep saving.',
       memberLeft:
-        'Someone in this split has left the group, so this change was not saved. Discard it, then make it again with the people who are still in.',
+        'Someone on this entry has left the business, so this change was not saved. Discard it, then make it again with the people who are still in.',
       companySlot:
         'An extra business needs its own subscription. Discard this one, then subscribe from Add business.',
       generic: "This change couldn't be saved. Review it, or discard it.",
@@ -11420,8 +11417,8 @@ const en: UiStrings = {
     atRiskBody:
       "Signing out clears this phone's copy. These have not reached your account yet, so they go with it:",
     otherUnsent: {
-      one: '{n} change to your groups has not been sent',
-      other: '{n} changes to your groups have not been sent',
+      one: '{n} change to your businesses has not been sent',
+      other: '{n} changes to your businesses have not been sent',
     },
     personalUnsent: {
       one: '{n} personal record has not been sent',
@@ -11724,7 +11721,7 @@ const en: UiStrings = {
     approved: '{actor} approved the claim of {name}',
     rejected: '{actor} rejected the claim of {name}',
     attendanceOne: '{actor} marked {name} {status}',
-    attendanceMany: '{actor} marked {count} people {status}',
+    attendanceMany: { other: '{actor} marked {n} people {status}' },
     taskAssigned: "Task '{title}' assigned to {name}",
     taskDone: "Task '{title}' done by {name}",
     taskBlocked: "Task '{title}' blocked for {name}",
@@ -11860,7 +11857,7 @@ const en: UiStrings = {
     billsCount: '{n} bills',
     noDocsTitle: 'No estimates or bills yet',
     noDocsBody: 'Create estimates, add bills, and track payments in one place.',
-    createBill: 'Create Bill',
+    createBill: 'Create bill',
     createEstimate: 'Create Estimate',
     noMatch: 'Nothing matches',
     billSubtitle: 'Make an itemised bill and share',
@@ -11904,8 +11901,14 @@ const en: UiStrings = {
     attendanceAbsent: 'Absent',
     attendanceMarkAll: 'Mark all present',
     approveAllShown: 'Approve all shown',
-    approveAllTitle: 'Approve {n} requests, {amount}?',
-    approveAllSkipped: '{n} need a closer look and are left out.',
+    approveAllTitle: {
+      one: 'Approve {n} request, {amount}?',
+      other: 'Approve {n} requests, {amount}?',
+    },
+    approveAllSkipped: {
+      one: '{n} needs a closer look and is left out.',
+      other: '{n} need a closer look and are left out.',
+    },
     approvedMany: '{n} approved',
     reviewedMany: '{n} reviewed',
     sentToReview: 'Sent',
@@ -11913,8 +11916,14 @@ const en: UiStrings = {
     swipeApprove: 'Approve',
     swipeReject: 'Reject',
     attendancePresentCount: '{n} present',
-    earnedWeekDays: 'This week: {days} days, about {amount}',
-    earnedWeekHours: 'This week: {hours} hours, about {amount}',
+    earnedWeekDays: {
+      one: 'This week: {n} day, about {amount}',
+      other: 'This week: {n} days, about {amount}',
+    },
+    earnedWeekHours: {
+      one: 'This week: {n} hour, about {amount}',
+      other: 'This week: {n} hours, about {amount}',
+    },
     shareSlip: 'Share slip',
     payslipTitle: 'Payslip',
     payslipEmployee: 'Employee',
@@ -11929,7 +11938,7 @@ const en: UiStrings = {
     payslipNet: 'Net pay',
     payslipPaidNow: 'Paid now',
     payslipStillDue: 'Still due',
-    payslipFooter: 'A record of wages paid, made with Waves.',
+    payslipFooter: 'A record of wages paid, made with Waves Business.',
     attendanceTotal: 'Total',
     attendanceDaily: 'Daily',
     attendanceWeekly: 'Weekly',
@@ -11964,7 +11973,10 @@ const en: UiStrings = {
     attendanceNext: 'Next',
     attendanceSaved: 'Saved',
     attendanceOverwriteTitle: 'Replace existing marks?',
-    attendanceOverwriteBody: '{n} people already have a different mark for this day. Replace them?',
+    attendanceOverwriteBody: {
+      one: '{n} person already has a different mark for this day. Replace it?',
+      other: '{n} people already have a different mark for this day. Replace them?',
+    },
     attendanceNoMatch: 'No one matches',
     attendanceNoMatchBody: 'Your search or filters hide everyone. Clear them to see the team.',
     attendanceClearFilters: 'Clear filters',
@@ -12243,16 +12255,16 @@ const en: UiStrings = {
     agentsNeverUsed: 'Not used yet',
     companyRulesTitle: 'Business rules',
     moreSettings: 'More settings',
-    moreSettingsHint: 'Attendance, expenses, estimates, invoices and more',
+    moreSettingsHint: 'Attendance, expenses, estimates, bills and more',
     tileCurrency: 'Currency',
     tileDetails: 'Details',
     tileBranding: 'Branding',
     tileBrandingHint: 'Logo',
     pendingNone: 'Nothing is waiting',
     pendingNoneBody: 'Claims and budget requests that need you show up here.',
-    pendingVendorBills: '{n} vendor bills to confirm',
-    pendingUnpaidBills: '{n} unpaid bills',
-    pendingBlockedTasks: '{n} blocked tasks',
+    pendingVendorBills: { one: '{n} vendor bill to confirm', other: '{n} vendor bills to confirm' },
+    pendingUnpaidBills: { one: '{n} unpaid bill', other: '{n} unpaid bills' },
+    pendingBlockedTasks: { one: '{n} blocked task', other: '{n} blocked tasks' },
     pendingUnmarked: '{n} not marked today',
     countsLine: '{e} employees · {m} managers · {o} owners',
     teamLine: 'Your team · {employees}',
@@ -12260,7 +12272,7 @@ const en: UiStrings = {
     ownersTitle: 'Owners',
     ownersHint: 'Runs the company: pay, roles and settings',
     statOwes: 'Business owes employees',
-    statPending: '{n} pending payments',
+    statPending: { one: '{n} pending payment', other: '{n} pending payments' },
     statPaidMonth: 'Total paid this month',
     statVsLast: '{pct}% vs last month',
     statAdvances: 'Total advances outstanding',
@@ -12284,7 +12296,7 @@ const en: UiStrings = {
     ovEscExpense: 'Expense approval pending',
     ovEscPool: 'Fund request',
     ovEscBill: 'Vendor bill to confirm',
-    ovEscAbsent: 'Attendance missed for {n} days',
+    ovEscAbsent: { one: 'Attendance missed for {n} day', other: 'Attendance missed for {n} days' },
     ovEscBlocked: 'Task blocked: {title}',
     ovAgoNow: 'Just now',
     ovAgoMin: '{n}m ago',
@@ -12299,7 +12311,6 @@ const en: UiStrings = {
     ovComingUp: 'Coming up',
     ovOverdue: 'Late',
     ovBlocked: 'Blocked',
-    ovPendingPayments: 'Pending payments',
     ovNothingToPay: 'Nothing to pay',
     ovNoPaymentsYet: 'No payments yet this month',
     ovNoAdvancesOut: 'No advances out',
@@ -12353,7 +12364,7 @@ const en: UiStrings = {
     ovCdThisWeek: 'This week',
     ovCdApprovalsN: { one: '{n} to approve', other: '{n} to approve' },
     ovCdWaiting: 'Waiting for you',
-    ovAddBill: 'Add bill',
+    ovAddBill: 'Vendor bill',
     ovCreateInvoice: 'Create bill',
     overviewNoOwes: 'No amount owed',
     overviewNoPaid: 'Nothing paid yet',
@@ -12623,7 +12634,7 @@ const en: UiStrings = {
     wagesAbsent: 'Absent',
     wagesDailyTag: 'Daily',
     wagesFixedTag: 'Fixed',
-    wagesRateTimesDays: '{rate} × {n} days',
+    wagesRateTimesDays: { one: '{rate} × {n} day', other: '{rate} × {n} days' },
     wagesHours: 'Hours',
     wagesPerPiece: 'Per piece',
     wagesMonthly: 'Monthly',
@@ -12672,11 +12683,11 @@ const en: UiStrings = {
     sites: 'Sites',
     addSite: 'Add a site',
     suspendedBanner:
-      'This business is suspended by Waves. It is read-only for now. Contact hello@openwaves.ai.',
+      'This business is suspended by Waves Business. It is read-only for now. Contact hello@openwaves.ai.',
     reportCompany: 'Report this business',
     reportTitle: 'Report this business',
     reportBody:
-      'Tell us what is wrong. Waves reviews every report. The business is not told who reported it.',
+      'Tell us what is wrong. Waves Business reviews every report. The business is not told who reported it.',
     reportFraud: 'Fraud',
     reportIllegal: 'Illegal activity',
     reportHarassment: 'Harassment',
@@ -12684,7 +12695,7 @@ const en: UiStrings = {
     reportOther: 'Something else',
     reportPlaceholder: 'What happened? (short)',
     reportSend: 'Send report',
-    reportSent: 'Thanks. Waves will look into it.',
+    reportSent: 'Thanks. Waves Business will look into it.',
     reportLimit: 'You have sent several reports today. Try again tomorrow.',
     reportFailed: 'Could not send the report. Check your connection and try again.',
     suspendedReadOnly:
@@ -12769,7 +12780,7 @@ const en: UiStrings = {
     industryConstruction: 'Construction',
     industryTransport: 'Transport & logistics',
     industryFieldSales: 'Field sales',
-    packAdd: 'Add {n} tags',
+    packAdd: { one: 'Add {n} tag', other: 'Add {n} tags' },
     packAdded: 'All of these are already added',
     savedAnother: 'Saved',
     addAnother: 'Add another',
@@ -12810,7 +12821,7 @@ const en: UiStrings = {
     couldNotSave: 'Could not save. Try again.',
     privacyEmployee: 'Only you and the business admins can see these entries.',
     privacyAdmin: 'Employees see only their own entries.',
-    daysAt: '{days} days x {rate}',
+    daysAt: { one: '{n} day x {rate}', other: '{n} days x {rate}' },
     forPerson: 'for {name}',
     kMileage: 'Mileage',
     formDistance: 'Distance (km)',
@@ -12875,7 +12886,7 @@ const en: UiStrings = {
     capEveryN: 'Every N days',
     capDaysLabel: 'Number of days',
     capPerDay: 'a day',
-    capPerDays: 'every {n} days',
+    capPerDays: { one: 'every {n} day', other: 'every {n} days' },
     capPerWeek: 'a week',
     capPerMonth: 'a month',
     capPerYear: 'a year',
@@ -12883,7 +12894,7 @@ const en: UiStrings = {
     capUseWeek: 'this week',
     capUseMonth: 'this month',
     capUseYear: 'this year',
-    capUseDays: 'in the last {n} days',
+    capUseDays: { one: 'in the last {n} day', other: 'in the last {n} days' },
     capUsage: '{used} of {limit} {period}',
     capOver: 'Over cap',
     capHintFlag: 'Business spending makes {actual} {period}; cap is {limit}',
@@ -12893,10 +12904,12 @@ const en: UiStrings = {
     payCount: '{count} selected',
     payCredits: 'Less advances and earlier payments {amount}',
     payTotal: 'Record payment of {amount}',
-    payExternal: 'Payment already made outside Waves',
+    payExternal: 'Payment already made outside Waves Business',
     reimbursedOn: 'Reimbursed on {date}',
-    payAlreadyOne: '1 entry was already paid by {name}',
-    payAlreadyMany: '{count} entries were already paid by {name}',
+    payAlready: {
+      one: '1 entry was already paid by {name}',
+      other: '{n} entries were already paid by {name}',
+    },
     payNeedMore: 'Selected claims are less than advances already paid',
     payUpTo: 'All due up to {date}',
     payNone: 'Nothing due to pay',
@@ -13047,7 +13060,7 @@ const en: UiStrings = {
     statFollowUp: 'Follow-up',
     statInactive: 'Inactive',
     newInquiry: 'New inquiry',
-    subtitle: 'Track your clients, invoices & payments',
+    subtitle: 'Track your clients, bills & payments',
     fUnpaid: 'Unpaid',
     quickActions: 'Quick actions',
     createQuote: 'Create estimate',
@@ -13060,12 +13073,12 @@ const en: UiStrings = {
     kClients: 'Clients',
     kInquiries: 'Inquiries',
     kQuotes: 'Quotes',
-    kInvoices: 'Invoices',
+    kInvoices: 'Bills',
     kOutstanding: 'Outstanding',
     tAll: 'All ({n})',
     tInquiries: 'Inquiries ({n})',
     tQuotes: 'Quotes ({n})',
-    tInvoices: 'Invoices ({n})',
+    tInvoices: 'Bills ({n})',
     sortBy: 'Sort: {by}',
     sortUpdated: 'Last updated',
     sortAmount: 'Amount',
@@ -13084,7 +13097,7 @@ const en: UiStrings = {
     addLabel: 'Add',
     docInquiry: 'Inquiry',
     docQuote: 'Quote',
-    docInvoice: 'Invoice',
+    docInvoice: 'Bill',
     today: 'Today',
     daysAgo: '{n}d ago',
     emptyTitle: 'No clients yet?',
@@ -13316,7 +13329,7 @@ const en: UiStrings = {
     sheetGo: 'Read sheet',
     sheetBad: 'That is not a Google Sheets link.',
     sheetPrivate:
-      'Waves cannot open this sheet. Share it as Anyone with the link can view, then try again.',
+      'Waves Business cannot open this sheet. Share it as Anyone with the link can view, then try again.',
     sheetTooBig: 'That sheet is too large (5 MB at most).',
     sheetNetwork: 'Could not reach Google Sheets. Check your connection.',
     fileTooLarge: 'That file is too large (5 MB at most).',
@@ -13344,8 +13357,8 @@ const en: UiStrings = {
     fOpeningBalance: 'Opening balance (to pay)',
     previewTitle: 'Check before importing',
     cNew: '{n} new',
-    cDup: '{n} duplicates, skipped',
-    cErr: '{n} with errors, skipped',
+    cDup: { one: '{n} duplicate, skipped', other: '{n} duplicates, skipped' },
+    cErr: { one: '{n} with errors, skipped', other: '{n} with errors, skipped' },
     importN: 'Import {n}',
     next: 'Continue',
     back: 'Back',
@@ -13366,7 +13379,10 @@ const en: UiStrings = {
     wManager: 'Manager not found, left blank',
     wEmpId: 'Employee ID already used, left blank',
     wStage: 'Status not recognised, added as client',
-    warnLine: '{n} rows were added without some details.',
+    warnLine: {
+      one: '{n} row was added without some details.',
+      other: '{n} rows were added without some details.',
+    },
     noAccess: 'Only owners and managers can import.',
     errCsvRow: 'Row',
     errCsvProblem: 'Problem',
@@ -13376,8 +13392,6 @@ const en: UiStrings = {
     subtitle: 'Bills · Payments · Receipts',
     receipts: 'Receipts',
     pendingN: '{n} Pending',
-    receiptOne: '{n} Receipt',
-    receiptMany: '{n} Receipts',
     periodMonth: 'This month',
     periodLast: 'Last month',
     periodYear: 'This year',
@@ -13385,8 +13399,7 @@ const en: UiStrings = {
     allVendors: 'All vendors',
     pageSubtitle: 'Manage your vendors and payments',
     totalOutstanding: 'Total outstanding',
-    toPayOne: '{n} vendor to pay',
-    toPayMany: '{n} vendors to pay',
+    toPayCount: { one: '{n} vendor to pay', other: '{n} vendors to pay' },
     viewPayments: 'View payments',
     allCategories: 'All categories',
     categoryFilter: 'Filter by category',
@@ -13568,7 +13581,7 @@ const en: UiStrings = {
     billRejectedToast: 'Bill sent back with your reason',
     receipt: 'Receipt',
     receiptTitle: 'Payment receipt',
-    receiptFooter: 'Payment recorded in Waves — not a bank confirmation or a tax invoice.',
+    receiptFooter: 'Payment recorded in Waves Business — not a bank confirmation or a tax invoice.',
     companyLabel: 'Business',
     vendorLabel: 'Vendor',
     balanceAfter: 'Balance after',
@@ -13587,7 +13600,10 @@ const en: UiStrings = {
     quickOverdue: 'Overdue {amount}',
     stillToPay: 'Still to pay after this: {amount}',
     paidBy: 'Paid by',
-    recordsNote: "This records the payment in Waves. It doesn't send money.",
+    partSaved:
+      '{saved} is saved as a payment. {left} is not saved yet: it will be kept as an advance.',
+    saveRest: 'Save the remaining {left}',
+    recordsNote: "This records the payment in Waves Business. It doesn't send money.",
     waitingVendor: 'Recorded · waiting for vendor',
     openVendorLedger: "Open this vendor's transactions",
     downloadPdf: 'Download PDF',
@@ -13604,7 +13620,7 @@ const en: UiStrings = {
     addItem: 'Add item',
     removeItem: 'Remove item',
     expectedDelivery: 'Expected delivery (optional)',
-    orderTotalItems: 'Total · {n} items',
+    orderTotalItems: { one: 'Total · {n} item', other: 'Total · {n} items' },
     orderNotBill: "An order doesn't add to what you owe. The vendor's bill does.",
     sendOrder: 'Send order',
     orderSent: 'Order sent',
@@ -13632,7 +13648,7 @@ const en: UiStrings = {
     expectedOn: 'Expected {date}',
     orderItems: 'Items',
     orderTotal: 'Total',
-    itemsCount: '{n} items',
+    itemsCount: { one: '{n} item', other: '{n} items' },
   },
   companySlot: {
     addRow: 'Add business',
@@ -13684,7 +13700,7 @@ const en: UiStrings = {
     upload: 'Upload',
     addLink: 'Add link',
     newFolder: 'New folder',
-    folderItems: '{n} items',
+    folderItems: { one: '{n} item', other: '{n} items' },
     empty: 'No files yet',
     emptyBody:
       'Upload documents, photos and sheets, or add a link, and choose who can see each one.',
@@ -15875,7 +15891,7 @@ const en: UiStrings = {
     selected: 'selected',
   },
   group: {
-    notFound: 'Group not found',
+    notFound: 'Business not found',
     filterAll: 'All',
     filterMine: 'Mine',
     filterOthers: 'Others',
@@ -15899,7 +15915,7 @@ const en: UiStrings = {
     notFoundRetry: 'Try again',
     notFoundHome: 'Go to Home',
     notFoundHelpTitle: 'Need help?',
-    notFoundHelp: 'Check the invite link or ask the group admin to share a new link.',
+    notFoundHelp: 'Check the invite link or ask the owner to share a new link.',
     loading: 'Loading…',
     settings: 'Group settings',
     more: 'More',
@@ -15941,7 +15957,7 @@ const en: UiStrings = {
       'Suggest the fewest payments that settle the group. The real who-owes-whom ledger is never rewritten.',
     muteNotifications: 'Mute notifications',
     muteNotificationsBody:
-      "Stop pushes about this group. You'll still see everything in the app, and no one else is told.",
+      "Stop pushes about this business. You'll still see everything in the app, and no one else is told.",
     simplifyDebtsHint: 'Fewest payments to settle up',
     createdOn: 'Created {date}',
     changePill: 'Change',
@@ -15987,9 +16003,9 @@ const en: UiStrings = {
     leaveLastOwner:
       'You are the only owner. Make someone else an owner first, so your team is not left without one.',
     leaveUnsent:
-      'This group has changes that have not synced yet. Connect to the internet, let them sync, then leave.',
+      'This business has changes that have not synced yet. Connect to the internet, let them sync, then leave.',
     leaveLastBody:
-      'You are the only member. If you leave, nobody is left in this group and its history can no longer be opened.',
+      'You are the only member. If you leave, nobody is left in this business and its history can no longer be opened.',
     settleFirstBalance: 'Your balance',
     leaveAnyway: 'Leave anyway',
     settleFirstSettle: 'Settle up',
@@ -16014,7 +16030,7 @@ const en: UiStrings = {
     deleteUnsettledHint:
       'This group is not settled. Deleting it removes the record of who owes what for everyone.',
     deleteAnyway: 'Delete anyway',
-    deleteAdminOnly: 'Only a group admin can delete this group.',
+    deleteAdminOnly: 'Only an owner can delete this business.',
     archivedTitle: 'Archived businesses',
     archivedEmpty: 'No archived businesses yet',
     archivedEmptyBody:
@@ -16058,7 +16074,7 @@ const en: UiStrings = {
     yetToJoin: { one: '{n} yet to join', other: '{n} yet to join' },
     sendInviteLink: 'Send an invite link',
     memberNotFound: 'Member not found',
-    memberNotFoundBody: 'They may have left the group.',
+    memberNotFoundBody: 'They may have left the business.',
     memberNotSaved: 'Not saved yet',
     memberNotSavedBody:
       'Waves is still saving this person. Their options appear once they’re saved.',
@@ -16066,7 +16082,7 @@ const en: UiStrings = {
     memberRefusedRetry: 'Try again',
     memberRefusedRemove: 'Remove',
     memberRefusedRemoveTitle: 'Remove {name}?',
-    memberRefusedRemoveBody: 'They were never added to the group, so nothing else changes.',
+    memberRefusedRemoveBody: 'They were never added to the business, so nothing else changes.',
     admin: 'admin',
     role: 'Role',
     makeAdmin: 'Make admin',
@@ -16096,7 +16112,7 @@ const en: UiStrings = {
     roleRefusedVendor:
       'A vendor cannot be given a role. Remove the vendor and invite them as staff instead.',
     roleRefusedGuest: 'This person has not joined yet, so they cannot be given a role.',
-    removeFromGroup: 'Remove from group',
+    removeFromGroup: 'Remove from business',
     removeFromGroupHint: 'They lose access. Their expenses stay in the history.',
     removedToast: '{name} removed',
     removeConfirmTitle: 'Remove {name}?',
@@ -16147,9 +16163,9 @@ const en: UiStrings = {
     companyInviteSubtitle: 'Invite your team to the business',
     companyScanToJoin: 'Scan this QR code to join the business',
     companyShareMessage:
-      'Join {group} on Waves to track expenses, leave and work together. Tap to join: {link}',
-    companyCardScanSubtitle: 'to join the business on Waves',
-    companyCardStart: 'Run your team on Waves',
+      'Join {group} on Waves Business to track expenses, leave and work together. Tap to join: {link}',
+    companyCardScanSubtitle: 'to join the business on Waves Business',
+    companyCardStart: 'Run your team on Waves Business',
     inviteMembersPill: { one: '{n} member', other: '{n} members' },
     shareVia: 'Share via',
     whatsapp: 'WhatsApp',
@@ -16166,7 +16182,7 @@ const en: UiStrings = {
     expires: 'expires {when}',
     usesBadge: '{count} uses',
     shareMessage: 'Join {group} on Waves to split expenses together. Tap to join: {link}',
-    emailSubject: 'Join {group} on Waves',
+    emailSubject: 'Join {group} on Waves Business',
     hideContacts: 'Hide contacts',
     browseContacts: 'Browse my contacts',
     addSomeoneBody: 'Add friends to start splitting expenses together.',
@@ -16205,7 +16221,7 @@ const en: UiStrings = {
     paidVia: 'Gets paid at',
     contactWithheld: '{name} keeps their contact details to themselves.',
     noContact: 'No phone or email on this account.',
-    notOnWaves: 'Not on Waves yet',
+    notOnWaves: 'Not joined yet',
     inviteA11y: 'Invite {name} to Waves',
     remindA11y: 'Remind {name} to settle up',
     settleUpA11y: 'Settle up with {name}',
@@ -16556,7 +16572,7 @@ const en: UiStrings = {
     rateFetchFailed: 'Could not fetch the rate',
     newGroupPlaceholder: 'Name this group',
     scanToJoin: 'Scan to join',
-    scanHint: "Point at a group's invite QR code",
+    scanHint: "Point at the business's invite QR code",
     scanDenied: 'Camera access is off. Turn it on in Settings to scan.',
     scanInvalid: 'That is not a Waves invite code.',
     scanRebuild: 'Update the app to scan invite codes.',
@@ -16609,7 +16625,7 @@ const en: UiStrings = {
     linkMissingCode: 'This link is missing its invite code',
     claimDeclinedTitle: 'This place was not confirmed',
     claimDeclinedBody:
-      'The group did not confirm that place. Ask them to send the invite link again, then open it to join as yourself.',
+      'The business did not confirm that place. Ask them to send the invite link again, then open it to join as yourself.',
     linkNoLongerWorks: 'This link no longer works',
     linkNoLongerWorksBody:
       'It may have expired, been switched off or already been used. Ask whoever sent it for a new one.',
@@ -16635,7 +16651,7 @@ const en: UiStrings = {
     unnamed: 'Unnamed',
     joinAndClaim: 'Join and claim my history',
     joinGroup: 'Join this group',
-    joinCompanyLine: "Your team's business on Waves",
+    joinCompanyLine: 'Your team on Waves Business',
     joinCompany: 'Join this business',
     joinOpenCompany: 'Open business',
     joinOpenGroup: 'Open group',
@@ -16653,7 +16669,7 @@ const en: UiStrings = {
     joinGuestWhy:
       'You are using Waves as a guest. Create a free account to join {group}. Everything you have so far comes with you.',
     joinAccountRequired:
-      'You need an account to join this group. Sign up or log in, then open the link again.',
+      'You need an account to join this business. Sign up or log in, then open the link again.',
     joinRemoved: 'You were removed from this group. Ask an admin for a new invite.',
     joinNotEmployed:
       'You are not marked as working here. Ask the owner to mark you as working again.',
@@ -17363,7 +17379,7 @@ const en: UiStrings = {
   pickers: {
     contactsDeniedTitle: 'Contacts are switched off',
     contactsDenied:
-      'Waves cannot see your contacts. You can still add people by typing a name, an email or a number — nothing about a group needs your address book.',
+      'Waves cannot see your contacts. You can still add people by typing a name, an email or a number — nothing here needs your address book.',
     openSettings: 'Open settings',
     contactsUnavailableTitle: 'Couldn’t open your contacts',
     contactsUnavailable:
@@ -17403,10 +17419,10 @@ const en: UiStrings = {
     nobodyPickedYet: 'Nobody picked yet',
     personCount: { one: '{n} person', other: '{n} people' },
     alreadyAddedName: '{name}, already added',
-    alreadyInGroup: 'Already in this group',
-    splitWithBefore: 'People you split with',
+    alreadyInGroup: 'Already in this business',
+    splitWithBefore: 'People you work with',
     knownInGroup: 'Already in {group}',
-    knownInGroups: { one: 'In {n} of your groups', other: 'In {n} of your groups' },
+    knownInGroups: { one: 'In {n} of your businesses', other: 'In {n} of your businesses' },
     contactsLimited: 'You gave Waves only some of your contacts. Open settings to let it see more.',
     removeName: 'Remove {name}',
     remindZoneNote: 'Asked in {zone} — where the trip is, not where each person is.',
@@ -17698,10 +17714,10 @@ const en: UiStrings = {
   },
   claims: {
     askToJoinAs: 'Ask to join as {name}',
-    needsConfirming: 'An admin of the group confirms this before anything moves.',
+    needsConfirming: 'An owner confirms this before anything moves.',
     waitingTitle: 'Asked',
     waitingBody:
-      'Somebody who runs {group} has to confirm you are {name}. You will hear either way — nothing has changed in the group yet.',
+      'Somebody who runs {group} has to confirm you are {name}. You will hear either way — nothing has changed in the business yet.',
     joinAsNewInstead: 'Join as someone new instead',
     imNew: "I'm new",
     requestsTitle: 'Waiting to join',
@@ -17711,27 +17727,27 @@ const en: UiStrings = {
     decideFailed: 'That could not be answered just now. Try again in a moment.',
     alreadyDecided: 'Somebody has already answered this one.',
     placeTaken: 'That place belongs to somebody now.',
-    theyAreAlreadyIn: 'They are already in this group.',
+    theyAreAlreadyIn: 'They are already in this business.',
     thisIsMe: 'This is me',
     thisIsMeHint: 'Everything filed under {name} becomes yours.',
     thisIsMeConfirmTitle: 'Are you {name}?',
     thisIsMeConfirmBody:
-      'Everything filed under {name} moves to you, and you appear once in this group. An admin confirms it first.',
+      'Everything filed under {name} moves to you, and you appear once in this business. An owner confirms it first.',
     thisIsMeConfirmBodyAdmin:
-      'Everything filed under {name} moves to you, and you appear once in this group.',
-    thisIsMeAsked: 'Asked. An admin of the group confirms it before anything moves.',
+      'Everything filed under {name} moves to you, and you appear once in this business.',
+    thisIsMeAsked: 'Asked. An owner confirms it before anything moves.',
     thisIsMeDone: 'Done. Everything filed under {name} is yours now.',
     thisIsMeFailed: 'That could not be sent just now. Try again in a moment.',
     youHaveHistory:
-      'You already have expenses in this group as yourself, so the two cannot be combined.',
+      'You already have expenses in this business as yourself, so the two cannot be combined.',
     theyHaveHistory:
-      'They already have expenses in this group as themselves, so the two cannot be combined.',
+      'They already have expenses in this business as themselves, so the two cannot be combined.',
   },
   link: {
-    placeholderTap: 'Not on Waves yet · tap to link',
+    placeholderTap: 'Not joined yet · tap to link their account',
     mergeSuggestTitle: 'Is {who} the same person as {name}?',
     mergeSuggestNo: 'Not the same',
-    row: 'Link to a Waves user',
+    row: 'Link to their account',
     rowHint: 'Say which person {name} really is.',
     pickGroupBody:
       '{name} is a placeholder in {n} groups. Each links on its own: pick one, then come back for the others.',
@@ -17740,11 +17756,11 @@ const en: UiStrings = {
     cancelAsk: 'Cancel the ask',
     sheetTitle: 'Who is {name}?',
     sheetHint: 'Pick the person, or find them by phone number or email.',
-    inThisGroup: 'Already in this group',
+    inThisGroup: 'Already in this business',
     peopleYouKnow: 'People you know',
     searchPlaceholder: 'Name, phone number or email',
     noMatches: 'Nobody by that name. Try their phone number or email.',
-    notFound: 'Nobody on Waves with that number or email, or they do not want to be found.',
+    notFound: 'No account with that number or email, or they do not want to be found.',
     searching: 'Looking…',
     lookUp: 'Look up',
     mergeConfirmTitle: 'Merge {name} into {who}?',
@@ -17762,7 +17778,7 @@ const en: UiStrings = {
     guest: 'They are using Waves as a guest. Ask them to sign up first.',
     thatIsYou: 'That is you. Use “This is me” instead.',
     rateLimited: 'You have asked a lot of people today. Try again tomorrow.',
-    notAllowed: 'Only an admin of this group can do this.',
+    notAllowed: 'Only an owner can do this.',
     notSavedYet: 'This person isn’t saved on the server yet. Try again once they are.',
     cardTitle: 'Is this you?',
     cardBody: '{who} says you are {name} in {group}.',
@@ -17771,14 +17787,14 @@ const en: UiStrings = {
     notMe: 'Not me',
     accepted: 'Done. You are in {group} now.',
     declined: 'Told them.',
-    needsAccount: 'Sign up first — a guest cannot take a place in a group.',
+    needsAccount: 'Sign up first — a guest cannot take a place in a business.',
     placeTaken: 'That place belongs to somebody now.',
     empty: 'Nothing is waiting on you.',
     screenTitle: 'Requests',
     inviteTitle: 'You are invited',
     inviteBody: '{who} wants to add you to {group}.',
     inviteHint:
-      'Join to see the group and what is already split with you. Decline and nothing is added to your account.',
+      'Join to see the business and what is already recorded for you. Decline and nothing is added to your account.',
     join: 'Join',
     decline: 'Decline',
     joined: 'You joined {group}.',

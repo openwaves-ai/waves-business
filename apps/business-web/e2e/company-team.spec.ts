@@ -48,4 +48,31 @@ test.describe('company team slice (fixtures, no real account)', () => {
     await expect(page.getByText('Enter an amount.')).toBeVisible();
     expect(backend.mutations).toHaveLength(0);
   });
+
+  test('a retry after a lost answer sends the same entry id; the next entry gets a new one', async ({
+    page,
+  }) => {
+    let lost = true;
+    await signInAs(page, EMP_PROFILE);
+    const backend = await mockBackend(page, {
+      changes: employeeMirror(),
+      rpc: { waves_company_people: people },
+      fail: () => (lost ? 'lost' : undefined),
+    });
+    const save = page.getByRole('button', { name: /^save$/i });
+    await page.goto(`/c/${GROUP}/entry/new`);
+    await page.getByLabel(/^amount/i).fill('125.50');
+    await save.click();
+    await expect.poll(() => backend.mutations.length).toBeGreaterThanOrEqual(1);
+    await expect(save).toBeEnabled();
+    lost = false;
+    await save.click();
+    await page.getByRole('button', { name: /add another/i }).click();
+    expect(new Set(backend.mutations.map((m) => m.payload.entryId)).size).toBe(1);
+    const before = backend.mutations.length;
+    await page.getByLabel(/^amount/i).fill('125.50');
+    await save.click();
+    await expect.poll(() => backend.mutations.length).toBe(before + 1);
+    expect(new Set(backend.mutations.map((m) => m.payload.entryId)).size).toBe(2);
+  });
 });

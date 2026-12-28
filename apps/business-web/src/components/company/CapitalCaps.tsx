@@ -15,7 +15,7 @@ import {
   type CurrencyCode,
 } from '@waves/core';
 
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { useStrings } from '@/i18n-context';
 import { capWords, type CapWords } from '@/lib/company/b511Strings';
 import { useLocalized } from '@/lib/company/localized';
@@ -25,6 +25,7 @@ import { todayIso, useCompanyView } from '@/lib/company/view';
 
 export function capPeriodWord(
   w: CapWords,
+  locale: string,
   period: CapPeriod,
   days: number,
   as: 'rule' | 'usage',
@@ -33,7 +34,7 @@ export function capPeriodWord(
   if (period === 'month') return as === 'rule' ? w.capPerMonth : w.capUseMonth;
   if (period === 'year') return as === 'rule' ? w.capPerYear : w.capUseYear;
   if (days === 1) return as === 'rule' ? w.capPerDay : w.capUseToday;
-  return fill(as === 'rule' ? w.capPerDays : w.capUseDays, { n: days });
+  return plural(locale, days, as === 'rule' ? w.capPerDays : w.capUseDays);
 }
 
 function amountOf(text: string, currency: CurrencyCode): bigint {
@@ -154,7 +155,7 @@ export function CapitalCaps({
               <span>
                 {fill(w.capRule, {
                   amount: fmt(BigInt(rule.limitMinor)),
-                  period: capPeriodWord(w, rule.period, rule.days ?? 1, 'rule'),
+                  period: capPeriodWord(w, locale, rule.period, rule.days ?? 1, 'rule'),
                 })}
                 {use ? (
                   <>
@@ -164,7 +165,7 @@ export function CapitalCaps({
                       {fill(w.capUsage, {
                         used: fmt(use.used),
                         limit: fmt(use.limit),
-                        period: capPeriodWord(w, use.period, use.days, 'usage'),
+                        period: capPeriodWord(w, locale, use.period, use.days, 'usage'),
                       })}
                     </span>
                   </>
@@ -176,7 +177,7 @@ export function CapitalCaps({
                 disabled={disabled}
                 aria-label={`${fill(w.capRule, {
                   amount: fmt(BigInt(rule.limitMinor)),
-                  period: capPeriodWord(w, rule.period, rule.days ?? 1, 'rule'),
+                  period: capPeriodWord(w, locale, rule.period, rule.days ?? 1, 'rule'),
                 })}: ×`}
                 onClick={() => void commit(policies.rules.filter((r) => r.id !== rule.id))}
               >

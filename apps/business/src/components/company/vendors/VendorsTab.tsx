@@ -23,7 +23,7 @@ import { useCompanyEntries, useCompanySuspended } from '@/data/companyEntries';
 import { useCompanyVendors } from '@/data/companyVendors';
 import { MARKET_ENABLED, useMarketStrings } from '@/data/market';
 import { todayIso } from '@/data/personal';
-import { fill, useStrings } from '@/i18n';
+import { plural, useStrings } from '@/i18n';
 import { measureAnchor } from '@/lib/measureAnchor';
 import { router } from '@/lib/navigation';
 import {
@@ -52,7 +52,7 @@ export function VendorsTab({
 }) {
   const theme = useTheme();
   const ci = companyInk(theme);
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const s = t.companyVendors;
   const c = t.companyClients; // the shared Active / Inactive words
   const raw = useCompanyVendors(groupId);
@@ -133,7 +133,7 @@ export function VendorsTab({
     <SummaryCard
       title={s.totalOutstanding}
       headline={money(dash.totalToPay)}
-      subtitle={fill(toPay === 1 ? s.toPayOne : s.toPayMany, { n: toPay })}
+      subtitle={plural(locale, toPay, s.toPayCount)}
       onHeadlinePress={() => router.push(`/group/${groupId}/company-payments`)}
       headlineActionLabel={s.viewPayments}
     />

@@ -40,7 +40,7 @@ import {
   useVoidCompanyEntry,
 } from '@/data/companyEntries';
 import { displayName } from '@/data/types';
-import { fill, useStrings } from '@/i18n';
+import { fill, useStrings, plural } from '@/i18n';
 import { useBottomClearance } from '@/lib/clearance';
 import { useDialog } from '@/lib/dialog';
 import { useCompanyTags } from '@/data/companyTags';
@@ -187,7 +187,9 @@ export default function CompanyEntryViewScreen() {
                         showDate(entry.occurredOn, locale),
                         projects.find((p) => p.id === entry.projectId)?.name,
                         entry.calcMode === 'days_rate' && entry.days && entry.rateMinor !== null
-                          ? fill(t.company.daysAt, { days: entry.days, rate: fmt(entry.rateMinor) })
+                          ? fill(plural(locale, Number(entry.days), t.company.daysAt), {
+                              rate: fmt(entry.rateMinor),
+                            })
                           : null,
                         entry.calcMode === 'distance_rate' &&
                         entry.distanceKm &&
@@ -261,7 +263,7 @@ export default function CompanyEntryViewScreen() {
                           : f.code === 'COMPANY_CAP' && f.cap
                             ? fill(t.company.capHintFlag, {
                                 actual: fmt(f.actualMinor),
-                                period: capPeriodWord(t, f.cap.period, f.cap.days, 'usage'),
+                                period: capPeriodWord(t, locale, f.cap.period, f.cap.days, 'usage'),
                                 limit: fmt(f.limitMinor),
                               })
                             : fill(t.company.policyHintLimit, {

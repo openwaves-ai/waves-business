@@ -10,8 +10,10 @@ import { CompanyPage } from '@/components/CompanyPage';
 import { money } from '@/lib/money';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { fill } from '@/i18n';
+import { AdminsOnly } from '@/components/company/Bits';
 import { useStrings } from '@/i18n-context';
 import { b58 } from '@/lib/company/b58Strings';
+import { formatDay } from '@/lib/company/dates';
 import { useLocalized } from '@/lib/company/localized';
 import {
   filterUpcoming,
@@ -57,14 +59,13 @@ export default function CompanyUpcomingPage() {
       : filter === 'upcoming'
         ? s.nothingUpcoming
         : s.nothingDue;
-  const day = (iso: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-      new Date(`${iso}T00:00:00Z`),
-    );
+  const day = (iso: string) => formatDay(iso, locale);
 
   return (
     <CompanyPage groupId={groupId} title={s.upcomingTitle} back={`/c/${groupId}/payments`}>
-      {!view.isAdmin ? null : (
+      {!view.isAdmin ? (
+        <AdminsOnly ready={view.ready} />
+      ) : (
         <>
           <SegmentedTabs
             label={s.filtersLabel}

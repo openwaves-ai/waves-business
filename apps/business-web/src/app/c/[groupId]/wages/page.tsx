@@ -37,12 +37,14 @@ import { b55 } from '@/lib/company/b55Strings';
 import { useLocalized } from '@/lib/company/localized';
 import { printHtml } from '@/lib/company/print';
 import { renderPayslipHtml, syncedSlip } from '@/lib/company/wagesPayslip';
+import { AdminsOnly } from '@/components/company/Bits';
 import { useStrings } from '@/i18n-context';
-import { isRtlLanguage } from '@/i18n';
+import { isRtlLanguage, plural } from '@/i18n';
 import { useWagesStrings } from '@/lib/company/useCompanyStrings';
 import { useWagesSites } from '@/lib/company/wagesSites';
 import { money } from '@/lib/money';
 import { friendlyError } from '@/lib/errors';
+import { formatDay } from '@/lib/company/dates';
 
 type Span = 'week' | 'last' | 'month';
 type Status = 'present' | 'leave' | 'absent';
@@ -80,7 +82,7 @@ export default function CompanyWagesPage() {
   const rule = usePayRule(groupId);
   const { sites, onSites } = useWagesSites(groupId);
   const currency = view.currency as CurrencyCode;
-  const fmt = (minor: bigint): string => money(minor, view.currency);
+  const fmt = (minor: bigint): string => money(minor, view.currency, locale);
 
   const [span, setSpan] = useState<Span>('week');
   const { start, end } = spanRange(span, todayIso());
@@ -433,6 +435,8 @@ export default function CompanyWagesPage() {
           </div>
           {!view.ready ? (
             <SkeletonRows />
+          ) : !view.isAdmin ? (
+            <AdminsOnly ready />
           ) : (
             <>
               <div className="tabs" role="group" aria-label={s.wagesTitle}>
@@ -458,7 +462,7 @@ export default function CompanyWagesPage() {
                 ))}
               </div>
               <p>
-                {start} – {end}
+                {formatDay(start, locale)} – {formatDay(end, locale)}
               </p>
               <div className="card">
                 <p>
@@ -532,10 +536,14 @@ export default function CompanyWagesPage() {
                             {line && !paid
                               ? ` (${
                                   (line.calcMode === 'days_rate'
-                                    ? fillText(s.wagesRateTimesDays, {
-                                        rate: fmt(line.rateMinor ?? 0n),
-                                        n: line.days ?? '',
-                                      })
+                                    ? fillText(
+                                        plural(
+                                          locale,
+                                          Number(line.days ?? 0),
+                                          s.wagesRateTimesDays,
+                                        ),
+                                        { rate: fmt(line.rateMinor ?? 0n) },
+                                      )
                                     : line.calcMode === 'hours_rate'
                                       ? fillText(s.wagesHoursTimes, {
                                           rate: fmt(line.rateMinor ?? 0n),

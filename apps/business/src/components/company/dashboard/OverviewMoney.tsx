@@ -1,5 +1,5 @@
 /**
- * The owner's money half of the Overview: pending payments, paid this month and outstanding advances
+ * The owner's money half of the Overview: payments due, paid this month and outstanding advances
  * as three divided rows in one card. Amounts scale down; nothing is truncated.
  * Waves only records money.
  */
@@ -7,10 +7,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, View } from 'react-native';
 
+import { paymentsDue } from '@waves/core';
 import { directionalIcon, iconSize, Text, useTheme } from '@waves/ui';
 
 import { Skeleton, TintCard } from '@/components/company/dashboard/overviewKit';
 import { useOverview } from '@/data/companyOverview';
+import { useCompanyVendors } from '@/data/companyVendors';
 import { todayIso } from '@/data/personal';
 import { plural, useStrings } from '@/i18n';
 import { router } from '@/lib/navigation';
@@ -22,10 +24,13 @@ export function MoneyCards({ groupId }: { groupId: string }) {
   const ci = companyInk(theme);
   const { t, locale } = useStrings();
   const o = useOverview(groupId, todayIso());
+  const vendors = useCompanyVendors(groupId);
   if (!o.isOwner) return null;
   if (!o.ready || !o.money) return <Skeleton height={168} />;
   const m = o.money;
-  const empty = moneyEmpty(m);
+  // The same figure as the hero's "Payments due": people and vendors.
+  const due = paymentsDue(m, vendors.balances.values());
+  const empty = moneyEmpty({ ...m, owes: due.amount, pendingPayments: due.count });
   const fmt = (minor: bigint) => compactMoney(minor, o.currency, locale, t.company.ovCrore);
   const payments = `/group/${groupId}/company-payments`;
   const paidCaption = empty.paid
@@ -39,12 +44,14 @@ export function MoneyCards({ groupId }: { groupId: string }) {
   return (
     <TintCard style={{ padding: 0 }}>
       <MoneyRow
-        label={t.company.ovPendingPayments}
-        value={fmt(m.owes)}
+        label={t.company.ovTilePayments}
+        value={fmt(due.amount)}
         caption={
           empty.owes
             ? t.company.ovNothingToPay
-            : plural(locale, m.pendingPayments, t.company.ovPaymentsPendingN)
+            : due.count > 0
+              ? plural(locale, due.count, t.company.ovPaymentsPendingN)
+              : null
         }
         captionInk={empty.owes ? undefined : theme.color.brand}
         onPress={() => router.push(payments)}

@@ -304,7 +304,11 @@ function MembersScreen() {
                       size={LIST_TILE}
                     />
                   }
-                  onPress={() => router.push(`/group/${groupId}/member/${member.id}`)}
+                  onPress={() =>
+                    router.push(
+                      `/group/${groupId}/member/${member.id}${isGhost(member) && iAmAdmin ? '?focus=link' : ''}`,
+                    )
+                  }
                   titleAccessory={
                     <Row style={{ gap: theme.spacing.xs }}>
                       {member.role === 'manager' ? (
@@ -315,7 +319,7 @@ function MembersScreen() {
                       ) : null}
                       {member.role === 'admin' && !isGhost(member) ? (
                         <Badge
-                          label={t.people.admin}
+                          label={t.company.pillOwner}
                           tone="brand"
                           icon={(color) => (
                             <MaterialCommunityIcons name="crown" size={12} color={color} />

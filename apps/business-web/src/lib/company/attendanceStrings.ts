@@ -10,7 +10,10 @@ export const attendanceStrings = {
   markAllPresent: 'Mark all present',
   markAllAbsent: 'Mark all absent',
   overwriteTitle: 'Replace existing marks?',
-  overwriteBody: '{n} people already have a different mark for this day. Replace them?',
+  overwriteBody: {
+    one: '{n} person already has a different mark for this day. Replace it?',
+    other: '{n} people already have a different mark for this day. Replace them?',
+  },
   search: 'Search employees...',
   daily: 'Daily',
   weekly: 'Weekly',

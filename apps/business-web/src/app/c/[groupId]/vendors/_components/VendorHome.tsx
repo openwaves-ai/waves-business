@@ -15,7 +15,7 @@ import {
 } from '@waves/core';
 
 import { useStrings } from '@/i18n-context';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
 import { shouldShowBankNotice, bankNotedKey } from '@/lib/company/details';
 import { useAction, useVendorsData } from '@/lib/company/useVendors';
@@ -26,7 +26,7 @@ import { LineForm } from './LineForm';
 import { OrderStatusChip, Page, Pill, VendorPhotos, useVendorFormat } from './parts';
 
 export function VendorHome({ groupId }: { groupId: string }) {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const s = t.company.vendors;
   const d = useVendorsData(groupId);
   const f = useVendorFormat(d.vendors.currency);
@@ -111,8 +111,7 @@ export function VendorHome({ groupId }: { groupId: string }) {
               <p key={o.id}>
                 <Link href={`/c/${groupId}/vendors/${o.vendorId}/orders/${o.id}`}>
                   {orderLabel(o.orderNo) || s.newOrder} ·{' '}
-                  {fill(s.itemsCount, { n: String(o.items.length) })} ·{' '}
-                  {f.money(orderTotal(o.items))}
+                  {plural(locale, o.items.length, s.itemsCount)} · {f.money(orderTotal(o.items))}
                 </Link>{' '}
                 <OrderStatusChip order={o} />
               </p>

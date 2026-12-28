@@ -572,7 +572,7 @@ function MemberScreen() {
         items={[
           {
             icon: 'settings-outline',
-            label: t.group.settings,
+            label: t.company.companySettings,
             route: `/group/${groupId}/settings`,
           },
         ]}
@@ -610,13 +610,6 @@ function MemberScreen() {
         <Card style={{ padding: theme.spacing.md }}>
           <Row style={{ alignItems: 'center' }}>{identityBlock}</Row>
         </Card>
-
-        <Button
-          label={t.people.shareGroup}
-          variant="secondary"
-          icon={<Ionicons name="qr-code-outline" size={iconSize.md} color={theme.color.brand} />}
-          onPress={() => router.push(`/group/${groupId}/invite`)}
-        />
 
         {/* The two editable facts, as rows that open a sheet — the same pattern
             the account screen uses, so a field is one line until somebody wants

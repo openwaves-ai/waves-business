@@ -11,7 +11,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { EmptyState } from '@/components/EmptyState';
 import { Section } from '@/components/Shell';
 import { SkeletonRows } from '@/components/Skeleton';
-import { fill } from '@/i18n';
+import { plural } from '@/i18n';
 import { useStrings } from '@/i18n-context';
 import { b58 } from '@/lib/company/b58Strings';
 import { useLocalized } from '@/lib/company/localized';
@@ -25,7 +25,7 @@ export function CompaniesHome() {
 }
 
 function Companies({ query }: { query: string }) {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const c = t.company.list;
   const { mirror, hydrated } = useSync();
   const s = useLocalized(b58);
@@ -100,8 +100,8 @@ function Companies({ query }: { query: string }) {
                     <span className="pill-badge">{s.currentCompany}</span>
                   ) : null}
                   <span className="meta">
-                    {fill(c.employees, { n: x.employees })} · {fill(c.managers, { n: x.managers })}{' '}
-                    · {fill(c.owners, { n: x.owners })}
+                    {plural(locale, x.employees, c.employees)} ·{' '}
+                    {plural(locale, x.managers, c.managers)} · {plural(locale, x.owners, c.owners)}
                   </span>
                 </span>
               </Link>

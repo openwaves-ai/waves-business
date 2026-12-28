@@ -395,6 +395,7 @@ export function ClientDetail({ groupId, clientId }: { groupId: string; clientId:
       </Row>
       {assignees.length > 0 ? (
         <Pressable
+          hitSlop={10}
           accessibilityRole={view.canManage && !suspended ? 'button' : 'text'}
           disabled={!(view.canManage && !suspended)}
           onPress={() => setAssigning(true)}

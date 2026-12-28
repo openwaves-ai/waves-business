@@ -19,7 +19,7 @@ import { useLocalized } from '@/lib/company/localized';
 import { MARKET_ENABLED, useMarketStrings } from '@/lib/company/market';
 import { categoryLabel, categoryLabels } from '@/lib/company/vendorCategories';
 import { useStrings } from '@/i18n-context';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { useVendorsData } from '@/lib/company/useVendors';
 import { todayIso } from '@/lib/company/vendors';
 import { Page, Pill, useVendorFormat } from './_components/parts';
@@ -51,7 +51,7 @@ function Inner({ groupId }: { groupId: string }) {
 }
 
 function List({ groupId }: { groupId: string }) {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const s = t.company.vendors;
   const d = useVendorsData(groupId);
   const f = useVendorFormat(d.vendors.currency);
@@ -106,20 +106,20 @@ function List({ groupId }: { groupId: string }) {
       </p>
       <div className="panel">
         <p className="faint">{s.totalToPay}</p>
-        <p style={{ fontSize: 24, fontWeight: 800 }}>{f.money(dash.totalToPay)}</p>
+        <p style={{ fontSize: 24, lineHeight: 1.3, fontWeight: 800 }}>{f.money(dash.totalToPay)}</p>
         <p>
           <button type="button" className="btn soft" onClick={() => setFilter('toReview')}>
             {dash.billsToReview} {s.pending}
           </button>{' '}
           <button type="button" className="btn soft" onClick={() => setFilter('receipts')}>
-            {dash.receipts} {s.receipts}
+            {plural(locale, dash.receipts, s.receiptCount)}
           </button>{' '}
           <button type="button" className="btn soft" onClick={() => setFilter('settled')}>
             {dash.counts.settled} {s.settled}
           </button>
         </p>
       </div>
-      <div className="row-field">
+      <div className="row-field filters">
         <select
           aria-label={s.periodMonth}
           value={period}
@@ -174,11 +174,7 @@ function List({ groupId }: { groupId: string }) {
             const { vendor, balance } = row;
             const extras = [
               row.toReview > 0 ? fill(s.pendingN, { n: String(row.toReview) }) : null,
-              row.receipts > 0
-                ? fill(row.receipts === 1 ? s.receiptOne : s.receiptMany, {
-                    n: String(row.receipts),
-                  })
-                : null,
+              row.receipts > 0 ? plural(locale, row.receipts, s.receiptCount) : null,
             ].filter(Boolean);
             return (
               <Link key={vendor.id} className="item" href={`/c/${groupId}/vendors/${vendor.id}`}>

@@ -4,6 +4,7 @@
  * ta, hi and ar live in i18n-company-{ta,hi,ar}.ts.
  */
 
+import type { PluralForms } from '@/i18n';
 import { docsEn, settingsEn } from '@/lib/company/docsStrings';
 import { attendanceStrings } from '@/lib/company/attendanceStrings';
 import { calendarStrings } from '@/lib/company/calendarStrings';
@@ -28,6 +29,7 @@ export const companyEn = {
     loading: 'Loading…',
     notFound: 'This business could not be found.',
     ownersOnly: 'Only owners can see this.',
+    adminsOnly: 'Only owners and managers can see this.',
     suspended: 'This business is read-only right now.',
     back: 'Back',
     save: 'Save',
@@ -42,9 +44,9 @@ export const companyEn = {
     create: 'New business',
     empty: 'No businesses yet',
     emptyBody: 'Create a business for your team, or join one with the link your manager sent you.',
-    owners: '{n} owners',
-    managers: '{n} managers',
-    employees: '{n} employees',
+    owners: { one: '{n} owner', other: '{n} owners' },
+    managers: { one: '{n} manager', other: '{n} managers' },
+    employees: { one: '{n} employee', other: '{n} employees' },
   },
   create: {
     title: 'New business',
@@ -53,7 +55,7 @@ export const companyEn = {
     currencyLabel: 'Currency',
     logoLabel: 'Logo (optional)',
     submit: 'Create business',
-    slotRequired: 'Buy extra business slots in the Waves app',
+    slotRequired: 'Buy extra business slots in the Waves Business app',
     logoLater: 'The business was created, but the logo could not be uploaded.',
   },
   home: {
@@ -81,11 +83,11 @@ export const companyEn = {
     amount: 'Amount',
     yourEntries: 'Your entries',
     noEntries: 'Nothing recorded yet',
-    vendorHome: 'Your vendor ledger is available in the Waves app for now.',
+    vendorHome: 'Your vendor ledger is available in the Waves Business app for now.',
     greetMorning: 'Good morning!',
     greetAfternoon: 'Good afternoon!',
     greetEvening: 'Good evening!',
-    members: '{n} members',
+    members: { one: '{n} member', other: '{n} members' },
     tilePayments: 'Payments due',
     tileTasks: 'Open tasks',
     tileAdvances: 'Advances outstanding',
@@ -93,8 +95,8 @@ export const companyEn = {
     tilePresent: 'Present today',
     quick: 'Quick actions',
     qaRecord: 'Record payment',
-    qaBill: 'Add bill',
-    qaInvoice: 'Create invoice',
+    qaBill: 'Vendor bill',
+    qaInvoice: 'Create bill',
     qaTask: 'Add task',
     qaClient: 'Add client',
     qaVendor: 'Add vendor',
@@ -136,7 +138,7 @@ export const companyEn = {
   payments: {
     title: 'Payments',
     record: 'Record a payment',
-    recordBody: 'Waves records payments; it never moves money.',
+    recordBody: 'Waves Business records payments; it never moves money.',
     payWages: 'Pay wages',
     gaveMoney: 'Gave money',
     recent: 'Recent payments',
@@ -211,7 +213,10 @@ export const companyEn = {
     approved: '{actor} approved the claim of {name}',
     rejected: '{actor} rejected the claim of {name}',
     attendanceOne: '{actor} marked {name} {status}',
-    attendanceMany: '{actor} marked {count} people {status}',
+    attendanceMany: {
+      one: '{actor} marked {n} person {status}',
+      other: '{actor} marked {n} people {status}',
+    },
     taskAssigned: "Task '{title}' assigned to {name}",
     taskDone: "Task '{title}' done by {name}",
     taskBlocked: "Task '{title}' blocked for {name}",
@@ -267,7 +272,7 @@ export const companyEn = {
     toReceive: 'To receive',
     search: 'Search clients',
     newInquiry: 'New inquiry',
-    subtitle: 'Track your clients, invoices & payments',
+    subtitle: 'Track your clients, bills & payments',
     fUnpaid: 'Unpaid',
     quickActions: 'Quick actions',
     createQuote: 'Create quote',
@@ -280,12 +285,12 @@ export const companyEn = {
     kClients: 'Clients',
     kInquiries: 'Inquiries',
     kQuotes: 'Quotes',
-    kInvoices: 'Invoices',
+    kInvoices: 'Bills',
     kOutstanding: 'Outstanding',
     tAll: 'All ({n})',
     tInquiries: 'Inquiries ({n})',
     tQuotes: 'Quotes ({n})',
-    tInvoices: 'Invoices ({n})',
+    tInvoices: 'Bills ({n})',
     sortBy: 'Sort: {by}',
     sortUpdated: 'Last updated',
     sortAmount: 'Amount',
@@ -300,11 +305,11 @@ export const companyEn = {
     stPaid: 'Paid',
     fClear: 'Clear',
     addClient: 'Add client',
-    createInvoice: 'Create invoice',
+    createInvoice: 'Create bill',
     addLabel: 'Add',
     docInquiry: 'Inquiry',
     docQuote: 'Quote',
-    docInvoice: 'Invoice',
+    docInvoice: 'Bill',
     today: 'Today',
     daysAgo: '{n}d ago',
     emptyTitle: 'No clients yet?',
@@ -539,13 +544,13 @@ export const companyEn = {
   settings: settingsEn,
   twoStep: {
     title: 'Two-step check',
-    codeIntro: 'Enter the 6-digit code from your Waves phone app or authenticator.',
+    codeIntro: 'Enter the 6-digit code from your Waves Business phone app or authenticator.',
     codeLabel: '6-digit code',
     verify: 'Continue',
     badCode: 'That code is not right. Try the new one.',
     locked: 'Too many wrong codes. Try again in a little while.',
     rateLimited: 'Too many tries. Wait a moment and try again.',
-    noFactor: 'Open Waves on your phone first to set up two-step.',
+    noFactor: 'Open Waves Business on your phone first to set up two-step.',
     failed: 'Could not check the code. Try again.',
     row: 'Two-step authenticator',
     rowHint: 'Use an authenticator app for business sign-in',
@@ -557,10 +562,14 @@ export const companyEn = {
     confirm: 'Turn on',
     done: 'Authenticator is on.',
     noPending: 'That setup expired. Start again.',
-    proveIntro: 'Enter the code from your Waves app or current authenticator',
+    proveIntro: 'Enter the code from your Waves Business app or current authenticator',
   },
 };
 
-type Widen<T> = T extends string ? string : { [K in keyof T]: Widen<T[K]> };
+type Widen<T> = T extends string
+  ? string
+  : T extends { one: string; other: string }
+    ? PluralForms
+    : { [K in keyof T]: Widen<T[K]> };
 
 export type CompanyStrings = Widen<typeof companyEn>;

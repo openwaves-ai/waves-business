@@ -3,12 +3,14 @@
 /** The owner/manager Home body, as on the phone: stat tiles, quick actions, task filter chips and cards, coming up. */
 
 import { useMemo, useState } from 'react';
+import { paidToVendors } from '@waves/core';
 import Link from 'next/link';
 
 import { useMoney } from '@/components/company/Bits';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { useStrings } from '@/i18n-context';
 import { useCalendarItems } from '@/lib/company/calendarItems';
+import { dayBreakdown } from '@/lib/company/homeMath';
 import { useVendorsData } from '@/lib/company/useVendors';
 import { memberName, todayIso, useCompanyView } from '@/lib/company/view';
 import {
@@ -61,7 +63,7 @@ export function HomeTop({
   owes: bigint;
   paidMonth: bigint;
 }) {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const h = t.company.home;
   const view = useCompanyView(groupId);
   const fmt = useMoney(view.currency);
@@ -71,6 +73,9 @@ export function HomeTop({
   const marks = useAttendance(groupId);
   let toVendors = 0n;
   if (view.isOwner) for (const v of vendors.vendors.balances.values()) if (v > 0n) toVendors += v;
+  // Salaries, advances and vendors together: the same figure as the card below.
+  const paidAll =
+    paidMonth + (view.isOwner ? paidToVendors(vendors.vendors.lines, todayIso()).thisMonth : 0n);
   const ids = new Set(access.assignees.map((m) => m.id));
   const open = tasks.filter((x) => ids.has(x.memberId) && x.status !== 'done').length;
   const hour = new Date().getHours();
@@ -78,14 +83,18 @@ export function HomeTop({
   const members = view.members.filter((m) => !m.left_at).length;
   const base = `/c/${groupId}`;
   const today = todayIso();
-  const present = access.people.filter(
-    (p) => marks.get(`${p.id}|${today}`)?.status === 'present',
-  ).length;
+  // A half day counts as present, as on the attendance card below and on the phone.
+  const { present } = dayBreakdown(
+    access.people.map((p) => p.id),
+    marks,
+    [],
+    today,
+  );
   const tiles = [
     { label: h.tilePayments, value: fmt(owes + toVendors), href: `${base}/payments` },
     { label: h.tileTasks, value: String(open), href: `${base}/team?seg=work` },
     { label: h.tileAdvances, value: fmt(advances), href: `${base}/team?seg=people` },
-    { label: h.tilePaidMonth, value: fmt(paidMonth), href: `${base}/payments` },
+    { label: h.tilePaidMonth, value: fmt(paidAll), href: `${base}/payments` },
     {
       label: h.tilePresent,
       value: `${present}/${access.people.length}`,
@@ -96,7 +105,7 @@ export function HomeTop({
     <>
       <p className="home-greet">
         <strong>{greet}</strong>
-        <span className="pill-badge">{fill(h.members, { n: members })}</span>
+        <span className="pill-badge">{plural(locale, members, h.members)}</span>
       </p>
       <div className="stat-strip">
         {tiles.map((x) => (

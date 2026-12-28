@@ -43,6 +43,7 @@ import { b56, categoryLabel } from '@/lib/company/b56Strings';
 import { useLocalized } from '@/lib/company/localized';
 import { useCompanyTickets } from '@/lib/company/useClients';
 import { isTicketOpen } from '@waves/core';
+import { formatDay } from '@/lib/company/dates';
 
 export default function ClientPage() {
   const { groupId, clientId } = useParams<{ groupId: string; clientId: string }>();
@@ -428,7 +429,7 @@ export default function ClientPage() {
           ) : null}
           {events.map((e) => (
             <p key={e.key}>
-              <span className="faint">{e.at}</span> <strong>{e.title}</strong>
+              <span className="faint">{formatDay(e.at, locale)}</span> <strong>{e.title}</strong>
               {e.sub ? ` · ${e.sub}` : ''}
             </p>
           ))}
@@ -438,7 +439,8 @@ export default function ClientPage() {
       ) : (
         docs.map((d) => (
           <p key={d.id}>
-            {docNumberLabel(d.docType, d.number)} · {d.docDate} · {fmt(d.totalMinor)}
+            {docNumberLabel(d.docType, d.number)} · {formatDay(d.docDate, locale)} ·{' '}
+            {fmt(d.totalMinor)}
           </p>
         ))
       )}

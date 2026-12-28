@@ -1,5 +1,6 @@
 'use client';
 
+import { useStrings } from '@/i18n-context';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -18,11 +19,12 @@ import { canOfferUndo, undoErrorKey, undoTargetOf, useCompanyUndo } from '@/lib/
 import { memberName, useCompanyView } from '@/lib/company/view';
 import { money } from '@/lib/money';
 import { NO_QUEUE, useSync } from '@/lib/sync';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
 
 function Inner({ groupId, entryId }: { groupId: string; entryId: string }) {
   const s = useEntryStrings();
+  const { locale } = useStrings();
   const es = useEmployeeStrings();
   const leaving = useCompanyUndo(groupId);
   const router = useRouter();
@@ -38,7 +40,7 @@ function Inner({ groupId, entryId }: { groupId: string; entryId: string }) {
   if (!entry) return <p>{view.ready ? s.none : s.loading}</p>;
 
   const owner = view.members.find((m) => m.id === entry.memberId);
-  const fmt = (minor: bigint): string => money(minor, view.currency);
+  const fmt = (minor: bigint): string => money(minor, view.currency, locale);
   const mine = entry.memberId === view.me?.id;
   const ownKind = entry.kind === 'expense' || entry.kind === 'allowance';
   const frozen =
@@ -97,7 +99,7 @@ function Inner({ groupId, entryId }: { groupId: string; entryId: string }) {
     [
       s.days,
       entry.calcMode === 'days_rate' && entry.days && entry.rateMinor !== null
-        ? fill(s.daysAt, { days: entry.days, rate: fmt(entry.rateMinor) })
+        ? fill(plural(locale, Number(entry.days), s.daysAt), { rate: fmt(entry.rateMinor) })
         : null,
     ],
     [

@@ -135,7 +135,7 @@ export const claimEn: ClaimStrings = {
     employeeSignature: 'Employee',
     approvedBy: 'Approved by',
     signedOn: 'Date',
-    generatedWith: 'Generated with Waves',
+    generatedWith: 'Generated with Waves Business',
     photoCount: { one: '{n} photo', other: '{n} photos' },
   },
 };
@@ -203,7 +203,7 @@ export const claimTa: ClaimStrings = {
     employeeSignature: 'ஊழியர்',
     approvedBy: 'அங்கீகரித்தவர்',
     signedOn: 'தேதி',
-    generatedWith: 'Waves மூலம் உருவாக்கப்பட்டது',
+    generatedWith: 'Waves Business மூலம் உருவாக்கப்பட்டது',
     photoCount: { other: '{n} படங்கள்' },
   },
 };
@@ -270,7 +270,7 @@ export const claimHi: ClaimStrings = {
     employeeSignature: 'कर्मचारी',
     approvedBy: 'स्वीकृत करने वाला',
     signedOn: 'तारीख़',
-    generatedWith: 'Waves से बनाया गया',
+    generatedWith: 'Waves Business से बनाया गया',
     photoCount: { other: '{n} फ़ोटो' },
   },
 };
@@ -301,7 +301,13 @@ export const claimAr: ClaimStrings = {
   periodAll: 'الكل',
   workOnly: 'مصروفات العمل فقط',
   expenses: 'المصروفات',
-  selected: { other: 'تم اختيار {n}' },
+  selected: {
+    one: 'تم اختيار {n}',
+    two: 'تم اختيار {n}',
+    few: 'تم اختيار {n}',
+    many: 'تم اختيار {n}',
+    other: 'تم اختيار {n}',
+  },
   emptyTitle: 'لا توجد مصروفات هنا',
   emptyBody: 'فعّل «مصروف عمل» عند إضافة مصروف وسيظهر هنا.',
   employer: 'جهة العمل (اختياري)',
@@ -337,7 +343,13 @@ export const claimAr: ClaimStrings = {
     employeeSignature: 'الموظف',
     approvedBy: 'اعتمدها',
     signedOn: 'التاريخ',
-    generatedWith: 'أُنشئ بواسطة Waves',
-    photoCount: { other: '{n} صور' },
+    generatedWith: 'أُنشئ بواسطة Waves Business',
+    photoCount: {
+      one: 'صورة واحدة',
+      two: 'صورتان',
+      few: '{n} صور',
+      many: '{n} صورة',
+      other: '{n} صورة',
+    },
   },
 };

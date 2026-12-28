@@ -3,7 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker, { DateTimePickerAndroid } from '@/components/standard/DatePicker';
 import { useLocalSearchParams } from 'expo-router';
 import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { dashboardStats, normaliseDecimalInput } from '@waves/core';
+import { dashboardStats, isOnSite, memberSiteNames, normaliseDecimalInput } from '@waves/core';
 import { ReadOnlyWhenSuspended } from '@/components/company/SuspendedBanner';
 import { PersonAvatar } from '@/components/PersonAvatar';
 import { OverflowMenu, type OverflowMenuItem } from '@/components/OverflowMenu';
@@ -116,7 +116,7 @@ export default function AttendanceView({
             (p.employee_id ?? '').toLowerCase().includes(q)) &&
           (!department || p.department_id === department) &&
           (!manager || p.manager_id === manager) &&
-          (!site || (siteMembers.get(site) ?? []).includes(p.id)) &&
+          (!site || isOnSite(p.id, site, siteMembers)) &&
           (!statusFilter ||
             (matchesStatus(mark, statusFilter) &&
               // Someone on approved leave is not "pending" (the Overview does not count them so).
@@ -279,7 +279,7 @@ export default function AttendanceView({
         title: t.company.attendanceOverwriteTitle,
         body: filtered
           ? fill(t.company.attendanceMarkShownBody, { n: String(people.length) })
-          : fill(t.company.attendanceOverwriteBody, { n: String(replacing) }),
+          : plural(locale, replacing, t.company.attendanceOverwriteBody),
         confirmLabel:
           status === 'present' ? t.company.attendanceMarkAll : t.company.attendanceMarkAllAbsent,
       }))
@@ -402,7 +402,12 @@ export default function AttendanceView({
                           member={person}
                           name={displayName(person)}
                           ghost={isGhost(person)}
-                          subtitle={person.employee_id ?? ''}
+                          subtitle={[
+                            person.employee_id,
+                            memberSiteNames(person.id, sites, siteMembers),
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
                           status={mark?.status}
                           leave={lv}
                           chip={

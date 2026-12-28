@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 
+import { AdminsOnly } from '@/components/company/Bits';
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
 import { fill } from '@/i18n';
 import {
@@ -42,7 +43,7 @@ export default function CompanyStoragePage() {
   return (
     <CompanyPage groupId={groupId} title={c.title}>
       {!view.isAdmin ? (
-        <p className="muted">{t.company.docs.noAccess}</p>
+        <AdminsOnly ready={view.ready} />
       ) : failed && !usage ? (
         <p className="error">{c.loading}</p>
       ) : !usage ? (

@@ -57,6 +57,7 @@ export function UpcomingTimeOff({
           {t.calendar.upcomingTimeOff}
         </Text>
         <Pressable
+          hitSlop={14}
           accessibilityRole="button"
           onPress={() => router.push(`/group/${groupId}/company-calendar`)}
         >

@@ -640,6 +640,24 @@ export interface DashboardStats {
   readonly companySpentThisMonth: bigint;
 }
 
+/**
+ * "Payments due", the one figure every dashboard shows: owed to people plus owed to vendors, with
+ * how many payments that is (approved claims, and one for each vendor with money owed).
+ */
+export function paymentsDue(
+  stats: Pick<DashboardStats, 'owes' | 'pendingPayments'>,
+  vendorBalances: Iterable<bigint>,
+): { amount: bigint; count: number } {
+  let amount = stats.owes;
+  let count = stats.pendingPayments;
+  for (const v of vendorBalances) {
+    if (v <= 0n) continue;
+    amount += v;
+    count += 1;
+  }
+  return { amount, count };
+}
+
 const monthOf = (iso: string): string => iso.slice(0, 7);
 /** The month before, both as YYYY-MM. */
 export function prevMonth(month: string): string {

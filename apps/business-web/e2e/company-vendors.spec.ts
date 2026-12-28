@@ -74,4 +74,65 @@ test.describe('company vendors slice (fixtures, no real account)', () => {
     });
     await page.waitForURL(new RegExp(`/vendors/${VENDOR}/receipt/`));
   });
+
+  test('paying more than is owed sends the rest as an advance', async ({ page }) => {
+    await signInAs(page, OWNER_PROFILE);
+    const backend = await mockBackend(page, {
+      changes: mirror(),
+      rpc: { waves_company_people: people },
+    });
+    await page.goto(`/c/${GROUP}/vendors/${VENDOR}/pay`);
+    await page.getByLabel(/^amount/i).fill('3500'); // 3,000 is owed
+    await page.getByRole('button', { name: /^record payment$/i }).click();
+    await expect.poll(() => backend.mutations.length).toBe(2);
+    expect(backend.mutations.map((m) => [m.payload.kind, m.payload.amountMinor])).toEqual([
+      ['payment', '300000'],
+      ['advance', '50000'],
+    ]);
+    expect(backend.mutations[0].payload.entryId).not.toBe(backend.mutations[1].payload.entryId);
+  });
+
+  test('payment saved but advance failed: the form locks and a retry sends only the advance', async ({
+    page,
+  }) => {
+    let failing = true;
+    await signInAs(page, OWNER_PROFILE);
+    const backend = await mockBackend(page, {
+      changes: mirror(),
+      rpc: { waves_company_people: people },
+      fail: (m) => (failing && m.payload.kind === 'advance' ? 'rejected' : undefined),
+      // The saved payment comes back, so the balance is zero by the time of the retry.
+      onMutation: (m) =>
+        m.payload.kind === 'payment'
+          ? [line(m.payload.entryId, 'payment', m.payload.amountMinor)]
+          : [],
+    });
+    await page.goto(`/c/${GROUP}/vendors/${VENDOR}/pay`);
+    await page.getByLabel(/^amount/i).fill('3500'); // 3,000 is owed
+    await page.getByRole('button', { name: /^record payment$/i }).click();
+
+    await expect(page.getByRole('status').filter({ hasText: /3,000.*saved.*500/ })).toBeVisible();
+    await expect(page.getByLabel(/^amount/i)).toHaveCount(0);
+    await expect(page.getByLabel(/^date/i)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^(payment|advance|cash)$/i })).toHaveCount(0);
+
+    failing = false;
+    await page.getByRole('button', { name: /^save the remaining/i }).click();
+    await page.waitForURL(new RegExp(`/vendors/${VENDOR}/receipt/`));
+    const sent = backend.mutations.map((m) => m.payload);
+    expect(sent.map((p) => [p.kind, p.amountMinor])).toEqual([
+      ['payment', '300000'],
+      ['advance', '50000'],
+      ['advance', '50000'],
+    ]);
+    expect(sent[2]).toEqual(sent[1]);
+    expect(sent[1].entryId).not.toBe(sent[0].entryId);
+
+    backend.push(mirror());
+    await page.goto(`/c/${GROUP}/vendors/${VENDOR}/pay`);
+    await page.getByLabel(/^amount/i).fill('10');
+    await page.getByRole('button', { name: /^record payment$/i }).click();
+    await expect.poll(() => backend.mutations.length).toBe(4);
+    expect(sent.map((p) => p.entryId)).not.toContain(backend.mutations[3].payload.entryId);
+  });
 });

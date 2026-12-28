@@ -22,7 +22,7 @@ import {
 } from '@waves/core';
 
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import {
   fetchSheetTable,
   ImportFileError,
@@ -40,7 +40,7 @@ export default function CompanyImportPage() {
   const { groupId } = useParams<{ groupId: string }>();
   const view = useCompanyView(groupId);
   const { mirror, mutate } = useSync();
-  const { t } = useCompanyText(view.currency);
+  const { t, locale } = useCompanyText(view.currency);
   const g = t.company.docs.import;
   const [step, setStep] = useState<Step>('what');
   const [entity, setEntity] = useState<ImportEntity>('employee');
@@ -269,7 +269,7 @@ export default function CompanyImportPage() {
                 <button
                   key={key}
                   type="button"
-                  className="row"
+                  className="item"
                   onClick={() => {
                     setEntity(key);
                     setStep('source');
@@ -382,11 +382,9 @@ export default function CompanyImportPage() {
             <>
               <h2>{g.previewTitle}</h2>
               <p>{fill(g.cNew, { n: String(counts.added) })}</p>
-              <p>{fill(g.cDup, { n: String(counts.duplicates) })}</p>
-              <p>{fill(g.cErr, { n: String(counts.errors) })}</p>
-              {warned > 0 ? (
-                <p className="faint">{fill(g.warnLine, { n: String(warned) })}</p>
-              ) : null}
+              <p>{plural(locale, counts.duplicates, g.cDup)}</p>
+              <p>{plural(locale, counts.errors, g.cErr)}</p>
+              {warned > 0 ? <p className="faint">{plural(locale, warned, g.warnLine)}</p> : null}
               {errorRows.slice(0, 20).map((r) => (
                 <p key={r.line} className="error">
                   {r.line}: {r.cells[mapping.name ?? 0] || '-'} - {problemText(r)}

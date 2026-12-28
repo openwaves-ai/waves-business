@@ -860,10 +860,10 @@ export async function fetchContactUnlinks(): Promise<Partial<Record<ContactChann
  */
 function describeAuthError(message: string, channel: ContactChannel): string {
   if (/manual linking/i.test(message)) {
-    return 'Linking a contact is switched off for this Waves server. Nothing is lost — carry on as a guest.';
+    return 'Linking a contact is switched off on this server. Nothing is lost — carry on as a guest.';
   }
   if (channel === 'phone' && /provider|sms|not enabled|unsupported/i.test(message)) {
-    return 'This Waves server cannot send SMS yet. Try an email address instead.';
+    return 'This server cannot send SMS yet. Try an email address instead.';
   }
   return message;
 }

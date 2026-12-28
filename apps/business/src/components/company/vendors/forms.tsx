@@ -346,6 +346,7 @@ export function VendorForm({
               {s.selectOrAddCategories}
             </Text>
             <Pressable
+              hitSlop={14}
               accessibilityRole="button"
               accessibilityLabel={s.addCategory}
               onPress={commitDraft}
@@ -389,6 +390,7 @@ export function VendorForm({
             })}
           </View>
           <Pressable
+            hitSlop={14}
             accessibilityRole="button"
             accessibilityLabel={expanded ? s.showLess : s.showMore}
             onPress={() => setExpanded((e) => !e)}

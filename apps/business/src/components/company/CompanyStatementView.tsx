@@ -249,11 +249,9 @@ export function CompanyStatementView({
       .map((a) => {
         const payer = view.members.find((m) => m.id === a.by);
         const who = payer ? displayName(payer, null, null, t.misc.someone) : t.misc.someone;
-        return a.count === 1
-          ? fill(t.company.payAlreadyOne, { name: who })
-          : fill(t.company.payAlreadyMany, { count: a.count, name: who });
+        return fill(plural(locale, a.count, t.company.payAlready), { name: who });
       });
-  }, [lastPay, view.entries, view.members, t]);
+  }, [lastPay, view.entries, view.members, t, locale]);
 
   // A chat reads oldest first; unpaid / rejected claims sit in it with a "waiting" mark.
   // billDue scans every entry per call, so build the bubbles once per data change, not per render.
@@ -688,7 +686,7 @@ function Bubble({
           net: fmt(entry.amount),
         })
       : entry.calcMode === 'days_rate' && entry.days && entry.rateMinor !== null
-        ? fill(t.company.daysAt, { days: entry.days, rate: fmt(entry.rateMinor) })
+        ? fill(plural(locale, Number(entry.days), t.company.daysAt), { rate: fmt(entry.rateMinor) })
         : null;
   return (
     <Pressable
