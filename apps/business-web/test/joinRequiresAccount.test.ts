@@ -49,7 +49,7 @@ describe('web join: strings', () => {
 
   it('says a removed person needs a new invite, and the page maps the server code to it', () => {
     expect(STRINGS_BY_LANGUAGE.en.join.removedFromGroup).toBe(
-      'You were removed from this group. Ask an admin for a new invite.',
+      'You were removed from this business. Ask an owner for a new invite.',
     );
     // What api-client throws for the edge function's 403 REMOVED_FROM_GROUP.
     expect(isRemovedFromGroup({ code: 'REMOVED_FROM_GROUP', message: 'You were removed' })).toBe(

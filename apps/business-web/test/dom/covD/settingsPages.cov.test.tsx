@@ -143,7 +143,7 @@ describe('delete account', () => {
     expect(erase.disabled).toBe(false);
     fireEvent.click(erase);
     expect(await screen.findByText('Your data has been deleted.')).toBeTruthy();
-    expect(screen.getByText('You are now a former member of 2 groups.')).toBeTruthy();
+    expect(screen.getByText('You are now a former member of 2 businesses.')).toBeTruthy();
     expect(api.calls.find((c) => c.path === 'deleteMyAccount')?.args[0]).toBe('moving on');
   });
 

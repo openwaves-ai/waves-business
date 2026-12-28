@@ -737,7 +737,7 @@ const en: WebStrings = {
     linkBroken: 'This link does not work',
     linkBrokenBody: 'Links expire, and whoever shared it can turn it off. Ask them for a new one.',
     opening: 'Opening the link…',
-    aGroup: 'a group',
+    aGroup: 'a business',
     invitedTo: "You're invited to {group}",
     splittingHere: {
       one: '{n} person is splitting costs here.',
@@ -745,7 +745,7 @@ const en: WebStrings = {
     },
     companyLine: 'Your team on Waves Business',
     companyWhy:
-      'Create a free account to join {group} and keep your entries private to you and the admin.',
+      'Create a free account to join {group} and keep your entries between you, your manager and the owners.',
     whichOneAreYou: 'Which one are you?',
     claimNote:
       'Somebody already added these names. Picking yours keeps the expenses already filed against it.',
@@ -756,7 +756,7 @@ const en: WebStrings = {
     askToJoinAs: 'Ask to join as {name}',
     waitingTitle: 'Asked',
     waitingBody:
-      'Somebody who runs {group} has to confirm you are {name}. Nothing has changed in the group yet.',
+      'Somebody who runs {group} has to confirm you are {name}. Nothing has changed in the business yet.',
     joinAsNewInstead: 'Join as someone new instead',
     signUpToJoin: 'Sign up to join',
     logIn: 'Log in',
@@ -766,10 +766,10 @@ const en: WebStrings = {
     guestWhy:
       'You are using Waves as a guest. Create a free account to join {group}. Everything you have so far comes with you.',
     accountRequired:
-      'You need an account to join this group. Sign up or log in, then open the link again.',
-    removedFromGroup: 'You were removed from this group. Ask an admin for a new invite.',
+      'You need an account to join this business. Sign up or log in, then open the link again.',
+    removedFromGroup: 'You were removed from this business. Ask an owner for a new invite.',
     notEmployed: 'You are not marked as working here. Ask the owner to mark you as working again.',
-    leftGroup: 'You left this group. Ask a member to send you a new invite link.',
+    leftGroup: 'You left this business. Ask an owner to send you a new invite link.',
     vendorForMember:
       "You're already in this business with this account, so it can't also be the vendor's login. Ask the owner to send the vendor link to the vendor's own account.",
     backToLink: 'Back',
@@ -810,8 +810,8 @@ const en: WebStrings = {
     deleteWorking: 'Deleting…',
     deleteDone: 'Your data has been deleted.',
     deleteSummary: {
-      one: 'You are now a former member of {n} group.',
-      other: 'You are now a former member of {n} groups.',
+      one: 'You are now a former member of {n} business.',
+      other: 'You are now a former member of {n} businesses.',
     },
     previewGroups: { one: 'You are in {n} business.', other: 'You are in {n} businesses.' },
     row: 'Privacy',
@@ -852,7 +852,7 @@ const en: WebStrings = {
   connectedApps: {
     title: 'Connected apps',
     row: 'Connected apps',
-    rowHint: 'AI assistants that can reach your Waves',
+    rowHint: 'AI assistants that can reach your account',
     intro:
       'AI assistants you have allowed to use your Waves. Disconnect one and it loses access straight away.',
     connectedOn: 'Connected {when}',
@@ -995,7 +995,7 @@ const en: WebStrings = {
     darkHint: 'Easier on the eyes at night.',
     currently: 'Currently {scheme}',
     systemHint: 'Follows whatever this device is set to.',
-    footnote: 'Following your phone lets the app turn dark when your phone does.',
+    footnote: 'With Device, Waves Business turns dark when your device does.',
   },
   receipt: {
     openOriginal: 'Open original',
@@ -1248,7 +1248,7 @@ const ta: WebStrings = {
     linkBroken: 'இந்தச் சுட்டி வேலை செய்யவில்லை',
     linkBrokenBody: 'சுட்டிகள் காலாவதியாகும், பகிர்ந்தவர் அதை நிறுத்தவும் முடியும். புதிய ஒன்றைக் கேளுங்கள்.',
     opening: 'சுட்டியைத் திறக்கிறது…',
-    aGroup: 'ஒரு குழு',
+    aGroup: 'ஒரு வணிகம்',
     invitedTo: '{group} க்கு உங்களுக்கு அழைப்பு வந்துள்ளது',
     splittingHere: {
       one: '{n} நபர் இங்கே செலவுகளைப் பிரிக்கிறார்.',
@@ -1256,7 +1256,7 @@ const ta: WebStrings = {
     },
     companyLine: 'Waves Business-ல் உங்கள் குழு',
     companyWhy:
-      '{group} இல் சேர இலவச கணக்கை உருவாக்குங்கள்; உங்கள் பதிவுகள் உங்களுக்கும் நிர்வாகிக்கும் மட்டுமே தெரியும்.',
+      '{group} இல் சேர இலவச கணக்கை உருவாக்குங்கள்; உங்கள் பதிவுகள் உங்களுக்கும் உங்கள் மேலாளருக்கும் உரிமையாளர்களுக்கும் மட்டுமே தெரியும்.',
     whichOneAreYou: 'நீங்கள் யார்?',
     claimNote:
       'இந்தப் பெயர்களை ஏற்கெனவே யாரோ சேர்த்துவிட்டார்கள். உங்களுடையதைத் தேர்ந்தெடுத்தால், அதற்கு எதிராக ஏற்கெனவே பதிவான செலவுகள் உங்களுடன் இருக்கும்.',
@@ -1267,7 +1267,7 @@ const ta: WebStrings = {
     askToJoinAs: '{name} ஆக சேர அனுமதி கேளுங்கள்',
     waitingTitle: 'கேட்கப்பட்டது',
     waitingBody:
-      'நீங்கள் {name} தானா என்பதை {group} நடத்துபவர் உறுதி செய்ய வேண்டும். குழுவில் இன்னும் எதுவும் மாறவில்லை.',
+      'நீங்கள் {name} தானா என்பதை {group} நடத்துபவர் உறுதி செய்ய வேண்டும். வணிகத்தில் இன்னும் எதுவும் மாறவில்லை.',
     joinAsNewInstead: 'புதிய நபராகச் சேருங்கள்',
     signUpToJoin: 'பதிவு செய்து சேர்',
     logIn: 'உள்நுழை',
@@ -1277,12 +1277,12 @@ const ta: WebStrings = {
     guestWhy:
       'நீங்கள் Waves-ஐ விருந்தினராகப் பயன்படுத்துகிறீர்கள். {group} குழுவில் சேர இலவசக் கணக்கை உருவாக்குங்கள். இதுவரை உள்ள அனைத்தும் உங்களுடன் வரும்.',
     accountRequired:
-      'இந்தக் குழுவில் சேர கணக்கு தேவை. பதிவு செய்யுங்கள் அல்லது உள்நுழையுங்கள், பிறகு இணைப்பை மீண்டும் திறக்கவும்.',
-    removedFromGroup: 'நீங்கள் இந்தக் குழுவிலிருந்து நீக்கப்பட்டீர்கள். புதிய அழைப்பிற்கு நிர்வாகியிடம் கேளுங்கள்.',
+      'இந்த வணிகத்தில் சேர கணக்கு தேவை. பதிவு செய்யுங்கள் அல்லது உள்நுழையுங்கள், பிறகு இணைப்பை மீண்டும் திறக்கவும்.',
+    removedFromGroup: 'நீங்கள் இந்த வணிகத்திலிருந்து நீக்கப்பட்டீர்கள். புதிய அழைப்பிற்கு உரிமையாளரிடம் கேளுங்கள்.',
     notEmployed:
       'நீங்கள் இங்கு பணிபுரிபவராகக் குறிக்கப்படவில்லை. மீண்டும் பணியில் உள்ளவராகக் குறிக்க உரிமையாளரிடம் கேளுங்கள்.',
     leftGroup:
-      'நீங்கள் இந்தக் குழுவிலிருந்து வெளியேறிவிட்டீர்கள். புதிய அழைப்பு இணைப்பை அனுப்ப ஒரு உறுப்பினரிடம் கேளுங்கள்.',
+      'நீங்கள் இந்த வணிகத்திலிருந்து வெளியேறிவிட்டீர்கள். புதிய அழைப்பு இணைப்பை அனுப்ப உரிமையாளரிடம் கேளுங்கள்.',
     vendorForMember:
       'நீங்கள் இந்தக் கணக்குடன் ஏற்கனவே இந்த வணிகத்தில் உள்ளீர்கள், எனவே இது விற்பனையாளரின் உள்நுழைவாகவும் இருக்க முடியாது. விற்பனையாளரின் சொந்தக் கணக்கிற்கு இணைப்பை அனுப்ப உரிமையாளரிடம் கேளுங்கள்.',
     backToLink: 'பின்செல்',
@@ -1323,8 +1323,8 @@ const ta: WebStrings = {
     deleteWorking: 'நீக்கப்படுகிறது…',
     deleteDone: 'உங்கள் தரவு நீக்கப்பட்டது.',
     deleteSummary: {
-      one: 'நீங்கள் இப்போது {n} குழுவின் முன்னாள் உறுப்பினர்.',
-      other: 'நீங்கள் இப்போது {n} குழுக்களின் முன்னாள் உறுப்பினர்.',
+      one: 'நீங்கள் இப்போது {n} வணிகத்தின் முன்னாள் உறுப்பினர்.',
+      other: 'நீங்கள் இப்போது {n} வணிகங்களின் முன்னாள் உறுப்பினர்.',
     },
     previewGroups: {
       one: 'நீங்கள் {n} வணிகத்தில் உள்ளீர்கள்.',
@@ -1368,7 +1368,7 @@ const ta: WebStrings = {
   connectedApps: {
     title: 'இணைக்கப்பட்ட செயலிகள்',
     row: 'இணைக்கப்பட்ட செயலிகள்',
-    rowHint: 'உங்கள் Waves-ஐ அணுகக்கூடிய AI உதவியாளர்கள்',
+    rowHint: 'உங்கள் கணக்கை அணுகக்கூடிய AI உதவியாளர்கள்',
     intro:
       'உங்கள் Waves-ஐப் பயன்படுத்த நீங்கள் அனுமதித்த AI உதவியாளர்கள். ஒன்றைத் துண்டித்தால் அதன் அணுகல் உடனே நின்றுவிடும்.',
     connectedOn: 'இணைத்த நாள்: {when}',
@@ -1511,7 +1511,7 @@ const ta: WebStrings = {
     darkHint: 'இரவில் கண்களுக்கு எளிது.',
     currently: 'தற்போது {scheme}',
     systemHint: 'இந்தச் சாதனம் எதற்கு அமைக்கப்பட்டுள்ளதோ அதையே பின்பற்றும்.',
-    footnote: 'உங்கள் ஃபோனைப் பின்பற்றினால், ஃபோன் இருளும்போது ஆப்பும் இருளும்.',
+    footnote: 'சாதனத்தைப் பின்பற்றினால், சாதனம் இருளும்போது Waves Business-உம் இருளும்.',
   },
   receipt: {
     openOriginal: 'மூலப் படத்தைத் திற',
@@ -1766,14 +1766,15 @@ const hi: WebStrings = {
     linkBrokenBody:
       'लिंक की मियाद ख़त्म हो जाती है, और जिसने साझा किया वह उसे बंद भी कर सकता है। उनसे नया माँगें।',
     opening: 'लिंक खुल रहा है…',
-    aGroup: 'एक समूह',
+    aGroup: 'एक बिज़नेस',
     invitedTo: 'आपको {group} में आमंत्रित किया गया है',
     splittingHere: {
       one: '{n} व्यक्ति यहाँ खर्च बाँट रहा है।',
       other: '{n} लोग यहाँ खर्च बाँट रहे हैं।',
     },
     companyLine: 'Waves Business पर आपकी टीम',
-    companyWhy: '{group} से जुड़ने के लिए मुफ़्त खाता बनाएँ; आपकी एंट्री सिर्फ़ आपको और एडमिन को दिखेंगी।',
+    companyWhy:
+      '{group} से जुड़ने के लिए मुफ़्त खाता बनाएँ; आपकी एंट्री सिर्फ़ आपको, आपके मैनेजर और मालिकों को दिखेंगी।',
     whichOneAreYou: 'इनमें आप कौन हैं?',
     claimNote: 'ये नाम पहले ही किसी ने जोड़ दिए हैं। अपना चुनने से उस नाम पर पहले से दर्ज खर्च आपके साथ रहते हैं।',
     someone: 'कोई',
@@ -1782,7 +1783,7 @@ const hi: WebStrings = {
     joinGroup: '{group} में जुड़ें',
     askToJoinAs: '{name} के रूप में शामिल होने की पूछें',
     waitingTitle: 'पूछ लिया',
-    waitingBody: '{group} चलाने वाले किसी को पुष्टि करनी है कि आप {name} हैं। समूह में अभी कुछ नहीं बदला।',
+    waitingBody: '{group} चलाने वाले किसी को पुष्टि करनी है कि आप {name} हैं। बिज़नेस में अभी कुछ नहीं बदला।',
     joinAsNewInstead: 'नए व्यक्ति के रूप में शामिल हों',
     signUpToJoin: 'जुड़ने के लिए साइन अप करें',
     logIn: 'लॉग इन करें',
@@ -1790,10 +1791,10 @@ const hi: WebStrings = {
     guestUpgrade: 'खाता बनाकर जुड़ें',
     guestWhy:
       'आप Waves को मेहमान के तौर पर इस्तेमाल कर रहे हैं। {group} से जुड़ने के लिए मुफ़्त खाता बनाएँ। अब तक का सब कुछ आपके साथ रहेगा।',
-    accountRequired: 'इस ग्रुप से जुड़ने के लिए खाता चाहिए। साइन अप या लॉग इन करें, फिर लिंक दोबारा खोलें।',
-    removedFromGroup: 'आपको इस ग्रुप से हटा दिया गया था। नए निमंत्रण के लिए किसी एडमिन से पूछें।',
+    accountRequired: 'इस बिज़नेस से जुड़ने के लिए खाता चाहिए। साइन अप या लॉग इन करें, फिर लिंक दोबारा खोलें।',
+    removedFromGroup: 'आपको इस बिज़नेस से हटा दिया गया था। नए निमंत्रण के लिए मालिक से पूछें।',
     notEmployed: 'आप यहाँ काम करते हुए दर्ज नहीं हैं। मालिक से कहें कि आपको फिर से कार्यरत दर्ज करें।',
-    leftGroup: 'आप यह ग्रुप छोड़ चुके हैं। किसी सदस्य से नया निमंत्रण लिंक भेजने को कहें।',
+    leftGroup: 'आप यह बिज़नेस छोड़ चुके हैं। मालिक से नया निमंत्रण लिंक भेजने को कहें।',
     vendorForMember:
       'आप इस खाते से पहले से इस बिज़नेस में हैं, इसलिए यह वेंडर का लॉगिन नहीं बन सकता। मालिक से कहें कि वेंडर लिंक वेंडर के अपने खाते पर भेजें।',
     backToLink: 'वापस',
@@ -1834,8 +1835,8 @@ const hi: WebStrings = {
     deleteWorking: 'मिटाया जा रहा है…',
     deleteDone: 'आपका डेटा मिटा दिया गया।',
     deleteSummary: {
-      one: 'अब आप {n} समूह के पूर्व-सदस्य हैं।',
-      other: 'अब आप {n} समूहों के पूर्व-सदस्य हैं।',
+      one: 'अब आप {n} बिज़नेस के पूर्व-सदस्य हैं।',
+      other: 'अब आप {n} बिज़नेस के पूर्व-सदस्य हैं।',
     },
     previewGroups: { one: 'आप {n} कंपनी में हैं।', other: 'आप {n} कंपनियों में हैं।' },
     row: 'निजता',
@@ -1874,7 +1875,7 @@ const hi: WebStrings = {
   connectedApps: {
     title: 'जुड़े हुए ऐप',
     row: 'जुड़े हुए ऐप',
-    rowHint: 'वे AI असिस्टेंट जो आपके Waves तक पहुँच सकते हैं',
+    rowHint: 'वे AI असिस्टेंट जो आपके खाते तक पहुँच सकते हैं',
     intro:
       'वे AI असिस्टेंट जिन्हें आपने अपना Waves इस्तेमाल करने की अनुमति दी है। किसी को डिस्कनेक्ट करते ही उसकी पहुँच तुरंत बंद हो जाती है।',
     connectedOn: 'जोड़ा गया: {when}',
@@ -2012,7 +2013,7 @@ const hi: WebStrings = {
     darkHint: 'रात में आँखों के लिए आसान।',
     currently: 'अभी {scheme}',
     systemHint: 'यह डिवाइस जिस पर सेट है, वही अपनाता है.',
-    footnote: 'फ़ोन के अनुसार रखने पर, फ़ोन गहरा होने पर ऐप भी गहरा हो जाता है।',
+    footnote: 'डिवाइस के अनुसार रखने पर, डिवाइस गहरा होने पर Waves Business भी गहरा हो जाता है।',
   },
   receipt: {
     openOriginal: 'मूल फ़ाइल खोलें',
@@ -2256,7 +2257,7 @@ const ar: WebStrings = {
     linkBroken: 'هذا الرابط لا يعمل',
     linkBrokenBody: 'تنتهي صلاحية الروابط، ويمكن لمن شاركها أن يوقفها. اطلب منه رابطًا جديدًا.',
     opening: 'جارٍ فتح الرابط…',
-    aGroup: 'مجموعة',
+    aGroup: 'شركة',
     invitedTo: 'تمت دعوتك إلى {group}',
     splittingHere: {
       zero: 'لا أحد يقسّم التكاليف هنا بعد.',
@@ -2267,7 +2268,7 @@ const ar: WebStrings = {
       other: '{n} شخص يقسّمون التكاليف هنا.',
     },
     companyLine: 'فريقك على Waves Business',
-    companyWhy: 'أنشئ حسابًا مجانيًا للانضمام إلى {group}؛ تبقى إدخالاتك خاصة بك وبالمسؤول فقط.',
+    companyWhy: 'أنشئ حسابًا مجانيًا للانضمام إلى {group}؛ تبقى قيودك بينك وبين مديرك والمالكين فقط.',
     whichOneAreYou: 'أيّهم أنت؟',
     claimNote: 'أضاف أحدهم هذه الأسماء من قبل. اختيار اسمك يبقي المصاريف المسجّلة عليه معك.',
     someone: 'أحدهم',
@@ -2285,10 +2286,10 @@ const ar: WebStrings = {
     guestWhy:
       'أنت تستخدم Waves كضيف. أنشئ حسابًا مجانيًا للانضمام إلى {group}. كل ما لديك حتى الآن سيبقى معك.',
     accountRequired:
-      'تحتاج إلى حساب للانضمام إلى هذه المجموعة. سجّل أو سجّل الدخول ثم افتح الرابط مرة أخرى.',
-    removedFromGroup: 'تمت إزالتك من هذه المجموعة. اطلب دعوة جديدة من أحد المشرفين.',
+      'تحتاج إلى حساب للانضمام إلى هذه الشركة. سجّل أو سجّل الدخول ثم افتح الرابط مرة أخرى.',
+    removedFromGroup: 'تمت إزالتك من هذه الشركة. اطلب دعوة جديدة من أحد المالكين.',
     notEmployed: 'لم يعد اسمك مسجلاً كعامل هنا. اطلب من المالك إعادتك إلى العمل.',
-    leftGroup: 'لقد غادرت هذه المجموعة. اطلب من أحد الأعضاء أن يرسل لك رابط دعوة جديدًا.',
+    leftGroup: 'لقد غادرت هذه الشركة. اطلب من أحد المالكين أن يرسل لك رابط دعوة جديدًا.',
     vendorForMember:
       'أنت عضو بالفعل في هذه المنشأة بهذا الحساب، لذا لا يمكن أن يكون أيضًا حساب دخول المورّد. اطلب من المالك إرسال رابط المورّد إلى حساب المورّد الخاص.',
     backToLink: 'رجوع',
@@ -2332,12 +2333,12 @@ const ar: WebStrings = {
     deleteWorking: 'جارٍ الحذف…',
     deleteDone: 'تم حذف بياناتك.',
     deleteSummary: {
-      zero: 'أنت الآن عضو سابق في {n} مجموعة.',
-      one: 'أنت الآن عضو سابق في مجموعة واحدة.',
-      two: 'أنت الآن عضو سابق في مجموعتين.',
-      few: 'أنت الآن عضو سابق في {n} مجموعات.',
-      many: 'أنت الآن عضو سابق في {n} مجموعة.',
-      other: 'أنت الآن عضو سابق في {n} مجموعة.',
+      zero: 'أنت الآن عضو سابق في {n} شركة.',
+      one: 'أنت الآن عضو سابق في شركة واحدة.',
+      two: 'أنت الآن عضو سابق في شركتين.',
+      few: 'أنت الآن عضو سابق في {n} شركات.',
+      many: 'أنت الآن عضو سابق في {n} شركة.',
+      other: 'أنت الآن عضو سابق في {n} شركة.',
     },
     previewGroups: {
       zero: 'أنت في {n} شركة.',
@@ -2382,7 +2383,7 @@ const ar: WebStrings = {
   connectedApps: {
     title: 'التطبيقات المتصلة',
     row: 'التطبيقات المتصلة',
-    rowHint: 'مساعدو الذكاء الاصطناعي الذين يمكنهم الوصول إلى Waves',
+    rowHint: 'مساعدو الذكاء الاصطناعي الذين يمكنهم الوصول إلى حسابك',
     intro: 'مساعدو الذكاء الاصطناعي الذين سمحت لهم باستخدام Waves. عند فصل أحدهم يفقد وصوله فورًا.',
     connectedOn: 'تاريخ الاتصال: {when}',
     disconnect: 'فصل',
@@ -2536,7 +2537,7 @@ const ar: WebStrings = {
     darkHint: 'أرفق بالعينين ليلًا.',
     currently: 'حاليًا {scheme}',
     systemHint: 'يتبع ما هو مضبوط عليه هذا الجهاز.',
-    footnote: 'اتباع هاتفك يجعل التطبيق يصير داكنًا حين يصير هاتفك داكنًا.',
+    footnote: 'عند اتباع الجهاز يصير Waves Business داكنًا حين يصير جهازك داكنًا.',
   },
   receipt: {
     openOriginal: 'فتح الأصل',
