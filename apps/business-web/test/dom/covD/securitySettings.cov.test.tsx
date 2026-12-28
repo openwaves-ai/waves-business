@@ -156,7 +156,7 @@ describe('two-step setup', () => {
     };
     await open();
     fireEvent.click(await screen.findByText('Set up'));
-    expect(await screen.findByText(/Enter the code from your Waves app/)).toBeTruthy();
+    expect(await screen.findByText(/Enter the code from your Waves Business app/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText('6-digit code'), { target: { value: '654321' } });
     fireEvent.click(screen.getByText('Set up'));
     expect((await screen.findByRole('alert')).textContent).toBe(

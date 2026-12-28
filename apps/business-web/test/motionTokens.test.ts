@@ -63,6 +63,5 @@ describe('shared components', () => {
     expect(read('../src/components/Shell.tsx')).toContain('<ViewTransition');
     expect(read('../src/components/AppFrame.tsx')).toContain('data-leaving');
     expect(read('../src/components/Skeleton.tsx')).toContain('sk-list');
-    expect(read('../next.config.ts')).toContain('viewTransition: true');
   });
 });

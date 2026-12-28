@@ -60,7 +60,7 @@ export class VendorPaymentDraft {
     return this.savedCount > 0 && this.savedCount < this.parts.length;
   }
 
-  /** Saves every part not saved yet, in order; throws what `post` throws, keeping what went through. */
+  /** Saves every part not saved yet, in order; passes on the error of the failed one, keeping what went through. */
   async send(
     input: { balance: bigint; amount: bigint; kind: 'payment' | 'advance' },
     post: (part: VendorPaymentPart) => Promise<unknown>,
