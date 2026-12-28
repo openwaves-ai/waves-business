@@ -136,7 +136,7 @@ export function useCalendarItems(
           time: null,
           status: task.status,
           ref: task,
-          route: 'work',
+          route: 'team?seg=work',
         });
     for (const date of money)
       if (
