@@ -5678,8 +5678,7 @@ export const ta: UiStrings = {
     usedOfCap: '{cap} \u0b87\u0bb2\u0bcd {used}',
     percentUsed:
       '{percent}% \u0baa\u0baf\u0ba9\u0bcd\u0baa\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4\u0baa\u0bcd\u0baa\u0b9f\u0bcd\u0b9f\u0ba4\u0bc1',
-    freeBody:
-      '\u0b87\u0bb2\u0bb5\u0b9a \u0b95\u0ba3\u0b95\u0bcd\u0b95\u0bc1\u0b95\u0bb3\u0bcd {cap} \u0bb5\u0bb0\u0bc8 \u0baa\u0b9f\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0bae\u0bb1\u0bcd\u0bb1\u0bc1\u0bae\u0bcd \u0bb0\u0b9a\u0bc0\u0ba4\u0bc1\u0b95\u0bb3\u0bc8\u0b9a\u0bcd \u0b9a\u0bc7\u0bae\u0bbf\u0b95\u0bcd\u0b95\u0bb2\u0bbe\u0bae\u0bcd. \u0bb5\u0bb0\u0bae\u0bcd\u0baa\u0bbf\u0bb2\u0bcd\u0bb2\u0bbe\u0ba4\u0ba4\u0bb1\u0bcd\u0b95\u0bc1 \u0bae\u0bc7\u0bae\u0bcd\u0baa\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4\u0bb5\u0bc1\u0bae\u0bcd.',
+    freeBody: 'இலவசக் கணக்குகள் {cap} வரை படங்களையும் ரசீதுகளையும் சேமிக்கலாம்.',
     unlimited: '\u0bb5\u0bb0\u0bae\u0bcd\u0baa\u0bbf\u0bb2\u0bcd\u0bb2\u0bbe\u0ba4\u0ba4\u0bc1',
     unlimitedBody:
       '\u0b89\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0ba4\u0bbf\u0b9f\u0bcd\u0b9f\u0ba4\u0bcd\u0ba4\u0bbf\u0bb2\u0bcd \u0bb5\u0bb0\u0bae\u0bcd\u0baa\u0bbf\u0bb2\u0bcd\u0bb2\u0bbe \u0baa\u0b9f \u0bae\u0bb1\u0bcd\u0bb1\u0bc1\u0bae\u0bcd \u0bb0\u0b9a\u0bc0\u0ba4\u0bc1 \u0b9a\u0bc7\u0bae\u0bbf\u0baa\u0bcd\u0baa\u0bc1 \u0b85\u0b9f\u0b99\u0bcd\u0b95\u0bc1\u0bae\u0bcd.',
@@ -7632,7 +7631,7 @@ export const ta: UiStrings = {
     contactSupport: 'ஆதரவைத் தொடர்புகொள்',
     copied: 'ஆர்டர் ஐடி நகலெடுக்கப்பட்டது',
     emptyTitle: 'வாங்குதல்கள் இல்லை',
-    emptyBody: 'Waves Pro-வுக்கு சந்தா செலுத்தினால், உங்கள் திட்டமும் ரசீதுகளும் இங்கே தெரியும்.',
+    emptyBody: 'நீங்கள் எதையாவது வாங்கினால், உங்கள் திட்டமும் ரசீதுகளும் இங்கே தெரியும்.',
     seePlans: 'திட்டங்களைப் பார்',
     googlePlay: 'Google Play',
     appStore: 'App Store',

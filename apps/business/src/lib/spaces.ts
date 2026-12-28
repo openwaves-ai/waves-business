@@ -26,11 +26,6 @@ const key = (userId: string): string => `waves.lastSpace.${userId}`;
 // Personal overwrites lastSpace, so the Company tab keeps its own last-company memory.
 const companyKey = (userId: string): string => `waves.lastCompany.${userId}`;
 
-/** Groups of every type except company: companies live in their own space. */
-export function groupsOutsideCompanies<T extends { type: string }>(groups: readonly T[]): T[] {
-  return groups.filter((group) => group.type !== 'company');
-}
-
 /** The remembered space if it is still one of the viewer's companies, else Personal. */
 export function resolveSpace(stored: string | null, companyIds: readonly string[]): Space {
   return stored !== null && companyIds.includes(stored) ? stored : 'personal';
@@ -49,16 +44,6 @@ export function coldStartPlan(
   if (stored === 'money') return 'stay';
   if (!ready) return 'wait';
   return resolveSpace(stored, companyIds);
-}
-
-/** Where the shared bar's Company tab goes: the last company, the only one, or the list. */
-export function companyTabTarget(
-  companyIds: readonly string[],
-  lastSpace: string | null,
-): string | null {
-  if (companyIds.length === 0) return null;
-  if (lastSpace !== null && companyIds.includes(lastSpace)) return `/group/${lastSpace}`;
-  return companyIds.length === 1 ? `/group/${companyIds[0]}` : '/companies';
 }
 
 export async function readLastSpace(

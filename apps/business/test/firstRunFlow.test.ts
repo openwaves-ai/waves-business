@@ -1,15 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
 import {
-  decideFirstRun,
-  firstRunDisplayDecision,
-  heardMoney,
-  isInviteRoute,
-  nameForField,
-  nameFromEmail,
-  shouldShowIntro,
-  shouldRouteToFirstRun,
-  summariseHeard,
+decideFirstRun,
+firstRunDisplayDecision,isInviteRoute,
+nameForField,
+nameFromEmail,
+shouldShowIntro
 } from '@/lib/firstRunFlow';
 
 const ready = { groupsReady: true, groupCount: 0 };
@@ -41,20 +37,6 @@ describe('time-boxed first-run wait', () => {
     expect(firstRunDisplayDecision('wait', false)).toBe('wait');
     expect(decideFirstRun({ seen: false, introSeen: false, ...ready })).toBe('show');
   });
-  it('shows the app after timeout while allowing a later new-account result to route', () => {
-    expect(firstRunDisplayDecision('wait', true)).toBe('skip');
-    expect(shouldRouteToFirstRun('show', '/')).toBe(true);
-  });
-  it('never routes an existing account to start', () => {
-    const existing = decideFirstRun({
-      seen: false,
-      introSeen: false,
-      groupsReady: true,
-      groupCount: 1,
-    });
-    expect(existing).toBe('mark-existing');
-    expect(shouldRouteToFirstRun(existing, '/')).toBe(false);
-  });
 });
 
 describe('nameForField', () => {
@@ -71,23 +53,6 @@ describe('nameFromEmail', () => {
     expect(nameFromEmail('selvi@x.in')).toBe('Selvi');
     expect(nameFromEmail('12345@x.in')).toBe('');
     expect(nameFromEmail(undefined)).toBe('');
-  });
-});
-
-describe('summariseHeard', () => {
-  it('reads the sample sentence', () => {
-    const heard = summariseHeard('Dinner 1,200 with Ravi and Asha');
-    expect(heard?.amount).toBe(1200);
-    expect(heard?.note).toBe('Dinner');
-    expect(heard?.people).toBe(3);
-  });
-  it('gives null without an amount', () => {
-    expect(summariseHeard('hello there')).toBeNull();
-  });
-  it("scales the amount by the phone currency's decimals", () => {
-    expect(heardMoney({ amount: 5000 }, 'JPY').minor).toBe(5000n);
-    expect(heardMoney({ amount: 12.5 }, 'KWD').minor).toBe(12500n);
-    expect(heardMoney({ amount: 20.05 }, 'INR').minor).toBe(2005n);
   });
 });
 

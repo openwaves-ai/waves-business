@@ -10,14 +10,14 @@
  * Under reduced motion the check and the figure simply appear; the haptic stays.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect,type ReactNode } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { StyleSheet,View,type ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { Button, hapticSuccess, iconSize, Row, Text, useTheme, type ButtonProps } from '@waves/ui';
+import { Button,hapticSuccess,iconSize,Row,Text,useTheme,type ButtonProps } from '@waves/ui';
 
-import { popEntering, useCrossfade } from '@/lib/anim';
+import { popEntering,useCrossfade } from '@/lib/anim';
 import { useReducedMotion } from '@/lib/reducedMotion';
 
 import { ValueTick } from './ValueTick';
@@ -91,21 +91,6 @@ export function SaveMorph({
       </Animated.View>
     </View>
   );
-}
-
-/** How long the tick shows before the screen closes on a save. */
-export const SAVE_MOMENT_MS = 400;
-
-/** `play(then)` turns the tick on and runs `then` (close the sheet) 400 ms later. */
-export function useSaveMoment() {
-  const [done, setDone] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const play = (then: () => void): void => {
-    setDone(true);
-    timer.current = setTimeout(then, SAVE_MOMENT_MS);
-  };
-  return { done, play };
 }
 
 /** The standard Save button: its label dissolves into the tick when `done` (see `SaveMorph`). */

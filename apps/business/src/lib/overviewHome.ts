@@ -1,10 +1,3 @@
-/** Pure rules behind the company Home blocks: greeting, task counts, "needs your attention" rows, "coming up" cards. */
-
-export type Greeting = 'morning' | 'afternoon' | 'evening';
-
-export const greetingFor = (hour: number): Greeting =>
-  hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
-
 export interface HomeTask {
   readonly day: string;
   readonly title: string;

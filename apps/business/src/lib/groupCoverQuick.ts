@@ -7,19 +7,6 @@
 
 import { MARK_FOR_EMOJI } from '../components/GroupMark';
 
-export const QUICK_ICON_IDS = [
-  'food',
-  'travel',
-  'home',
-  'friends',
-  'shopping',
-  'event',
-  'car',
-  'wallet',
-  'game',
-  'other',
-] as const;
-
 export type QuickIconId = (typeof QUICK_ICONS)[number]['id'];
 
 export const QUICK_ICONS = [

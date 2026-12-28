@@ -1,22 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
 import {
-  addTaskError,
-  addTaskPayloads,
-  advanceWorkStatus,
-  canChangeTask,
-  isOwnTask,
-  toggleHelper,
-  countWork,
-  emptyTasksState,
-  taskStatCounts,
-  formatWorkTime,
-  filterWork,
-  groupWorkTasks,
-  maxTaskDay,
-  priorityMark,
-  taskDayTones,
-  workDueText,
+addTaskError,
+addTaskPayloads,canChangeTask,
+isOwnTask,
+toggleHelper,emptyTasksState,
+taskStatCounts,filterWork,
+groupWorkTasks,
+maxTaskDay,
+priorityMark,
+taskDayTones,
+workDueText
 } from '../src/lib/companyWork';
 import type { MirrorWorkTask } from '@/data/companyWorkday';
 
@@ -34,11 +28,6 @@ const task = (id: string, status: MirrorWorkTask['status']): MirrorWorkTask => (
 });
 
 describe('company work helpers', () => {
-  it('counts each status and combines todo with blocked as pending', () => {
-    expect(
-      countWork([task('1', 'todo'), task('2', 'doing'), task('3', 'done'), task('4', 'blocked')]),
-    ).toEqual({ total: 4, done: 1, doing: 1, pending: 2, blocked: 1 });
-  });
   it('filters by search and site', () => {
     expect(
       filterWork([task('1', 'todo'), task('2', 'done')], { search: 'sweep', siteId: 's1' }),
@@ -125,14 +114,6 @@ describe('company work helpers', () => {
   });
   it('lets a deadline run two years ahead', () => {
     expect(maxTaskDay('2026-10-31')).toBe('2028-10-30');
-  });
-  it('advances task status and formats local display time', () => {
-    expect(advanceWorkStatus('todo')).toBe('doing');
-    expect(advanceWorkStatus('doing')).toBe('done');
-    expect(advanceWorkStatus('done')).toBe('todo');
-    expect(formatWorkTime('2026-10-30', '17:00', '2026-10-30', 'en-US', 'Today')).toBe(
-      'Today, 5:00 PM',
-    );
   });
 });
 

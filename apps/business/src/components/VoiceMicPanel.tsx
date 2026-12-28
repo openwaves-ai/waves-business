@@ -35,30 +35,6 @@ const loaded: VoiceModule | null = (() => {
 
 const Voice: VoiceComponent | null = loaded?.VoiceCapture ?? null;
 
-/** Whether this build can capture speech at all — the screen adapts if not. */
-export const voiceAvailable = Voice !== null;
-
-/**
- * Do the slow, silent parts of opening the mic ahead of the tap (the installed-
- * model probe, the permission read). A no-op on a build without the module.
- */
-export function warmVoiceCapture(): void {
-  try {
-    loaded?.warmVoiceCapture();
-  } catch {
-    // Warming is an optimisation; the start does it all again if it must.
-  }
-}
-
-/** Forget what may change while the app is in the background. See VoiceCapture. */
-export function coolVoiceCapture(): void {
-  try {
-    loaded?.coolVoiceCapture();
-  } catch {
-    // As above.
-  }
-}
-
 export function VoiceMicPanel(props: VoiceCaptureProps) {
   if (!Voice) return null;
   return <Voice {...props} />;

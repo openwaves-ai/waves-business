@@ -6202,8 +6202,7 @@ export const ar: UiStrings = {
     title: '\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0627\u0644\u062a\u062e\u0632\u064a\u0646',
     usedOfCap: '{used} \u0645\u0646 {cap}',
     percentUsed: '\u062a\u0645 \u0627\u0633\u062a\u062e\u062f\u0627\u0645 {percent}%',
-    freeBody:
-      '\u064a\u0645\u0643\u0646 \u0644\u0644\u062d\u0633\u0627\u0628\u0627\u062a \u0627\u0644\u0645\u062c\u0627\u0646\u064a\u0629 \u062a\u062e\u0632\u064a\u0646 \u0645\u0627 \u064a\u0635\u0644 \u0625\u0644\u0649 {cap} \u0645\u0646 \u0627\u0644\u0635\u0648\u0631 \u0648\u0627\u0644\u0625\u064a\u0635\u0627\u0644\u0627\u062a. \u0642\u0645 \u0628\u0627\u0644\u062a\u0631\u0642\u064a\u0629 \u0644\u0645\u0633\u0627\u062d\u0629 \u063a\u064a\u0631 \u0645\u062d\u062f\u0648\u062f\u0629.',
+    freeBody: 'يمكن للحسابات المجانية تخزين ما يصل إلى {cap} من الصور والإيصالات.',
     unlimited: '\u063a\u064a\u0631 \u0645\u062d\u062f\u0648\u062f',
     unlimitedBody:
       '\u062a\u062a\u0636\u0645\u0646 \u0628\u0627\u0642\u062a\u0643 \u062a\u062e\u0632\u064a\u0646\u064b\u0627 \u063a\u064a\u0631 \u0645\u062d\u062f\u0648\u062f \u0644\u0644\u0635\u0648\u0631 \u0648\u0627\u0644\u0625\u064a\u0635\u0627\u0644\u0627\u062a.',
@@ -8414,7 +8413,7 @@ export const ar: UiStrings = {
     contactSupport: 'تواصل مع الدعم',
     copied: 'تم نسخ رقم الطلب',
     emptyTitle: 'لا توجد مشتريات بعد',
-    emptyBody: 'عند الاشتراك في Waves Pro ستظهر خطتك وإيصالاتك هنا.',
+    emptyBody: 'عند شراء أي شيء ستظهر خطتك وإيصالاتك هنا.',
     seePlans: 'عرض الخطط',
     googlePlay: 'Google Play',
     appStore: 'App Store',

@@ -5,23 +5,23 @@
  * to show: the entry screen only ever offers keys the server will accept.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo,useState } from 'react';
 
 import {
-  BUILTIN_COMPANY_TAGS,
-  COMPANY_TAG_KEY_RE,
-  MutationKind,
-  companyTagLabel,
-  packTags,
-  rankTags,
-  slugifyTagKey,
-  type CompanyIndustry,
-  type CompanyTag,
-  type CompanyTagAddPayload,
-  type CompanyTagsSetPayload,
+BUILTIN_COMPANY_TAGS,
+COMPANY_TAG_KEY_RE,
+MutationKind,
+companyTagLabel,
+packTags,
+rankTags,
+slugifyTagKey,
+type CompanyIndustry,
+type CompanyTag,
+type CompanyTagAddPayload,
+type CompanyTagsSetPayload,
 } from '@waves/core';
 
-import { useCompanyEntries, type CompanyView } from '@/data/companyEntries';
+import { type CompanyView } from '@/data/companyEntries';
 import { useGroup } from '@/data/hooks';
 import { useStrings } from '@/i18n';
 import { useSync } from '@/sync';
@@ -69,12 +69,6 @@ export function parseCompanyTags(value: unknown): CompanyTag[] {
     });
   }
   return out;
-}
-
-/** The label of any tag key, built-in, shared or long-gone: it always renders. */
-export function useCompanyTagLabel(groupId: string): (key: string) => string {
-  const view = useCompanyEntries(groupId);
-  return useCompanyTags(groupId, view).label;
 }
 
 export interface CompanyTags {

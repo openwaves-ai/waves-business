@@ -12,28 +12,24 @@
  * The scroll view must stay an `Animated.ScrollView`: the offset drives the
  * fade natively, and a plain ScrollView crashes on scroll.
  */
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { FlashList } from '@shopify/flash-list';
+import { useEffect,useRef,useState,type ReactNode,type RefObject } from 'react';
 import { BlurTargetView } from 'expo-blur';
 import {
-  Animated,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-  type ViewStyle,
+Animated,
+View,
+type NativeScrollEvent,
+type NativeSyntheticEvent,
+type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Row, useTabBarAtSide, useTabBarClearance, useTheme } from '@waves/ui';
+import { Row,useTabBarAtSide,useTabBarClearance,useTheme } from '@waves/ui';
 
 import { useHeroStatusBar } from '@/components/ScenicScreenHero';
 
 /** How far down the card the scene reaches before it has faded into the page. */
 const SCENE_INTO_CARD = 0.72;
 const HERO_WHITE = '#FFFFFF';
-
-/** The list a `list` screen draws: it must be animated, or the native scroll event cannot reach it. */
-export const AnimatedFlashList = Animated.createAnimatedComponent(FlashList) as typeof FlashList;
 
 export function ScenicScreen({
   background,

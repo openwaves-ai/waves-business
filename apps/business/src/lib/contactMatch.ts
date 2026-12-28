@@ -138,68 +138,6 @@ export interface KnownIndex {
   readonly people: readonly KnownPerson[];
 }
 
-/** One group's worth of input, so building the index stays a pure function. */
-export interface KnownGroupInput {
-  readonly id: string;
-  readonly label: string;
-  readonly members: readonly ({ readonly name: string } & AddressLike)[];
-}
-
-/**
- * Fold the members of every group into one row per human.
- *
- * The same friend is usually a separate ghost row in each group, so the merge
- * matters: without it the picker would say "already in Goa" for somebody who is
- * in Goa, Flatmates and last year's wedding, and the count would always read
- * one. Two rows are the same person when they share an address, or — for
- * account-holders, who have no address to share here — when the name matches
- * exactly. Name is the weaker rule and is used only where there is no address
- * at all, because two flatmates called Ravi are two debts.
- */
-export function buildKnownIndex(groups: readonly KnownGroupInput[]): KnownIndex {
-  const people: {
-    name: string;
-    email: string | null;
-    phone: string | null;
-    groupIds: string[];
-    groupNames: string[];
-  }[] = [];
-
-  for (const group of groups) {
-    for (const member of group.members) {
-      const name = member.name.trim();
-      if (!name) continue;
-      const addressed = Boolean(member.email || member.phone);
-      const existing = people.find((person) =>
-        addressed && (person.email || person.phone)
-          ? sameAddress(person, member)
-          : !person.email && !person.phone && !addressed && fold(person.name) === fold(name),
-      );
-      if (existing) {
-        // Keep the first address seen rather than the last: an earlier group is
-        // where this person was first written down, and letting a later blank
-        // overwrite a good number would lose the only thing that matches.
-        existing.email ??= member.email;
-        existing.phone ??= member.phone;
-        if (!existing.groupIds.includes(group.id)) {
-          existing.groupIds.push(group.id);
-          existing.groupNames.push(group.label);
-        }
-        continue;
-      }
-      people.push({
-        name,
-        email: member.email,
-        phone: member.phone,
-        groupIds: [group.id],
-        groupNames: [group.label],
-      });
-    }
-  }
-
-  return { people };
-}
-
 /**
  * The person this contact already is, or null.
  *

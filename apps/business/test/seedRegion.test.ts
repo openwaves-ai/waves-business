@@ -1,9 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
-import { currencyForCountry, dialingCodeForCountry } from '@waves/core';
+import { currencyForCountry,dialingCodeForCountry } from '@waves/core';
 
-import { sampleDinnerAmount } from '@/lib/firstRunFlow';
-import { accountDefaultCurrency, regionSeed } from '@/lib/seedRegionPure';
+import { accountDefaultCurrency,regionSeed } from '@/lib/seedRegionPure';
 
 const now = Date.parse('2026-11-30T12:00:00Z');
 const base = {
@@ -76,10 +75,5 @@ describe('per-market locale defaults', () => {
     ['IN', '+91'],
   ])('%s dials %s', (country, code) => {
     expect(dialingCodeForCountry(country)).toBe(code);
-  });
-  it('the sample dinner is sized to the currency, never a foreign amount', () => {
-    expect(sampleDinnerAmount('INR')).toBe(1200);
-    expect(sampleDinnerAmount('AED')).toBe(150);
-    for (const c of ['USD', 'GBP', 'AUD']) expect(sampleDinnerAmount(c)).toBe(48);
   });
 });

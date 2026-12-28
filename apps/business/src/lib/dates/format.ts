@@ -62,50 +62,7 @@ export function formatDay(when: When, locale: string): string {
   return formatWith(when, locale, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-/** "1 Dec" / "Dec 1". */
-export function formatDayShort(when: When, locale: string): string {
-  return formatWith(when, locale, { day: 'numeric', month: 'short' });
-}
-
-/** "9:05 pm" or "21:05", as the phone's clock is set. */
-export function formatTime(when: When, locale: string): string {
-  return formatWith(when, locale, { hour: 'numeric', minute: '2-digit' });
-}
-
 /** "1 Dec 2026, 9:05 pm" in the phone's format. */
 export function formatDateTime(when: When, locale: string): string {
   return formatWith(when, locale, { dateStyle: 'medium', timeStyle: 'short' });
-}
-
-/** "December 2026". */
-export function formatMonth(when: When, locale: string): string {
-  return formatWith(when, locale, { month: 'long', year: 'numeric' });
-}
-
-/** "1–11 Dec 2026" / "Dec 1 – 11, 2026": two days as one compact range. */
-export function formatRange(from: When, to: When, locale: string): string {
-  const a = resolve(from);
-  const b = resolve(to);
-  if (!a || !b) return `${String(from)} – ${String(to)}`;
-  const options: Intl.DateTimeFormatOptions = {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    ...(a.day && b.day ? { timeZone: 'UTC' } : {}),
-  };
-  const [start, end] = a.date <= b.date ? [a.date, b.date] : [b.date, a.date];
-  try {
-    const fmt = dateTimeFormat(locale, options);
-    const range = (fmt as { formatRange?: (x: Date, y: Date) => string }).formatRange;
-    if (typeof range === 'function') {
-      try {
-        return range.call(fmt, start, end);
-      } catch {
-        // Hermes builds without formatRange: the plain pair below.
-      }
-    }
-    return `${fmt.format(start)} – ${fmt.format(end)}`;
-  } catch {
-    return `${String(from)} – ${String(to)}`;
-  }
 }

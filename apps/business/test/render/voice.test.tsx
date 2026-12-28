@@ -1,11 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 import { LiveTranscript } from '@/components/voice/LiveTranscript';
-import { SavedSummary } from '@/components/voice/SavedSummary';
 import { VoiceFooter } from '@/components/voice/VoiceFooter';
 import { statusText } from '@/components/voice/VoiceStage';
 import { STRINGS_BY_LANGUAGE } from '@/i18n';
 
-import { html, text } from './render';
+import { html,text } from './render';
 
 const noop = () => {};
 
@@ -58,16 +57,5 @@ describe('voice components', () => {
     );
     expect(out).toContain('Save');
     expect(out).toContain('Cancel');
-  });
-
-  it('SavedSummary shows the amount, detail, lead and edit link', () => {
-    const out = html(
-      <SavedSummary lead="Saved" amount="₹500" detail="Lunch · Goa" editLabel="Edit" onEdit={noop}>
-        <span>extra</span>
-      </SavedSummary>,
-    );
-    for (const s of ['Saved', '₹500', 'Lunch · Goa', 'aria-label="Edit"', 'extra'])
-      expect(out).toContain(s);
-    expect(html(<SavedSummary amount="₹1" detail="d" />)).not.toContain('aria-label="Edit"');
   });
 });

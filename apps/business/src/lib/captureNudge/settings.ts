@@ -71,64 +71,6 @@ const ALL_KEYS = [ENABLED_KEY, PLANNED_KEY, SEEN_KEY] as const;
 
 const scoped = (base: string, ownerId: string): string => `${base}.${ownerId}`;
 
-/** Whether this phone may remind this account about its waiting drafts. */
-export async function loadCaptureNudgeEnabled(ownerId: string): Promise<boolean> {
-  if (!ownerId) return false;
-  // A read that fails must not read as "they turned it off" — an unavailable
-  // store is not an answer, and the default is the honest fallback.
-  const stored = await AsyncStorage.getItem(scoped(ENABLED_KEY, ownerId)).catch(() => null);
-  return stored === null ? true : stored === 'yes';
-}
-
-export async function saveCaptureNudgeEnabled(ownerId: string, enabled: boolean): Promise<void> {
-  if (!ownerId) return;
-  await AsyncStorage.setItem(scoped(ENABLED_KEY, ownerId), enabled ? 'yes' : 'no');
-}
-
-/**
- * The fire time of the last reminder we set, or null if we have set none.
- *
- * Garbage — a key written by some future build, a half-written value — reads as
- * null, which costs at most one extra reminder rather than suppressing them
- * forever.
- */
-export async function loadPlannedNudge(ownerId: string): Promise<number | null> {
-  if (!ownerId) return null;
-  const stored = await AsyncStorage.getItem(scoped(PLANNED_KEY, ownerId)).catch(() => null);
-  if (stored === null) return null;
-  const at = Number(stored);
-  return Number.isFinite(at) && at > 0 ? at : null;
-}
-
-/** Records what we just scheduled, or clears it when we cancel. */
-export async function savePlannedNudge(ownerId: string, fireAt: number | null): Promise<void> {
-  if (!ownerId) return;
-  const key = scoped(PLANNED_KEY, ownerId);
-  await (fireAt === null
-    ? AsyncStorage.removeItem(key)
-    : AsyncStorage.setItem(key, String(fireAt)));
-}
-
-/**
- * When this phone last ran a pass for this account, or null.
- *
- * Unreadable or absent is null, which reads as "not today" — the direction that
- * costs at most one extra question rather than silencing the feature for ever.
- */
-export async function loadLastSeen(ownerId: string): Promise<number | null> {
-  if (!ownerId) return null;
-  const stored = await AsyncStorage.getItem(scoped(SEEN_KEY, ownerId)).catch(() => null);
-  if (stored === null) return null;
-  const at = Number(stored);
-  return Number.isFinite(at) && at > 0 ? at : null;
-}
-
-/** Records that the app is in front of somebody right now. */
-export async function saveLastSeen(ownerId: string, at: number): Promise<void> {
-  if (!ownerId) return;
-  await AsyncStorage.setItem(scoped(SEEN_KEY, ownerId), String(at)).catch(() => {});
-}
-
 /** On the way out. Best effort: signing out must succeed whether or not this does. */
 export async function clearCaptureNudge(ownerId: string): Promise<void> {
   if (!ownerId) return;

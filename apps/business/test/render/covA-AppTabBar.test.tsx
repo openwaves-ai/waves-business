@@ -13,9 +13,6 @@ const s = vi.hoisted(() => ({
   household: false,
   suspended: false,
   captures: [] as unknown[],
-  fab: null as null | { label: string; run: () => void },
-  // Stands in for COMPANY_FAB_ENABLED (shipped false), so the FAB tests can turn it on.
-  fabEnabled: false,
   mic: { recognition: true, micGranted: true },
   release: 'send' as string,
   nav: {
@@ -31,15 +28,6 @@ const s = vi.hoisted(() => ({
   ptt: { begin: vi.fn(), release: vi.fn(), cancel: vi.fn() },
 }));
 
-vi.mock('@/lib/tabBar', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/tabBar')>();
-  return {
-    ...actual,
-    // Off: the real showFab (COMPANY_FAB_ENABLED as shipped). On: the flag flipped to true.
-    showFab: (segments: readonly string[], company: boolean) =>
-      s.fabEnabled ? actual.resolveFab(segments) : actual.showFab(segments, company),
-  };
-});
 vi.mock('expo-router', () => ({
   useSegments: () => s.segments,
   useGlobalSearchParams: () => s.params,
@@ -59,7 +47,6 @@ vi.mock('@/lib/useCompanyTab', () => ({
   useViewerRole: () => s.role,
 }));
 vi.mock('@/lib/tabBarSuppress', () => ({ useTabBarSuppressed: () => false }));
-vi.mock('@/lib/fabOverride', () => ({ useFabOverride: () => s.fab }));
 vi.mock('@/lib/useSpaces', () => ({ useFollowSpace: () => {} }));
 vi.mock('@/lib/reducedMotion', () => ({ useReducedMotion: () => false }));
 vi.mock('@/components/UpdateBar', () => ({ UpdateBar: () => null }));
@@ -89,8 +76,6 @@ afterEach(async () => {
   s.household = false;
   s.suspended = false;
   s.captures = [];
-  s.fab = null;
-  s.fabEnabled = false;
   s.mic = { recognition: true, micGranted: true };
   s.release = 'send';
   for (const f of Object.values(s.nav)) f.mockReset();

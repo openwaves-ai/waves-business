@@ -104,7 +104,9 @@ describe('group cover sheet', () => {
 
   it('keeps the photo gate on the Photo tab', () => {
     expect(COVER).toContain("photoStatus === 'locked'");
-    expect(COVER).toContain('onUpgrade()');
+    // Anything but a clear yes leaves the row untappable.
+    expect(COVER).toContain("photoStatus !== 'allowed'");
+    expect(COVER).not.toContain('onUpgrade');
   });
 
   it('offers the ten quick icons, every one a catalogue emoji or a plain mark', () => {

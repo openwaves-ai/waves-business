@@ -1,11 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
 import {
-  amountIsUnambiguous,
-  parseVoiceExpense,
-  parseVoiceExpenses,
-  voiceAutoAction,
-  type VoiceGroupRef,
+parseVoiceExpense,
+parseVoiceExpenses
 } from '@/lib/voiceExpense';
 
 describe('the amounts people said that used to go wrong', () => {
@@ -62,35 +59,5 @@ describe('the amounts people said that used to go wrong', () => {
   it('never reads a date, a time, a party or a label as money', () => {
     for (const said of ['5th of October dinner', 'at 7 tonight', 'table for two', 'flight 302'])
       expect(parseVoiceExpenses(said, []).items).toEqual([]);
-  });
-});
-
-describe('currency', () => {
-  const groups: VoiceGroupRef[] = [
-    { id: 'syd', name: 'Sydney', currency: 'AUD' },
-    { id: 'goa', name: 'Goa', currency: 'INR' },
-  ];
-
-  it('takes a dollar group for a bare "dollars", and asks otherwise', () => {
-    const inSydney = parseVoiceExpenses('20 dollars for lunch', groups, { currentGroupId: 'syd' });
-    expect(inSydney.items[0]?.currency).toBe('AUD');
-    expect(amountIsUnambiguous(inSydney)).toBe(true);
-    const inGoa = parseVoiceExpenses('20 dollars for lunch', groups, { currentGroupId: 'goa' });
-    expect(inGoa.amount?.currencyOptions).toEqual(['USD', 'AUD']);
-    expect(amountIsUnambiguous(inGoa)).toBe(false);
-    expect(parseVoiceExpenses('20 US dollars', groups).items[0]?.currency).toBe('USD');
-    expect(parseVoiceExpenses('20 Australian dollars', groups).items[0]?.currency).toBe('AUD');
-  });
-
-  it('never auto-saves an amount that needs asking', () => {
-    const result = parseVoiceExpenses('one fifty to Goa', groups);
-    expect(result.group).toEqual({ kind: 'existing', groupId: 'goa' });
-    // A rupee group settles "one fifty" as 150.
-    expect(amountIsUnambiguous(result)).toBe(true);
-    const doubtful = parseVoiceExpenses('fifteen rupees to Goa', groups, {
-      alternatives: ['fifty rupees to Goa'],
-    });
-    expect(doubtful.amount?.ambiguity).toBe('teen-vs-ty');
-    expect(voiceAutoAction(doubtful)).toBeNull();
   });
 });

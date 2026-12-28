@@ -433,20 +433,6 @@ export function localDay(at: number): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-/** Events newest first, split into local days. */
-export function groupByDay(
-  events: readonly CompanyActivityEvent[],
-): { day: string; events: CompanyActivityEvent[] }[] {
-  const days: { day: string; events: CompanyActivityEvent[] }[] = [];
-  for (const e of events) {
-    const day = localDay(e.at);
-    const last = days[days.length - 1];
-    if (last && last.day === day) last.events.push(e);
-    else days.push({ day, events: [e] });
-  }
-  return days;
-}
-
 /** What the bell counts: things somebody else did after the last look; 0 while the last look is unknown. */
 export function countNewActivity(
   events: readonly CompanyActivityEvent[],

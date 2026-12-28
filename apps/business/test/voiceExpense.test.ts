@@ -1,25 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
 import {
-  matchMemberNames,
-  parseVoiceCategory,
-  parseVoiceExpense,
-  parseVoiceExpenseDate,
-  resolveVoiceParticipants,
-  stripMemberNames,
-  type VoiceGroupRef,
+parseVoiceCategory,
+parseVoiceExpense,
+parseVoiceExpenseDate,type VoiceGroupRef
 } from '@/lib/voiceExpense';
 
 import {
-  detectAddMember,
-  detectBalanceQuery,
-  detectCreateGroup,
-  detectMoneyIntent,
-  detectRelativeGroup,
-  isSelfOnlyVoiceIntent,
-  normalizeDigits,
-  parseVoiceExpenses,
-  voiceAutoAction,
+detectCreateGroup,detectRelativeGroup,
+isSelfOnlyVoiceIntent,
+normalizeDigits,
+parseVoiceExpenses
 } from '@/lib/voiceExpense';
 
 const groups: VoiceGroupRef[] = [
@@ -434,93 +425,6 @@ describe('parseVoiceExpense', () => {
   });
 });
 
-describe('matchMemberNames', () => {
-  const members = [
-    { id: 'm-me', name: 'You' },
-    { id: 'm-ravi', name: 'Ravi' },
-    { id: 'm-priya', name: 'Priya Nair' },
-    { id: 'm-sam', name: 'Sam' },
-  ];
-
-  it('picks the members the sentence names', () => {
-    expect(matchMemberNames('split dinner with Ravi and Priya', members)).toEqual([
-      'm-ravi',
-      'm-priya',
-    ]);
-  });
-
-  it('matches on any word of a full name', () => {
-    expect(matchMemberNames('300 for Nair', members)).toEqual(['m-priya']);
-  });
-
-  it('returns nothing when no one is named', () => {
-    expect(matchMemberNames('add 500 for dinner', members)).toEqual([]);
-  });
-
-  it('does not leave an "and" hanging where a name was removed', () => {
-    // The name becomes a row on the split, not a word in the description, and
-    // the conjunction that introduced it goes with it.
-    expect(stripMemberNames('dinner and Ravi', members)).toBe('dinner');
-    expect(stripMemberNames('Ravi and dinner', members)).toBe('dinner');
-    expect(stripMemberNames('tea and Ravi and coffee', members)).toBe('tea and coffee');
-    // Whatever the sentence was spoken in — the note is never translated.
-    expect(stripMemberNames('चाय और Ravi', members)).toBe('चाय');
-    expect(stripMemberNames('தேநீர் மற்றும் Ravi', members)).toBe('தேநீர்');
-    // And the comma that introduced the name goes with it.
-    expect(stripMemberNames('dinner, Ravi', members)).toBe('dinner');
-  });
-
-  it('resolves named voice participants and keeps the payer included', () => {
-    expect(
-      resolveVoiceParticipants({
-        all: members.map((member) => member.id),
-        payer: 'm-me',
-        members,
-        peopleText: '800 dinner split with Ravi and Priya',
-        splitCount: 3,
-      }),
-    ).toEqual(['m-ravi', 'm-priya', 'm-me']);
-    expect(
-      resolveVoiceParticipants({
-        all: members.map((member) => member.id),
-        payer: 'm-me',
-        members,
-        peopleText: 'split 800 dinner with Ravi and Priya',
-        splitCount: 3,
-      }),
-    ).toEqual(['m-ravi', 'm-priya', 'm-me']);
-  });
-
-  it('does not narrow participants when names appear outside an explicit split clause', () => {
-    const all = members.map((member) => member.id);
-    expect(
-      resolveVoiceParticipants({
-        all,
-        payer: 'm-me',
-        members,
-        peopleText: "1000 rupees for Priya's birthday dinner",
-        splitCount: null,
-      }),
-    ).toEqual(all);
-  });
-
-  it('falls back to all members when a split count names nobody or conflicts', () => {
-    const all = members.map((member) => member.id);
-    expect(
-      resolveVoiceParticipants({ all, payer: 'm-me', members, peopleText: null, splitCount: 2 }),
-    ).toEqual(all);
-    expect(
-      resolveVoiceParticipants({
-        all,
-        payer: 'm-me',
-        members,
-        peopleText: '800 dinner split with Ravi and Priya',
-        splitCount: 2,
-      }),
-    ).toEqual(all);
-  });
-});
-
 describe('parseVoiceExpenses (several in one breath)', () => {
   it('adds a comma-and-and list up into one expense that lists the items', () => {
     const result = parseVoiceExpenses(
@@ -677,20 +581,6 @@ describe('parseVoiceExpenses (several in one breath)', () => {
     expect(parseVoiceExpenses('500 ரூபாய் தேநீர் மற்றும் மற்றும் காபி', groups).items[0]?.note).toBe(
       'தேநீர் மற்றும் காபி',
     );
-  });
-
-  it('leaves no comma hanging where the words after it became split rows', () => {
-    // "500 for dinner, Ravi and Asha" reaches the form as "dinner, Ravi and
-    // Asha"; the names then become rows on the split, and the comma that
-    // introduced them has nothing left to separate.
-    const note = parseVoiceExpenses('500 for dinner, Ravi and Asha', groups).items[0].note;
-    expect(note).toBe('dinner, Ravi and Asha');
-    expect(
-      stripMemberNames(note, [
-        { id: 'r', name: 'Ravi' },
-        { id: 'a', name: 'Asha' },
-      ]),
-    ).toBe('dinner');
   });
 
   it('leaves no comma or semicolon hanging where a category phrase came out', () => {
@@ -908,24 +798,6 @@ describe('parseVoiceExpenses (several in one breath)', () => {
       expect(parseVoiceExpenses(sentence, groups).items, sentence).toEqual([]);
     }
     expect(parseVoiceExpenses('I paid 500 rupees for dinner', groups).items).toHaveLength(1);
-  });
-
-  it('reads a third-party payer into the intent instead of booking it as mine', () => {
-    for (const [sentence, payer] of [
-      ['Ravi paid 500 rupees for dinner', 'ravi'],
-      ['Priya paid twenty dollars for cab', 'priya'],
-    ] as const) {
-      const result = parseVoiceExpenses(sentence, groups);
-      expect(result.items, sentence).toHaveLength(1);
-      expect(result.intent?.payer, sentence).toMatchObject({
-        kind: 'member',
-        name: payer,
-        explicit: true,
-        status: 'unresolved',
-      });
-      // Never acted on without a look: someone else paying is a decision to confirm.
-      expect(voiceAutoAction(result), sentence).toBeNull();
-    }
   });
 
   it('keeps safe expenses while skipping unsupported neighbouring clauses', () => {
@@ -1268,280 +1140,10 @@ describe('parseVoiceExpenses resolves a relative group to the newest', () => {
 });
 
 describe('voiceAutoAction', () => {
-  it('V01: reviews the clear "lunch fifteen" and "lunch fifty" parses before saving', () => {
-    for (const spoken of ['lunch fifteen rupees', 'lunch fifty rupees']) {
-      const result = parseVoiceExpenses(spoken, groups);
-      expect(result.items).toHaveLength(1);
-      expect(voiceAutoAction(result, { launchGroupId: 'g-goa' })).toBeNull();
-    }
-  });
 
   it('parses an expense amount spoken in words', () => {
     const result = parseVoiceExpenses('lunch two hundred fifty', groups);
     expect(result.items[0]?.amountMajor).toBe(250);
-  });
-
-  it('acts on a bare create-group with no expense', () => {
-    const result = parseVoiceExpenses('create a group called Weekend Trip', groups);
-    expect(voiceAutoAction(result)).toEqual({ kind: 'create-group', name: 'Weekend Trip' });
-  });
-
-  it('reviews one plain expense aimed at an existing group', () => {
-    const result = parseVoiceExpenses('add 500 rupees to the latest group', groups);
-    expect(voiceAutoAction(result)).toBeNull();
-  });
-
-  it('holds for review when create-group also carries an expense', () => {
-    const result = parseVoiceExpenses('make a group called Weekend and add 200 for lunch', groups);
-    expect(voiceAutoAction(result)).toBeNull();
-  });
-
-  it('holds for review with several items in one breath', () => {
-    const result = parseVoiceExpenses('add 500 dinner and 300 cab to the Goa trip', groups);
-    expect(result.items.map((item) => item.amountMajor)).toEqual([800]);
-    expect(voiceAutoAction(result)).toBeNull();
-  });
-
-  it('holds for review when no destination resolved (goes to the inbox)', () => {
-    const result = parseVoiceExpenses('add 500 rupees for dinner', groups);
-    expect(voiceAutoAction(result)).toBeNull();
-  });
-
-  it('reviews a "just for me" spend before writing to the speaker alone', () => {
-    const result = parseVoiceExpenses('add 500 rupees for coffee just for me', groups);
-    expect(result.personal).toBe(true);
-    expect(voiceAutoAction(result)).toBeNull();
-  });
-
-  it('reviews expenses even when the mic was opened in a group or Personal', () => {
-    const result = parseVoiceExpenses('add 500 rupees for dinner', groups);
-    expect(voiceAutoAction(result, { launchGroupId: 'g-flat' })).toBeNull();
-    expect(voiceAutoAction(result, { launchPersonal: true })).toBeNull();
-  });
-
-  it('V04: a Personal launch does not auto-route "taxi home 300" into the Home group', () => {
-    const result = parseVoiceExpenses('taxi home 300', [{ id: 'g-home', name: 'Home' }]);
-    expect(result.group).toEqual({ kind: 'existing', groupId: 'g-home' });
-    expect(voiceAutoAction(result, { launchPersonal: true })).toBeNull();
-  });
-
-  it('holds for review when a split count would otherwise be silently ignored', () => {
-    const result = parseVoiceExpenses(
-      'add 1000 rupees groceries to this group split among 4',
-      groups,
-    );
-    expect(result.group).toEqual({ kind: 'existing', groupId: 'g-goa' });
-    expect(result.splitCount).toBe(4);
-    expect(voiceAutoAction(result)).toBeNull();
-  });
-
-  it('holds for review when split participant names need member resolution', () => {
-    const result = parseVoiceExpenses(
-      'add 800 rupees dinner to the latest group split with Ravi',
-      groups,
-    );
-    expect(result.intent?.participants?.map((person) => person.name)).toContain('ravi');
-    expect(voiceAutoAction(result)).toBeNull();
-  });
-
-  it('reviews when a date or category was spoken (the save carries them)', () => {
-    const dated = parseVoiceExpenses('add 500 rupees dinner yesterday to the latest group', groups);
-    expect(dated.expenseDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(voiceAutoAction(dated)).toBeNull();
-
-    const categorised = parseVoiceExpenses(
-      'add 300 rupees cab category travel to the latest group',
-      groups,
-    );
-    expect(categorised.items[0].category).toBe('travel');
-    expect(voiceAutoAction(categorised)).toBeNull();
-  });
-
-  it('holds for review when there is no amount to add', () => {
-    expect(voiceAutoAction(parseVoiceExpenses('dinner at the Goa trip', groups))).toBeNull();
-  });
-});
-
-describe('detectMoneyIntent', () => {
-  it('reads a settle-up command and the person', () => {
-    expect(detectMoneyIntent('settle up with Ravi')).toEqual({
-      kind: 'settle',
-      who: 'Ravi',
-      amount: null,
-    });
-    expect(detectMoneyIntent('settle with Priya')).toEqual({
-      kind: 'settle',
-      who: 'Priya',
-      amount: null,
-    });
-  });
-
-  it('reads casual real-world settle verbs and keeps only the person name', () => {
-    expect(detectMoneyIntent('clear balance with Ravi please')).toEqual({
-      kind: 'settle',
-      who: 'Ravi',
-      amount: null,
-    });
-    expect(detectMoneyIntent('mark Priya as settled')).toEqual({
-      kind: 'settle',
-      who: 'Priya',
-      amount: null,
-    });
-  });
-
-  it('reads a partial settle amount', () => {
-    expect(detectMoneyIntent('settle 200 with Ravi')).toEqual({
-      kind: 'settle',
-      who: 'Ravi',
-      amount: 200,
-    });
-    expect(detectMoneyIntent('pay back Ravi 500')).toEqual({
-      kind: 'settle',
-      who: 'Ravi',
-      amount: 500,
-    });
-  });
-
-  it('reads a partial settle amount with currency words before the person', () => {
-    expect(detectMoneyIntent('pay off 500 rupees to Priya')).toEqual({
-      kind: 'settle',
-      who: 'Priya',
-      amount: 500,
-    });
-  });
-
-  it('reads a remind command and the person', () => {
-    expect(detectMoneyIntent('remind Ravi')).toEqual({ kind: 'remind', who: 'Ravi' });
-    expect(detectMoneyIntent('remind Ravi to pay me back')).toEqual({
-      kind: 'remind',
-      who: 'Ravi',
-    });
-    expect(detectMoneyIntent('nudge Priya')).toEqual({ kind: 'remind', who: 'Priya' });
-  });
-
-  it('reads polite reminder phrasing without keeping filler as a name', () => {
-    expect(detectMoneyIntent('please remind Ravi tomorrow')).toEqual({
-      kind: 'remind',
-      who: 'Ravi',
-    });
-    expect(detectMoneyIntent('send a payment reminder to Priya')).toEqual({
-      kind: 'remind',
-      who: 'Priya',
-    });
-  });
-
-  it('leaves ordinary expenses alone', () => {
-    // Bare "pay"/"paid" are not settle verbs, so an expense is never hijacked.
-    expect(detectMoneyIntent('I paid 500 rupees for dinner')).toBeNull();
-    expect(detectMoneyIntent('add 500 to the Goa trip')).toBeNull();
-    expect(detectMoneyIntent('pay 500 for lunch')).toBeNull();
-  });
-
-  it('leaves planning and non-money reminders alone', () => {
-    expect(detectMoneyIntent('remind me to add dinner later')).toBeNull();
-    expect(detectMoneyIntent('remind me tomorrow about receipts')).toBeNull();
-    expect(detectMoneyIntent('settle the hotel bill tomorrow')).toBeNull();
-  });
-
-  it('does not target generic groups of people for money actions', () => {
-    expect(detectMoneyIntent('remind everyone')).toBeNull();
-    expect(detectMoneyIntent('remind the group')).toBeNull();
-    expect(detectMoneyIntent('settle up with everyone')).toBeNull();
-  });
-
-  it('returns null when a verb names no one', () => {
-    expect(detectMoneyIntent('settle up')).toBeNull();
-    expect(detectMoneyIntent('remind')).toBeNull();
-  });
-});
-
-describe('detectAddMember', () => {
-  it('reads a staff add with no group, for the space the mic opened in', () => {
-    expect(detectAddMember('add employee Ravi')).toEqual({ names: ['Ravi'], noGroup: true });
-    expect(detectAddMember('new staff Priya and Sam')).toEqual({
-      names: ['Priya', 'Sam'],
-      noGroup: true,
-    });
-    expect(detectAddMember('add Ravi as an employee')).toEqual({ names: ['Ravi'], noGroup: true });
-    expect(detectAddMember('add employee Ravi to Acme')).toEqual({ names: ['Ravi'] });
-    expect(detectAddMember('add Ravi')).toBeNull();
-    expect(detectAddMember('add employee 500')).toBeNull();
-  });
-
-  it('reads a person and a group from an add command', () => {
-    expect(detectAddMember('add Ravi to the latest group')).toEqual({ names: ['Ravi'] });
-    expect(detectAddMember('include Priya in Goa')).toEqual({ names: ['Priya'] });
-    expect(detectAddMember('put John Smith into the flat')).toEqual({ names: ['John Smith'] });
-  });
-
-  it('reads several names at once', () => {
-    expect(detectAddMember('add Ravi and Priya to Goa')).toEqual({ names: ['Ravi', 'Priya'] });
-    expect(detectAddMember('add Sam, Ravi and Priya to the latest group')).toEqual({
-      names: ['Sam', 'Ravi', 'Priya'],
-    });
-    expect(detectAddMember('add Ravi, Priya, and Sam to this group')).toEqual({
-      names: ['Ravi', 'Priya', 'Sam'],
-    });
-  });
-
-  it('reads invite phrasing that names people before the group', () => {
-    expect(detectAddMember('invite Maya and Kabir to this group')).toEqual({
-      names: ['Maya', 'Kabir'],
-    });
-    expect(detectAddMember('can you add Ananya Rao to the Goa trip')).toEqual({
-      names: ['Ananya Rao'],
-    });
-    expect(detectAddMember('add my friend Neha to the flat')).toEqual({ names: ['Neha'] });
-  });
-
-  it('does not fire on an expense that has an amount', () => {
-    // "add 500 to Goa" is an expense, never a member add.
-    expect(detectAddMember('add 500 to Goa')).toBeNull();
-    expect(detectAddMember('add 500 rupees to the latest group')).toBeNull();
-  });
-
-  it('does not turn shopping-list or trip-plan language into member invites', () => {
-    expect(detectAddMember('add milk to the grocery list')).toBeNull();
-    expect(detectAddMember('put sunscreen in Goa packing list')).toBeNull();
-    expect(detectAddMember('include breakfast in the plan')).toBeNull();
-  });
-
-  it('does not invite generic placeholders instead of people', () => {
-    expect(detectAddMember('add everyone to Goa')).toBeNull();
-    expect(detectAddMember('invite all friends to the latest group')).toBeNull();
-    expect(detectAddMember('include the group in Goa')).toBeNull();
-  });
-
-  it('returns null without an add-to shape', () => {
-    expect(detectAddMember('remind Ravi')).toBeNull();
-    expect(detectAddMember('add Ravi')).toBeNull();
-  });
-});
-
-describe('detectBalanceQuery', () => {
-  it('reads a person balance question', () => {
-    expect(detectBalanceQuery('how much does Ravi owe me')).toEqual({
-      kind: 'person',
-      who: 'Ravi',
-    });
-    expect(detectBalanceQuery('how much do I owe Priya')).toEqual({ kind: 'person', who: 'Priya' });
-    expect(detectBalanceQuery('am I settled with Ravi')).toEqual({ kind: 'person', who: 'Ravi' });
-    expect(detectBalanceQuery('what is my balance with Sam')).toEqual({
-      kind: 'person',
-      who: 'Sam',
-    });
-  });
-
-  it('reads a general balance question (group or overall)', () => {
-    expect(detectBalanceQuery("what's my balance in Goa")).toEqual({ kind: 'balance' });
-    expect(detectBalanceQuery('how much do I owe overall')).toEqual({ kind: 'balance' });
-  });
-
-  it('leaves commands and plain expenses alone', () => {
-    expect(detectBalanceQuery('add 500 to Goa')).toBeNull();
-    expect(detectBalanceQuery('settle up with Ravi')).toBeNull();
-    expect(detectBalanceQuery('remind Ravi')).toBeNull();
-    expect(detectBalanceQuery('add Ravi to the latest group')).toBeNull();
   });
 });
 

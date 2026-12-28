@@ -1,41 +1,37 @@
 /**
  * Team › Tasks › ⋮ › Export: a period, one of four reports and PDF or Excel, shared from the device.
  * Same pipeline as the company export (print, workbook, ad gate for Free). While the
- * `task_reports_pro` flag is on, reports 2-4 are Pro and send Free users to the plans.
  */
-import { useState, type ComponentProps } from 'react';
+import { useState,type ComponentProps } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker from '@/components/standard/DatePicker';
 import { decode } from 'base64-arraybuffer';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import {
-  ActivityIndicator,
-  Platform,
-  Pressable,
-  ScrollView,
-  useWindowDimensions,
-  View,
+ActivityIndicator,
+Platform,
+Pressable,
+ScrollView,
+useWindowDimensions,
+View,
 } from 'react-native';
-import { Button, iconSize, Sheet, Text, useTheme } from '@waves/ui';
+import { Button,iconSize,Sheet,Text,useTheme } from '@waves/ui';
 
 import { SectionHeader } from '@/components/standard';
-import { buildCompanyExportWorkbook, renderCompanyExportHtml } from '@/data/companyExport';
+import { buildCompanyExportWorkbook,renderCompanyExportHtml } from '@/data/companyExport';
 import {
-  buildWorkReport,
-  workRange,
-  type WorkReport,
-  type WorkReportLabels,
+buildWorkReport,
+workRange,
+type WorkReport,
+type WorkReportLabels,
 } from '@/data/companyWorkExport';
 import type { MirrorWorkTask } from '@/data/companyWorkday';
 import { workbookToBase64 } from '@/data/groupExportXlsx';
 import { useStrings } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
-import { useFlagEnabled } from '@/lib/flags';
-import { router } from '@/lib/navigation';
 import { renamePrintedPdf } from '@/lib/namedPdf';
-import { printAvailable, printHtmlToFile } from '@/lib/print';
-import { useEntitlement } from '@/lib/useEntitlement';
+import { printAvailable,printHtmlToFile } from '@/lib/print';
 import { companyInk } from '@/components/company/ink';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -77,7 +73,6 @@ export function WorkExportSheet({
   const { height } = useWindowDimensions();
   const { t, locale } = useStrings();
   const c = t.company;
-  const { isPaid } = useEntitlement();
   const [preset, setPreset] = useState<Preset>('week');
   const [custom, setCustom] = useState({ from: today, to: today });
   const [picking, setPicking] = useState<'from' | 'to' | null>(null);

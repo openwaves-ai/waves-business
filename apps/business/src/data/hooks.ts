@@ -1,5 +1,5 @@
 import { trackFeature } from '@/lib/events';
-import { COMPANIES_ENABLED, visibleGroups } from '@/lib/companiesEnabled';
+import { COMPANIES_ENABLED,visibleGroups } from '@/lib/companiesEnabled';
 /**
  * React Query hooks + the realtime bridge.
  *
@@ -11,78 +11,76 @@ import { COMPANIES_ENABLED, visibleGroups } from '@/lib/companiesEnabled';
  * instrument, not the group's problem to read about.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useCallback,useEffect,useMemo,useState } from 'react';
+import { useMutation,useQuery,useQueryClient,type QueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 
 import {
-  computeNetBalances,
-  groupMuteId,
-  groupMutesScope,
-  materialiseArchivedGroups,
-  materialiseExpenses,
-  materialiseGroup,
-  materialiseGroups,
-  type MirrorState,
-  type QueuedMutation,
-  materialiseMembers,
-  materialiseSettlements,
-  MutationKind,
-  mutedGroupIds,
-  rowsFor,
-  SyncTable,
-  memberSettleBuckets,
-  type ExpenseSnapshot,
-  type MemberId,
-  type SettlementSnapshot,
-  byNewest,
-  toLedgerSnapshots as ledgerSnapshotsOf,
-  fallbackCurrency,
+computeNetBalances,
+groupMuteId,
+groupMutesScope,
+materialiseArchivedGroups,
+materialiseExpenses,
+materialiseGroup,
+materialiseGroups,
+type MirrorState,
+type QueuedMutation,
+materialiseMembers,
+materialiseSettlements,
+MutationKind,
+mutedGroupIds,
+rowsFor,
+SyncTable,
+memberSettleBuckets,
+type ExpenseSnapshot,type SettlementSnapshot,
+byNewest,
+toLedgerSnapshots as ledgerSnapshotsOf,
+fallbackCurrency
 } from '@waves/core';
 
 import { isDemoGroupId } from '@/demo/ids';
 import { DemoWriteBlockedError } from '@/demo/guard';
 import { requestDemoGate } from '@/demo/gateStore';
 import { useDemoActive } from '@/demo/useDemoActive';
-import { demoExpenses, demoGroupRow, demoMembers, demoSettlements } from '@/demo/fixtures';
-import { useAuth, useViewerId } from '@/lib/auth';
+import { demoExpenses,demoGroupRow,demoMembers,demoSettlements } from '@/demo/fixtures';
+import { useAuth,useViewerId } from '@/lib/auth';
 import { reportHandled } from '@/lib/observability';
 import { normaliseContactPhone } from '@/lib/phone';
 import {
-  expectedGroupRemaining,
-  forgetExpectedGroup,
-  groupMayStillArrive,
+expectedGroupRemaining,
+forgetExpectedGroup,
+groupMayStillArrive,
 } from '@/lib/groupArrival';
-import { syncEngine, useSync } from '@/sync';
+import { syncEngine,useSync } from '@/sync';
 import {
-  createGroup,
-  deleteGroup,
-  fetchMemberClaims,
-  decideMemberClaim,
-  claimMemberAsMe,
-  cancelMemberLink,
-  decideMemberLink,
-  fetchGroupMemberLinks,
-  addCompanyPastPeople,
-  fetchCompanyPastPeople,
-  fetchMemberLinkCandidates,
-  fetchMyMemberLinks,
-  fetchGroupInvites,
-  requestMemberLink,
-  type LinkVerdict,
-  leaveGroup,
-  removeMember,
-  setCompanyEmployment,
-  setCompanyEmploymentType,
-  updateGroup,
-  updateMember,
-  setMemberRole,
+createGroup,
+deleteGroup,
+fetchMemberClaims,
+decideMemberClaim,
+claimMemberAsMe,
+cancelMemberLink,
+decideMemberLink,
+fetchGroupMemberLinks,
+addCompanyPastPeople,
+fetchCompanyPastPeople,
+fetchMemberLinkCandidates,
+fetchMyMemberLinks,
+fetchGroupInvites,
+requestMemberLink,
+type LinkVerdict,
+leaveGroup,
+removeMember,
+setCompanyEmployment,
+setCompanyEmploymentType,
+updateGroup,
+updateMember,
+setMemberRole,
 } from './api';
 import { totalsByCurrency } from './totals';
 import { activityTime } from '@/lib/groupActivityOrder';
 import { previousMonthPrefix } from '@/lib/homeDashboard';
-import { groupLabel, isViewer, SettlementStatus } from './types';
-import type { ActivityRow, ExpenseRow, GroupRow, MemberRow, SettlementRow } from './types';
+import { groupLabel,isViewer,SettlementStatus } from './types';
+import type { ActivityRow,ExpenseRow,GroupRow,MemberRow,SettlementRow } from './types';
 
 export const keys = {
   groups: ['groups'] as const,
@@ -865,10 +863,6 @@ export function useAddGhostMember(groupId: string) {
     mutationFn: (input: GhostInput) => queueAddGhost(mutate, groupId, input, profile?.country_code),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.groupInvites(groupId) }),
   });
-}
-
-export function memberLookup(members: MemberRow[] | undefined): Map<MemberId, MemberRow> {
-  return new Map((members ?? []).map((member) => [member.id, member]));
 }
 
 export function useUpdateGroup(groupId: string) {

@@ -10,10 +10,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
-import { majorToMinor, money, type CurrencyCode, type Money } from '@waves/core';
 
-import { rememberOnboardingSeen } from '@/lib/onboardingSeen';
-import { parseVoiceExpenses } from '@/lib/voiceExpense';
 
 export type FirstRunDecision = 'wait' | 'show' | 'skip' | 'mark-existing';
 
@@ -26,10 +23,6 @@ export function firstRunDisplayDecision(
   timedOut: boolean,
 ): FirstRunDecision {
   return decision === 'wait' && timedOut ? 'skip' : decision;
-}
-
-export function shouldRouteToFirstRun(decision: FirstRunDecision, path: string): boolean {
-  return decision === 'show' && !isInviteRoute(path);
 }
 
 export function decideFirstRun(input: {
@@ -64,9 +57,6 @@ export const shouldShowIntro = (_input: {
   path: string;
 }): boolean => false;
 
-/** Where the first run ends. */
-export const HOME_ROUTE = '/';
-
 /** The sign-in's placeholder name is not a name anyone chose. */
 export const nameForField = (displayName: string | null | undefined): string => {
   const name = (displayName ?? '').trim();
@@ -87,34 +77,6 @@ export const nameFromEmail = (email: string | null | undefined): string =>
     .join(' ')
     .slice(0, 60);
 
-export interface HeardExpense {
-  note: string;
-  amount: number;
-  /** Everyone in the split, the speaker included; null when nobody was named. */
-  people: number | null;
-}
-
-/** What the mic heard, as the three facts the confirmation shows. Null when no amount came out. */
-export function summariseHeard(transcript: string): HeardExpense | null {
-  const parsed = parseVoiceExpenses(transcript, []);
-  const item = parsed.items[0];
-  if (!item) return null;
-  // The names are whatever follows "with"; the parser's own note keeps them, so lift them out.
-  const withText = /\bwith\s+(.+)$/i.exec(transcript)?.[1] ?? '';
-  const named = withText.split(/,|\band\b|&/i).filter((part) => part.trim()).length;
-  const note = (withText ? item.note.replace(withText, '') : item.note).trim();
-  return {
-    note: note || item.note,
-    amount: item.amountMajor,
-    people: parsed.splitCount ?? (named > 0 ? named + 1 : null),
-  };
-}
-
-/** The heard amount as money in the phone's currency, scaled by that currency's own decimals. */
-export function heardMoney(heard: Pick<HeardExpense, 'amount'>, currency: CurrencyCode): Money {
-  return money(majorToMinor(heard.amount, currency), currency);
-}
-
 const slot = (ownerId: string): string => `waves.first_run_flow_seen.${ownerId}`;
 const answers = new Map<string, boolean>();
 const listeners = new Set<() => void>();
@@ -131,10 +93,6 @@ export async function firstRunSeen(ownerId: string): Promise<boolean> {
   answers.set(ownerId, seen);
   notify();
   return seen;
-}
-
-export async function firstRunSeenAfter(ownerId: string): Promise<void> {
-  await Promise.all([rememberFirstRunSeen(ownerId), rememberOnboardingSeen(ownerId)]);
 }
 
 export async function rememberFirstRunSeen(ownerId: string): Promise<void> {
@@ -156,11 +114,4 @@ export function useFirstRunSeen(ownerId: string | null): boolean | null {
     },
     () => (ownerId ? (answers.get(ownerId) ?? null) : null),
   );
-}
-
-/** A round dinner for the sample sentence, sized to the currency so no market reads a foreign amount. */
-export function sampleDinnerAmount(currency: string): number {
-  const big: Record<string, number> = { INR: 1200, JPY: 5000, KRW: 50000, IDR: 150000, PKR: 4000 };
-  const mid: Record<string, number> = { AED: 150, SAR: 150, MXN: 600, ZAR: 500 };
-  return big[currency] ?? mid[currency] ?? 48;
 }

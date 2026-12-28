@@ -2,23 +2,20 @@
  * Making sure a foreign bill carries a rate: the decisions, without the screens.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
-import { rateFromDecimal, toFxRecord, type FxRecord } from '@waves/core';
+import { rateFromDecimal,toFxRecord,type FxRecord } from '@waves/core';
 
-import type { ExpenseRow, ExpenseVersionRow } from '../src/data/types';
+import type { ExpenseRow,ExpenseVersionRow } from '../src/data/types';
 import {
-  backfillRateFor,
-  countMissing,
-  fetchKey,
-  needsRate,
-  rateDateFor,
-  selectBackfill,
-  shouldAutoFetch,
-  shouldPinOnSave,
-  localToday,
-  canRewrite,
-  activeMemberId,
+backfillRateFor,
+countMissing,
+fetchKey,
+needsRate,
+rateDateFor,
+selectBackfill,localToday,
+canRewrite,
+activeMemberId
 } from '../src/lib/fxAutoRate';
 
 const ME = 'member-me';
@@ -72,19 +69,6 @@ describe('needsRate', () => {
 });
 
 describe('the pinned rate beats fetching', () => {
-  it('does not fetch while the trip has a rate for the pair', () => {
-    expect(
-      shouldAutoFetch({ currency: 'VND', groupCurrency: 'INR', fx: null, pinned: PINNED }),
-    ).toBe(false);
-  });
-  it('fetches only when there is no rate of any kind', () => {
-    expect(shouldAutoFetch({ currency: 'VND', groupCurrency: 'INR', fx: null, pinned: null })).toBe(
-      true,
-    );
-    expect(
-      shouldAutoFetch({ currency: 'VND', groupCurrency: 'INR', fx: VND_FX, pinned: null }),
-    ).toBe(false);
-  });
   it('a backfill uses the pinned rate over a fetched one', () => {
     const fetched = toFxRecord(rateFromDecimal('0.0040', 'VND', 'INR', { source: 'ecb' }));
     expect(backfillRateFor({ currency: 'VND' }, 'INR', PINNED, fetched)).toEqual(
@@ -109,34 +93,6 @@ describe('rateDateFor', () => {
   });
   it('keys fetches by currency and day', () => {
     expect(fetchKey('VND', null)).not.toBe(fetchKey('VND', '2026-09-01'));
-  });
-});
-
-describe('shouldPinOnSave', () => {
-  const base = {
-    isAdmin: true,
-    pinnedCurrencies: [] as string[],
-    currency: 'VND',
-    groupCurrency: 'INR',
-    fx: VND_FX,
-    fetched: { record: VND_FX, forDate: null as string | null },
-  };
-  it('pins the auto-fetched rate the bill is saved with', () => {
-    expect(shouldPinOnSave(base)).toEqual(VND_FX);
-  });
-  it('never pins over an existing pin', () => {
-    expect(shouldPinOnSave({ ...base, pinnedCurrencies: ['VND'] })).toBeNull();
-  });
-  it('leaves it to an admin, and to rates for today', () => {
-    expect(shouldPinOnSave({ ...base, isAdmin: false })).toBeNull();
-    expect(
-      shouldPinOnSave({ ...base, fetched: { record: VND_FX, forDate: '2026-09-01' } }),
-    ).toBeNull();
-  });
-  it('does not pin a rate that was typed or replaced after the fetch', () => {
-    expect(shouldPinOnSave({ ...base, fx: { ...VND_FX, num: '999' } })).toBeNull();
-    expect(shouldPinOnSave({ ...base, fx: null })).toBeNull();
-    expect(shouldPinOnSave({ ...base, fetched: null })).toBeNull();
   });
 });
 

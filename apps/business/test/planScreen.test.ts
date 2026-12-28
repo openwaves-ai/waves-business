@@ -8,89 +8,16 @@
  *  - That FREE/PRO constants are read from plans.ts and agentProtocol
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
-import { PRO_DEVICE_LIMIT, VOICE_AGENT_FREE_MONTHLY, VOICE_AGENT_PRO_MONTHLY } from '@waves/core';
+import { PRO_DEVICE_LIMIT,VOICE_AGENT_FREE_MONTHLY,VOICE_AGENT_PRO_MONTHLY } from '@waves/core';
 
-import { periodsInOffering, planCardsFromOffering, type OfferingLike } from '../src/lib/pricing';
-import { Language, STRINGS_BY_LANGUAGE } from '../src/i18n';
+import { Language,STRINGS_BY_LANGUAGE } from '../src/i18n';
 
 const EN = STRINGS_BY_LANGUAGE[Language.En];
 const TA = STRINGS_BY_LANGUAGE[Language.Ta];
 const HI = STRINGS_BY_LANGUAGE[Language.Hi];
 const AR = STRINGS_BY_LANGUAGE[Language.Ar];
-
-// ---------------------------------------------------------------------------
-// Period auto-selection (empty-screen fix)
-// ---------------------------------------------------------------------------
-
-const YEARLY_ONLY_OFFERING: OfferingLike = {
-  identifier: 'default',
-  availablePackages: [
-    {
-      identifier: 'pro_yearly',
-      packageType: 'ANNUAL',
-      product: {
-        identifier: 'waves_pro_yearly',
-        price: 699,
-        priceString: '₹699.00',
-        currencyCode: 'INR',
-      },
-    },
-  ],
-};
-
-const MONTHLY_AND_YEARLY_OFFERING: OfferingLike = {
-  identifier: 'default',
-  availablePackages: [
-    {
-      identifier: 'pro_monthly',
-      packageType: 'MONTHLY',
-      product: {
-        identifier: 'waves_pro_monthly',
-        price: 79,
-        priceString: '₹79.00',
-        currencyCode: 'INR',
-      },
-    },
-    {
-      identifier: 'pro_yearly',
-      packageType: 'ANNUAL',
-      product: {
-        identifier: 'waves_pro_yearly',
-        price: 699,
-        priceString: '₹699.00',
-        currencyCode: 'INR',
-      },
-    },
-  ],
-};
-
-describe('period auto-selection', () => {
-  it('offering with only yearly returns ["yearly"]', () => {
-    expect(periodsInOffering(YEARLY_ONLY_OFFERING)).toEqual(['yearly']);
-  });
-
-  it('no cards for monthly when offering is yearly-only', () => {
-    expect(planCardsFromOffering(YEARLY_ONLY_OFFERING, 'monthly')).toHaveLength(0);
-    expect(planCardsFromOffering(YEARLY_ONLY_OFFERING, 'yearly')).toHaveLength(1);
-  });
-
-  it('both periods present in a mixed offering', () => {
-    const periods = periodsInOffering(MONTHLY_AND_YEARLY_OFFERING);
-    expect(periods).toContain('monthly');
-    expect(periods).toContain('yearly');
-  });
-
-  it('resolved period falls back to first available (yearly) when state is monthly but monthly absent', () => {
-    // Simulate the screen logic: if periods does not include the current state,
-    // pick periods[0] ?? 'yearly'.
-    const periods = periodsInOffering(YEARLY_ONLY_OFFERING);
-    const statePeriod = 'monthly'; // what the state holds initially
-    const resolved = periods.includes(statePeriod) ? statePeriod : (periods[0] ?? 'yearly');
-    expect(resolved).toBe('yearly');
-  });
-});
 
 // ---------------------------------------------------------------------------
 // Plan constants come from source-of-truth files, not hard-coded

@@ -1,6 +1,3 @@
-/** Company roles on the member page: the label each role wears and the role changes an owner is offered. */
-
-export type CompanyRole = 'admin' | 'manager' | 'member' | 'vendor';
 export type RoleTarget = 'admin' | 'manager' | 'member';
 
 interface RoleLabels {

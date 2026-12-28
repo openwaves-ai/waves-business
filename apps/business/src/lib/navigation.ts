@@ -67,9 +67,6 @@ export function setBackOverride(fn: (() => void) | null): void {
 
 /** The space ('personal') of the settings page on screen, set by the bottom bar; undefined elsewhere. */
 let settingsSpace: string | undefined;
-export function setSettingsSpace(space: string | undefined): void {
-  settingsSpace = space;
-}
 
 // Every method reads expoRouter when called, never when this module loads:
 // expo-router 58 fills its `router` in place only once the root has mounted,
@@ -134,13 +131,6 @@ export function runBarMove(move: 'navigate' | 'push' | 'replace' | 'dismissTo', 
   else if (move === 'push') expoRouter.push(href);
   else if (move === 'dismissTo') router.dismissTo(href);
   else router.replace(href);
-}
-
-/** Back where there is history, else With-people Home (a deep link or cold open has none). */
-export function backOrHome(): void {
-  guard.reset();
-  if (expoRouter.canGoBack()) expoRouter.back();
-  else expoRouter.replace('/');
 }
 
 /**

@@ -23,25 +23,6 @@ export function photoGateStatus(
   return canUpload ? 'allowed' : 'locked';
 }
 
-/** What tapping the group photo should do in each state. */
-export type PhotoTapAction = 'pick' | 'showLockedHint' | 'ignore';
-
-/**
- * Tapping the photo: open the picker only when allowed; when locked, point the
- * person at how to unlock it; while the answer is still loading, do nothing
- * rather than act on an unknown.
- */
-export function photoTapAction(status: PhotoGateStatus): PhotoTapAction {
-  switch (status) {
-    case 'allowed':
-      return 'pick';
-    case 'locked':
-      return 'showLockedHint';
-    case 'loading':
-      return 'ignore';
-  }
-}
-
 /**
  * The `p_group_id` argument for `waves_can_upload_group_photo`: a group's id for
  * an existing group, or `null` when creating one — a new group has only its
@@ -49,14 +30,4 @@ export function photoTapAction(status: PhotoGateStatus): PhotoTapAction {
  */
 export function photoGateParam(groupId: string | null | undefined): string | null {
   return groupId ?? null;
-}
-
-/**
- * Whether an already-picked photo must be dropped. If the gate resolves to
- * locked after an image was chosen — a slow answer, or a paying member leaving
- * the group between screens — the picked photo can no longer be used, so it is
- * cleared rather than silently failing to upload later.
- */
-export function shouldClearPickedPhoto(status: PhotoGateStatus, hasPickedPhoto: boolean): boolean {
-  return status === 'locked' && hasPickedPhoto;
 }

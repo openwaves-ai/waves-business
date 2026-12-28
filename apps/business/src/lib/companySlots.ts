@@ -11,7 +11,6 @@
  * first one the account does not already hold.
  */
 export const COMPANY_SLOT_PRODUCT_IDS: readonly string[] = ['waves_company_slot_monthly'];
-export const COMPANY_SLOT_ENTITLEMENT = 'company_slot';
 
 /** What `waves_company_slot_status` answers. */
 export interface SlotStatus {

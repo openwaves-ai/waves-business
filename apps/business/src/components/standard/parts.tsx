@@ -34,9 +34,6 @@ import { Sparkline } from '@/components/SpendingCharts';
 
 import { MIN_TEXT_SCALE, segmentFit } from './segmentFit';
 
-/** The selected segment's ink. */
-export const PILL_SELECTED = '#1F1B4D';
-
 /** The fill of an unselected control on the page: the plain surface. */
 export function useGlass(): string {
   return useTheme().color.surface;

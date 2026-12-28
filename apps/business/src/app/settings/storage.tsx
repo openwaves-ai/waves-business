@@ -14,32 +14,26 @@
 import type { ReactNode } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQuery } from '@tanstack/react-query';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView,StyleSheet,View } from 'react-native';
 import Reanimated from 'react-native-reanimated';
 
 import {
-  Button,
-  Card,
-  iconSize,
-  Row,
-  Screen,
-  Skeleton,
-  Text,
-  useTabBarClearance,
-  useTheme,
+Button,
+Card,Row,
+Screen,
+Skeleton,
+Text,
+useTabBarClearance,
+useTheme
 } from '@waves/ui';
 
 import { PlainHeader } from '@/components/standard/PlainHeader';
-import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
-import { canUploadGroupPhoto, myStorageUsage } from '@/data/api';
+import { LargeTitle,useCollapsingTitle } from '@/components/standard/CollapsingTitle';
+import { canUploadGroupPhoto,myStorageUsage } from '@/data/api';
 import { formatBytes } from '@/lib/bytes';
-import { PRO_DEVICE_LIMIT } from '@waves/core';
-import { fill as fillText, useStrings } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { useCrossfade } from '@/lib/anim';
-import { router } from '@/lib/navigation';
-import { SPEC_INK, SPEC_MUTED } from '@/lib/specPalette';
-
-type IconName = keyof typeof Ionicons.glyphMap;
+import { SPEC_INK,SPEC_MUTED } from '@/lib/specPalette';
 
 export default function StorageUsageScreen() {
   const theme = useTheme();
@@ -108,7 +102,7 @@ export default function StorageUsageScreen() {
 
     // `isPaid === undefined` (still checking who pays) and `usage.isLoading`
     // (checking the bytes) both land here, in the exact shape the free loaded
-    // screen below renders — meter card, then perks card — so there is nothing
+    // screen below renders, so there is nothing
     // to swap when either resolves, only values inside that shape to reveal.
     const ready = isPaid === false && !usage.isLoading && !!usage.data;
     const data = usage.data;
@@ -118,8 +112,7 @@ export default function StorageUsageScreen() {
     const fill = full ? theme.color.negative : accent;
 
     return (
-      <>
-        <MeterCard
+      <MeterCard
           note={
             ready && data ? (
               full ? (
@@ -142,7 +135,6 @@ export default function StorageUsageScreen() {
             fill={fill}
           />
         </MeterCard>
-      </>
     );
   };
 
@@ -182,25 +174,6 @@ function useStorageInks() {
     accent: theme.color.brand,
     lavender: theme.color.brandSoft,
   };
-}
-
-/** A white card with the redesign's soft corners and lift. */
-function SoftCard({ children }: { children: ReactNode }) {
-  const theme = useTheme();
-  return (
-    <View
-      style={{
-        backgroundColor: theme.color.surface,
-        borderWidth: 1,
-        borderColor: theme.color.border,
-        borderRadius: theme.radius.md,
-        padding: theme.spacing.md,
-        gap: theme.spacing.sm,
-      }}
-    >
-      {children}
-    </View>
-  );
 }
 
 /** The top card: the "Storage used" label over the figures on the left, the
@@ -385,56 +358,5 @@ function MeterValues({
         </Reanimated.View>
       ) : null}
     </View>
-  );
-}
-
-/**
- * One thing an upgrade brings: a tinted disc, a title and a line.
- *
- * Not a tappable row — just three facts in a list — so it carries none of the
- * 44pt touch-target floor the upgrade button below it does, and can run as
- * tight as `SettingsSection`'s own rows: a smaller disc (32pt, an 18pt glyph,
- * the same `iconSize.md` the rest of the app's list rows draw at), a tighter
- * gap to the text, and both lines capped to one so three perks plus the
- * button fit without the card growing past a phone's fold.
- */
-function Perk({
-  icon,
-  fg,
-  bg,
-  title,
-  sub,
-}: {
-  icon: IconName;
-  fg: string;
-  bg: string;
-  title: string;
-  sub: string;
-}) {
-  const theme = useTheme();
-  const { dark, ink, muted } = useStorageInks();
-  return (
-    <Row style={{ alignItems: 'center', gap: theme.spacing.sm }}>
-      <View
-        style={{
-          width: 32,
-          height: 32,
-          borderRadius: theme.radius.pill,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: dark ? theme.color.surfaceMuted : bg,
-        }}
-      >
-        <Ionicons name={icon} size={iconSize.md} color={fg} />
-      </View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ fontSize: 14, fontWeight: '700', color: ink }} numberOfLines={1}>
-          {title}
-        </Text>
-        <Text style={{ fontSize: 12, color: muted }} numberOfLines={1}>
-          {sub}
-        </Text>
-      </View>
-    </Row>
   );
 }
