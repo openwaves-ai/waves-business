@@ -2,16 +2,6 @@ import type { CompanyWorkSetPayload, TaskPriority } from '@waves/core';
 import type { MirrorWorkTask } from '@/data/companyWorkday';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
 
-export function countWork(tasks: readonly MirrorWorkTask[]) {
-  return {
-    total: tasks.length,
-    done: tasks.filter((task) => task.status === 'done').length,
-    doing: tasks.filter((task) => task.status === 'doing').length,
-    pending: tasks.filter((task) => task.status === 'todo' || task.status === 'blocked').length,
-    blocked: tasks.filter((task) => task.status === 'blocked').length,
-  };
-}
-
 /** Search by title, person, site and task number ("#42" or "42"), and optionally one site. */
 export function filterWork(
   tasks: readonly MirrorWorkTask[],
@@ -151,10 +141,6 @@ export function groupWorkTasks(
         : (a.kind === 'overdue' ? '' : a.ref).localeCompare(b.kind === 'overdue' ? '' : b.ref),
   );
   return { sections, done };
-}
-
-export function advanceWorkStatus(status: MirrorWorkTask['status']): MirrorWorkTask['status'] {
-  return status === 'todo' ? 'doing' : status === 'doing' ? 'done' : 'todo';
 }
 
 export function formatWorkTime(

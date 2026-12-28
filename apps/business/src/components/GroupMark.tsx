@@ -65,41 +65,6 @@ export const GROUP_MARK_IDS = [
 export type GroupMarkId = (typeof GROUP_MARK_IDS)[number];
 
 /**
- * The emoji each mark is stored as. This is the value written to
- * `cover_emoji`, so a group picked in this app is still readable by the web
- * client, the export, and any older build — all of which render the character.
- */
-export const EMOJI_FOR_MARK: Readonly<Record<GroupMarkId, string>> = {
-  beach: '🏖️',
-  mountain: '⛰️',
-  tent: '🏕️',
-  plane: '✈️',
-  car: '🚗',
-  boat: '⛵',
-  home: '🏠',
-  building: '🏢',
-  bed: '🛏️',
-  key: '🔑',
-  receipt: '🧾',
-  coins: '💰',
-  plate: '🍽️',
-  pizza: '🍕',
-  bowl: '🍜',
-  coffee: '☕',
-  cake: '🎂',
-  drinks: '🍻',
-  party: '🎉',
-  gift: '🎁',
-  heart: '💜',
-  ball: '⚽',
-  star: '⭐',
-  people: '👥',
-  bag: '🛒',
-  gamepad: '🎮',
-  more: '📌',
-};
-
-/**
  * Every emoji that draws as a mark, including the ones the picker no longer
  * offers. A group whose cover was set before the marks existed keeps the
  * picture it has always had wherever the two mean the same thing — 🏡 is a

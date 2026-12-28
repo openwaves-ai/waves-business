@@ -6,20 +6,12 @@
  * stagger grows without bound the longer the list is. Both are caught here.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
-import { format, minorUnitScale, money, type CurrencyCode } from '@waves/core';
+import { format,minorUnitScale,money,type CurrencyCode } from '@waves/core';
 
 import {
-  easeOutCubic,
-  docTileWidth,
-  lerpBig,
-  MAX_SAFE_MINOR,
-  rollFrame,
-  segmentWidth,
-  segmentX,
-  staggerDelay,
-  clampRolled,
+easeOutCubic,lerpBig,rollFrame
 } from '@/lib/motionMath';
 
 describe('easeOutCubic', () => {
@@ -33,19 +25,6 @@ describe('easeOutCubic', () => {
   it('clamps input outside [0, 1] rather than overshooting', () => {
     expect(easeOutCubic(-1)).toBe(0);
     expect(easeOutCubic(2)).toBe(1);
-  });
-});
-
-describe('docTileWidth', () => {
-  it('leaves about a third of the next tile peeking at the measured width', () => {
-    expect(docTileWidth(320, 8, 96, 160)).toBe(130.28571428571428);
-    expect(docTileWidth(240, 8, 96, 200)).toBe(96);
-  });
-
-  it('clamps narrow and wide containers and handles an unmeasured container', () => {
-    expect(docTileWidth(120, 8, 96, 180)).toBe(96);
-    expect(docTileWidth(500, 8, 96, 180)).toBe(180);
-    expect(docTileWidth(0, 8, 96, 180)).toBe(96);
   });
 });
 
@@ -68,43 +47,6 @@ describe('lerpBig', () => {
   it('snaps to the ends when progress runs past them', () => {
     expect(lerpBig(0n, 500n, 1.5)).toBe(500n);
     expect(lerpBig(0n, 500n, -0.5)).toBe(0n);
-  });
-});
-
-describe('staggerDelay', () => {
-  it('steps the delay up one row at a time', () => {
-    expect(staggerDelay(0)).toBe(0);
-    expect(staggerDelay(1)).toBe(55);
-    expect(staggerDelay(3)).toBe(165);
-  });
-
-  it('caps, so a long list still finishes arriving', () => {
-    expect(staggerDelay(8)).toBe(440);
-    expect(staggerDelay(50)).toBe(440);
-    expect(staggerDelay(8)).toBe(staggerDelay(200));
-  });
-
-  it('treats a negative index as the first row', () => {
-    expect(staggerDelay(-5)).toBe(0);
-  });
-});
-
-describe('MAX_SAFE_MINOR', () => {
-  it('is the Number safe-integer ceiling, as a bigint', () => {
-    expect(MAX_SAFE_MINOR).toBe(9_007_199_254_740_991n);
-  });
-});
-
-describe('segmentX', () => {
-  it('places segment n after n widths and n gaps, inside the inset', () => {
-    expect(segmentX(0, 3, 306, 4, 2)).toBe(4);
-    expect(segmentX(1, 3, 306, 4, 2)).toBe(4 + (306 - 8 - 4) / 3 + 2);
-    expect(segmentWidth(3, 306, 4, 2)).toBe(98);
-  });
-
-  it('is safe before the row is measured', () => {
-    expect(segmentWidth(3, 0)).toBe(0);
-    expect(segmentWidth(0, 300)).toBe(0);
   });
 });
 
@@ -141,14 +83,6 @@ describe('rollFrame', () => {
     const unit = minorUnitScale(currency);
     expect(show(rollFrame(0n, target, 1, unit))).toBe(show(target));
     if (unit > 1n) expect(rollFrame(0n, target, 0.5, unit) % unit).toBe(0n);
-  });
-});
-
-describe('clampRolled', () => {
-  it('never shows more than the current total', () => {
-    expect(clampRolled(5n, 1n)).toBe(1n);
-    expect(clampRolled(1n, 5n)).toBe(1n);
-    expect(clampRolled(0n, 0n)).toBe(0n);
   });
 });
 

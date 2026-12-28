@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach,describe,expect,it,vi } from 'vitest';
 
-import { CoverEmojiPicker, GroupCoverSheet } from '@/components/CoverEmojiPicker';
+import { GroupCoverSheet } from '@/components/CoverEmojiPicker';
 import { activeStrings } from '@/i18n';
-import { cleanup, find, findAll, flush, mount, press, type } from './covA-dom';
+import { cleanup,find,flush,mount,press,type } from './covA-dom';
 
 const api = vi.hoisted(() => ({ disabledCountries: vi.fn() }));
 vi.mock('@/data/api', () => ({ disabledCountries: () => api.disabledCountries() }));
@@ -49,48 +49,6 @@ describe('CountryCodePicker', () => {
     // A second mount reads the cache rather than asking again.
     await mount(<CountryCodePicker code="US" onChange={onChange} />);
     expect(api.disabledCountries).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('CoverEmojiPicker', () => {
-  it('opens from the compact pill, picks a colour and an icon, and commits on done', async () => {
-    const onChange = vi.fn();
-    const onColorChange = vi.fn();
-    const m = await mount(
-      <CoverEmojiPicker value="🏠" onChange={onChange} onColorChange={onColorChange} compact />,
-    );
-    await press(t.group.chooseIcon);
-    expect(m.text()).toContain(t.groupIconPicker.colour);
-    const swatch = findAll(/.+/).find(
-      (e) =>
-        e.getAttribute('role') === 'radio' &&
-        e.getAttribute('aria-label') === Object.values(t.groupIconPicker.colours)[1],
-    );
-    await press(swatch!);
-    await type(t.groupIconPicker.searchPlaceholder, 'zzzzqqq');
-    expect(m.text()).toContain(t.groupIconPicker.noMatches);
-    await type(t.groupIconPicker.searchPlaceholder, t.groupIconPicker.categories.travel);
-    const radios = Array.from(document.querySelectorAll<HTMLElement>('[role="radio"]'));
-    await press(radios[radios.length - 1]!);
-    await press(t.common.done);
-    expect(onChange).toHaveBeenCalled();
-    expect(onColorChange).toHaveBeenCalled();
-  });
-
-  it('is driven from outside when open is controlled', async () => {
-    const onOpenChange = vi.fn();
-    const m = await mount(
-      <CoverEmojiPicker value={null} onChange={vi.fn()} open onOpenChange={onOpenChange} />,
-    );
-    expect(m.text()).toContain(t.groupIconPicker.colour);
-    await press(t.common.close);
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-  });
-
-  it('opens from the plain button', async () => {
-    const m = await mount(<CoverEmojiPicker value={null} onChange={vi.fn()} color="blue" />);
-    await press(t.group.chooseIcon);
-    expect(m.text()).toContain(t.groupIconPicker.colour);
   });
 });
 

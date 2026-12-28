@@ -1,25 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
-import { buildComingUp, buildNeedRows, greetingFor, taskFacts } from '../src/lib/overviewHome';
+import { buildComingUp,buildNeedRows,taskFacts } from '../src/lib/overviewHome';
 
 const task = (day: string, status: string, dueTime: string | null = null, title = 't') => ({
   day,
   status,
   dueTime,
   title,
-});
-
-describe('greeting', () => {
-  it('splits the day', () => {
-    expect([0, 11, 12, 16, 17, 23].map(greetingFor)).toEqual([
-      'morning',
-      'morning',
-      'afternoon',
-      'afternoon',
-      'evening',
-      'evening',
-    ]);
-  });
 });
 
 describe('task facts', () => {

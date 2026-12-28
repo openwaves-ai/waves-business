@@ -1,11 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
 import {
-  isDayDisabled,
-  markDays,
-  pickDay,
-  selectedDays,
-  upcomingLeave,
+isDayDisabled,
+markDays,
+pickDay,upcomingLeave
 } from '../src/lib/leaveRange';
 
 const sel = (start: string, end: string, picking: 'start' | 'end' = 'start') => ({
@@ -37,19 +35,6 @@ describe('pickDay', () => {
     expect(pickDay(sel('2026-11-10', '2026-11-10', 'end'), '2026-11-10')).toEqual(
       sel('2026-11-10', '2026-11-10'),
     );
-  });
-});
-
-describe('selectedDays', () => {
-  it('counts every calendar day, inclusive', () => {
-    expect(selectedDays(sel('2026-11-10', '2026-11-14'), false)).toBe(5);
-  });
-  it('half day only counts on a single day', () => {
-    expect(selectedDays(sel('2026-11-10', '2026-11-10'), true)).toBe(0.5);
-    expect(selectedDays(sel('2026-11-10', '2026-11-11'), true)).toBe(2);
-  });
-  it('a backwards range is 0', () => {
-    expect(selectedDays(sel('2026-11-12', '2026-11-10'), false)).toBe(0);
   });
 });
 

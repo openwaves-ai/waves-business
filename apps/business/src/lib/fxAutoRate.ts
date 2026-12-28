@@ -55,56 +55,6 @@ export function rateDateFor(expenseDate: string | null | undefined, today: strin
 }
 
 /**
- * Whether the form should go and fetch a rate on its own: a foreign bill with
- * no rate and no pinned one to take instead. The pinned rate is the group's
- * deliberate choice and always beats a fetch.
- */
-export function shouldAutoFetch(input: {
-  currency: string;
-  groupCurrency: string;
-  fx: FxRecord | null | undefined;
-  pinned: FxRate | null;
-}): boolean {
-  return needsRate(input) && input.pinned === null;
-}
-
-/**
- * Whether saving a bill should pin the rate it carries for the trip.
- *
- * Decided at SAVE, never when a rate is merely fetched: opening the form and
- * picking a currency must not write to the group. Only an admin can write
- * `fx_rates`; only when the bill is saved with the very rate the form fetched
- * on its own (not one typed or derived since), only a rate for today (pinning
- * the rate of a bill dated three weeks ago would hand every later bill a stale
- * number), and only for a currency with no pin yet. The write itself is
- * "insert only if absent" on the server, so a stale view cannot overwrite an
- * admin's deliberate rate.
- */
-export function shouldPinOnSave(input: {
-  isAdmin: boolean;
-  pinnedCurrencies: readonly string[];
-  currency: string;
-  groupCurrency: string;
-  fx: FxRecord | null;
-  fetched: { record: FxRecord; forDate: string | null } | null;
-}): FxRecord | null {
-  const { fx, fetched } = input;
-  if (!input.isAdmin || !fx || !fetched || fetched.forDate !== null) return null;
-  if (input.currency === input.groupCurrency || input.pinnedCurrencies.includes(input.currency)) {
-    return null;
-  }
-  const r = fetched.record;
-  const same =
-    fx.from === r.from &&
-    fx.to === r.to &&
-    fx.num === r.num &&
-    fx.den === r.den &&
-    fx.ts === r.ts &&
-    fx.source === r.source;
-  return same && fx.from === input.currency && fx.to === input.groupCurrency ? fx : null;
-}
-
-/**
  * Whether this person may save a new version of a bill: its author or one of
  * its payers (the server's rule). `myMemberId` must already exclude a member
  * who has left; `activeMemberId` does that.

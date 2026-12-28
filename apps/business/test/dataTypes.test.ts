@@ -3,11 +3,11 @@
  * a nameless group, who a feed row's actor is, and where a member is paid.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
 import { RailId } from '@waves/core';
 
-import { actorName, groupLabel, payableAt, type MemberRow } from '@/data/types';
+import { groupLabel,payableAt,type MemberRow } from '@/data/types';
 
 function member(id: string, over: Partial<MemberRow> = {}): MemberRow {
   return {
@@ -57,29 +57,6 @@ describe('groupLabel', () => {
 
   it('defaults to "New group" with no members at all', () => {
     expect(groupLabel({ name: null })).toBe('New group');
-  });
-});
-
-describe('actorName', () => {
-  const RAVI = {
-    id: 'm',
-    profile_id: 'p-ravi',
-    ghost_name: null,
-    profile: { display_name: 'Ravi' },
-  };
-
-  it('hides a blocked person behind the someone label', () => {
-    expect(actorName(RAVI, 'p-me', new Set(['p-ravi']), 'Somebody')).toBe('Somebody');
-  });
-
-  it('never hides yourself, even if your own id is in the blocked set', () => {
-    expect(actorName({ ...RAVI, profile_id: 'p-me' }, 'p-me', new Set(['p-me']))).toBe('You');
-  });
-
-  it('falls back to the ghost name, then to someone', () => {
-    expect(actorName({ ...RAVI, profile: null, ghost_name: 'Chic' }, null)).toBe('Chic');
-    expect(actorName({ ...RAVI, profile: null, ghost_name: null }, null)).toBe('Someone');
-    expect(actorName(null, null, null, 'Anon')).toBe('Anon');
   });
 });
 

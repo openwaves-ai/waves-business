@@ -5,24 +5,23 @@
  * it, so every action here says "record".
  */
 
-import { useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useMemo,useRef,useState,type ReactNode,type RefObject } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useLocalSearchParams } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Pressable,View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  format,
-  money,
-  type CompanyEntry,
-  type CurrencyCode,
-  type DashboardStats,
+format,
+money,
+type CompanyEntry,
+type CurrencyCode,
+type DashboardStats,
 } from '@waves/core';
-import { Text, directionalIcon, iconSize, useTheme, type TintName } from '@waves/ui';
+import { Text,directionalIcon,iconSize,useTheme,type TintName } from '@waves/ui';
 
 import { CompanyStorageBanner } from '@/components/company/CompanyStorageBanner';
-import { ReportCompanySheet, SuspendedBanner } from '@/components/company/SuspendedBanner';
-import { OverflowMenu, type OverflowMenuItem } from '@/components/OverflowMenu';
+import { ReportCompanySheet,SuspendedBanner } from '@/components/company/SuspendedBanner';
+import { OverflowMenu,type OverflowMenuItem } from '@/components/OverflowMenu';
 import { useVoiceDefaultSpace } from '@/lib/voiceSpaceStore';
 import { type MenuAnchor } from '@/components/SortMenu';
 import { measureAnchor } from '@/lib/measureAnchor';
@@ -33,10 +32,10 @@ import { useHeroStatusBar } from '@/components/ScreenHero';
 import { kindLabel } from '@/components/company/CompanyStatementView';
 import { useCompanyTags } from '@/data/companyTags';
 import { useGroup } from '@/data/hooks';
-import { useCompanyProjects, useCompanySuspended, type CompanyView } from '@/data/companyEntries';
+import { useCompanyProjects,type CompanyView } from '@/data/companyEntries';
 import { companyCountsLine } from '@/lib/companyCounts';
-import { displayName, type MemberRow } from '@/data/types';
-import { fill, plural, useStrings } from '@/i18n';
+import { displayName,type MemberRow } from '@/data/types';
+import { fill,plural,useStrings } from '@/i18n';
 import { useCompanyActivityUnread } from '@/data/companyActivity';
 import { showDate } from '@/lib/expenseDay';
 import { router } from '@/lib/navigation';
@@ -582,47 +581,6 @@ export function StatTriple({
           </Text>
         </View>
       ) : null}
-    </StandardCard>
-  );
-}
-
-/** The company screens live under /group/[id]: is that company suspended? */
-function useRouteCompanySuspended(): boolean {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  return useCompanySuspended(id ?? '');
-}
-
-export function QuickActions({
-  actions,
-}: {
-  actions: readonly { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }[];
-}) {
-  const theme = useTheme();
-  const ci = companyInk(theme);
-  const suspended = useRouteCompanySuspended();
-  const tones = [
-    [theme.color.brandSoft, theme.color.brand],
-    [ci.blueSoft, ci.blue],
-    [ci.greenSoft, ci.green],
-    [ci.amberSoft, ci.amber],
-  ] as const;
-  if (suspended) return null;
-  return (
-    <StandardCard style={{ flexDirection: 'row', paddingHorizontal: 6, paddingVertical: 12 }}>
-      {actions.map((a, i) => (
-        <Pressable
-          key={a.label}
-          accessibilityRole="button"
-          accessibilityLabel={a.label}
-          onPress={a.onPress}
-          style={{ flex: 1, alignItems: 'center', gap: 6 }}
-        >
-          <Ionicons name={a.icon} size={iconSize.lg} color={tones[i % tones.length]![1]} />
-          <Text variant="caption" align="center" numberOfLines={2} style={{ fontSize: 12 }}>
-            {a.label}
-          </Text>
-        </Pressable>
-      ))}
     </StandardCard>
   );
 }

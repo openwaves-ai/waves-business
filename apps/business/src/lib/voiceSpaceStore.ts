@@ -8,24 +8,21 @@
  *   (phone-local; see `voiceAdded.ts`).
  */
 
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useCallback,useEffect,useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { rowsFor, SyncTable } from '@waves/core';
+import { rowsFor,SyncTable } from '@waves/core';
 
-import { useAllGroupMembers, useGroups } from '@/data/hooks';
-import { isViewer } from '@/data/types';
 import { useSync } from '@/sync';
-import { canAddInto } from '@/lib/voiceSpace';
 import { useViewerId } from '@/lib/auth';
-import { patchUiPrefs, readUiPrefs } from '@/lib/uiPrefsStore';
+import { patchUiPrefs,readUiPrefs } from '@/lib/uiPrefsStore';
 import {
-  addVoice,
-  dropVoice,
-  EMPTY_VOICE_ADDED,
-  markSeen,
-  newVoiceIds,
-  type VoiceAddedState,
+addVoice,
+dropVoice,
+EMPTY_VOICE_ADDED,
+markSeen,
+newVoiceIds,
+type VoiceAddedState,
 } from '@/lib/voiceAdded';
 
 /** One small persisted value per signed-in person, readable from any screen. */
@@ -148,32 +145,6 @@ export function useVoiceAdded(): {
     markSeenNow: (groupId) => set(markSeen(addedStore.get(), groupId, Date.now())),
     forget: (id) => set(dropVoice(addedStore.get(), id)),
   };
-}
-
-/**
- * Every open space the viewer is in, companies included (the expense-group hooks
- * leave those out). `ids` are the ones they may add to now: an active, non-vendor
- * member, the company not suspended or lapsed, not the demo.
- */
-export function useOpenSpaces() {
-  const groups = useGroups().data;
-  const members = useAllGroupMembers();
-  const viewerId = useViewerId();
-  return useMemo(() => {
-    const rows = groups.filter((row) => !row.archived_at);
-    const ids = new Set(
-      rows
-        .filter((row) =>
-          canAddInto(
-            row,
-            members.find((m) => m.group_id === row.id && isViewer(m, viewerId) && !m.left_at)
-              ?.role ?? null,
-          ),
-        )
-        .map((row) => row.id),
-    );
-    return { rows, ids };
-  }, [groups, members, viewerId]);
 }
 
 /** Unseen voice-added entries in a space that still exist (queued or synced, not deleted). */

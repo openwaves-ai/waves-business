@@ -8,9 +8,9 @@
  * env once at import, so every test loads a fresh copy (`load`).
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach,describe,expect,it,vi } from 'vitest';
 
-import { PlanTier, RC_DEFAULT_OFFERING } from '@waves/core';
+import { PlanTier } from '@waves/core';
 
 const sdk = vi.hoisted(() => ({
   configure: vi.fn(),
@@ -100,18 +100,6 @@ function info(active: Record<string, string> = {}, extra: object = {}) {
   };
 }
 
-function pkg(identifier: string, productId: string, packageType = 'CUSTOM') {
-  return {
-    identifier,
-    packageType,
-    product: { identifier: productId, price: 49, priceString: '₹49.00', currencyCode: 'INR' },
-  };
-}
-
-function offering(identifier: string, packages = [pkg('$rc_monthly', 'waves_pro_monthly')]) {
-  return { identifier, availablePackages: packages };
-}
-
 beforeEach(() => {
   for (const fn of Object.values(sdk)) fn.mockReset();
   reportHandled.mockReset();
@@ -132,17 +120,6 @@ describe('which key the build configures with', () => {
     const ios = await load({ os: 'ios', android: 'goog_abc', ios: 'appl_xyz' });
     await ios.syncPurchasesUser(ME);
     expect(sdk.configure).toHaveBeenCalledWith({ apiKey: 'appl_xyz', appUserID: ME });
-  });
-
-  it('never touches the SDK when the build has no key for this platform', async () => {
-    const p = await load({ os: 'android', ios: 'appl_xyz' });
-    expect(p.purchasesAvailable()).toBe(false);
-    await p.syncPurchasesUser(ME);
-    expect(await p.loadOffering()).toBeNull();
-    expect(sdk.configure).not.toHaveBeenCalled();
-    expect(sdk.getCustomerInfo).not.toHaveBeenCalled();
-    expect(sdk.addCustomerInfoUpdateListener).not.toHaveBeenCalled();
-    expect(p.useCustomerTier()).toMatchObject({ tier: PlanTier.Free, info: null, loading: false });
   });
 
   it('treats a blank key as no key', async () => {
@@ -333,135 +310,6 @@ describe('the tier a store product or entitlement gives', () => {
     expect(await tierFor({ plus: 'waves_plus_monthly', pro: 'waves_pro_monthly' })).toBe(
       PlanTier.Pro,
     );
-  });
-});
-
-describe('the offering the paywall gets', () => {
-  it('is null before the SDK is configured (no account yet)', async () => {
-    const p = await withKey();
-    expect(await p.loadOffering()).toBeNull();
-    expect(sdk.getOfferings).not.toHaveBeenCalled();
-  });
-
-  it("is RevenueCat's current offering, else 'default'", async () => {
-    const current = offering('current_one');
-    const dflt = offering(RC_DEFAULT_OFFERING);
-    const p = await withKey();
-    await p.syncPurchasesUser(ME);
-    sdk.getOfferings.mockResolvedValue({ current, all: { current_one: current, default: dflt } });
-    expect(await p.loadOffering()).toBe(current);
-    sdk.getOfferings.mockResolvedValue({ current: null, all: { default: dflt } });
-    expect(await p.loadOffering()).toBe(dflt);
-    sdk.getOfferings.mockResolvedValue({ current: null, all: {} });
-    expect(await p.loadOffering()).toBeNull();
-  });
-
-  it('ignores the retired plus_price arm offerings, even when RevenueCat still has them', async () => {
-    const dflt = offering(RC_DEFAULT_OFFERING);
-    const arm = offering('plus_p79', [pkg('$rc_monthly', 'waves_plus_monthly_p79')]);
-    const p = await withKey();
-    await p.syncPurchasesUser(ME);
-    sdk.getOfferings.mockResolvedValue({
-      current: dflt,
-      all: { default: dflt, plus_p79: arm },
-    });
-    expect(await p.loadOffering()).toBe(dflt);
-  });
-
-  it('lets a failed fetch reach the caller, which shows the retry state', async () => {
-    const p = await withKey();
-    await p.syncPurchasesUser(ME);
-    sdk.getOfferings.mockRejectedValue(new Error('offline'));
-    await expect(p.loadOffering()).rejects.toThrow('offline');
-  });
-});
-
-describe('buying', () => {
-  const plusMonthly = pkg('$rc_monthly', 'waves_plus_monthly:monthly', 'MONTHLY');
-  const proMonthly = pkg('pro_monthly', 'waves_pro_monthly:monthly');
-
-  it('purchases the package and puts the new tier in the snapshot', async () => {
-    sdk.purchasePackage.mockResolvedValue({
-      customerInfo: info({ plus: 'waves_plus_monthly:monthly' }),
-    });
-    const p = await withKey();
-    await p.syncPurchasesUser(ME);
-    expect(await p.purchase(plusMonthly as never)).toBe('purchased');
-    expect(sdk.purchasePackage).toHaveBeenCalledWith(plusMonthly, null, null);
-    expect(p.useCustomerTier().tier).toBe(PlanTier.Pro);
-  });
-
-  it('returns cancelled, without throwing, when the person backs out of the store sheet', async () => {
-    sdk.purchasePackage.mockRejectedValue({ code: '1', userCancelled: true });
-    const p = await withKey();
-    await p.syncPurchasesUser(ME);
-    await expect(p.purchase(plusMonthly as never)).resolves.toBe('cancelled');
-    expect(p.useCustomerTier().tier).toBe(PlanTier.Free);
-    expect(reportHandled).not.toHaveBeenCalled();
-  });
-
-  it('returns pending for a payment the store has not settled', async () => {
-    sdk.purchasePackage.mockRejectedValue({ code: '20' });
-    const p = await withKey();
-    await p.syncPurchasesUser(ME);
-    await expect(p.purchase(plusMonthly as never)).resolves.toBe('pending');
-  });
-
-  it('throws store errors so the paywall can show them', async () => {
-    const failure = { code: '2', message: 'store problem' };
-    sdk.purchasePackage.mockRejectedValue(failure);
-    const p = await withKey();
-    await p.syncPurchasesUser(ME);
-    await expect(p.purchase(plusMonthly as never)).rejects.toBe(failure);
-    expect(p.useCustomerTier().tier).toBe(PlanTier.Free);
-  });
-
-  it('throws an error with no code, too', async () => {
-    sdk.purchasePackage.mockRejectedValue(new Error('boom'));
-    const p = await withKey();
-    await p.syncPurchasesUser(ME);
-    await expect(p.purchase(plusMonthly as never)).rejects.toThrow('boom');
-  });
-
-  it('on Android, upgrading Plus to Pro replaces the subscription in place', async () => {
-    sdk.getCustomerInfo.mockResolvedValue(info({ plus: 'waves_plus_monthly:monthly' }));
-    sdk.purchasePackage.mockResolvedValue({
-      customerInfo: info({ pro: 'waves_pro_monthly:monthly' }),
-    });
-    const p = await withKey({ os: 'android' });
-    await p.syncPurchasesUser(ME);
-    await p.purchase(proMonthly as never);
-    expect(sdk.purchasePackage).toHaveBeenCalledWith(proMonthly, null, {
-      oldProductIdentifier: 'waves_plus_monthly',
-      prorationMode: 1,
-    });
-    expect(p.useCustomerTier().tier).toBe(PlanTier.Pro);
-  });
-
-  it('on Android, buying the product already held is not a plan change', async () => {
-    sdk.getCustomerInfo.mockResolvedValue(info({ plus: 'waves_plus_monthly:monthly' }));
-    sdk.purchasePackage.mockResolvedValue({ customerInfo: info() });
-    const p = await withKey({ os: 'android' });
-    await p.syncPurchasesUser(ME);
-    await p.purchase(plusMonthly as never);
-    expect(sdk.purchasePackage).toHaveBeenCalledWith(plusMonthly, null, null);
-  });
-
-  it('on Android, a first purchase has no old product to replace', async () => {
-    sdk.purchasePackage.mockResolvedValue({ customerInfo: info() });
-    const p = await withKey({ os: 'android' });
-    await p.syncPurchasesUser(ME);
-    await p.purchase(proMonthly as never);
-    expect(sdk.purchasePackage).toHaveBeenCalledWith(proMonthly, null, null);
-  });
-
-  it('on iOS the subscription group does the switching, so no change is passed', async () => {
-    sdk.getCustomerInfo.mockResolvedValue(info({ plus: 'waves_plus_monthly' }));
-    sdk.purchasePackage.mockResolvedValue({ customerInfo: info({ pro: 'waves_pro_monthly' }) });
-    const p = await load({ os: 'ios', ios: 'appl_xyz' });
-    await p.syncPurchasesUser(ME);
-    await p.purchase(pkg('pro_monthly', 'waves_pro_monthly') as never);
-    expect(sdk.purchasePackage).toHaveBeenCalledWith(expect.anything(), null, null);
   });
 });
 

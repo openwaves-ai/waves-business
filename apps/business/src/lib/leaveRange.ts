@@ -1,6 +1,5 @@
 /** Pure rules for the leave request calendar and the "Upcoming time off" lists. Days are ISO `YYYY-MM-DD`. */
 
-import { leaveDays } from '@waves/core';
 
 export type Picking = 'start' | 'end';
 export interface RangeSel {
@@ -31,12 +30,6 @@ export function pickDay(sel: RangeSel, day: string): RangeSel {
   if (day < sel.start) return { start: day, end: day, picking: 'end' };
   return { start: sel.start, end: day, picking: 'start' };
 }
-
-/** Same count the balance check uses (`leaveDays`): half a day only for a one-day range. */
-export const selectedDays = (sel: Pick<RangeSel, 'start' | 'end'>, half: boolean): number =>
-  sel.end < sel.start
-    ? 0
-    : leaveDays({ startDay: sel.start, endDay: sel.end, halfDay: half && sel.start === sel.end });
 
 interface Span {
   readonly startDay: string;

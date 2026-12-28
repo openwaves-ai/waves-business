@@ -8,12 +8,6 @@ import { useSyncExternalStore } from 'react';
 let busy = false;
 const listeners = new Set<() => void>();
 
-export function setVoiceBusy(next: boolean): void {
-  if (busy === next) return;
-  busy = next;
-  listeners.forEach((listener) => listener());
-}
-
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => {

@@ -5584,8 +5584,7 @@ export const hi: UiStrings = {
     title: '\u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0909\u092a\u092f\u094b\u0917',
     usedOfCap: '{cap} \u092e\u0947\u0902 \u0938\u0947 {used}',
     percentUsed: '{percent}% \u0909\u092a\u092f\u094b\u0917',
-    freeBody:
-      '\u092e\u0941\u092b\u093c\u094d\u0924 \u0916\u093e\u0924\u0947 {cap} \u0924\u0915 \u092b\u093c\u094b\u091f\u094b \u0914\u0930 \u0930\u0938\u0940\u0926\u0947\u0902 \u0930\u0916 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964 \u0905\u0938\u0940\u092e\u093f\u0924 \u0915\u0947 \u0932\u093f\u090f \u0905\u092a\u0917\u094d\u0930\u0947\u0921 \u0915\u0930\u0947\u0902\u0964',
+    freeBody: 'मुफ़्त खाते {cap} तक फ़ोटो और रसीदें रख सकते हैं।',
     unlimited: '\u0905\u0938\u0940\u092e\u093f\u0924',
     unlimitedBody:
       '\u0906\u092a\u0915\u0947 \u092a\u094d\u0932\u093e\u0928 \u092e\u0947\u0902 \u0905\u0938\u0940\u092e\u093f\u0924 \u092b\u093c\u094b\u091f\u094b \u0914\u0930 \u0930\u0938\u0940\u0926 \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0936\u093e\u092e\u093f\u0932 \u0939\u0948\u0964',
@@ -7462,7 +7461,7 @@ export const hi: UiStrings = {
     contactSupport: 'सहायता से संपर्क करें',
     copied: 'ऑर्डर आईडी कॉपी हुई',
     emptyTitle: 'अभी कोई खरीदारी नहीं',
-    emptyBody: 'Waves Pro की सदस्यता लेने पर आपका प्लान और रसीदें यहाँ दिखेंगी।',
+    emptyBody: 'कुछ खरीदने पर आपका प्लान और रसीदें यहाँ दिखेंगी।',
     seePlans: 'प्लान देखें',
     googlePlay: 'Google Play',
     appStore: 'App Store',

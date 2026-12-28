@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PendingLinkReplay } from '@/components/PendingLinkReplay';
-import { TransferProgressBar } from '@/components/TransferProgressBar';
 import * as H from './covC-harness';
 import { html } from './render';
 
@@ -24,7 +23,6 @@ const m = vi.hoisted(() => ({
   mutate: vi.fn(),
   pendingMut: false,
   enabled: true,
-  transfer: { active: true, fraction: 0.5 },
   reduced: false,
 }));
 
@@ -47,7 +45,6 @@ vi.mock('@/data/hooks', () => ({
   useSetGroupConvert: () => ({ mutate: m.mutate, isPending: m.pendingMut }),
 }));
 vi.mock('@/lib/flags', () => ({ useFlagEnabled: () => m.enabled }));
-vi.mock('@/lib/transferProgress', () => ({ useTransferProgress: () => m.transfer }));
 vi.mock('@/lib/reducedMotion', () => ({ useReducedMotion: () => m.reduced }));
 
 describe('PendingLinkReplay', () => {
@@ -87,32 +84,5 @@ describe('PendingLinkReplay', () => {
     for (const c of cleanups) if (typeof c === 'function') c();
     vi.useRealTimers();
     m.session = null;
-  });
-});
-
-describe('TransferProgressBar', () => {
-  beforeEach(() => H.reset());
-
-  it('renders nothing when the flag is off', async () => {
-    m.enabled = false;
-    expect(html(<TransferProgressBar />)).toBe('');
-    await H.runEffects();
-    m.enabled = true;
-  });
-
-  it('animates in while a transfer runs, with and without reduced motion', async () => {
-    for (const reduced of [false, true]) {
-      H.reset();
-      m.reduced = reduced;
-      m.transfer = { active: true, fraction: 0.02 };
-      expect(html(<TransferProgressBar />)).not.toBe('');
-      await H.runEffects();
-      // The same effect, re-run once the transfer ends, eases the bar out.
-      m.transfer = { active: false, fraction: 1 };
-      H.effects.length = 0;
-      html(<TransferProgressBar />);
-      await H.runEffects();
-    }
-    m.reduced = false;
   });
 });

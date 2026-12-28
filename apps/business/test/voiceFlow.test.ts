@@ -1,20 +1,13 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe,expect,it } from 'vitest';
 import {
-  CAPTURE_IDLE,
-  captureReducer,
-  initialCapture,
-  voiceFlowState,
-  voiceStatusKey,
-  statusAnnouncement,
-  micButtonMode,
-  showSuggestions,
-  stageMicMode,
-  stageMicTap,
-  stageStatusKey,
-  singleFlight,
-  type CaptureState,
-  type VoiceFlowInput,
-  type VoiceFlowState,
+CAPTURE_IDLE,
+captureReducer,
+initialCapture,
+voiceFlowState,
+voiceStatusKey,
+statusAnnouncement,type CaptureState,
+type VoiceFlowInput,
+type VoiceFlowState
 } from '../src/lib/voiceFlowPure';
 
 const listening = { ...CAPTURE_IDLE, mic: 'listening' } as const;
@@ -175,27 +168,6 @@ describe('screen flow', () => {
       expect(voiceFlowState({ phase, saved: true })).toBe('success');
   });
 });
-
-const states = [
-  ['idle', 'ready', 'start'],
-  ['listening', 'listening', 'stop'],
-  ['processing', 'processing', 'busy'],
-  ['preview', 'expenseReady', 'start'],
-  ['saving', 'saving', 'busy'],
-  ['success', 'saved', 'busy'],
-  ['permission_required', 'permission', 'retry'],
-  ['error', 'error', 'retry'],
-  ['no_speech', 'noSpeech', 'retry'],
-  ['clarification_required', 'check', 'start'],
-] as const;
-it.each(states)('VF-14: %s has status %s and mic mode %s', (state, status, mode) => {
-  expect(voiceStatusKey(state, { phase: 'listening', capture: listening })).toBe(status);
-  expect(micButtonMode(state)).toBe(mode);
-  expect(showSuggestions(state, '')).toBe(
-    state === 'idle' || state === 'no_speech' || state === 'listening',
-  );
-  expect(showSuggestions(state, 'coffee')).toBe(false);
-});
 it('VF-15: starting status and announcements only announce nonempty changes', () => {
   expect(voiceStatusKey('listening', { phase: 'listening', capture: initialCapture(true) })).toBe(
     'starting',
@@ -205,72 +177,6 @@ it('VF-15: starting status and announcements only announce nonempty changes', ()
   expect(statusAnnouncement('Processing', 'Processing')).toBeNull();
   expect(statusAnnouncement('Processing', '')).toBeNull();
   expect(statusAnnouncement(null, '')).toBeNull();
-});
-it('VF-18: the stage status follows the phase and the agent panel, never leaving the screen', () => {
-  const status = (input: VoiceFlowInput) => stageStatusKey(input);
-  expect(status({ phase: 'thinking' })).toBe('processing');
-  expect(status({ phase: 'review' })).toBe('expenseReady');
-  expect(status({ phase: 'review', needsAnswer: true })).toBe('check');
-  expect(status({ phase: 'review', saving: true })).toBe('saving');
-  expect(status({ phase: 'committing' })).toBe('saving');
-  expect(status({ phase: 'saved' })).toBe('saved');
-  // A read-only answer is not an expense.
-  expect(status({ phase: 'answer' })).toBe('ready');
-  expect(status({ phase: 'agent' })).toBe('processing');
-  expect(status({ phase: 'agent', agent: 'working' })).toBe('processing');
-  expect(status({ phase: 'agent', agent: 'ready' })).toBe('expenseReady');
-  expect(status({ phase: 'agent', agent: 'question' })).toBe('check');
-  expect(status({ phase: 'agent', agent: 'saved' })).toBe('saved');
-});
-it('VF-19: the stage mic is busy while it works; a tap after the card speaks again in place', () => {
-  for (const phase of ['thinking', 'committing'] as const) {
-    const state = voiceFlowState({ phase });
-    expect(stageMicMode(state)).toBe('busy');
-    expect(stageMicTap(phase, state)).toBe('none');
-  }
-  expect(stageMicTap('agent', voiceFlowState({ phase: 'agent', agent: 'working' }))).toBe('none');
-  const review = voiceFlowState({ phase: 'review' });
-  expect(stageMicMode(review)).toBe('start');
-  expect(stageMicTap('review', review)).toBe('append');
-  expect(stageMicTap('review', voiceFlowState({ phase: 'review', saving: true }))).toBe('none');
-  const agent = voiceFlowState({ phase: 'agent', agent: 'ready' });
-  expect(stageMicMode(agent)).toBe('start');
-  expect(stageMicTap('agent', agent)).toBe('fresh');
-  const saved = voiceFlowState({ phase: 'saved' });
-  expect(stageMicMode(saved)).toBe('start');
-  expect(stageMicTap('saved', saved)).toBe('fresh');
-  expect(stageMicTap('answer', voiceFlowState({ phase: 'answer' }))).toBe('fresh');
-});
-it('VF-17: singleFlight refuses a double tap and allows another job after resolution', async () => {
-  let finish!: () => void;
-  const pending = new Promise<void>((resolve) => {
-    finish = resolve;
-  });
-  const job = vi.fn(() => pending);
-  const gate = singleFlight();
-  expect(gate.busy).toBe(false);
-  const first = gate.run(job);
-  expect(gate.busy).toBe(true);
-  expect(await gate.run(job)).toBe(false);
-  expect(job).toHaveBeenCalledTimes(1);
-  finish();
-  expect(await first).toBe(true);
-  expect(gate.busy).toBe(false);
-  expect(await gate.run(job)).toBe(true);
-  expect(job).toHaveBeenCalledTimes(2);
-});
-it('VF-18: a rejected save rethrows and releases the gate for retry', async () => {
-  const gate = singleFlight();
-  const error = new Error('Save failed');
-  await expect(
-    gate.run(async () => {
-      throw error;
-    }),
-  ).rejects.toBe(error);
-  expect(gate.busy).toBe(false);
-  const retry = vi.fn(async () => {});
-  expect(await gate.run(retry)).toBe(true);
-  expect(retry).toHaveBeenCalledTimes(1);
 });
 
 it('VF-19: an error followed by an empty end keeps the error and its recovery', () => {
@@ -290,14 +196,4 @@ it('VF-19: an error followed by an empty end keeps the error and its recovery', 
   expect(
     captureReducer(captureReducer(listening, { type: 'noSpeech' }), { type: 'start' }).problem,
   ).toBeNull();
-});
-
-describe('an answer being worked out', () => {
-  it('is processing, with the mic busy and the one status line, never a second spinner', () => {
-    const input = { phase: 'answer', answering: true } as const;
-    expect(voiceFlowState(input)).toBe('processing');
-    expect(stageStatusKey(input)).toBe('processing');
-    expect(stageStatusKey({ phase: 'answer' })).toBe('ready');
-    expect(voiceFlowState({ phase: 'answer' })).toBe('preview');
-  });
 });

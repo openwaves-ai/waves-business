@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
 
-import { coolVoiceCapture, VoiceCapture, warmVoiceCapture } from '@/components/VoiceCapture';
+import { VoiceCapture } from '@/components/VoiceCapture';
 import * as H from './covC-harness';
 import { html } from './render';
 
@@ -129,7 +129,6 @@ const tick = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 describe('VoiceCapture', () => {
   beforeEach(() => {
     reset();
-    coolVoiceCapture();
     vi.useFakeTimers();
   });
   afterEach(() => vi.useRealTimers());
@@ -138,12 +137,7 @@ describe('VoiceCapture', () => {
     S.available = false;
     const { out } = await mount();
     expect(out).not.toBe('');
-    warmVoiceCapture();
-  });
-
-  it('warms the permission read', async () => {
-    warmVoiceCapture();
-    await tick(1);
+    expect(S.started.length).toBe(0);
   });
 
   it('opens on-device, hears a sentence and hands it on at end', async () => {

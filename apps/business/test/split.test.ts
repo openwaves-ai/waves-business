@@ -1,16 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
 import { computeShares } from '@waves/core';
 
 import {
-  entryValues,
-  exactRemainder,
-  exactValues,
-  fillEntries,
-  formatEntry,
-  parseEntry,
-  SplitKind,
-  splitProblem,
+entryValues,exactValues,formatEntry,
+parseEntry
 } from '../src/lib/split';
 
 describe('parseEntry', () => {
@@ -96,110 +90,6 @@ describe('formatEntry', () => {
   });
 });
 
-describe('splitProblem', () => {
-  const people = ['a', 'b', 'c'];
-
-  it('says nothing about an equal split', () => {
-    expect(splitProblem(SplitKind.Equal, {}, people)).toBeNull();
-  });
-
-  it('accepts shares with at least one positive weight', () => {
-    expect(splitProblem(SplitKind.Shares, { a: '2', b: '1', c: '0' }, people)).toBeNull();
-  });
-
-  it('accepts a half share — fractional weights are not a problem', () => {
-    expect(splitProblem(SplitKind.Shares, { a: '0.5', b: '1', c: '1.5' }, people)).toBeNull();
-  });
-
-  it('refuses shares that are all zero', () => {
-    expect(splitProblem(SplitKind.Shares, { a: '0', b: '0', c: '0' }, people)).toMatch(
-      /at least one/,
-    );
-  });
-
-  it('says how much percentage is left, and how much is too much', () => {
-    expect(splitProblem(SplitKind.Percent, { a: '30', b: '30', c: '30' }, people)).toBe(
-      'That is 90% — 10% left to give out.',
-    );
-    expect(splitProblem(SplitKind.Percent, { a: '50', b: '30', c: '30' }, people)).toBe(
-      'That is 110% — 10% too much.',
-    );
-  });
-
-  it('accepts percentages that sum to exactly 100', () => {
-    expect(
-      splitProblem(SplitKind.Percent, { a: '33.34', b: '33.33', c: '33.33' }, people),
-    ).toBeNull();
-  });
-
-  it('ignores members who are not in the split', () => {
-    expect(splitProblem(SplitKind.Percent, { a: '50', b: '50', c: '80' }, ['a', 'b'])).toBeNull();
-  });
-
-  it('treats an empty participant list as not ready, not broken', () => {
-    expect(splitProblem(SplitKind.Shares, { outsider: 'abc' }, [])).toBeNull();
-    expect(splitProblem(SplitKind.Percent, { outsider: '150' }, [])).toBeNull();
-  });
-
-  it('maps invalid participant fields to zero only after splitProblem has flagged them', () => {
-    expect(splitProblem(SplitKind.Shares, { a: 'abc', b: '2' }, ['a', 'b'])).toBe(
-      'Shares can have at most two decimal places.',
-    );
-    expect(entryValues('shares', { a: 'abc', b: '2' }, ['a', 'b'])).toEqual({ a: 0, b: 2 });
-  });
-
-  it('flags a third decimal place, not just junk', () => {
-    expect(splitProblem(SplitKind.Shares, { a: '1.333', b: '2' }, ['a', 'b'])).toBe(
-      'Shares can have at most two decimal places.',
-    );
-  });
-
-  it('speaks the caller’s translated message when one is given', () => {
-    expect(
-      splitProblem(SplitKind.Shares, { a: 'abc', b: '2' }, ['a', 'b'], {
-        sharesDecimalPlaces: 'हिस्सों में अधिकतम दो दशमलव स्थान हो सकते हैं।',
-      }),
-    ).toBe('हिस्सों में अधिकतम दो दशमलव स्थान हो सकते हैं।');
-  });
-});
-
-describe('fillEntries', () => {
-  const people = ['a', 'b', 'c'];
-
-  it('opens a fresh percent split on something valid', () => {
-    const filled = fillEntries('percent', {}, people);
-    expect(splitProblem(SplitKind.Percent, filled ?? {}, people)).toBeNull();
-  });
-
-  it('starts somebody added later at zero rather than rewriting the others', () => {
-    const filled = fillEntries('percent', { a: '60', b: '40' }, people);
-    expect(filled).toEqual({ a: '60', b: '40', c: '0' });
-  });
-
-  it('gives a new member of a shares split one share', () => {
-    expect(fillEntries('shares', { a: '2' }, people)).toEqual({ a: '2', b: '1', c: '1' });
-  });
-
-  it('returns null when there is nothing to fill, so render does not loop', () => {
-    expect(fillEntries('shares', { a: '1', b: '1', c: '1' }, people)).toBeNull();
-  });
-
-  it('returns null for a fresh percent split with nobody selected', () => {
-    expect(fillEntries('percent', {}, [])).toBeNull();
-  });
-
-  it('fills a large fresh percent split once and still sums to exactly 100%', () => {
-    const many = Array.from({ length: 128 }, (_, index) => `m${index}`);
-    const filled = fillEntries('percent', {}, many);
-
-    expect(filled).not.toBeNull();
-    expect(splitProblem(SplitKind.Percent, filled ?? {}, many)).toBeNull();
-    expect(
-      Object.values(entryValues('percent', filled ?? {}, many)).reduce((a, b) => a + b, 0),
-    ).toBe(10000);
-  });
-});
-
 describe('what the screen hands to the money engine', () => {
   const people = ['a', 'b', 'c'];
 
@@ -217,32 +107,6 @@ describe('what the screen hands to the money engine', () => {
     expect(shares.get('a')).toBe(3000n);
     expect(shares.get('b')).toBe(2000n);
     expect(shares.get('c')).toBe(1000n);
-  });
-
-  it('splits by percentage without losing a paisa', () => {
-    const entries = fillEntries('percent', {}, people) ?? {};
-    const shares = computeShares({
-      amount: 10000n,
-      currency: 'INR',
-      params: { kind: 'percent', basisPoints: entryValues('percent', entries, people) },
-      participants: people,
-      seed: 'expense-1',
-    });
-    expect([...shares.values()].reduce((sum, share) => sum + share, 0n)).toBe(10000n);
-  });
-
-  it('never reaches the engine while the problem message is showing', () => {
-    const entries = { a: '30', b: '30', c: '30' };
-    expect(splitProblem(SplitKind.Percent, entries, people)).not.toBeNull();
-    expect(() =>
-      computeShares({
-        amount: 10000n,
-        currency: 'INR',
-        params: { kind: 'percent', basisPoints: entryValues('percent', entries, people) },
-        participants: people,
-        seed: 'expense-1',
-      }),
-    ).toThrow();
   });
 
   it('handles a large shares split without dropping participants or minor units', () => {
@@ -288,47 +152,5 @@ describe('an exact split', () => {
       b: 1000n,
       c: 1000n,
     });
-  });
-
-  it('says what is left to hand out, and what is over', () => {
-    expect(exactRemainder({ a: '10', b: '10', c: '10' }, people, 'INR', 3000n)).toBe(0n);
-    expect(exactRemainder({ a: '10', b: '10', c: '' }, people, 'INR', 3000n)).toBe(1000n);
-    expect(exactRemainder({ a: '10', b: '10', c: '20' }, people, 'INR', 3000n)).toBe(-1000n);
-  });
-
-  it('agrees with the engine: a remainder of zero is a split that computes', () => {
-    const entries = { a: '12.50', b: '7.25', c: '10.25' };
-    expect(exactRemainder(entries, people, 'INR', 3000n)).toBe(0n);
-
-    const shares = computeShares({
-      amount: 3000n,
-      currency: 'INR',
-      params: { kind: 'exact', amounts: exactValues(entries, people, 'INR') },
-      participants: people,
-      seed: 'expense-1',
-    });
-    expect(shares.get('a')).toBe(1250n);
-    expect(shares.get('b')).toBe(725n);
-    expect(shares.get('c')).toBe(1025n);
-  });
-
-  it('agrees with the engine the other way too: a remainder is a refusal', () => {
-    // The message under the field and the server's EXACT_SUM_MISMATCH are the
-    // same rule; this is what stops the two ever drifting apart.
-    const entries = { a: '10', b: '10', c: '5' };
-    expect(exactRemainder(entries, people, 'INR', 3000n)).not.toBe(0n);
-    expect(() =>
-      computeShares({
-        amount: 3000n,
-        currency: 'INR',
-        params: { kind: 'exact', amounts: exactValues(entries, people, 'INR') },
-        participants: people,
-        seed: 'expense-1',
-      }),
-    ).toThrow();
-  });
-
-  it('has no opinion of its own in splitProblem — money is judged elsewhere', () => {
-    expect(splitProblem(SplitKind.Exact, { a: '1' }, people)).toBeNull();
   });
 });

@@ -6,11 +6,10 @@
  * up with {@link useReportFooter} and the screen draws it here.
  */
 
-import { useEffect, useRef } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { View } from 'react-native';
 
-import { Button, iconSize, useTheme } from '@waves/ui';
+import { Button,iconSize,useTheme } from '@waves/ui';
 
 import { TextAction } from './SavedSummary';
 
@@ -70,40 +69,4 @@ export function VoiceFooter({ spec, inset }: { spec: FooterSpec; inset: number }
       ) : null}
     </View>
   );
-}
-
-/**
- * Tell the screen what the footer should hold. The handlers go through a ref, so
- * only a change of label or disabled state reaches the screen, never a render.
- */
-export function useReportFooter(
-  report: ((spec: FooterSpec | null) => void) | undefined,
-  spec: FooterSpec | null,
-): void {
-  const latest = useRef(spec);
-  useEffect(() => {
-    latest.current = spec;
-  });
-  const primary = spec?.primary?.label;
-  const icon = spec?.primary?.icon;
-  const disabled = spec?.primary?.disabled;
-  const secondary = spec?.secondary?.label;
-  useEffect(() => {
-    report?.({
-      ...(primary !== undefined
-        ? {
-            primary: {
-              label: primary,
-              disabled,
-              icon,
-              onPress: () => latest.current?.primary?.onPress(),
-            },
-          }
-        : null),
-      ...(secondary !== undefined
-        ? { secondary: { label: secondary, onPress: () => latest.current?.secondary?.onPress() } }
-        : null),
-    });
-  }, [report, primary, icon, disabled, secondary]);
-  useEffect(() => () => report?.(null), [report]);
 }

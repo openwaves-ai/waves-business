@@ -403,12 +403,6 @@ describe('snapshots', () => {
       },
     ]);
   });
-
-  it('memberLookup indexes members by id and tolerates undefined', () => {
-    const map = hooks.memberLookup([memberRow('a', 'g', ME)] as never);
-    expect(map.get('a')?.profile_id).toBe(ME);
-    expect(hooks.memberLookup(undefined).size).toBe(0);
-  });
 });
 
 describe('useGroup', () => {

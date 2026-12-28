@@ -4,7 +4,6 @@
  * so a test can pin each decision without rendering anything.
  */
 
-import { isGhost, isViewer } from '@/data/types';
 import type { UiStrings } from '@/i18n';
 
 /** Somebody the sheet can offer: a member already here, or a person outside. */
@@ -34,55 +33,6 @@ export function matchPeople<T extends { name: string }>(query: string, people: r
   const needle = query.trim().toLocaleLowerCase();
   if (needle === '') return [...people];
   return people.filter((person) => person.name.toLocaleLowerCase().includes(needle));
-}
-
-/**
- * The members of this group who could be "who Renny is": real accounts, still
- * here, not the viewer (that is "This is me") and not the placeholder itself.
- */
-export function membersAsPeople(
-  members: readonly {
-    id: string;
-    profile_id: string | null;
-    left_at: string | null;
-    profile?: { display_name: string; avatar_url: string | null } | null;
-  }[],
-  viewerId: string | null | undefined,
-  placeholderId: string,
-): LinkPerson[] {
-  return members
-    .filter(
-      (member) =>
-        !isGhost(member) &&
-        member.left_at === null &&
-        member.id !== placeholderId &&
-        !isViewer(member, viewerId),
-    )
-    .map((member) => ({
-      profileId: member.profile_id as string,
-      name: member.profile?.display_name ?? '',
-      avatarUrl: member.profile?.avatar_url ?? null,
-      memberId: member.id,
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name));
-}
-
-/**
- * From Friends, where one placeholder may sit in several groups: the groups the
- * viewer can link it in — admin there, and the person still a placeholder who
- * has not left. Each
- * is linked on its own page, because the merge-or-ask decision and the consent
- * of the person asked are per group.
- */
-export function linkableGroups<
-  T extends { viewerIsAdmin: boolean; otherIsGhost: boolean; otherHasLeft: boolean },
->(groups: readonly T[]): T[] {
-  return groups.filter((group) => group.viewerIsAdmin && group.otherIsGhost && !group.otherHasLeft);
-}
-
-/** The placeholder's member page, with "Who is Renny?" already open. */
-export function linkMemberRoute(group: { groupId: string; otherMemberId: string }): string {
-  return `/group/${group.groupId}/member/${group.otherMemberId}?link=1`;
 }
 
 /**

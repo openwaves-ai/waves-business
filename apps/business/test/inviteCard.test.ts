@@ -6,29 +6,12 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe,expect,it,vi } from 'vitest';
 
-import { inviteTypeWordKey } from '../src/components/invite/inviteCardModel';
-import { GroupType } from '../src/data/types';
 
 vi.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
 
 const { fill, LANGUAGES, plural, STRINGS_BY_LANGUAGE } = await import('../src/i18n');
-
-describe('inviteTypeWordKey', () => {
-  it('names trip, home, event and friends', () => {
-    for (const type of ['trip', 'home', 'event', 'friends'] as const) {
-      expect(inviteTypeWordKey(type)).toBe(type);
-    }
-  });
-
-  it('falls back to the plain group for other and unknown', () => {
-    expect(inviteTypeWordKey('couple')).toBe('other');
-    expect(inviteTypeWordKey(GroupType.Other)).toBe('other');
-    expect(inviteTypeWordKey(undefined)).toBe('other');
-    expect(inviteTypeWordKey('cruise')).toBe('other');
-  });
-});
 
 describe('shared image background', () => {
   it('is one scene for every group', () => {

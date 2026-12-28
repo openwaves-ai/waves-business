@@ -9,22 +9,19 @@ import { useMutation } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 
 import {
-  materialiseVendors,
-  pendingVendorBills,
-  MutationKind,
-  vendorBalance,
-  type Vendor,
-  type VendorLine,
-  type VendorLineKind,
-  type VendorPayMethod,
+materialiseVendors,
+pendingVendorBills,
+MutationKind,
+vendorBalance,
+type Vendor,
+type VendorLine,
+type VendorLineKind,
+type VendorPayMethod,
 } from '@waves/core';
 
 import { groupJoinLink } from '@/data/api';
 import {
-  attachCompanyPhoto,
-  useAddCompanyPhoto,
-  useCompanyEntries,
-  useRemoveCompanyPhoto,
+attachCompanyPhoto,useCompanyEntries
 } from '@/data/companyEntries';
 import { backend } from '@/lib/backend';
 import type { PickedImage } from '@/lib/image';
@@ -263,12 +260,4 @@ export function usePendingVendorBills(groupId: string): {
 /** Call after flushing the queued line; failed attaches free their uploaded bytes. */
 export function attachVendorPhoto(groupId: string, lineId: string, picked: PickedImage) {
   return attachCompanyPhoto(groupId, lineId, picked, 'vendor');
-}
-
-export function useAddVendorPhoto(groupId: string, lineId: string) {
-  return useAddCompanyPhoto(groupId, lineId, 'vendor');
-}
-
-export function useRemoveVendorPhoto(groupId: string) {
-  return useRemoveCompanyPhoto(groupId, 'vendor');
 }

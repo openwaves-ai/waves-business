@@ -1,16 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
 import { spaceMove } from '../src/lib/spaces';
 import {
-  COMPANY_TINTS,
-  companyTint,
-  countBadge,
-  familyTile,
-  sheetLayout,
-  switcherRows,
+COMPANY_TINTS,
+companyTint,
+countBadge,sheetLayout,
+switcherRows
 } from '../src/lib/topSwitcher';
 
 const read = (f: string): string => readFileSync(join(__dirname, '../src', f), 'utf8');
@@ -66,12 +64,6 @@ describe('card rows', () => {
     expect(src).toContain('pickedSoft');
     expect(src).toContain('pickedAccent');
     expect(src).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-  });
-});
-
-describe('family rows', () => {
-  it('uses a home for family', () => {
-    expect(familyTile().icon).toBe('home');
   });
 });
 

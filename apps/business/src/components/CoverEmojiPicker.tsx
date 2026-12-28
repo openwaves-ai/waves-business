@@ -29,119 +29,28 @@
  * stacking a second modal on top of the first.
  */
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo,useState,type ReactNode } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
+import { Pressable,ScrollView,TextInput,useWindowDimensions,View } from 'react-native';
 
-import { GROUP_COVER_COLORS } from '@waves/core';
-import { Button, ListRow, Row, Sheet, Text, directionalIcon, iconSize, useTheme } from '@waves/ui';
+import { Button,ListRow,Row,Sheet,Text,directionalIcon,iconSize,useTheme } from '@waves/ui';
 
 import { SectionHeader } from '@/components/standard';
 import { useStrings } from '@/i18n';
 
-import { GroupMark, markForEmoji } from './GroupMark';
+import { GroupMark,markForEmoji } from './GroupMark';
 import {
-  GROUP_ICON_CATALOG,
-  GROUP_ICON_CATEGORY_IDS,
-  filterGroupIcons,
+GROUP_ICON_CATALOG,
+GROUP_ICON_CATEGORY_IDS,
+filterGroupIcons,
 } from '@/lib/groupIconCatalog';
-import { coverTone, planCoverCommit, useCoverTile } from '@/lib/groupCoverColor';
+import { planCoverCommit,useCoverTile } from '@/lib/groupCoverColor';
 import { COVER_SWATCHES } from '@/lib/groupCoverTone';
-import { QUICK_ICONS, quickIconFor } from '@/lib/groupCoverQuick';
+import { QUICK_ICONS,quickIconFor } from '@/lib/groupCoverQuick';
 import type { PhotoGateStatus } from '@/lib/groupPhotoGate';
 
 /** An icon tile, and a colour swatch. Both above the 44pt touch size once padded by the gaps. */
 const ICON_TILE = 48;
-const SWATCH = 36;
-
-/** The current pick on its colour, large enough to judge before choosing more. */
-function CoverPreview({ value, color }: { value: string | null; color: string | null }) {
-  const theme = useTheme();
-  const tile = useCoverTile(color, theme.color.brandSoft);
-  return (
-    <View style={{ alignItems: 'center', paddingVertical: theme.spacing.md }}>
-      <View
-        style={{
-          width: 76,
-          height: 76,
-          borderRadius: 16,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: tile.backgroundColor,
-        }}
-      >
-        <GroupMark emoji={value} size={42} color={tile.ink} />
-      </View>
-    </View>
-  );
-}
-
-/**
- * The colour row: the app's own colour first (which is also "no choice made"),
- * then the palette. Selection is a ring and a tick, with `selected` on a radio
- * for a screen reader — the swatch colour alone tells it nothing.
- */
-function ColourRow({
-  value,
-  onPick,
-}: {
-  value: string | null;
-  onPick: (key: string | null) => void;
-}) {
-  const theme = useTheme();
-  const { t } = useStrings();
-  const labels = t.groupIconPicker;
-
-  const swatch = (key: string | null) => {
-    const tone = coverTone(key, theme);
-    const selected = (value ?? null) === key;
-    const label =
-      key === null ? labels.defaultColour : labels.colours[key as keyof typeof labels.colours];
-    return (
-      <Pressable
-        key={key ?? 'default'}
-        accessibilityRole="radio"
-        accessibilityState={{ selected }}
-        accessibilityLabel={label}
-        hitSlop={4}
-        onPress={() => onPick(key)}
-        style={({ pressed }) => ({
-          width: SWATCH,
-          height: SWATCH,
-          borderRadius: SWATCH / 2,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: tone ? tone.bg : theme.color.brandSoft,
-          borderWidth: selected ? 3 : 1,
-          borderColor: selected ? theme.color.brand : theme.color.border,
-          opacity: pressed ? 0.7 : 1,
-        })}
-      >
-        {selected ? (
-          <Ionicons
-            name="checkmark"
-            size={iconSize.sm}
-            color={tone ? tone.ink : theme.color.brand}
-          />
-        ) : key === null ? (
-          <Ionicons name="close" size={iconSize.sm} color={theme.color.textFaint} />
-        ) : null}
-      </Pressable>
-    );
-  };
-
-  return (
-    <View style={{ gap: theme.spacing.xs, paddingHorizontal: theme.spacing.xl }}>
-      <Text variant="caption" tone="muted">
-        {labels.colour}
-      </Text>
-      <Row style={{ flexWrap: 'wrap', gap: theme.spacing.sm }}>
-        {swatch(null)}
-        {GROUP_COVER_COLORS.map((key) => swatch(key))}
-      </Row>
-    </View>
-  );
-}
 
 /**
  * Search box and the categorised grid. Selection is stated three ways, as it
@@ -254,52 +163,6 @@ function IconGrid({ value, onPick }: { value: string | null; onPick: (emoji: str
   );
 }
 
-/**
- * The whole editor, shared by the plain picker and the cover sheet: preview,
- * colours, search and grid, and the one Done button. The icon and colour are
- * drafts held here and handed back together, so nothing is written (and
- * nothing is queued to sync) until Done.
- */
-function IconColourEditor({
-  visible,
-  icon,
-  color,
-  onDone,
-}: {
-  visible: boolean;
-  icon: string | null;
-  color: string | null;
-  onDone: (icon: string | null, color: string | null) => void;
-}) {
-  const theme = useTheme();
-  const { t } = useStrings();
-  const [draftIcon, setDraftIcon] = useState(icon);
-  const [draftColor, setDraftColor] = useState(color);
-
-  // Always open on what the group has now, not on a half-made change the sheet
-  // was dismissed with last time.
-  const [wasVisible, setWasVisible] = useState(visible);
-  if (visible !== wasVisible) {
-    setWasVisible(visible);
-    if (visible) {
-      setDraftIcon(icon);
-      setDraftColor(color);
-    }
-  }
-
-  return (
-    <View style={{ flex: 1 }}>
-      <CoverPreview value={draftIcon} color={draftColor} />
-      <ColourRow value={draftColor} onPick={setDraftColor} />
-      <View style={{ height: theme.spacing.md }} />
-      <IconGrid value={draftIcon} onPick={setDraftIcon} />
-      <View style={{ paddingHorizontal: theme.spacing.xl, paddingVertical: theme.spacing.md }}>
-        <Button label={t.common.done} onPress={() => onDone(draftIcon, draftColor)} />
-      </View>
-    </View>
-  );
-}
-
 /** The sheet's own title bar, with an optional way back to the pane before it. */
 function SheetHeader({
   title,
@@ -349,101 +212,6 @@ function SheetHeader({
         <Ionicons name="close" size={iconSize.lg} color={theme.color.textMuted} />
       </Pressable>
     </Row>
-  );
-}
-
-export function CoverEmojiPicker({
-  value,
-  onChange,
-  color = null,
-  onColorChange,
-  compact = false,
-  open,
-  onOpenChange,
-}: {
-  value: string | null;
-  onChange: (emoji: string) => void;
-  /** The colour behind the icon (a `GROUP_COVER_COLORS` key), or null for the app's own. */
-  color?: string | null;
-  /** Called on Done when the colour changed; null goes back to the app's own. */
-  onColorChange?: (color: string | null) => void;
-  /** A small mark-swatch pill instead of a full button, for tight layouts. */
-  compact?: boolean;
-  /** Controlled open state. When set, no trigger is rendered. */
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}) {
-  const theme = useTheme();
-  const { t } = useStrings();
-  const [internalOpen, setInternalOpen] = useState(false);
-  const pill = useCoverTile(color, theme.color.surfaceMuted);
-
-  const controlled = open !== undefined;
-  const isOpen = controlled ? open : internalOpen;
-  const setOpen = (next: boolean): void => {
-    if (controlled) onOpenChange?.(next);
-    else setInternalOpen(next);
-  };
-
-  return (
-    <>
-      {controlled ? null : compact ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t.group.chooseIcon}
-          // 32 tall; the slop takes the touch to 44.
-          hitSlop={{ top: 6, bottom: 6 }}
-          onPress={() => setOpen(true)}
-          style={({ pressed }) => ({
-            flexDirection: 'row',
-            alignItems: 'center',
-            alignSelf: 'flex-start',
-            gap: 6,
-            height: 32,
-            paddingHorizontal: theme.spacing.md,
-            borderRadius: theme.radius.sm,
-            backgroundColor: pill.backgroundColor,
-            opacity: pressed ? 0.7 : 1,
-          })}
-        >
-          <GroupMark emoji={value} size={18} color={pill.ink} />
-          <Text variant="caption" tone="muted" style={pill.ink ? { color: pill.ink } : undefined}>
-            {t.group.chooseIcon}
-          </Text>
-        </Pressable>
-      ) : (
-        <Button
-          label={t.group.chooseIcon}
-          size="sm"
-          variant="secondary"
-          onPress={() => setOpen(true)}
-        />
-      )}
-
-      <Sheet
-        visible={isOpen}
-        onClose={() => setOpen(false)}
-        padded={false}
-        closeLabel={t.common.close}
-        style={{ height: '90%' }}
-      >
-        <SheetHeader title={t.group.chooseIcon} onClose={() => setOpen(false)} />
-        <IconColourEditor
-          visible={isOpen}
-          icon={value}
-          color={color}
-          onDone={(nextIcon, nextColor) => {
-            const plan = planCoverCommit(
-              { icon: value, color },
-              { icon: nextIcon, color: nextColor },
-            );
-            if (plan.icon) onChange(plan.icon);
-            if ('color' in plan) onColorChange?.(plan.color ?? null);
-            setOpen(false);
-          }}
-        />
-      </Sheet>
-    </>
   );
 }
 

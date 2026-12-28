@@ -1,27 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
 import {
-  addVoice,
-  dropVoice,
-  EMPTY_VOICE_ADDED,
-  markSeen,
-  newVoiceIds,
+addVoice,
+dropVoice,
+EMPTY_VOICE_ADDED,
+markSeen,
+newVoiceIds,
 } from '../src/lib/voiceAdded';
-import { canAddInto, canMoveInto, moveTargets, resolveVoiceSpace } from '../src/lib/voiceSpace';
-
-describe('resolveVoiceSpace', () => {
-  const members = new Set(['a', 'b']);
-  it('launch group beats the default', () => {
-    expect(resolveVoiceSpace({ launchId: 'a', defaultId: 'b', memberIds: members })).toBe('a');
-  });
-  it('uses the default when there is no launch group', () => {
-    expect(resolveVoiceSpace({ launchId: null, defaultId: 'b', memberIds: members })).toBe('b');
-  });
-  it('ignores a default the viewer left, or one not yet loaded', () => {
-    expect(resolveVoiceSpace({ launchId: null, defaultId: 'z', memberIds: members })).toBeNull();
-    expect(resolveVoiceSpace({ launchId: null, defaultId: 'b', memberIds: null })).toBeNull();
-  });
-});
+import { canMoveInto,moveTargets } from '../src/lib/voiceSpace';
 
 describe('moveTargets', () => {
   it('lists other open spaces only', () => {
@@ -61,20 +47,5 @@ describe('new voice count', () => {
     s = addVoice(s, 'g1', ['e4'], 130);
     expect(newVoiceIds(s, 'g1')).toEqual(['e4']);
     expect(newVoiceIds(dropVoice(s, 'e4'), 'g1')).toEqual([]);
-  });
-});
-
-describe('blocker rules', () => {
-  it('5: a default must pass the can-add check', () => {
-    const company = { id: 'c', type: 'company' };
-    expect(canAddInto(company, 'member')).toBe(true);
-    expect(canAddInto(company, 'vendor')).toBe(false);
-    expect(canAddInto({ ...company, slot_lapsed_at: 'x' }, 'admin')).toBe(false);
-    expect(canAddInto({ ...company, isDemo: true }, 'admin')).toBe(false);
-    expect(canAddInto(company, null)).toBe(false);
-    // a default that fails is not in the addable set, so the launch/none path stands
-    expect(
-      resolveVoiceSpace({ launchId: null, defaultId: 'c', memberIds: new Set(['g']) }),
-    ).toBeNull();
   });
 });

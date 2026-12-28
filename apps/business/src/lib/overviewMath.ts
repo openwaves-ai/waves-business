@@ -3,11 +3,6 @@
 import { formatParts, money, type CurrencyCode } from '@waves/core';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
 
-/** Share of employed people, whole percent; null (shown "—") when nobody is employed. */
-export function pct(n: number, total: number): number | null {
-  return total <= 0 ? null : Math.min(100, Math.max(0, Math.round((n * 100) / total)));
-}
-
 const CRORE_MINOR = 1_000_000_000n; // 1 crore rupees in paise
 
 /**
@@ -33,8 +28,6 @@ export function compactMoney(
   }
   return /^[^\p{Nd}]*[0\u0660\u0966\u0be6]+$/u.test(p.fraction) ? p.lead + p.trail : p.text;
 }
-
-export type DayKind = 'today' | 'other';
 
 /** Paid this month against last month: direction and whole percent; null (line hidden) when there is no base or no change. */
 export function vsLastMonth(

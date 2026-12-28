@@ -214,48 +214,13 @@ function recognitionAvailable(): boolean {
 }
 
 /**
- * The microphone and speech permissions, known granted for this foreground.
- *
- * `requestPermissionsAsync` was called on every start. The cheap
- * `getPermissionsAsync` is asked first now, the request only made when that
- * says no, and a grant is remembered until the app next leaves the foreground —
- * where Android's one-time permission can lapse and Settings can revoke it.
+ * Asked on every start: Android's one-time permission can lapse while the app is
+ * away, and Settings can revoke it. The system dialog only shows when needed.
  */
-let permissionGranted = false;
-
-async function ensurePermission(): Promise<{ granted: boolean; canAskAgain: boolean }> {
-  if (permissionGranted) return { granted: true, canAskAgain: true };
+function ensurePermission(): Promise<{ granted: boolean; canAskAgain: boolean }> {
   // Direct: the voice screen is already the explanation, so no second in-app
   // prompt stacks under the system dialog.
-  const asked = await ensureMicPermission(ExpoSpeechRecognitionModule, true);
-  if (asked.granted) permissionGranted = true;
-  return asked;
-}
-
-/**
- * Get the slow parts of a start out of the way before anybody taps: the
- * permission read. Never prompts and never opens
- * the mic. Called after the app's first frame and again on each return to the
- * foreground (see `useVoiceWarmup`).
- */
-export function warmVoiceCapture(): void {
-  if (!recognitionAvailable()) return;
-  // Not while a session is live or tearing down: that is exactly when the
-  // locale probe answers a false "no", and the answer is now kept.
-  if (speechMic.state !== 'idle') return;
-  void ExpoSpeechRecognitionModule.getPermissionsAsync()
-    .then((current) => {
-      if (current.granted) permissionGranted = true;
-    })
-    .catch(() => {});
-}
-
-/**
- * The app went to the background: forget what may have changed while it was
- * away — the permission grant (it may be revoked, or lapse if it was one-time).
- */
-export function coolVoiceCapture(): void {
-  permissionGranted = false;
+  return ensureMicPermission(ExpoSpeechRecognitionModule, true);
 }
 
 export function VoiceCapture({

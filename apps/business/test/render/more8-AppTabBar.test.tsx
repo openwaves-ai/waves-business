@@ -26,7 +26,6 @@ vi.mock('@/lib/useCompanyTab', () => ({
   useViewerRole: () => null,
 }));
 vi.mock('@/lib/tabBarSuppress', () => ({ useTabBarSuppressed: () => false }));
-vi.mock('@/lib/fabOverride', () => ({ useFabOverride: () => null }));
 vi.mock('@/lib/useSpaces', () => ({ useFollowSpace: () => {} }));
 vi.mock('@/lib/reducedMotion', () => ({ useReducedMotion: () => true }));
 vi.mock('@/lib/navigation', () => ({

@@ -1,10 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
 import {
-  matchMemberNames,
-  parseVoiceExpenseDate,
-  parseVoiceExpenses,
-  type VoiceGroupRef,
+parseVoiceExpenseDate,
+parseVoiceExpenses,
+type VoiceGroupRef
 } from '@/lib/voiceExpense';
 
 const groups: VoiceGroupRef[] = [{ id: 'g-goa', name: 'Goa Trip' }];
@@ -130,36 +129,5 @@ describe('spoken dates', () => {
     const result = parseVoiceExpenses('last friday 400 petrol', groups);
     expect(result.items[0].note).toBe('petrol');
     expect(result.expenseDate).not.toBeNull();
-  });
-});
-
-describe('member names heard slightly wrong', () => {
-  const members = [
-    { id: 'm-priya', name: 'Priya' },
-    { id: 'm-arun', name: 'Arun Kumar' },
-    { id: 'm-sumit', name: 'Sumit' },
-    { id: 'm-mark', name: 'Mark' },
-  ];
-  const cases: [string, string[]][] = [
-    ['split with Priya', ['m-priya']],
-    ['split with Pria', ['m-priya']],
-    ['dinner with Arrun', ['m-arun']],
-    ['with Sumeet and Priya', ['m-priya', 'm-sumit']],
-    ['dinner with Kumar', ['m-arun']],
-    // Short or common words never pass for a name.
-    ['make dinner', []],
-    ['lunch with them', []],
-  ];
-  it.each(cases)('%s', (text, ids) => {
-    expect(matchMemberNames(text, members).sort()).toEqual(ids);
-  });
-
-  it('declines a near-miss that fits two people', () => {
-    const twins = [
-      { id: 'a', name: 'Rohan' },
-      { id: 'b', name: 'Rohit' },
-    ];
-    expect(matchMemberNames('with Rohin', twins)).toEqual([]);
-    expect(matchMemberNames('with Rohan', twins)).toEqual(['a']);
   });
 });

@@ -22,14 +22,6 @@ export function mapViewProviderProp(platform: string): 'google' | undefined {
 }
 
 /**
- * Whether the inline preview may call the Google Static Maps API. Never on iOS,
- * which draws a native Apple map instead.
- */
-export function staticGoogleAllowed(platform: string): boolean {
-  return mapProviderFor(platform) === 'google';
-}
-
-/**
  * The region a Web-Mercator tile `zoom` shows in a `width` x `height` frame, so a
  * native preview frames the point like the tile grid does. Longitude spans
  * 360/2^zoom per 256px; latitude is scaled by the frame's aspect and cos(lat).

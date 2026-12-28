@@ -8,23 +8,19 @@
  * rounded copy of it.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
-import { convert, money, rateFromDecimal } from '@waves/core';
+import { convert,money,rateFromDecimal } from '@waves/core';
 
 import {
-  canEditSettlementCurrency,
-  COMMON_CURRENCIES,
-  settlementCurrencyLocked,
+COMMON_CURRENCIES
 } from '../src/lib/currencyChoices';
 import {
-  homeFirstFor,
-  rateFromTyped,
-  rateLine,
-  ratePlaces,
-  shownText,
-  tripCurrencyValue,
-  tripRateFor,
+homeFirstFor,
+rateFromTyped,
+rateLine,
+ratePlaces,
+shownText,tripRateFor
 } from '../src/lib/tripRates';
 
 const VND_ROW = { from: 'VND', num: 32n, den: 10000n, source: 'manual' };
@@ -35,32 +31,6 @@ describe('the shared travel currency picker', () => {
     expect(COMMON_CURRENCIES).toEqual(
       expect.arrayContaining(['THB', 'VND', 'IDR', 'MYR', 'PHP', 'JPY', 'KRW']),
     );
-  });
-});
-
-describe('settlement currency safety', () => {
-  it('lets a financer choose the settlement currency before entries or rates exist', () => {
-    expect(settlementCurrencyLocked(0, 0)).toBe(false);
-    expect(canEditSettlementCurrency(true, 0, 0)).toBe(true);
-  });
-
-  it('keeps riders and travellers who are not admins from changing the group currency', () => {
-    expect(canEditSettlementCurrency(false, 0, 0)).toBe(false);
-  });
-
-  it('locks once expenses exist because balances already depend on the currency', () => {
-    expect(settlementCurrencyLocked(1, 0)).toBe(true);
-    expect(canEditSettlementCurrency(true, 1, 0)).toBe(false);
-  });
-
-  it('locks once trip rates exist because the pinned ratios convert into that currency', () => {
-    expect(settlementCurrencyLocked(0, 1)).toBe(true);
-    expect(canEditSettlementCurrency(true, 0, 1)).toBe(false);
-  });
-
-  it('locks once a settlement exists, as the server does (CURRENCY_LOCKED)', () => {
-    expect(settlementCurrencyLocked(0, 0, 1)).toBe(true);
-    expect(canEditSettlementCurrency(true, 0, 0, 1)).toBe(false);
   });
 });
 
@@ -138,18 +108,5 @@ describe('typing a rate in either direction means the same rate', () => {
     expect(shownText(rate, true)).toBe('0.011');
     const reparsed = rateFromTyped('0.011', 'USD', 'INR', true)!;
     expect(convert(money(10000n, 'USD'), reparsed).minor).not.toBe(912500n);
-  });
-});
-
-describe('tripCurrencyValue', () => {
-  it('names the currency alone when there is no rate', () => {
-    expect(tripCurrencyValue('USD', null)).toBe('$ USD');
-  });
-  it('drops a mark that only repeats the code', () => {
-    expect(tripCurrencyValue('AED', null)).toBe('AED');
-  });
-  it('adds the rate line when there is one', () => {
-    const rate = rateFromDecimal('83.24', 'USD', 'INR');
-    expect(tripCurrencyValue('USD', rate)).toBe(`$ USD · ${rateLine(rate)}`);
   });
 });

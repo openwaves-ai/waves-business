@@ -291,52 +291,6 @@ export interface ExpenseRow {
   pending?: boolean;
 }
 
-export enum CaptureStatus {
-  /** In the inbox, waiting to be assigned to a group. */
-  Open = 'open',
-  /** Turned into a real expense; kept for the record but out of the inbox. */
-  Assigned = 'assigned',
-}
-
-/**
- * An expense caught before it has a group (TDR A34).
- *
- * It is personal until it is assigned: owned by one user, synced under that
- * user's own scope rather than any group's, and split among nobody yet. On
- * assignment it becomes an ordinary `expenses` row in the chosen group and this
- * row flips to `assigned`, which is what removes it from the inbox.
- */
-export interface CaptureRow {
-  id: string;
-  owner_user_id: string;
-  description: string;
-  category: string | null;
-  /** A custom tag's {label, icon, tint} snapshot (extends TDR §8); null for a built-in. */
-  category_meta: CategoryMeta | null;
-  expense_date: string;
-  currency: string;
-  /** BIGINT arrives as a string from PostgREST — parse, never Number(). */
-  amount: string;
-  notes: string | null;
-  /** Object path in the owner-scoped receipts bucket, or null. */
-  photo_path: string | null;
-  /** On-device OCR text (A5), kept so assignment can prefill the expense form. */
-  raw_text: string | null;
-  parsed: Record<string, unknown> | null;
-  /** How it was paid: 'cash' | 'credit' | 'debit' | 'forex', or null. */
-  payment_method: string | null;
-  /** Intended destination group, chosen up front; null means decide later. */
-  target_group_id: string | null;
-  /** Where the spend happened (A43): a {lat, lng, name} snapshot, or null. */
-  location: ExpenseLocation | null;
-  status: CaptureStatus;
-  assigned_expense_id: string | null;
-  assigned_group_id: string | null;
-  created_at: string;
-  /** True while this row exists only in the local queue (ADR-005). */
-  pending?: boolean;
-}
-
 export interface SettlementRow {
   id: string;
   group_id: string;
@@ -367,22 +321,6 @@ export interface ActivityActor {
   profile: { display_name: string | null; avatar_url?: string | null } | null;
 }
 
-export interface ActivityGroup {
-  id: string;
-  name: string | null;
-  cover_emoji: string | null;
-  /** Set when the group has been archived — the activity feed shows a badge so a
-   *  row from an archived group is recognisable without opening it. Null on a
-   *  live group. */
-  archived_at: string | null;
-  /** The kind of group ('trip', 'home', …), for the feed's Trip filter. Absent
-   *  on rows built before it was carried. */
-  type?: string | null;
-  /** For the feed's tag pill: the event kind, and the member's own tag. */
-  event_template?: string | null;
-  custom_tag?: string | null;
-}
-
 export interface ActivityRow {
   id: string;
   group_id: string;
@@ -411,30 +349,6 @@ export interface ActivityRow {
 let youLabel = 'You';
 export function setYouLabel(label: string): void {
   youLabel = label;
-}
-export function getYouLabel(): string {
-  return youLabel;
-}
-
-export function actorName(
-  actor: ActivityActor | null | undefined,
-  myProfileId: string | null,
-  blocked?: ReadonlySet<string> | null,
-  someoneLabel = 'Someone',
-): string {
-  if (!actor) return someoneLabel;
-  if (myProfileId && actor.profile_id === myProfileId) return youLabel;
-  // A blocked person is shown as the anonymous ghost everywhere they surface —
-  // the feed included — never their real name. Never applied to yourself.
-  if (actor.profile_id && blocked?.has(actor.profile_id)) return someoneLabel;
-  return actor.profile?.display_name ?? actor.ghost_name ?? someoneLabel;
-}
-
-export interface BalanceRow {
-  group_id: string;
-  member_id: MemberId;
-  currency: string;
-  balance: string;
 }
 
 /**
@@ -478,21 +392,6 @@ export function isBlockedMember(
   return Boolean(member.profile_id && blocked?.has(member.profile_id));
 }
 
-/** Who has left or been removed. `left_at` is set for both, but a row may carry either. */
-export const hasLeft = (member: { left_at?: string | null; removed_at?: string | null }): boolean =>
-  Boolean(member.left_at || member.removed_at);
-
-/**
- * The people a NEW bill may be split with. Every default participant list
- * (add, voice, quick add, select-all, bulk assign) comes from here, so nobody
- * who has left is ticked in without anyone choosing it.
- */
-export function activeMembers<T extends { left_at?: string | null; removed_at?: string | null }>(
-  members: readonly T[] | undefined,
-): T[] {
-  return (members ?? []).filter((member) => !hasLeft(member));
-}
-
 /**
  * Is this member the person holding the phone?
  *
@@ -523,13 +422,6 @@ export function isViewer(
   if (!profileId) return false;
   return member.profile_id === profileId;
 }
-
-/**
- * Whether a group of this type belongs to Ask Waves' Personal chat. A Family (`home`) or Company
- * space has its own chat and is never read by Personal's (see `lib/ask/scope`).
- */
-export const isPersonalScopeGroup = (type: string | null | undefined): boolean =>
-  type !== 'home' && type !== 'company';
 
 /**
  * What to call a group that has no name.

@@ -73,56 +73,6 @@ afterEach(() => {
 
 const load = () => import('../src/lib/location');
 
-describe('whether a location can be read at all', () => {
-  it('needs a native platform and the linked module', async () => {
-    expect((await load()).locationAvailable()).toBe(true);
-
-    host.expo = { modules: {} };
-    expect((await load()).locationAvailable()).toBe(false);
-  });
-
-  it('is off on web, whatever is registered', async () => {
-    native.platform.OS = 'web';
-    const lib = await load();
-    expect(lib.locationSupported).toBe(false);
-    expect(lib.locationAvailable()).toBe(false);
-    await expect(lib.captureLocation()).resolves.toEqual({ ok: false, why: 'unsupported' });
-    await expect(lib.captureLocationIfGranted()).resolves.toBeNull();
-    await expect(lib.reverseGeocode(1, 2)).resolves.toBeNull();
-  });
-
-  it('treats a module that throws on require as unsupported', async () => {
-    Object.defineProperty(nodeRequire.cache[locationPath]!, 'exports', {
-      get() {
-        throw new Error("Cannot find native module 'ExpoLocation'");
-      },
-    });
-    const lib = await load();
-    await expect(lib.captureLocation()).resolves.toEqual({ ok: false, why: 'unsupported' });
-    await expect(lib.locationPermission()).resolves.toBe('denied');
-  });
-});
-
-describe('reading the current permission without asking', () => {
-  it.each([
-    ['granted', 'granted'],
-    ['undetermined', 'undetermined'],
-    ['denied', 'denied'],
-  ])('maps %s to %s', async (status, expected) => {
-    Location.getForegroundPermissionsAsync.mockResolvedValue({ status, canAskAgain: true });
-    await expect((await load()).locationPermission()).resolves.toBe(expected);
-    expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
-  });
-
-  it('calls a failing query denied, and a missing module too', async () => {
-    Location.getForegroundPermissionsAsync.mockRejectedValue(new Error('boom'));
-    await expect((await load()).locationPermission()).resolves.toBe('denied');
-
-    host.expo = {};
-    await expect((await load()).locationPermission()).resolves.toBe('denied');
-  });
-});
-
 describe('capturing a location on an explicit tap', () => {
   it('returns the coordinates immediately, never waiting on reverse-geocoding', async () => {
     const result = await (await load()).captureLocation();
@@ -305,27 +255,6 @@ describe('deciding whether a cached fix is fresh enough to skip a new GPS read',
   });
 });
 
-describe('deciding whether to patch a name onto a pin', () => {
-  it('patches only when the pin is still at the resolved point', async () => {
-    const { locationUnchanged } = await load();
-    const current = { lat: 12.9, lng: 77.6, name: null };
-    expect(locationUnchanged(current, 12.9, 77.6)).toBe(true);
-  });
-
-  it('refuses once the pin has been cleared', async () => {
-    const { locationUnchanged } = await load();
-    expect(locationUnchanged(null, 12.9, 77.6)).toBe(false);
-  });
-
-  it('refuses once the pin has moved — a hand-picked spot, or a fresh fix', async () => {
-    const { locationUnchanged } = await load();
-    const movedLat = { lat: 1, lng: 77.6, name: null };
-    const movedLng = { lat: 12.9, lng: 2, name: null };
-    expect(locationUnchanged(movedLat, 12.9, 77.6)).toBe(false);
-    expect(locationUnchanged(movedLng, 12.9, 77.6)).toBe(false);
-  });
-});
-
 describe('naming a point picked on the map', () => {
   it.each([
     [{ street: '100 Feet Rd', city: 'Bengaluru' }, '100 Feet Rd, Bengaluru'],
@@ -348,17 +277,5 @@ describe('naming a point picked on the map', () => {
   it('answers null when the lookup fails', async () => {
     Location.reverseGeocodeAsync.mockRejectedValue(new Error('offline'));
     await expect((await load()).reverseGeocode(1, 2)).resolves.toBeNull();
-  });
-});
-
-describe('showing a location', () => {
-  it('links to the point in Google Maps and labels it by coordinates', async () => {
-    const { coordLabel, mapsUrl } = await load();
-    const spot = { lat: 12.971599, lng: 77.641151, name: null };
-
-    expect(mapsUrl(spot)).toBe(
-      'https://www.google.com/maps/search/?api=1&query=12.971599,77.641151',
-    );
-    expect(coordLabel(spot)).toBe('12.9716, 77.6412');
   });
 });

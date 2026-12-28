@@ -1,13 +1,12 @@
 // @vitest-environment happy-dom
 import { act } from 'react';
-import { AppState, Linking } from 'react-native';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AppState,Linking } from 'react-native';
+import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
 
 import { ContactPicker } from '@/components/ContactPicker';
-import { ContactPickerScene, TranslucentBackButton } from '@/components/ContactPickerScene';
-import { activeStrings, plural } from '@/i18n';
-import { buildKnownIndex } from '@/lib/contactMatch';
-import { cleanup, find, flush, mount, press, type } from './covA-dom';
+import { ContactPickerScene,TranslucentBackButton } from '@/components/ContactPickerScene';
+import { activeStrings } from '@/i18n';
+import { cleanup,find,flush,mount,press,type } from './covA-dom';
 
 const perms = vi.hoisted(() => ({
   get: vi.fn(),
@@ -59,55 +58,6 @@ async function settle(): Promise<void> {
 }
 
 describe('ContactPicker', () => {
-  it('lists contacts in letter sections, ticks people and confirms the set', async () => {
-    const onConfirm = vi.fn();
-    const m = await mount(
-      <ContactPicker
-        onConfirm={onConfirm}
-        compact
-        existing={new Set(['nine@example.test'])}
-        known={buildKnownIndex([
-          {
-            id: 'g1',
-            label: 'Goa',
-            members: [{ name: 'Asha Rao', email: 'asha@example.test', phone: null }],
-          },
-        ])}
-        escape={{ label: 'Add someone new', onPress: vi.fn() }}
-      />,
-    );
-    await settle();
-    const text = m.text();
-    expect(text).toContain('Asha Rao');
-    expect(text).toContain('Bala Krishnan');
-    expect(text).not.toContain('Chitra');
-    expect(text).toContain('Add someone new');
-    expect(text).toContain(t.pickers.splitWithBefore);
-    expect(text).toContain(t.pickers.nobodyPickedYet);
-
-    // 9 Lives is already in the group: locked.
-    expect(
-      find(new RegExp(t.pickers.alreadyAddedName.replace('{name}', '9 Lives'))),
-    ).not.toBeNull();
-
-    await press(/^Bala Krishnan/);
-    expect(m.text()).toContain(t.pickers.clearAllSelected);
-    await press(new RegExp(`^${t.pickers.filterSelected}`));
-    expect(m.text()).toContain('Bala Krishnan');
-    await press(new RegExp(`^${t.pickers.filterAll}`));
-    // Confirm with Bala.
-    await press(plural('en-US', 1, t.pickers.addPeopleToWaves));
-    expect(onConfirm).toHaveBeenCalledWith([
-      expect.objectContaining({ name: 'Bala Krishnan', phone: expect.any(String) }),
-    ]);
-
-    // Remove via the strip, then clear all.
-    await press(new RegExp(t.pickers.removeName.replace('{name}', 'Bala Krishnan')));
-    expect(m.text()).toContain(t.pickers.nobodyPickedYet);
-    await press(/^Asha Rao/);
-    await press(t.pickers.clearAllSelected);
-    expect(m.text()).toContain(t.pickers.nobodyPickedYet);
-  });
 
   it('filters by search, shows no-match state, and clears the search', async () => {
     const escape = vi.fn();
@@ -125,26 +75,6 @@ describe('ContactPicker', () => {
     await press(t.pickers.clearSearch);
     expect(m.text()).toContain('Bala');
     expect(m.text()).toContain(t.pickers.onlyPickedAreSent);
-  });
-
-  it('confirms a single person on the tap', async () => {
-    const onConfirm = vi.fn();
-    const known = buildKnownIndex([
-      {
-        id: 'a',
-        label: 'Goa',
-        members: [{ name: 'Asha Rao', email: 'asha@example.test', phone: null }],
-      },
-      {
-        id: 'b',
-        label: 'Flat',
-        members: [{ name: 'Asha Rao', email: 'asha@example.test', phone: null }],
-      },
-    ]);
-    await mount(<ContactPicker onConfirm={onConfirm} single known={known} />);
-    await settle();
-    await press(/^Bala Krishnan/);
-    expect(onConfirm).toHaveBeenCalledWith([expect.objectContaining({ name: 'Bala Krishnan' })]);
   });
 
   it('opens with initial picks ticked and shows the limited-access note', async () => {

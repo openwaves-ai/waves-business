@@ -43,7 +43,7 @@ describe('opening a screen is quiet', () => {
     const source = readFileSync(join(app, 'settings/two-step.tsx'), 'utf8');
     expect(source).toMatch(/onRefresh=\{\(\) => \{\s*setActed\(true\);/);
   });
-  it.each(['settings/redeem.tsx', 'settings/feedback.tsx', 'new-company.tsx'])(
+  it.each(['settings/feedback.tsx', 'new-company.tsx'])(
     '%s does not autofocus',
     (file) => {
       const source = readFileSync(join(app, file), 'utf8');

@@ -9,22 +9,6 @@ export interface SpaceRef {
   archived_at?: string | null;
 }
 
-/**
- * The space a spoken expense defaults to. A launch group (the mic was opened
- * inside one) beats the saved default; the default counts only while the viewer
- * is still in that space (`memberIds`). A spoken name or "just me" is decided by
- * the caller before this is asked.
- */
-export function resolveVoiceSpace(input: {
-  launchId: string | null;
-  defaultId: string | null;
-  memberIds: ReadonlySet<string> | null;
-}): string | null {
-  if (input.launchId) return input.launchId;
-  if (input.defaultId && input.memberIds?.has(input.defaultId)) return input.defaultId;
-  return null;
-}
-
 /** Spaces a voice-added expense can move to: every other open space the viewer is in. */
 export function moveTargets<T extends SpaceRef>(spaces: readonly T[], fromId: string): T[] {
   return spaces.filter((space) => space.id !== fromId && !space.archived_at);

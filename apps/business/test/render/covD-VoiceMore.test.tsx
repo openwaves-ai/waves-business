@@ -1,11 +1,10 @@
 // @vitest-environment happy-dom
 import { createElement } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useReportFooter, VoiceFooter, type FooterSpec } from '@/components/voice/VoiceFooter';
-import { micLabel, statusText, VoiceSheetBody, VoiceTop } from '@/components/voice/VoiceStage';
+import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
+import { micLabel,statusText,VoiceSheetBody,VoiceTop } from '@/components/voice/VoiceStage';
 
-import { mount, type Mounted } from './covD-mount';
-import { clearBody, en, tap } from './covD-F1-util';
+import { mount,type Mounted } from './covD-mount';
+import { clearBody,en,tap } from './covD-F1-util';
 
 const s = vi.hoisted(() => ({
   push: vi.fn(),
@@ -48,46 +47,6 @@ afterEach(async () => {
 const vs = en.voiceScreen;
 
 describe('UndoRing, VoiceFooter, VoiceStage', () => {
-  it('draws footer actions and reports them up through the hook', async () => {
-    const primary = vi.fn();
-    const secondary = vi.fn();
-    let reported: FooterSpec | null = null;
-    function Panel() {
-      useReportFooter(
-        (spec) => {
-          reported = spec;
-        },
-        {
-          primary: { label: 'Add', onPress: primary, icon: 'checkmark' },
-          secondary: { label: 'Later', onPress: secondary },
-        },
-      );
-      return null;
-    }
-    m = await mount(
-      <>
-        <Panel />
-        <VoiceFooter
-          spec={{
-            primary: { label: 'Save', onPress: primary },
-            secondary: { label: 'Skip', onPress: secondary },
-          }}
-          inset={10}
-        />
-        <VoiceFooter spec={{}} inset={0} />
-      </>,
-    );
-    await tap('Save');
-    await tap('Skip');
-    expect(primary).toHaveBeenCalledTimes(1);
-    expect(secondary).toHaveBeenCalledTimes(1);
-    expect(reported!.primary!.label).toBe('Add');
-    reported!.primary!.onPress();
-    reported!.secondary!.onPress();
-    expect(primary).toHaveBeenCalledTimes(2);
-    await m.unmount();
-    expect(reported).toBeNull();
-  });
 
   it('names every status and mic mode, and draws the top and body', async () => {
     const keys = [
