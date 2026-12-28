@@ -1,8 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { VendorReceipt } from '@waves/core';
 
 import { renderReceiptHtml } from '@/lib/vendorPdf';
+
+// Native parts the HTML does not need.
+vi.mock('expo-file-system', () => ({}));
+vi.mock('expo-sharing', () => ({}));
+vi.mock('@/lib/print', () => ({}));
 
 const render = (r: VendorReceipt): string =>
   renderReceiptHtml(r, 'Acme', { ...labels, methods: { bank: 'Bank' } }, f);
