@@ -76,9 +76,14 @@ function PaymentForm() {
   const valid = amount > 0n && validIsoDate(date) && !!vendor && view.canManage;
   // The server refuses a payment above what is owed, so the part beyond the balance is recorded as an advance.
   const advanceId = useRef(randomUUID()).current;
+  const plan = useRef<{ key: string; split: ReturnType<typeof splitVendorPayment> } | null>(null);
   const submit = async () => {
     if (!valid || add.isPending || add.isSuccess) return;
-    const split = splitVendorPayment(balance, amount, kind);
+    // Kept for a retry: once the payment part is in, the balance is lower and would split differently.
+    const key = `${kind}:${amount}`;
+    if (plan.current?.key !== key)
+      plan.current = { key, split: splitVendorPayment(balance, amount, kind) };
+    const { split } = plan.current;
     const base = { vendorId, occurredOn: date, note };
     try {
       let firstId: string | null = null;

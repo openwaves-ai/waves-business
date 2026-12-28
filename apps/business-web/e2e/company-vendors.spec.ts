@@ -74,4 +74,21 @@ test.describe('company vendors slice (fixtures, no real account)', () => {
     });
     await page.waitForURL(new RegExp(`/vendors/${VENDOR}/receipt/`));
   });
+
+  test('paying more than is owed sends the rest as an advance', async ({ page }) => {
+    await signInAs(page, OWNER_PROFILE);
+    const backend = await mockBackend(page, {
+      changes: mirror(),
+      rpc: { waves_company_people: people },
+    });
+    await page.goto(`/c/${GROUP}/vendors/${VENDOR}/pay`);
+    await page.getByLabel(/^amount/i).fill('3500'); // 3,000 is owed
+    await page.getByRole('button', { name: /^record payment$/i }).click();
+    await expect.poll(() => backend.mutations.length).toBe(2);
+    expect(backend.mutations.map((m) => [m.payload.kind, m.payload.amountMinor])).toEqual([
+      ['payment', '300000'],
+      ['advance', '50000'],
+    ]);
+    expect(backend.mutations[0].payload.entryId).not.toBe(backend.mutations[1].payload.entryId);
+  });
 });

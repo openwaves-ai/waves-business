@@ -8,6 +8,7 @@ import {
   MutationKind,
   money as coreMoney,
   paymentOutcome,
+  splitVendorPayment,
   toMajorString,
   vendorOverdue,
   type CurrencyCode,
@@ -56,6 +57,9 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
   const [files, setFiles] = useState<File[]>([]);
   // One id per form, so a double click or a retry is the same request to the server.
   const entryId = useRef(crypto.randomUUID()).current;
+  // The server refuses a payment above what is owed, so the part beyond it is recorded as an advance.
+  const advanceId = useRef(crypto.randomUUID()).current;
+  const plan = useRef<{ key: string; split: ReturnType<typeof splitVendorPayment> } | null>(null);
   const back = `/c/${groupId}/vendors/${vendorId}`;
   const vendor = d.vendors.vendors.find((v) => v.id === vendorId);
   const lines = d.vendors.lines.filter((l) => l.vendorId === vendorId);
@@ -69,24 +73,42 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
 
   const submit = () => {
     if (!valid || action.busy || done) return;
+    // Kept for a retry: once the payment part is in, the balance is lower and would split differently.
+    const key = `${kind}:${minor}`;
+    if (plan.current?.key !== key)
+      plan.current = { key, split: splitVendorPayment(balance, minor, kind) };
+    const { split } = plan.current;
+    const line = { vendorId, occurredOn: date, note };
     let photoFailed = false;
     void action
       .run(
         async () => {
-          await d.mutate(
-            MutationKind.CompanyVendorEntryCreate,
-            groupId,
-            vendorEntryCreatePayload({
-              entryId,
-              vendorId,
-              kind,
-              amountMinor: minor,
-              occurredOn: date,
-              note,
-              method: kind === 'payment' ? method : null,
-              reference: kind === 'payment' ? reference : null,
-            }),
-          );
+          if (split.payment > 0n)
+            await d.mutate(
+              MutationKind.CompanyVendorEntryCreate,
+              groupId,
+              vendorEntryCreatePayload({
+                ...line,
+                entryId,
+                kind: 'payment',
+                amountMinor: split.payment,
+                method,
+                reference,
+              }),
+            );
+          if (split.advance > 0n)
+            await d.mutate(
+              MutationKind.CompanyVendorEntryCreate,
+              groupId,
+              vendorEntryCreatePayload({
+                ...line,
+                entryId: split.payment > 0n ? advanceId : entryId,
+                kind: 'advance',
+                amountMinor: split.advance,
+                method: null,
+                reference: null,
+              }),
+            );
           setDone(true);
           // The payment is saved; if a photo fails, stay here so the error is seen (`done` locks the form).
           if (files.length) {
@@ -109,7 +131,7 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
         (ok) =>
           ok &&
           !photoFailed &&
-          router.replace(kind === 'payment' ? `${back}/receipt/${entryId}` : back),
+          router.replace(split.payment > 0n ? `${back}/receipt/${entryId}` : back),
       );
   };
 
