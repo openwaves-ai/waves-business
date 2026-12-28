@@ -370,10 +370,14 @@ export function JoinFlow({ token, resume = false }: { token: string; resume?: bo
           <h2>{t.groupsFamily.joinNeedsPhoneTitle}</h2>
           <p className="faint">{t.groupsFamily.joinNeedsPhoneBody}</p>
           <p>
-            <a href={APP_STORE_URL} rel="noopener noreferrer">
-              {t.referral.appStore}
-            </a>
-            {' · '}
+            {APP_STORE_URL ? (
+              <>
+                <a href={APP_STORE_URL} rel="noopener noreferrer">
+                  {t.referral.appStore}
+                </a>
+                {' · '}
+              </>
+            ) : null}
             <a href={playStoreUrl()} rel="noopener noreferrer">
               {t.referral.googlePlay}
             </a>

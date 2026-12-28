@@ -1,0 +1,135 @@
+/**
+ * What a store build refuses or claims: no Google test ads, one link host, a privacy
+ * manifest, and permission texts that name this app in every language.
+ */
+
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ExpoConfig } from 'expo/config';
+
+import makeConfig from '../app.config';
+import linkHost from '../link-host.json';
+
+const read = (path: string) => JSON.parse(readFileSync(join(__dirname, '..', path), 'utf8'));
+const appJson = read('app.json') as { expo: ExpoConfig };
+const evaluate = () => makeConfig({ config: appJson.expo, projectRoot: '.' } as never);
+
+const REAL = 'ca-app-pub-1111111111111111';
+const UNITS = ['REWARDED', 'NATIVE', 'BANNER', 'INTERSTITIAL', 'REWARDED_INTERSTITIAL'];
+function realAds(platform: 'ANDROID' | 'IOS'): void {
+  vi.stubEnv(`ADMOB_${platform}_APP_ID`, `${REAL}~1`);
+  for (const unit of UNITS) vi.stubEnv(`EXPO_PUBLIC_ADMOB_${unit}_${platform}`, `${REAL}/2`);
+}
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe('test ads in a store build', () => {
+  it('stops the build, naming each missing id', () => {
+    vi.stubEnv('WAVES_STORE_BUILD', '1');
+    expect(evaluate).toThrow(/ADMOB_ANDROID_APP_ID.*EXPO_PUBLIC_ADMOB_BANNER_IOS/);
+  });
+
+  it('stops the EAS production profile too, for its own platform only', () => {
+    vi.stubEnv('EAS_BUILD_PROFILE', 'production');
+    vi.stubEnv('EAS_BUILD_PLATFORM', 'ios');
+    realAds('ANDROID');
+    expect(evaluate).toThrow(/ADMOB_IOS_APP_ID/);
+    realAds('IOS');
+    expect(evaluate).not.toThrow();
+  });
+
+  it('refuses a test unit id among real ones', () => {
+    vi.stubEnv('WAVES_STORE_BUILD', '1');
+    realAds('ANDROID');
+    realAds('IOS');
+    vi.stubEnv('EXPO_PUBLIC_ADMOB_NATIVE_IOS', 'ca-app-pub-3940256099942544/3986624511');
+    expect(evaluate).toThrow(/test ids: EXPO_PUBLIC_ADMOB_NATIVE_IOS\./);
+  });
+
+  it('leaves every other build alone', () => {
+    vi.stubEnv('EAS_BUILD_PROFILE', 'preview');
+    expect(evaluate).not.toThrow();
+  });
+});
+
+describe('the link host', () => {
+  const claimed = (config: ExpoConfig) => ({
+    ios: config.ios?.associatedDomains,
+    android: [
+      ...new Set(
+        (config.android?.intentFilters ?? []).flatMap((f) =>
+          (f.data as { host?: string }[]).map((d) => d.host),
+        ),
+      ),
+    ],
+  });
+
+  it('is the current one in link-host.json, on both platforms', () => {
+    expect(claimed(evaluate())).toEqual({
+      ios: [`applinks:${linkHost.current}`],
+      android: [linkHost.current],
+    });
+  });
+
+  it('follows EXPO_PUBLIC_WEB_URL, which also builds the links', () => {
+    vi.stubEnv('EXPO_PUBLIC_WEB_URL', `https://${linkHost.intended}`);
+    expect(claimed(evaluate())).toEqual({
+      ios: ['applinks:business.openwaves.ai'],
+      android: ['business.openwaves.ai'],
+    });
+  });
+});
+
+describe('permission texts', () => {
+  const texts: Record<string, string> = {};
+  for (const plugin of appJson.expo.plugins ?? []) {
+    if (!Array.isArray(plugin)) continue;
+    const walk = (value: unknown, key: string): void => {
+      if (typeof value === 'string' && /permission|usageDescription/i.test(key)) {
+        texts[`${plugin[0]}.${key}`] = value;
+      } else if (value && typeof value === 'object') {
+        for (const [k, v] of Object.entries(value)) walk(v, k);
+      }
+    };
+    walk(plugin[1], '');
+  }
+
+  it('name Waves Business and never speak of splitting bills or AI reading photos', () => {
+    expect(Object.keys(texts).length).toBeGreaterThan(8);
+    for (const text of Object.values(texts)) {
+      expect(text).toMatch(/^Waves Business /);
+      expect(text).not.toMatch(/split|group|friend|\bAI\b/i);
+    }
+  });
+
+  it('are translated for every language the app speaks', () => {
+    const keys = (lang: string) => Object.entries(read(`locales/${lang}.json`).ios);
+    for (const lang of ['hi', 'ta', 'ar']) {
+      expect(appJson.expo.locales?.[lang]).toBe(`./locales/${lang}.json`);
+      expect(keys(lang).map(([k]) => k)).toEqual(keys('hi').map(([k]) => k));
+      for (const [, text] of keys(lang)) expect(text).toContain('Waves Business');
+    }
+    expect(keys('hi')).toHaveLength(7);
+  });
+});
+
+describe('iOS privacy manifest', () => {
+  const manifest = appJson.expo.ios?.privacyManifests;
+
+  it('declares the four required-reason API groups the linked code uses', () => {
+    expect(
+      manifest?.NSPrivacyAccessedAPITypes?.map((t) =>
+        t.NSPrivacyAccessedAPIType.replace('NSPrivacyAccessedAPICategory', ''),
+      ),
+    ).toEqual(['FileTimestamp', 'UserDefaults', 'SystemBootTime', 'DiskSpace']);
+  });
+
+  it('declares no tracking, matching the absence of a tracking prompt', () => {
+    expect(manifest?.NSPrivacyTracking).toBe(false);
+    for (const type of manifest?.NSPrivacyCollectedDataTypes ?? []) {
+      expect(type.NSPrivacyCollectedDataTypeTracking).toBe(false);
+    }
+  });
+});

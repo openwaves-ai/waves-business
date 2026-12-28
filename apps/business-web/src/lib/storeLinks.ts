@@ -10,7 +10,12 @@
 
 /** The Android application id, as in `app.json`. */
 export const ANDROID_PACKAGE = 'app.waves.business';
-export const APP_STORE_URL = 'https://apps.apple.com/app/id6813446645';
+
+/** This app's own App Store id, or empty until it has one. Never the id of Waves. */
+export const APP_STORE_ID = /^\d+$/.test(process.env.NEXT_PUBLIC_APP_STORE_ID?.trim() ?? '')
+  ? (process.env.NEXT_PUBLIC_APP_STORE_ID ?? '').trim()
+  : '';
+export const APP_STORE_URL = APP_STORE_ID ? `https://apps.apple.com/app/id${APP_STORE_ID}` : null;
 
 /** Same key the app parses in `referralCodeFromInstallReferrer`. */
 export const INSTALL_REFERRER_KEY = 'waves_ref';

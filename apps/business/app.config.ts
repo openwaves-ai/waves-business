@@ -40,6 +40,8 @@ import { resolve } from 'node:path';
 
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
+import linkHostSetting from './link-host.json';
+
 /** The FCM config for this build, or nothing if this build has none. */
 function googleServicesFile(): string | undefined {
   const fromEas = process.env.GOOGLE_SERVICES_JSON;
@@ -168,7 +170,7 @@ function commit(): string | null {
  * The AdMob app ids for the rewarded-ads plugin (`react-native-google-mobile-ads`).
  *
  * `app.json` carries Google's official TEST app ids, so a clone builds and shows
- * test ads. A real build sets `ADMOB_ANDROID_APP_ID` / `ADMOB_IOS_APP_ID` (the
+ * test ads. A store build refuses them (`assertNoTestAds`). A real build sets `ADMOB_ANDROID_APP_ID` / `ADMOB_IOS_APP_ID` (the
  * `ca-app-pub-…~…` ids from the AdMob console) and they replace the test ones
  * here, at config time. The rewarded ad UNIT ids are not native config: the app
  * reads `EXPO_PUBLIC_ADMOB_REWARDED_ANDROID` / `_IOS` and
@@ -193,6 +195,86 @@ function withAdMobAppIds(config: ExpoConfig): ExpoConfig {
         },
       ];
     }),
+  };
+}
+
+/** Google's AdMob publisher id for test ads. Any id under it earns nothing and must not ship. */
+const ADMOB_TEST_PUBLISHER = 'ca-app-pub-3940256099942544';
+
+/** The ad unit ids the app reads at runtime; unset, each falls back to a Google test unit. */
+const AD_UNIT_VARS = ['REWARDED', 'NATIVE', 'BANNER', 'INTERSTITIAL', 'REWARDED_INTERSTITIAL'];
+
+/** A build meant for a store: the EAS production profile, or the release workflows. */
+function isStoreBuild(): boolean {
+  return process.env.EAS_BUILD_PROFILE === 'production' || process.env.WAVES_STORE_BUILD === '1';
+}
+
+/**
+ * Stop a store build that would show Google's test ads.
+ *
+ * Every ad id falls back to a test one so a clone builds and runs. In a store
+ * build that fallback is a rejection (and an AdMob policy breach), and nothing on
+ * screen says so until a reviewer sees "Test Ad". So the config refuses to
+ * evaluate. Whether this app carries ads at all is the owner's decision; see
+ * docs/store-readiness.md. Until then a store build needs real ids of its own.
+ */
+function assertNoTestAds(config: ExpoConfig): void {
+  if (!isStoreBuild()) return;
+  const plugin = (config.plugins ?? []).find(
+    (p) => Array.isArray(p) && p[0] === 'react-native-google-mobile-ads',
+  );
+  // No ad plugin, no ads: nothing to check.
+  if (!plugin) return;
+  const options = (Array.isArray(plugin) ? plugin[1] : {}) as Record<string, string | undefined>;
+  const only = process.env.EAS_BUILD_PLATFORM;
+  const platforms = (['android', 'ios'] as const).filter((p) => !only || p === only);
+  const bad: string[] = [];
+  const check = (name: string, value: string | undefined): void => {
+    const id = value?.trim();
+    if (!id || id.startsWith(ADMOB_TEST_PUBLISHER)) bad.push(name);
+  };
+  for (const platform of platforms) {
+    const upper = platform.toUpperCase();
+    check(`ADMOB_${upper}_APP_ID`, options[`${platform}AppId`]);
+    for (const unit of AD_UNIT_VARS) {
+      const name = `EXPO_PUBLIC_ADMOB_${unit}_${upper}`;
+      check(name, process.env[name]);
+    }
+  }
+  if (bad.length > 0) {
+    throw new Error(
+      `Store build stopped: these ad ids are missing or are Google test ids: ${bad.join(', ')}. ` +
+        'Set the real ids of this app, or remove ads from it. See docs/release.md.',
+    );
+  }
+}
+
+/**
+ * The host whose invite links open this app: `EXPO_PUBLIC_WEB_URL` when set (the
+ * same variable `src/lib/webUrl.ts` builds links from), else `link-host.json`.
+ */
+function linkHost(): string {
+  try {
+    return new URL(process.env.EXPO_PUBLIC_WEB_URL ?? '').hostname;
+  } catch {
+    return linkHostSetting.current;
+  }
+}
+
+/** `app.json` names the built-in host in several places; point all of them at `linkHost()`. */
+function withLinkHost(config: ExpoConfig): ExpoConfig {
+  const host = linkHost();
+  return {
+    ...config,
+    ios: { ...config.ios, associatedDomains: [`applinks:${host}`] },
+    android: {
+      ...config.android,
+      intentFilters: config.android?.intentFilters?.map((filter) =>
+        filter.autoVerify === true && Array.isArray(filter.data)
+          ? { ...filter, data: filter.data.map((entry) => ({ ...entry, host })) }
+          : filter,
+      ),
+    },
   };
 }
 
@@ -248,7 +330,8 @@ export default ({ config: fromAppJson }: ConfigContext): ExpoConfig => {
   // one", and importing `./app.json` directly — which worked, and produced
   // identical output — failed that check and read as a project with two
   // configs disagreeing.
-  const base = withAdMobAppIds(fromAppJson as ExpoConfig);
+  const base = withLinkHost(withAdMobAppIds(fromAppJson as ExpoConfig));
+  assertNoTestAds(base);
 
   // Which OTA channel this binary asks for (`ota/<runtime>/<channel>/...` in the
   // update bucket). EAS cloud builds name their profile, so a preview build and

@@ -1,0 +1,5 @@
+{
+  "//": "The web host whose invite links open this app. One setting: app.config.ts writes it into the iOS associated domains and the Android App Links, and src/lib/webUrl.ts builds links with it. Change current to intended only when that site is live and serves this app's /.well-known files. Steps: docs/release.md, 'Switching the link host'.",
+  "current": "app.wavs.co.in",
+  "intended": "business.openwaves.ai"
+}

@@ -7,6 +7,11 @@
     "icon": "./assets/images/icon.png",
     "scheme": "wavesbusiness",
     "userInterfaceStyle": "automatic",
+    "locales": {
+      "hi": "./locales/hi.json",
+      "ta": "./locales/ta.json",
+      "ar": "./locales/ar.json"
+    },
     "backgroundColor": "#F3F1FB",
     "runtimeVersion": "business-1",
     "updates": {
@@ -24,6 +29,190 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "UIBackgroundModes": ["fetch", "remote-notification"]
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": ["C617.1", "3B52.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1", "1C8F.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": ["35F9.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": ["E174.1", "85F4.1"]
+          }
+        ],
+        "NSPrivacyCollectedDataTypes": [
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeName",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeEmailAddress",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePhoneNumber",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePhysicalAddress",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeContacts",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePhotosorVideos",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeAudioData",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherUserContent",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeCustomerSupport",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePreciseLocation",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePaymentInfo",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherFinancialInfo",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePurchaseHistory",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeUserID",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality",
+              "NSPrivacyCollectedDataTypePurposeAnalytics"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeDeviceID",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality",
+              "NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeProductInteraction",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAnalytics"]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeAdvertisingData",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeCrashData",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePerformanceData",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          }
+        ]
       }
     },
     "android": {
@@ -121,7 +310,6 @@
       "expo-apple-authentication",
       "expo-quick-actions",
       "./plugins/withShortcutIcons",
-      "./plugins/withICloudBackup",
       "./plugins/withAnimatedSplashMark",
       [
         "expo-splash-screen",
@@ -134,14 +322,14 @@
       [
         "expo-contacts",
         {
-          "contactsPermission": "Waves uses your contacts so you can pick who was there instead of typing their name. Your contacts stay on this phone — only the person you tap is sent."
+          "contactsPermission": "Waves Business shows your contacts so you can pick a staff member or client instead of typing their details. Your contacts stay on this phone. Only the person you pick is sent."
         }
       ],
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Waves uses the microphone only while you hold the mic button, to write down what you say. With advanced voice on, the sound is sent to our transcription service and not stored.",
-          "speechRecognitionPermission": "Waves turns what you say into the note on an expense, so you can add one without typing at the table.",
+          "microphonePermission": "Waves Business uses the microphone only while you are speaking to it, to write down what you say. If you allow advanced voice, the sound is sent to our transcription service and is not stored.",
+          "speechRecognitionPermission": "Waves Business turns what you say into text, so you can add an entry or a task without typing.",
           "androidSpeechServicePackages": [
             "com.google.android.googlequicksearchbox",
             "com.google.android.tts"
@@ -156,26 +344,42 @@
           "enableBackgroundAudio": false,
           "enableDeviceDetection": false,
           "iosConfig": {
-            "microphoneUsageDescription": "Waves uses the microphone only while you hold the mic button, to write down what you say. With advanced voice on, the sound is sent to our transcription service and not stored."
+            "microphoneUsageDescription": "Waves Business uses the microphone only while you are speaking to it, to write down what you say. If you allow advanced voice, the sound is sent to our transcription service and is not stored."
           }
         }
       ],
       [
         "react-native-document-scanner-plugin",
         {
-          "cameraPermission": "Waves uses the camera to scan a bill, so the total and the items come out filled in instead of typed. The photo is uploaded to Waves and read by an AI service."
+          "cameraPermission": "Waves Business uses the camera to photograph receipts, bills and work, to take a profile picture or logo, and to scan the QR code of a business you are invited to. A photo is uploaded only when you save it."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Waves uses the camera to scan a group's invite QR code, so you can join without typing the link, and to photograph a receipt to attach to an expense."
+          "cameraPermission": "Waves Business uses the camera to photograph receipts, bills and work, to take a profile picture or logo, and to scan the QR code of a business you are invited to. A photo is uploaded only when you save it."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Waves Business lets you pick photos to attach as receipts, bills or work photos, or to use as a profile picture or logo. Only the photos you pick are uploaded.",
+          "cameraPermission": "Waves Business uses the camera to photograph receipts, bills and work, to take a profile picture or logo, and to scan the QR code of a business you are invited to. A photo is uploaded only when you save it.",
+          "microphonePermission": "Waves Business uses the microphone only while you are speaking to it, to write down what you say. If you allow advanced voice, the sound is sent to our transcription service and is not stored."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Waves Business uses Face ID to unlock the app when you turn on app lock."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Waves attaches where you are to a new expense, so you can remember where you spent. You can remove it before saving. Location is read only while you use the app, never in the background.",
+          "locationWhenInUsePermission": "Waves Business adds the place of an expense to it, so you can see where the money was spent. You can remove the place before saving. Location is read only while you use the app.",
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": false,
           "isAndroidForegroundServiceEnabled": false,
           "isAndroidBackgroundLocationEnabled": false
         }
@@ -187,7 +391,12 @@
       "./plugins/withEdgeToEdgeTheme",
       "./plugins/withReleaseSigning",
       "./plugins/withUnbundledBarcodeScanner",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "Waves Business uses Face ID to unlock the app when you turn on app lock."
+        }
+      ],
       "expo-sharing",
       "@react-native-community/datetimepicker",
       "expo-notifications",

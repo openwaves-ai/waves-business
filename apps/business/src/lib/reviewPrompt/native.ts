@@ -1,7 +1,8 @@
 import { Linking, Platform } from 'react-native';
 
-/** App Store record (`ascAppId` in eas.json) and the Play package. */
-const IOS_REVIEW_URL = 'itms-apps://apps.apple.com/app/id6813446645?action=write-review';
+import { APP_STORE_URL } from '@/lib/storeIds';
+
+const IOS_REVIEW_URL = APP_STORE_URL ? `${APP_STORE_URL}?action=write-review` : null;
 const ANDROID_MARKET_URL = 'market://details?id=app.waves.business';
 const ANDROID_WEB_URL = 'https://play.google.com/store/apps/details?id=app.waves.business';
 
@@ -33,8 +34,10 @@ export async function askForStoreReview(): Promise<boolean> {
     // Fall through to the listing.
   }
   try {
-    if (Platform.OS === 'ios') await Linking.openURL(IOS_REVIEW_URL);
-    else await Linking.openURL(ANDROID_MARKET_URL).catch(() => Linking.openURL(ANDROID_WEB_URL));
+    if (Platform.OS === 'ios') {
+      if (!IOS_REVIEW_URL) return false;
+      await Linking.openURL(IOS_REVIEW_URL);
+    } else await Linking.openURL(ANDROID_MARKET_URL).catch(() => Linking.openURL(ANDROID_WEB_URL));
     return true;
   } catch {
     return false;
