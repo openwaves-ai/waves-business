@@ -894,6 +894,7 @@ function CompanyWagesScreenInner() {
                       {isOpen ? (
                         <View style={{ gap: theme.spacing.sm, paddingTop: theme.spacing.sm }}>
                           <Pressable
+                            hitSlop={14}
                             accessibilityRole="link"
                             onPress={() =>
                               router.push(`/group/${groupId}/company-statement?member=${m.id}`)

@@ -312,6 +312,7 @@ export function CompanyPeople({
         <View>
           {parents.length > 0 ? (
             <Pressable
+              hitSlop={10}
               accessibilityRole="button"
               onPress={() =>
                 setCollapsed(
@@ -337,6 +338,7 @@ export function CompanyPeople({
                     : null;
               return (
                 <Pressable
+                  hitSlop={10}
                   key={m.id}
                   accessibilityRole="button"
                   accessibilityLabel={pill ? `${name}, ${pill}` : name}

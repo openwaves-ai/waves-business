@@ -2,7 +2,7 @@ import { useCompanyEntries, useCompanySuspended } from '@/data/companyEntries';
 import { useEffect, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker, { DateTimePickerAndroid } from '@/components/standard/DatePicker';
-import { useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Linking, Platform, Pressable, ScrollView, Share, View } from 'react-native';
@@ -223,6 +223,8 @@ export default function CompanyBillScreen() {
       });
     else setPicking(!picking);
   };
+  // An employee (or a stale link) has no bills: their own home, not an empty screen.
+  if (view.ready && !view.canUse) return <Redirect href={`/group/${id}`} />;
   if (!view.canUse) return null;
   if (!doc)
     return (

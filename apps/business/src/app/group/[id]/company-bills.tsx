@@ -1,6 +1,6 @@
 import { useCompanySuspended } from '@/data/companyEntries';
 import { useRef, useState } from 'react';
-import { useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { docNumberLabel, format, isOverdueBill, money, type CurrencyCode } from '@waves/core';
@@ -71,12 +71,14 @@ export default function CompanyBillsScreen() {
       }) as Record<string, [string, string]>
     )[status] ?? [theme.color.surfaceMuted, theme.color.textMuted];
   const iconBtn = {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   } as const;
   const suspended = useCompanySuspended(id);
+  // An employee (or a stale link) has no bills: their own home, not an empty screen.
+  if (view.ready && !view.canUse) return <Redirect href={`/group/${id}`} />;
   if (!view.canUse) return null;
   return (
     <Screen edges={[]}>

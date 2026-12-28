@@ -2,7 +2,7 @@ import { SuspendedGate } from '@/components/company/SuspendedBanner';
 import { useState, type ComponentProps } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker, { DateTimePickerAndroid } from '@/components/standard/DatePicker';
-import { useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -79,6 +79,8 @@ function BillForm() {
   const { t } = useStrings();
   const doc = view.docs.find((d) => d.id === docId && !d.deleted);
   const copy = view.docs.find((d) => d.id === copyFrom && !d.deleted);
+  // An employee (or a stale link) has no bills: their own home, not an empty screen.
+  if (view.ready && !view.canUse) return <Redirect href={`/group/${id}`} />;
   if (!view.canUse) return null;
   if ((docId && !doc) || (copyFrom && !copy))
     return (

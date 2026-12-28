@@ -678,7 +678,7 @@ export function TitleRow({ title, onViewAll }: { title: string; onViewAll?: () =
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <Text variant="title">{title}</Text>
       {onViewAll ? (
-        <Pressable accessibilityRole="button" onPress={onViewAll}>
+        <Pressable hitSlop={14} accessibilityRole="button" onPress={onViewAll}>
           <Text variant="caption" style={{ color: theme.color.brand }}>
             {t.company.viewAll}
           </Text>

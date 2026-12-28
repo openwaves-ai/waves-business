@@ -151,6 +151,7 @@ function TaskRow({
         </View>
       </Pressable>
       <Pressable
+        hitSlop={10}
         accessibilityRole="button"
         accessibilityLabel={label}
         disabled={!canChange || busy}
