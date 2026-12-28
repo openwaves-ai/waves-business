@@ -44,7 +44,6 @@ const PURPOSE_KEY: Record<NetPurpose, PurposeKey> = {
   'server-task': 'serverTask',
   purchases: 'purchases',
   'crash-reports': 'crashReports',
-  'session-replay': 'sessionReplay',
   google: 'google',
   maps: 'maps',
   other: 'other',
@@ -129,8 +128,6 @@ function services(): Service[] {
         'firebaseappcheck.googleapis.com',
       ],
     },
-    { id: 'drive', name: 'Google Drive', hosts: ['www.googleapis.com', 'oauth2.googleapis.com'] },
-    { id: 'clarity', name: 'Microsoft Clarity', hosts: ['*.clarity.ms'] },
     {
       id: 'maps',
       name: 'Map tiles',

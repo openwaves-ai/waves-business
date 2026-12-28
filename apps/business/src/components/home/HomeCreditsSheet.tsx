@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { PRO_DEVICE_LIMIT, PRO_MONTHLY_SCANS, VOICE_AGENT_PRO_MONTHLY } from '@waves/core';
+import { PRO_DEVICE_LIMIT, VOICE_AGENT_PRO_MONTHLY } from '@waves/core';
 import { Button, Callout, directionalIcon, Sheet, Text, useTheme } from '@waves/ui';
 
 import { fill, useStrings } from '@/i18n';
@@ -375,7 +375,7 @@ export function HomeCreditsSheet({
             )}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${t.rewardedAds.goPro}. ${fill(t.credits.sheetPro, { n: VOICE_AGENT_PRO_MONTHLY })}. ${fill(t.credits.sheetMiniScans, { n: PRO_MONTHLY_SCANS })} ${t.credits.sheetMiniScansSub}. ${t.credits.sheetMiniAds} ${t.credits.sheetMiniAdsSub}. ${fill(t.credits.sheetMiniDevices, { n: PRO_DEVICE_LIMIT })} ${t.credits.sheetMiniDevicesSub}`}
+              accessibilityLabel={`${t.rewardedAds.goPro}. ${fill(t.credits.sheetPro, { n: VOICE_AGENT_PRO_MONTHLY })}. ${t.credits.sheetMiniAds} ${t.credits.sheetMiniAdsSub}. ${fill(t.credits.sheetMiniDevices, { n: PRO_DEVICE_LIMIT })} ${t.credits.sheetMiniDevicesSub}`}
               accessibilityState={{ disabled: busy }}
               disabled={busy}
               onPress={() => setPro(true)}
@@ -398,11 +398,6 @@ export function HomeCreditsSheet({
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 {[
-                  [
-                    'scan',
-                    fill(t.credits.sheetMiniScans, { n: PRO_MONTHLY_SCANS }),
-                    t.credits.sheetMiniScansSub,
-                  ],
                   ['ban', t.credits.sheetMiniAds, t.credits.sheetMiniAdsSub],
                   [
                     'phone-portrait',
@@ -421,7 +416,7 @@ export function HomeCreditsSheet({
                       borderStartColor: c.border,
                     }}
                   >
-                    <Ionicons name={icon as 'scan'} size={18} color={c.brand} accessible={false} />
+                    <Ionicons name={icon as 'ban'} size={18} color={c.brand} accessible={false} />
                     <Text variant="caption" style={{ fontWeight: '700', textAlign: 'center' }}>
                       {title}
                     </Text>

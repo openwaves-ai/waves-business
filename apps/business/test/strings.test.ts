@@ -67,7 +67,7 @@ describe('the string tables', () => {
     expect(STRINGS_BY_LANGUAGE.en.rewardedAds.watchShort).toBe('Watch a short ad (+{count})');
     expect(STRINGS_BY_LANGUAGE.en.rewardedAds.goPro).toBe('Go Pro');
     expect(STRINGS_BY_LANGUAGE.en.planScreen.freeFeatureAds).toBe(
-      'AI voice and scans use credits — earn them free from Home',
+      'More AI voice commands use credits',
     );
   });
 

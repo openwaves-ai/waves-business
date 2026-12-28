@@ -46,9 +46,7 @@ describe('privacy screen', () => {
     }
     expect(SCREEN).toContain('openAdPrivacyOptions');
     expect(SCREEN).toContain('{adChoices ? (');
-    expect(SCREEN).toContain('{clarityConfigured ? (');
     expect(SCREEN).toContain('<Toggle');
-    expect(SCREEN).toContain('setSessionReplayConsent');
     expect(SCREEN).toContain('t.privacy.blockedNone');
     expect(SCREEN).toContain('{session ? (');
   });

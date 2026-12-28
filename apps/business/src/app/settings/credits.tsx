@@ -27,9 +27,7 @@ import { formatDateTime } from '@/lib/dates/format';
 
 const USES = [
   { kind: 'voice', icon: 'mic-outline', sub: 'voiceSub', tint: 'lilac' },
-  { kind: 'scan', icon: 'camera-outline', sub: 'scanSub', tint: 'sky' },
   { kind: 'export', icon: 'document-text-outline', sub: 'exportSub', tint: 'mint' },
-  { kind: 'group', icon: 'people-outline', sub: 'groupSub', tint: 'peach' },
 ] as const;
 
 export default function CreditsScreen() {

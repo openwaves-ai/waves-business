@@ -99,7 +99,8 @@ import { DialogProvider } from '@/lib/dialog';
 import { ToastProvider } from '@/lib/toast';
 import { AppStatusProvider } from '@/lib/appStatus';
 import { StoreUpdateProvider } from '@/lib/storeUpdate';
-import { initClarity } from '@/lib/clarity';
+// Imported for its effect: it moves renamed storage keys once, at every launch (see lib/onboardingSeen).
+import '@/lib/legacyKeys';
 import { trackInstallOnce } from '@/lib/events';
 import { useScreenViews } from '@/lib/useScreenViews';
 import { initObservability, withObservability } from '@/lib/observability';
@@ -115,7 +116,6 @@ import {
 import { COMPANIES_ENABLED, isCompanyRoute } from '@/lib/companiesEnabled';
 import { syncE2ee } from '@/e2ee/runtime';
 import { ensureAndroidChannel, pushSupported, routeForNotification } from '@/lib/push';
-import { applyStoredSessionReplayConsent } from '@/lib/sessionReplay';
 import { holdPhonesUpright } from '@/lib/phoneOrientation';
 import { AppCaptureGuard } from '@/lib/screenshots';
 import { SyncProvider, syncEngine, useSync } from '@/sync';
@@ -138,15 +138,6 @@ initObservability();
 // Open the local database and read its key now, beside auth restore, so the first read of the
 // mirror does not wait for either. Nothing is read or shown from it until sign-in is known.
 syncEngine.warmUp();
-
-// Brought up capturing nothing. Session replay would otherwise record other
-// people's expense descriptions, amounts and payment handles from the first
-// frame; `allowSessionReplay` is the only thing that starts it.
-initClarity();
-
-// Resume capture only for someone who opted in on a previous run; everyone
-// else stays paused where `initClarity` left them. Async, and it fails to off.
-void applyStoredSessionReplayConsent();
 
 // Counts this install once (first launch only). Fire-and-forget; see `lib/events`.
 trackInstallOnce();

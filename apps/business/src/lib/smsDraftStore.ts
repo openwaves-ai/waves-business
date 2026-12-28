@@ -25,7 +25,7 @@
  *     `personal_records` rows; nothing here is read by it, and Android Auto
  *     Backup is off for the whole app (`app.json`, `allowBackup: false`).
  *
- * And, as everywhere on the SMS path, nothing is reported to Sentry, Clarity
+ * And, as everywhere on the SMS path, nothing is reported to Sentry
  * or analytics from this file: the catches are silent on purpose.
  */
 

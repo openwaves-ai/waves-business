@@ -243,7 +243,6 @@ import {
   type VoiceParseResult,
 } from '@/lib/voiceExpense';
 import { voiceDestination, voiceSaveDecision } from '@/lib/voiceReviewDecision';
-import { logVoiceAttempt } from '@/lib/voiceLog';
 import { learnedForGroup, voiceNameHints, withAliases, withGroupHints } from '@/lib/voiceNames';
 import { rememberNamePick, useVoiceNameMemory } from '@/lib/voiceNameStore';
 import { amountDisplay, DraftRow } from '@/components/voice/DraftRow';
@@ -1302,20 +1301,10 @@ export default function VoiceScreen() {
           group.members.filter((member) => !member.isViewer).map((member) => member.name),
         ),
       });
-      // Report what was heard when nothing usable came back, so the parser can be
-      // improved against a real miss. Best-effort: the lib decides whether to send
-      // (only failures, only with consent) and never throws — see lib/voiceLog.
-      void logVoiceAttempt({
-        transcript,
-        itemCount: final.items.length,
-        usedModel: false,
-        locale,
-      });
       return final;
     },
     [
       groupRefs,
-      locale,
       launchMembers,
       launchGroupId,
       nameMemory,

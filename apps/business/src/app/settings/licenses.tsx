@@ -30,7 +30,6 @@ const LICENSES: readonly { name: string; license: string }[] = [
   { name: '@formatjs/intl-locale', license: 'MIT' },
   { name: '@formatjs/intl-pluralrules', license: 'MIT' },
   { name: '@formatjs/intl-relativetimeformat', license: 'MIT' },
-  { name: '@microsoft/react-native-clarity', license: 'MIT' },
   { name: '@noble/ciphers', license: 'MIT' },
   { name: '@react-native-async-storage/async-storage', license: 'MIT' },
   { name: '@react-native-community/datetimepicker', license: 'MIT' },

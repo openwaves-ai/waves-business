@@ -11,10 +11,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { PurchasesOffering } from 'react-native-purchases';
 
 import {
-  FREE_MONTHLY_SCANS,
   isPaidTier,
   PRO_DEVICE_LIMIT,
-  PRO_MONTHLY_SCANS,
   PlanTier,
   VOICE_AGENT_FREE_MONTHLY,
   VOICE_AGENT_PRO_MONTHLY,
@@ -194,11 +192,10 @@ export default function UpgradeScreen() {
 
   const ctaDisabled = isPaid || purchasing || !chosen || !plansLive;
 
-  // Free card features
+  // Free card features. Only what this app has: it does not read receipts, so no scans.
   const freeFeatures: { text: string; dimmed?: boolean }[] = [
     { text: t.planScreen.freeFeatureExpenses },
     { text: t.planScreen.freeFeatureBalances },
-    { text: fill(t.planScreen.freeFeatureScans, { scans: FREE_MONTHLY_SCANS }) },
     { text: fill(t.planScreen.freeFeatureVoice, { commands: VOICE_AGENT_FREE_MONTHLY }) },
     { text: t.planScreen.freeFeatureAds, dimmed: true },
   ];
@@ -206,7 +203,6 @@ export default function UpgradeScreen() {
   // Pro card features
   const proFeatures: { text: string; aiPill?: boolean }[] = [
     { text: t.planScreen.proFeatureNoAds },
-    { text: fill(t.planScreen.proFeatureScans, { scans: PRO_MONTHLY_SCANS }) },
     { text: fill(t.planScreen.proFeatureVoice, { commands: VOICE_AGENT_PRO_MONTHLY }) },
     { text: t.assistant.planRowTitle, aiPill: true },
     ...(PRO_DEVICE_LIMIT > 1

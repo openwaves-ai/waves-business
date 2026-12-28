@@ -22,19 +22,17 @@ describe('Your data hub screen', () => {
   it('uses yourData i18n keys for title and section headers', () => {
     expect(src).toContain('t.yourData.title');
     expect(src).toContain('t.yourData.exportSection');
-    expect(src).toContain('t.yourData.importSection');
     expect(src).toContain('t.yourData.exportHint');
-    expect(src).toContain('t.yourData.importHint');
   });
 
-  it('reuses exportData.title and account.importSplitwise for row labels', () => {
+  it('links the export row to /settings/export', () => {
     expect(src).toContain('t.exportData.title');
-    expect(src).toContain('t.account.importSplitwise');
+    expect(src).toContain("router.push('/settings/export')");
   });
 
-  it('links export row to /settings/export and import row to /settings/import', () => {
-    expect(src).toContain("router.push('/settings/export')");
-    expect(src).toContain("router.push('/settings/import')");
+  it('offers no import into a shared group: a business has its own Import', () => {
+    expect(src).not.toContain('importSplitwise');
+    expect(src).not.toContain("'/settings/import'");
   });
 
   it('has no standalone action button (rows are the only actions)', () => {
