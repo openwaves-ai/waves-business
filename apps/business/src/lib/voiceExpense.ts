@@ -1423,10 +1423,7 @@ export function detectBalanceQuery(transcript: string): VoiceBalanceQuery | null
 /**
  * Native numerals to ASCII, so "५०० रुपये" and "௫" and "٥" all read as numbers.
  *
- * The table moved to `@waves/core` when the SMS parser needed the same one: the
- * bank messages this app reads are written in the same scripts its users speak
- * in, and two copies of a numeral table is two places for a script to go
- * missing. Re-exported under the name this module has always used so nothing
+ * The table lives in `@waves/core`, so there is one copy of it. Re-exported under the name this module has always used so nothing
  * that imports it from here has to move.
  */
 export const normalizeDigits = normaliseDigits;

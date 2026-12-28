@@ -31,8 +31,6 @@ open rather than failed. How to make a build and what it needs: [release.md](rel
 ## Fixed in the code since 2026-12-26
 
 - Permission texts name Waves Business and say what is collected and why, in all four languages.
-- The "invite a friend, both get 50 credits" reward is gone, with its screen, `/r/` links and texts: a business
-  could never earn it. Inviting staff and clients is unchanged.
 - Microsoft Clarity is gone, with its setting and the voice log that only fed it.
 - A receipt or bill photo is stored and attached, and never sent to an AI service: the functions that could
   are still in `data/api.ts` but nothing calls them. `test/receiptAiConsent.test.ts` fails if something does,
@@ -44,22 +42,22 @@ open rather than failed. How to make a build and what it needs: [release.md](rel
 
 ## Scanner findings that are not problems
 
-| Finding                                          | Why                                                                                                                                      |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| No `PrivacyInfo.xcprivacy` (2 critical)          | The scanner looks for the file. Expo writes it from `ios.privacyManifests` at build time. Still blocker 2 until seen in an IPA           |
-| SMS permission declared (critical)               | `withSmsReader` is not registered in `app.json` and also needs `WAVES_SMS_READER=1`. Never set it. The unused SMS package can be removed |
-| External payment without Play Billing (critical) | Digital purchases use the stores through RevenueCat. UPI codes pay people for real-world work                                            |
-| Anonymous or random chat (critical)              | The chat code is the assistant. There is no chat with strangers                                                                          |
-| No prominent disclosure (critical)               | A screen explains contacts, location, microphone, camera and photos before the system asks, and voice has its own consent                |
-| No privacy policy                                | Linked from sign-in and the upgrade screen; the pages load (see blocker 6 for the content)                                               |
-| R8 off                                           | On, through `expo-build-properties`                                                                                                      |
-| Overlay permission                               | `SYSTEM_ALERT_WINDOW` is in the blocked list                                                                                             |
-| Permissions not checked before use               | They are asked for at the moment of use                                                                                                  |
-| Advertising ID                                   | Comes from AdMob: goes away with ads, otherwise it must be declared                                                                      |
-| Placeholder text                                 | Only `example.com` hints inside input fields                                                                                             |
-| "Coming soon"                                    | A leftover string that no screen uses                                                                                                    |
-| Hard to cancel                                   | The match is unrelated wording. The app opens the store's subscription page                                                              |
-| Personal data in localStorage                    | The match is two code comments. The app keeps its session in the secure store                                                            |
+| Finding                                          | Why                                                                                                                               |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| No `PrivacyInfo.xcprivacy` (2 critical)          | The scanner looks for the file. Expo writes it from `ios.privacyManifests` at build time. Still blocker 2 until seen in an IPA    |
+| SMS permission declared (critical)               | The SMS reader is gone. The scanner matches the names in our own test (`storeBuildGuard.test.ts`) that a store build stops on one |
+| External payment without Play Billing (critical) | Digital purchases use the stores through RevenueCat. UPI codes pay people for real-world work                                     |
+| Anonymous or random chat (critical)              | The chat code is the assistant. There is no chat with strangers                                                                   |
+| No prominent disclosure (critical)               | A screen explains contacts, location, microphone, camera and photos before the system asks, and voice has its own consent         |
+| No privacy policy                                | Linked from sign-in and the upgrade screen; the pages load (see blocker 6 for the content)                                        |
+| R8 off                                           | On, through `expo-build-properties`                                                                                               |
+| Overlay permission                               | `SYSTEM_ALERT_WINDOW` is in the blocked list                                                                                      |
+| Permissions not checked before use               | They are asked for at the moment of use                                                                                           |
+| Advertising ID                                   | Comes from AdMob: goes away with ads, otherwise it must be declared                                                               |
+| Placeholder text                                 | Only `example.com` hints inside input fields                                                                                      |
+| "Coming soon"                                    | A leftover string that no screen uses                                                                                             |
+| Hard to cancel                                   | The match is unrelated wording. The app opens the store's subscription page                                                       |
+| Personal data in localStorage                    | The match is two code comments. The app keeps its session in the secure store                                                     |
 
 The medium findings (text size, haptics, touch sizes, restoring a login on a new Android phone) are quality
 work, not reasons for refusal.

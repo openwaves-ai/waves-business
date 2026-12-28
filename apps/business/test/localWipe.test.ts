@@ -2,7 +2,7 @@
  * The sign-out wipe does every step, even after one of them fails.
  *
  * `clearLocalPrivateData` runs eight independent erasures: the sync mirror and
- * queue, the receipt queue, the bank messages, the SMS drafts made from them
+ * queue, the receipt queue
  * (which never synced, so the phone holds the only copy), the cloud-backup
  * credentials, the Ask Waves chat and its "Help improve Ask" choice, and the
  * image cache. A wipe that stops at the first error leaves the rest of the
@@ -16,8 +16,6 @@ const h = vi.hoisted(() => ({
   calls: [] as string[],
   engineClear: vi.fn(),
   clearReceiptQueue: vi.fn(),
-  forgetBankMessages: vi.fn(),
-  forgetSmsDrafts: vi.fn(),
   forgetForecast: vi.fn(),
   clearBackupState: vi.fn(),
   clearImageCache: vi.fn(),
@@ -29,8 +27,6 @@ vi.mock('@/data/personalLocalHooks', () => ({ resetPersonalRuntime: h.resetPerso
 
 vi.mock('../src/sync/engine', () => ({ syncEngine: { clear: h.engineClear } }));
 vi.mock('@/lib/receiptQueue', () => ({ clearReceiptQueue: h.clearReceiptQueue }));
-vi.mock('@/lib/legacySmsCleanup', () => ({ purgeLegacySms: h.forgetBankMessages }));
-vi.mock('@/lib/smsDraftStore', () => ({ forgetSmsDraftsForOwner: h.forgetSmsDrafts }));
 vi.mock('@/lib/forecast/storeDb', () => ({ forgetForecastForOwner: h.forgetForecast }));
 vi.mock('@/lib/homeSnapshotStore', () => ({ clearHomeSnapshot: vi.fn(async () => {}) }));
 vi.mock('@/lib/backup/engine', () => ({ clearBackupState: h.clearBackupState }));
@@ -49,12 +45,6 @@ beforeEach(() => {
   h.clearReceiptQueue
     .mockReset()
     .mockImplementation(async () => void h.calls.push('clearReceiptQueue'));
-  h.forgetBankMessages
-    .mockReset()
-    .mockImplementation(async (owner: string) => void h.calls.push(`forgetBankMessages:${owner}`));
-  h.forgetSmsDrafts
-    .mockReset()
-    .mockImplementation(async (owner: string) => void h.calls.push(`forgetSmsDrafts:${owner}`));
   h.forgetForecast
     .mockReset()
     .mockImplementation(async (owner: string) => void h.calls.push(`forgetForecast:${owner}`));
@@ -78,8 +68,6 @@ describe('clearLocalPrivateData', () => {
       'resetPersonal:owner-1', // before the storage wipe
       'engine.clear',
       'clearReceiptQueue',
-      'forgetBankMessages:owner-1',
-      'forgetSmsDrafts:owner-1',
       'forgetForecast:owner-1',
       'clearBackupState:owner-1',
       'forgetAskSessions:owner-1',
@@ -107,8 +95,6 @@ describe('clearLocalPrivateData', () => {
 
     // …and nothing after it was skipped.
     expect(h.engineClear).toHaveBeenCalledTimes(1);
-    expect(h.forgetBankMessages).toHaveBeenCalledWith('owner-1');
-    expect(h.forgetSmsDrafts).toHaveBeenCalledWith('owner-1');
     expect(h.forgetForecast).toHaveBeenCalledWith('owner-1');
     expect(h.clearBackupState).toHaveBeenCalledWith('owner-1');
     expect(h.clearImageCache).toHaveBeenCalledTimes(1);
@@ -123,7 +109,7 @@ describe('clearLocalPrivateData', () => {
     });
 
     await expect(clearLocalPrivateData('owner-2')).rejects.toBe(first);
-    expect(h.forgetBankMessages).toHaveBeenCalledWith('owner-2');
+    expect(h.forgetForecast).toHaveBeenCalledWith('owner-2');
     expect(h.clearImageCache).toHaveBeenCalledTimes(1);
   });
 
@@ -136,17 +122,5 @@ describe('clearLocalPrivateData', () => {
     await expect(clearLocalPrivateData('owner-3')).rejects.toBe(cacheError);
     expect(h.engineClear).toHaveBeenCalledTimes(1);
     expect(h.clearBackupState).toHaveBeenCalledWith('owner-3');
-  });
-
-  it('clears the SMS drafts even when the bank-message store fails, then rethrows that', async () => {
-    // Given the bank-message store will not open.
-    const locked = new Error('messages db locked');
-    h.forgetBankMessages.mockRejectedValue(locked);
-
-    await expect(clearLocalPrivateData('owner-4')).rejects.toBe(locked);
-
-    // The drafts made from those messages are still wiped for that account.
-    expect(h.forgetSmsDrafts).toHaveBeenCalledWith('owner-4');
-    expect(h.clearBackupState).toHaveBeenCalledWith('owner-4');
   });
 });

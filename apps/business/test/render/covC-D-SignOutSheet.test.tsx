@@ -14,7 +14,6 @@ const s = vi.hoisted(() => ({
   email: 'asha@example.test' as string | null,
   work: { total: 0, personal: 0, other: 0, refused: 0 },
   receipts: [] as { status: string }[],
-  sms: [] as unknown[],
   status: 'online',
   engineStatus: 'idle',
   flushThrows: false,
@@ -74,7 +73,6 @@ vi.mock('@/lib/receiptQueue', () => ({
   },
   getPendingReceiptsSnapshot: () => s.pendingAfter,
 }));
-vi.mock('@/data/hooks', () => ({ useLocalSmsDrafts: () => s.sms }));
 vi.mock('@/lib/backup/recoveryKey', () => ({ loadRecoveryKey: async () => s.key }));
 vi.mock('@/lib/backup/settings', () => ({ loadBackupSettings: async () => s.settings }));
 vi.mock('@/lib/backup/coupleBridge', () => ({
@@ -107,7 +105,6 @@ describe('SignOutSheet', () => {
       email: 'asha@example.test',
       work: { total: 0, personal: 0, other: 0, refused: 0 },
       receipts: [],
-      sms: [],
       status: 'online',
       engineStatus: 'idle',
       flushThrows: false,
@@ -124,7 +121,6 @@ describe('SignOutSheet', () => {
   it('lists every risk, names the groups and runs every door', async () => {
     s.work = { total: 6, personal: 2, other: 3, refused: 1 };
     s.receipts = [{ status: 'queued' }, { status: 'sent' }];
-    s.sms = [{ id: 's1' }];
     H.stateRules.push((init) => (init === false ? true : H.NONE));
     const out = text(sheet());
     expect(out).toContain('Goa');

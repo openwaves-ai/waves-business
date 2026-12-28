@@ -1435,10 +1435,6 @@ export const hi: UiStrings = {
       one: '{n} ख़र्च जो आप अब भी लिख रहे थे',
       other: '{n} ख़र्च जो आप अब भी लिख रहे थे',
     },
-    smsDraftsOnPhone: {
-      one: 'बैंक संदेश का {n} ड्राफ़्ट केवल इस फ़ोन पर है',
-      other: 'बैंक संदेशों के {n} ड्राफ़्ट केवल इस फ़ोन पर हैं',
-    },
     backupKeyTitle: 'आपकी बैकअप कुंजी सिर्फ़ इसी डिवाइस पर है',
     backupKeyWarning:
       'जाने से पहले उसे लिख लें — उसके बिना Drive पर रखे बैकअप को कोई दोबारा नहीं खोल सकता, आप भी नहीं।',
@@ -6036,8 +6032,6 @@ export const hi: UiStrings = {
     seeAll: 'सभी देखें',
     membersHint: 'लोग जोड़ें, नाम बदलें, UPI ID सेट करें',
     bringThingsIn: 'बाहर से लाएँ',
-    importMessages: 'मैसेज से आयात',
-    importMessagesHint: 'बैंक मैसेज पेस्ट करें — इसी फ़ोन पर पढ़े जाते हैं, पुष्टि आप करते हैं',
     importSplitwise: 'Splitwise निर्यात आयात करें',
     importSplitwiseHint: 'पुराने ग्रुप का इतिहास ले आएँ',
     archiveGroup: 'ग्रुप संग्रहित करें',
@@ -6867,10 +6861,6 @@ export const hi: UiStrings = {
     wavesVersionOut: 'Waves {latest} उपलब्ध है',
     removedFromGroup: 'आप अब {group} में नहीं हैं।',
   },
-  smsImport: {
-    dateNotInMessage: 'संदेश में यह नहीं लिखा कि यह किस दिन हुआ।',
-    hardToRead: 'इस संदेश का कुछ हिस्सा पढ़ना मुश्किल था।',
-  },
   askCard: {
     shortSpent: 'इस अवधि',
     shortPrevious: 'पहले',
@@ -7030,7 +7020,6 @@ export const hi: UiStrings = {
     noteNoDate: 'तारीख नहीं मिली, आज की तारीख ली गई',
     add: '{n} को Review में जोड़ें',
     added: '{n} Review में जोड़े गए। इस्तेमाल करने तक ये इसी फ़ोन पर रहते हैं।',
-    enriched: '{n} बैंक संदेश से मेल खाए और अपडेट हुए।',
     openReview: 'Review खोलें',
     another: 'एक और इम्पोर्ट करें',
     tickAll: 'सभी चुनें',
@@ -7059,11 +7048,6 @@ export const hi: UiStrings = {
     orderMdy: 'महीना/दिन',
     readAsOther: '{order} के रूप में पढ़ें',
     currencyChange: 'मुद्रा: {code}',
-  },
-  smsInbox: {
-    selected: { one: '{n} चुना गया', other: '{n} चुने गए' },
-    selectAll: 'सब चुनें',
-    selectNone: 'हटाएँ',
   },
   itemize: {
     title: 'चीज़-वार बाँटें',

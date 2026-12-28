@@ -170,6 +170,16 @@ jobs:
           SENTRY_ALLOW_FAILURE: 'true'
         run: ./gradlew :app:bundleRelease --no-daemon
 
+      # A library can add a permission that app.config.ts never sees.
+      - name: Check that nothing asks for text messages or calls
+        working-directory: apps/business/android
+        run: |
+          manifests=$(find app/build/intermediates -path '*merged_manifest*' -name AndroidManifest.xml)
+          test -n "$manifests" || { echo "::error::no merged manifest to check"; exit 1; }
+          if printf '%s\n' "$manifests" | xargs grep -nE 'permission\.[A-Z_]*(SMS|MMS|WAP_PUSH|CALL_LOG)"'; then
+            echo "::error::Waves Business must not hold a text message or call log permission"; exit 1
+          fi
+
       - name: Verify the AAB signature
         env:
           EXPECTED_SHA1: ${{ vars.WAVES_BUSINESS_UPLOAD_SHA1 }}

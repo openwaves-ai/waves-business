@@ -1476,10 +1476,6 @@ export const ta: UiStrings = {
       one: 'நீங்கள் இன்னும் தட்டச்சு செய்துகொண்டிருந்த {n} செலவு',
       other: 'நீங்கள் இன்னும் தட்டச்சு செய்துகொண்டிருந்த {n} செலவுகள்',
     },
-    smsDraftsOnPhone: {
-      one: 'வங்கிச் செய்தி வரைவு {n} இந்த ஃபோனில் மட்டுமே உள்ளது',
-      other: 'வங்கிச் செய்தி வரைவுகள் {n} இந்த ஃபோனில் மட்டுமே உள்ளன',
-    },
     backupKeyTitle: 'உங்கள் காப்புப்பிரதி விசை இந்தச் சாதனத்தில் மட்டுமே உள்ளது',
     backupKeyWarning:
       'வெளியேறும் முன் அதை எழுதி வைத்துக்கொள்ளுங்கள் — அது இல்லாமல் Drive-இல் உள்ள காப்புப்பிரதியை யாராலும், உங்களாலும் கூட, மீண்டும் திறக்க முடியாது.',
@@ -6139,8 +6135,6 @@ export const ta: UiStrings = {
     seeAll: 'அனைத்தும்',
     membersHint: 'ஆட்களைச் சேர், பெயர் மாற்று, UPI ID அமை',
     bringThingsIn: 'கொண்டுவருதல்',
-    importMessages: 'செய்திகளிலிருந்து இறக்குமதி',
-    importMessagesHint: 'வங்கிச் செய்திகளை ஒட்டுங்கள் — இந்த ஃபோனிலேயே படிக்கப்படும், நீங்கள் உறுதிப்படுத்துவீர்கள்',
     importSplitwise: 'Splitwise ஏற்றுமதியை இறக்குமதி செய்',
     importSplitwiseHint: 'பழைய குழுவின் வரலாற்றைக் கொண்டுவா',
     archiveGroup: 'குழுவைக் காப்பகப்படுத்து',
@@ -7004,10 +6998,6 @@ export const ta: UiStrings = {
     wavesVersionOut: 'Waves {latest} கிடைக்கிறது',
     removedFromGroup: 'நீங்கள் இனி {group} குழுவில் இல்லை.',
   },
-  smsImport: {
-    dateNotInMessage: 'இது எந்த நாள் என்று செய்தி சொல்லவில்லை.',
-    hardToRead: 'இந்தச் செய்தியின் சில பகுதிகளைப் படிப்பது கடினமாக இருந்தது.',
-  },
   askCard: {
     shortSpent: 'இந்தக் காலம்',
     shortPrevious: 'முன்பு',
@@ -7171,7 +7161,6 @@ export const ta: UiStrings = {
     noteNoDate: 'தேதி இல்லை, இன்றைய தேதி பயன்படுகிறது',
     add: '{n}-ஐ Review-வில் சேர்',
     added: '{n} Review-வில் சேர்க்கப்பட்டன. நீங்கள் பயன்படுத்தும் வரை அவை இந்த தொலைபேசியில்லே இருக்கும்.',
-    enriched: '{n} வங்கி செய்தியுடன் பொருந்தி புதுப்பிக்கப்பட்டன.',
     openReview: 'Review-ஐ திற',
     another: 'மற்றொன்றை இறக்குமதி செய்',
     tickAll: 'அனைத்தையும் தேர்வுசெய்',
@@ -7204,11 +7193,6 @@ export const ta: UiStrings = {
     orderMdy: 'மாதம்/நாள்',
     readAsOther: '{order} எனப் படி',
     currencyChange: 'நாணயம்: {code}',
-  },
-  smsInbox: {
-    selected: { one: '{n} தேர்ந்தெடுக்கப்பட்டது', other: '{n} தேர்ந்தெடுக்கப்பட்டன' },
-    selectAll: 'எல்லாவற்றையும் தேர்வு',
-    selectNone: 'அழி',
   },
   itemize: {
     title: 'பொருள் வாரியாகப் பிரி',

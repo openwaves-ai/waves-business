@@ -10,11 +10,9 @@ import { resetPersonalRuntime } from '@/data/personalLocalHooks';
 import { forgetAskSessions } from '@/lib/ask/sessionStore';
 import { forgetAskLogSetting } from '@/lib/askLog/setting';
 import { clearBackupState } from '@/lib/backup/engine';
-import { purgeLegacySms } from '@/lib/legacySmsCleanup';
 import { clearHomeSnapshot } from '@/lib/homeSnapshotStore';
 import { clearReceiptQueue } from '@/lib/receiptQueue';
 import { forgetForecastForOwner } from '@/lib/forecast/storeDb';
-import { forgetSmsDraftsForOwner } from '@/lib/smsDraftStore';
 import { clearImageCache } from '@/lib/storage/imageCache';
 
 import { syncEngine } from './engine';
@@ -40,13 +38,6 @@ export async function clearLocalPrivateData(ownerId: string): Promise<void> {
   await resetPersonalRuntime(ownerId).catch((error: unknown) => failures.push(error));
   await syncEngine.clear().catch((error: unknown) => failures.push(error));
   await clearReceiptQueue().catch((error: unknown) => failures.push(error));
-  // Leftovers of the removed bank-message reader: the sealed message database
-  // and its keys, so nothing of this person's inbox outlives the account.
-  await purgeLegacySms(ownerId).catch((error: unknown) => failures.push(error));
-  // Device-only drafts (`lib/smsDraftStore`). They never
-  // synced, so this device holds the only copy — and it must not outlive the
-  // account on a phone that is changing hands.
-  await forgetSmsDraftsForOwner(ownerId).catch((error: unknown) => failures.push(error));
   // Forecast inputs stay on this device and must not outlive their account.
   await forgetForecastForOwner(ownerId).catch((error: unknown) => failures.push(error));
   await clearHomeSnapshot(ownerId).catch((error: unknown) => failures.push(error));

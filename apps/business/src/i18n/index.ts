@@ -1657,9 +1657,8 @@ export interface UiStrings {
     action: string;
   };
   /** The wall in front of the two things a guest account cannot hold: the
-   *  private ledger and the bank-message reader. Both keep their data under an
-   *  identity (the ledger syncs to the server, owner-only, not end-to-end
-   *  encrypted; bank messages stay on this phone) a guest has no way back into, so the honest answer
+   *  private ledger. It keeps its data under an identity (it syncs to the server,
+   *  owner-only, not end-to-end encrypted) a guest has no way back into, so the honest answer
    *  is to ask for one before either is opened, not after. */
   signInWall: {
     title: string;
@@ -1701,9 +1700,6 @@ export interface UiStrings {
     sessionLost: string;
     receiptsUnsent: PluralForms;
     draftsUnsent: PluralForms;
-    /** Drafts made from bank messages. They never sync, so this phone holds
-     *  the only copy and sign-out deletes it. */
-    smsDraftsOnPhone: PluralForms;
     /** The backup recovery key, which this device holds and sign-out forgets.
      *  Not part of the unsent work: it is lost even when everything has synced,
      *  so its row is shown whether or not anything is queued. */
@@ -6179,11 +6175,6 @@ export interface UiStrings {
      *  claims anything about what was spent, because the phone does not know. */
     checkInTitle: string;
     checkInBody: string;
-    /** The compact hero's top-right glyphs. Search opens Bank messages, which
-     *  is where Review's own search field already lives (`captures/sms`);
-     *  filter opens a small sheet holding whichever of "look now" / "from a
-     *  message" this phone's hero used to show inline, now that the row only
-     *  has room for two round buttons. */
     /** The pill over the first day heading: "Sort by: {option}", and the
      *  sheet it opens, headed by the plain form of the same question. */
     sortByLabel: string;
@@ -6645,8 +6636,6 @@ export interface UiStrings {
     seeAll: string;
     membersHint: string;
     bringThingsIn: string;
-    importMessages: string;
-    importMessagesHint: string;
     importSplitwise: string;
     importSplitwiseHint: string;
     archiveGroup: string;
@@ -7635,20 +7624,6 @@ export interface UiStrings {
     newWavesOut: string;
     wavesVersionOut: string;
   };
-  /** Pasting bank messages in, and what can be made of them (TDR §10). */
-  smsImport: {
-    /** Note under a candidate whose date was inferred, not read from the text. */
-    dateNotInMessage: string;
-    /** The second reason a row is not pre-ticked; the first is `dateNotInMessage`. */
-    hardToRead: string;
-  };
-  /**
-   * The Bank messages screen: its own place, separate from Review.
-   *
-   * Review is the list of questions waiting on a person. This is the stream the
-   * phone reads for itself — searched, narrowed by date, ticked in batches. The
-   * two were one screen and should not have been.
-   */
   /** "Ask Waves" (Me tab): a question, answered from a digest of your own ledger. */
   askCard: {
     shortSpent: string;
@@ -7890,7 +7865,6 @@ export interface UiStrings {
     noteNoDate: string;
     add: string;
     added: string;
-    enriched: string;
     openReview: string;
     another: string;
     tickAll: string;
@@ -7918,12 +7892,6 @@ export interface UiStrings {
     orderMdy: string;
     readAsOther: string;
     currencyChange: string;
-  };
-  smsInbox: {
-    /** Ticking rows and doing something with them. */
-    selected: PluralForms;
-    selectAll: string;
-    selectNone: string;
   };
   /** Splitting one bill line by line, on one phone or several. */
   itemize: {
@@ -11583,10 +11551,6 @@ const en: UiStrings = {
     draftsUnsent: {
       one: '{n} expense you were still typing',
       other: '{n} expenses you were still typing',
-    },
-    smsDraftsOnPhone: {
-      one: '{n} bank-message draft is only on this phone',
-      other: '{n} bank-message drafts are only on this phone',
     },
     backupKeyTitle: 'Your backup key is only on this device',
     backupKeyWarning:
@@ -16223,8 +16187,6 @@ const en: UiStrings = {
     seeAll: 'See all',
     membersHint: 'Add people, rename, set UPI IDs',
     bringThingsIn: 'Bring things in',
-    importMessages: 'Import from messages',
-    importMessagesHint: 'Paste bank messages — read on this phone, confirmed by you',
     importSplitwise: 'Import a Splitwise export',
     importSplitwiseHint: 'Bring an old group’s history across',
     archiveGroup: 'Archive group',
@@ -17071,10 +17033,6 @@ const en: UiStrings = {
     newWavesOut: 'A new Waves is out',
     wavesVersionOut: 'Waves {latest} is available',
   },
-  smsImport: {
-    dateNotInMessage: 'The message did not say which day this was.',
-    hardToRead: 'Some of this message was hard to read.',
-  },
   askCard: {
     shortSpent: 'This period',
     shortPrevious: 'Before',
@@ -17237,7 +17195,6 @@ const en: UiStrings = {
     noteNoDate: 'No date found, today is used',
     add: 'Add {n} to Review',
     added: '{n} added to Review. They stay on this phone until you use them.',
-    enriched: '{n} matched a bank message and were updated.',
     openReview: 'Open Review',
     another: 'Import another',
     tickAll: 'Tick all',
@@ -17267,11 +17224,6 @@ const en: UiStrings = {
     orderMdy: 'month/day',
     readAsOther: 'Read as {order}',
     currencyChange: 'Currency: {code}',
-  },
-  smsInbox: {
-    selected: { one: '{n} selected', other: '{n} selected' },
-    selectAll: 'Select all',
-    selectNone: 'Clear',
   },
   itemize: {
     title: 'Split by item',

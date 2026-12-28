@@ -1573,10 +1573,6 @@ export const ar: UiStrings = {
       many: '{n} مصروفًا كنت ما زلت تكتبه',
       other: '{n} مصروف كنت ما زلت تكتبه',
     },
-    smsDraftsOnPhone: {
-      one: '{n} مسودة رسالة بنكية موجودة على هذا الهاتف فقط',
-      other: '{n} مسودات رسائل بنكية موجودة على هذا الهاتف فقط',
-    },
     backupKeyTitle: 'مفتاح نسختك الاحتياطية على هذا الجهاز وحده',
     backupKeyWarning:
       'دوّنه قبل أن تخرج — من دونه لا شيء يفتح النسخة الاحتياطية على Drive مرة أخرى، ولا أنت.',
@@ -6508,8 +6504,6 @@ export const ar: UiStrings = {
     seeAll: 'عرض الكل',
     membersHint: 'أضف أشخاصًا، غيّر الأسماء، اضبط معرّفات الدفع',
     bringThingsIn: 'استيراد',
-    importMessages: 'استيراد من الرسائل',
-    importMessagesHint: 'ألصق رسائل المصرف — تُقرأ على هذا الهاتف وتؤكدها أنت',
     importSplitwise: 'استيراد ملف Splitwise',
     importSplitwiseHint: 'أحضر سجل مجموعة قديمة',
     archiveGroup: 'أرشفة المجموعة',
@@ -7432,10 +7426,6 @@ export const ar: UiStrings = {
     wavesVersionOut: 'Waves {latest} متاح',
     removedFromGroup: 'لم تعد في {group}.',
   },
-  smsImport: {
-    dateNotInMessage: 'لم تذكر الرسالة في أي يوم كان هذا.',
-    hardToRead: 'كان جزء من هذه الرسالة صعب القراءة.',
-  },
   askCard: {
     shortSpent: 'هذه الفترة',
     shortPrevious: 'قبل',
@@ -7595,7 +7585,6 @@ export const ar: UiStrings = {
     noteNoDate: 'لا يوجد تاريخ، استُخدم اليوم',
     add: 'أضف {n} إلى المراجعة',
     added: 'أُضيف {n} إلى المراجعة. تبقى على هذا الهاتف حتى تستخدمها.',
-    enriched: 'تطابق {n} مع رسالة بنكية وتم تحديثها.',
     openReview: 'افتح المراجعة',
     another: 'استورد كشفًا آخر',
     tickAll: 'تحديد الكل',
@@ -7625,18 +7614,6 @@ export const ar: UiStrings = {
     orderMdy: 'شهر/يوم',
     readAsOther: 'اقرأ كـ {order}',
     currencyChange: 'العملة: {code}',
-  },
-  smsInbox: {
-    selected: {
-      zero: 'لم يُحدَّد شيء',
-      one: 'حُدِّد واحد',
-      two: 'حُدِّد اثنان',
-      few: 'حُدِّد {n}',
-      many: 'حُدِّد {n}',
-      other: 'حُدِّد {n}',
-    },
-    selectAll: 'حدد الكل',
-    selectNone: 'مسح',
   },
   itemize: {
     title: 'التقسيم حسب الصنف',

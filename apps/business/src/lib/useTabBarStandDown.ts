@@ -1,9 +1,8 @@
 /**
- * "Take the bottom of the phone while I need it" — the hook both screens use.
+ * "Take the bottom of the phone while I need it".
  *
- * Two screens grow a footer of their own while you are on them (Review's
- * selection bar, and the Bank messages screen's), and both used to hold the
- * claim in an effect keyed on the selection alone:
+ * A screen can grow a footer of its own while you are on it (a selection bar). The claim
+ * used to be held in an effect keyed on the selection alone:
  *
  * ```ts
  * useEffect(() => {
