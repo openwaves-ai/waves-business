@@ -40,21 +40,21 @@ import type {
 } from './store';
 
 const WEB_KEYS = {
-  rows: 'waves:mirror',
-  cursors: 'waves:cursors',
-  queue: 'waves:queue',
-  drafts: 'waves:drafts',
+  rows: 'waves-business:mirror',
+  cursors: 'waves-business:cursors',
+  queue: 'waves-business:queue',
+  drafts: 'waves-business:drafts',
   /** Whose unsent work survived a session ending nobody asked for. */
-  retained: 'waves:retained',
+  retained: 'waves-business:retained',
 } as const;
 
 /** The couple e2ee state is one value so a record and its delivery row commit together. */
-const WEB_E2EE_KEY = 'waves:e2ee:store';
-const WEB_PERSONAL_KEY = 'waves:personal:local';
+const WEB_E2EE_KEY = 'waves-business:e2ee:store';
+const WEB_PERSONAL_KEY = 'waves-business:personal:local';
 const WEB_E2EE_LEGACY_KEYS = {
-  records: 'waves:e2ee:records',
-  outbox: 'waves:e2ee:outbox',
-  pending: 'waves:e2ee:pending',
+  records: 'waves-business:e2ee:records',
+  outbox: 'waves-business:e2ee:outbox',
+  pending: 'waves-business:e2ee:pending',
 } as const;
 type WebE2eeStore = {
   records: E2eeRecordRow[];
