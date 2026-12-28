@@ -5,6 +5,8 @@ import '@/lib/intlPolyfill';
 // Wraps `fetch` for the on-device network log (Settings → Privacy → Network
 // activity). Before anything that creates a client holding on to `fetch`.
 import '@/lib/netLogInstall';
+// Must run before GestureHandlerRootView renders. Side-effect import.
+import '@/lib/gestureHandlerInstall';
 
 import { useEffect, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
