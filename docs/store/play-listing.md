@@ -73,8 +73,8 @@ Waves is our app for friends, families and personal money. Waves Business has no
 
 Waves Business never holds your money. Payments happen between you, your team and your bank or payment app. We do not sell your data.
 
-Privacy policy: https://openwaves.ai/en/privacy
-Delete your account: https://openwaves.ai/en/delete-account
+Privacy policy: https://openwaves.ai/en/business/privacy
+Delete your account: https://openwaves.ai/en/business/delete-account
 ```
 
 "No ads" is true from the commit that removed AdMob. If an ad SDK ever comes back, take the words out in
@@ -85,13 +85,13 @@ AI (this app only attaches the photo), tax filing and payroll filing (not in the
 
 ### Links and category
 
-| Field            | Value                                                        |
-| ---------------- | ------------------------------------------------------------ |
-| Category         | Business                                                     |
-| Privacy policy   | `https://openwaves.ai/en/privacy` (must name this app first) |
-| Account deletion | `https://openwaves.ai/en/delete-account`                     |
-| Website          | `https://openwaves.ai`                                       |
-| Support email    | `hello@openwaves.ai` (the Waves address; owner to confirm)   |
+| Field            | Value                                                      |
+| ---------------- | ---------------------------------------------------------- |
+| Category         | Business                                                   |
+| Privacy policy   | `https://openwaves.ai/en/business/privacy` (not live yet)  |
+| Account deletion | `https://openwaves.ai/en/business/delete-account`          |
+| Website          | `https://openwaves.ai`                                     |
+| Support email    | `hello@openwaves.ai` (the Waves address; owner to confirm) |
 
 ### Graphics
 
@@ -135,13 +135,13 @@ person asked for. Under that reading nothing is shared.
 | User payment info (a UPI ID or similar, no card or login) | Yes       | No     | Yes      | App functionality            | `src/app/settings/paying.tsx`                                                      |
 | Purchase history                                          | Yes       | No     | Yes      | App functionality            | `src/lib/purchases.ts` (RevenueCat)                                                |
 | Other financial info (wages, bills, expenses, dues)       | Yes       | No     | Yes      | App functionality            | `src/data/companyEntries.ts`, `companyDocuments.ts`, `companyVendors.ts`           |
-| Precise location (place of an expense, app open only)     | Yes       | No     | Yes      | App functionality            | `src/lib/location.ts`                                                              |
+| Precise location (place on a claim, app open only)        | Yes       | No     | Yes      | App functionality            | `src/lib/location.ts`                                                              |
 | Approximate location                                      | Yes       | No     | Yes      | App functionality            | `src/lib/location.ts`                                                              |
 | Photos                                                    | Yes       | No     | Yes      | App functionality            | Receipts, work, logo, profile (`expo-image-picker`, `expo-camera`)                 |
 | Files and docs                                            | Yes       | No     | Yes      | App functionality            | `src/data/companyFiles.ts`                                                         |
 | Contacts (only the people picked)                         | Yes       | No     | Yes      | App functionality            | `src/app/contact-picker.tsx`                                                       |
 | Other user content (tasks, notes, complaints, comments)   | Yes       | No     | Yes      | App functionality            | `src/data/companyWorkday.ts`, `companyClients.ts`, `companyTickets.ts`             |
-| App interactions                                          | Yes       | No     | No       | Analytics                    | `src/lib/events.ts` (our own database)                                             |
+| App interactions                                          | Yes       | No     | Yes      | Analytics                    | `src/lib/events.ts` (our own database)                                             |
 | Crash logs                                                | Yes       | No     | No       | Analytics                    | Sentry                                                                             |
 | Diagnostics                                               | Yes       | No     | No       | Analytics                    | Sentry                                                                             |
 | Device or other IDs                                       | Yes       | No     | No       | App functionality, analytics | Push token, install id (`src/lib/events.ts`), signed-in devices. No advertising ID |

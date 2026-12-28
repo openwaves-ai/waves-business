@@ -12,6 +12,7 @@ read from the code, **not tried on a store build**: do it once with the demo log
 - [ ] The demo business has made-up people, this month's attendance, a few clients, an estimate, a bill, and a
       vendor with an open order. No real names, numbers or bank details.
 - [ ] The business server functions are live. Without them the app opens but has nothing to show.
+- [ ] The policy and deletion pages are live (a store build stops without them).
 - [ ] The store products exist, or the purchase paragraph is removed.
 - [ ] Somebody checks that the demo business is still whole on the day of submission: a reviewer may delete things.
 
@@ -51,6 +52,9 @@ Location, while using: only to add a place to an expense claim, on a map. Staff 
 Notifications: approvals, tasks and reminders.
 Face ID: the optional app lock.
 
+USAGE DATA
+After the first sign-in the app asks whether it may count screens opened and a few steps, in our own database. Nothing is counted before a yes. Settings > Privacy has the switch. No tracking, no ads.
+
 AI
 The app sends no voice, photo or record to an AI service. A user may connect their own AI assistant to one business, on a consent screen that names it; an owner can switch this off.
 
@@ -83,7 +87,6 @@ Waves Business keeps a small business's attendance, wages, clients, bills and ve
 | Question                                                         | Honest answer today                                                                                                                             |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | "Waves also has a business space, so is this a duplicate?" (4.3) | **The weakest point.** It is true until the business space leaves Waves. The owner should set a date for that, and the notes should not deny it |
-| "How do people withdraw consent to usage data?" (5.1.1(ii))      | They cannot yet: the counts are always on. See [privacy-policy-draft.md](privacy-policy-draft.md)                                               |
-| "Why does the location prompt talk about expenses?"              | The prompt says the place is added to an expense. The code adds it to a claim document. Change the text in `app.json` before the build          |
+| "How do people withdraw consent to usage data?" (5.1.1(ii))      | Settings > Privacy > "Count how I use the app". The app asks once after the first sign-in, and counts nothing before a yes                      |
 | "Notifications never arrive"                                     | True until push is set up ([release.md](../release.md)). Until then take the notifications line out of the notes                                |
 | "Staff data without the person's consent?"                       | The employer enters it and is responsible for it. The policy draft says so, and tells the employee whom to ask                                  |

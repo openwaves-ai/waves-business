@@ -13,38 +13,39 @@ Nothing is used for tracking or ads, and nothing is "shared" in Google's sense (
 transfers the person asks for, [do not count](https://support.google.com/googleplay/android-developer/answer/10787469)).
 On Apple's form everything is **linked to the person**.
 
-| What we hold                                | Google type                          | Can people refuse? | Apple type                    | Purpose                      |
-| ------------------------------------------- | ------------------------------------ | ------------------ | ----------------------------- | ---------------------------- |
-| Name                                        | Name                                 | No                 | Name                          | App functionality            |
-| Email                                       | Email address                        | No (see 1)         | Email Address                 | App functionality            |
-| Phone                                       | Phone number                         | Yes                | Phone Number                  | App functionality            |
-| Address of a person, client or business     | Address                              | Yes                | Physical Address              | App functionality            |
-| Account ID                                  | User IDs                             | No                 | User ID                       | App functionality, analytics |
-| Birthday, day and month                     | Other info                           | Yes                | Other User Content            | App functionality            |
-| UPI ID, bank account                        | User payment info                    | Yes                | Payment Info                  | App functionality            |
-| Store subscriptions                         | Purchase history                     | Yes                | Purchase History              | App functionality            |
-| Wages, advances, bills, dues, expenses      | Other financial info                 | Yes                | Other Financial Info          | App functionality            |
-| Place on a claim                            | Approximate and precise location (2) | Yes                | Precise Location              | App functionality            |
-| Receipts, work photos, logo, profile photo  | Photos                               | Yes                | Photos or Videos              | App functionality            |
-| Documents                                   | Files and docs                       | Yes                | Other User Content            | App functionality            |
-| People picked from the address book         | Contacts                             | Yes                | Contacts                      | App functionality            |
-| Attendance, leave, tasks, notes, complaints | Other user-generated content         | Yes                | Other User Content            | App functionality            |
-| Messages to our support                     | Other user-generated content         | Yes                | Customer Support              | App functionality            |
-| Screens opened, a few actions               | App interactions                     | No                 | Product Interaction           | Analytics                    |
-| Crash reports                               | Crash logs                           | No                 | Crash Data                    | See 3                        |
-| Speed and other fault data                  | Diagnostics                          | No                 | Performance, Other Diagnostic | See 3                        |
-| Install ID, push token, signed-in devices   | Device or other IDs                  | No                 | Device ID                     | See 4                        |
+| What we hold                                | Google type                          | Can people refuse? | Apple type                    | Purpose                              |
+| ------------------------------------------- | ------------------------------------ | ------------------ | ----------------------------- | ------------------------------------ |
+| Name                                        | Name                                 | No                 | Name                          | App functionality                    |
+| Email                                       | Email address                        | No (see 1)         | Email Address                 | App functionality                    |
+| Phone                                       | Phone number                         | Yes                | Phone Number                  | App functionality                    |
+| Address of a person, client or business     | Address                              | Yes                | Physical Address              | App functionality                    |
+| Account ID                                  | User IDs                             | No                 | User ID                       | App functionality, analytics         |
+| Birthday, day and month                     | Other info                           | Yes                | Other User Content            | App functionality                    |
+| UPI ID, bank account                        | User payment info                    | Yes                | Payment Info                  | App functionality                    |
+| Store subscriptions                         | Purchase history                     | Yes                | Purchase History              | App functionality                    |
+| Wages, advances, bills, dues, expenses      | Other financial info                 | Yes                | Other Financial Info          | App functionality                    |
+| Place on a claim                            | Approximate and precise location (2) | Yes                | Precise Location              | App functionality                    |
+| Receipts, work photos, logo, profile photo  | Photos                               | Yes                | Photos or Videos              | App functionality                    |
+| Documents                                   | Files and docs                       | Yes                | Other User Content            | App functionality                    |
+| People picked from the address book         | Contacts                             | Yes                | Contacts                      | App functionality                    |
+| Attendance, leave, tasks, notes, complaints | Other user-generated content         | Yes                | Other User Content            | App functionality                    |
+| Messages to our support                     | Other user-generated content         | Yes                | Customer Support              | App functionality                    |
+| Screens opened, a few actions               | App interactions                     | Yes (see 4)        | Product Interaction           | Analytics                            |
+| Crash reports                               | Crash logs                           | No                 | Crash Data                    | See 3                                |
+| Speed and other fault data                  | Diagnostics                          | No                 | Performance, Other Diagnostic | See 3                                |
+| Install ID, push token, signed-in devices   | Device or other IDs                  | No                 | Device ID                     | App functionality, analytics (see 4) |
 
 1. Somebody can sign up with a phone number and no email. Google calls a type optional only if every user can refuse
    it. Leaving email as required is the careful answer.
 2. The place is not kept on our servers. The map service sees the area shown, so "yes" is the careful answer. If the
    map picker leaves the claim screen, take location out of both forms, the manifest and the policy.
-3. **Mismatch to settle.** The Play table in [play-listing.md](play-listing.md) says "Analytics"; Apple's label and the
+3. The two forms differ here on purpose. The Play table in [play-listing.md](play-listing.md) says "Analytics"; Apple's label and the
    manifest say "App functionality". On Google's list, finding faults belongs under Analytics; on
    [Apple's](https://developer.apple.com/app-store/app-privacy-details/), "minimize app crashes" is App functionality.
    Both answers are right, each in its own form.
-4. **Mismatch to settle.** The install ID is also used to count installs and screens (`lib/events.ts`). Google's
-   answer already says "App functionality, analytics". Add Analytics to Device ID in the manifest and on Apple's label.
+4. Counts are made only after a yes, and the switch in Settings > Privacy stops them, so the answer to "can people
+   refuse" is yes. The install ID travels with those counts, which is why Device ID also has the analytics purpose; the
+   manifest says the same. The ID itself stays required, because signed-in devices need one.
 
 **Not collected:** recordings of the voice, health data, SMS, call log, calendar, web history, installed apps, race,
 religion, politics, credit score, emails in a mailbox, advertising ID.
@@ -54,19 +55,19 @@ as health data. Ask the lawyer whether that is enough.
 
 ### Google's other Data safety questions
 
-| Question                                   | Answer                                                                                                      |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| Does the app collect or share data?        | Yes, collects                                                                                               |
-| Is all of it encrypted in transit?         | Yes                                                                                                         |
-| How do people make an account?             | Username and password; username and other authentication (one-time code); OAuth (Google, Apple)             |
-| Can people ask for deletion of their data? | Yes. Link to the [deletion page](https://openwaves.ai/en/delete-account), **after it names Waves Business** |
-| Deletion of some data without the account  | No, unless the page explains how to do it                                                                   |
-| Processed ephemerally                      | No for every type                                                                                           |
-| Independent security review                | No                                                                                                          |
+| Question                                   | Answer                                                                                                 |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Does the app collect or share data?        | Yes, collects                                                                                          |
+| Is all of it encrypted in transit?         | Yes                                                                                                    |
+| How do people make an account?             | Username and password; username and other authentication (one-time code); OAuth (Google, Apple)        |
+| Can people ask for deletion of their data? | Yes. Link to the deletion page, `https://openwaves.ai/en/business/delete-account`, **once it is live** |
+| Deletion of some data without the account  | No, unless the page explains how to do it                                                              |
+| Processed ephemerally                      | No for every type                                                                                      |
+| Independent security review                | No                                                                                                     |
 
 Google's page asks the deletion link to
 [name the app or developer, show the steps, and say what is kept](https://support.google.com/googleplay/android-developer/answer/13327111).
-Today that page is only about Waves.
+The page that is live today, `/en/delete-account`, is only about Waves.
 
 ## Age rating
 

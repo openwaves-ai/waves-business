@@ -11,8 +11,10 @@ the facts nobody could verify are at the end; do not publish those parts.
 Waves policy. It describes ads, AdMob, text messages, bank statements, session recordings and cloud voice.
 Waves Business has none of those, and the page never names it. Google wants a policy that
 [applies specifically to the app](https://support.google.com/googleplay/android-developer/answer/9859455).
-Suggested address: `https://openwaves.ai/en/business/privacy`. The app builds its link in
-`apps/business/src/lib/legal.ts`, so a new address needs a small code change there.
+The app expects it at `https://openwaves.ai/en/business/privacy` and the deletion page at
+`https://openwaves.ai/en/business/delete-account`, each also under `/hi/`, `/ta/` and `/ar/`. Both addresses are in
+`apps/business/link-host.json`. A store build stops until they are live; see "The policy and deletion pages" in
+[release.md](../release.md).
 
 ---
 
@@ -50,23 +52,26 @@ We do not track where staff are. Marking attendance does not record a location, 
 
 #### What we hold
 
-| What                    | Details                                                                                                                                    |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Account                 | Name, email address or phone number, photo, country, language, and, if you add them, a postal address and a payment ID such as a UPI ID    |
-| Staff records           | As listed above                                                                                                                            |
-| Clients and enquiries   | Name, company, phone, email, address, what they need, notes, follow-ups, complaints, estimates, bills and payments                         |
-| Vendors                 | Name, phone, email, address, tax numbers, bank account or UPI ID, orders, goods received, bills and payments                               |
-| The business            | Name, logo, address, phone, email, tax numbers, bank account or UPI ID                                                                     |
-| Money records           | Expenses, claims, budgets, wages, bills and payments that people type in. We never see a card number or a bank login                       |
-| Photos and files        | Receipts, bills, work photos, logos, profile photos and documents that you add. Photos are made smaller and lose their location data first |
-| Purchases               | Which subscription or storage plan was bought and whether it is active, from the App Store or Google Play. Never your card                 |
-| Devices                 | A random ID for each install, the phone model, app version and last use, so you can see and sign out your devices                          |
-| Notifications           | A push token, if you allow notifications                                                                                                   |
-| How the app is used     | The install, the start of a sign-up, the names of the screens opened, and a few actions such as "business created". Never what you typed   |
-| Faults                  | Crash and performance reports, tied to your account ID, with emails, phone numbers and payment IDs taken out before they leave the phone   |
-| Feedback and complaints | What you write to us, with the app version and kind of phone                                                                               |
+| What                    | Details                                                                                                                                                                                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Account                 | Name, email address or phone number, photo, country, language, and, if you add them, a postal address and a payment ID such as a UPI ID                                                                                                              |
+| Staff records           | As listed above                                                                                                                                                                                                                                      |
+| Clients and enquiries   | Name, company, phone, email, address, what they need, notes, follow-ups, complaints, estimates, bills and payments                                                                                                                                   |
+| Vendors                 | Name, phone, email, address, tax numbers, bank account or UPI ID, orders, goods received, bills and payments                                                                                                                                         |
+| The business            | Name, logo, address, phone, email, tax numbers, bank account or UPI ID                                                                                                                                                                               |
+| Money records           | Expenses, claims, budgets, wages, bills and payments that people type in. We never see a card number or a bank login                                                                                                                                 |
+| Photos and files        | Receipts, bills, work photos, logos, profile photos and documents that you add. Photos are made smaller and lose their location data first                                                                                                           |
+| Purchases               | Which subscription or storage plan was bought and whether it is active, from the App Store or Google Play. Never your card                                                                                                                           |
+| Devices                 | A random ID for each install, the phone model, app version and last use, so you can see and sign out your devices                                                                                                                                    |
+| Notifications           | A push token, if you allow notifications                                                                                                                                                                                                             |
+| How the app is used     | **Only if you agree.** The install, the start of a sign-up, the names of the screens opened, a few actions such as "business created", and how the speech service performed, with your account and a random install ID. Never what you typed or said |
+| Faults                  | Crash and performance reports, tied to your account ID, with emails, phone numbers and payment IDs taken out before they leave the phone                                                                                                             |
+| Feedback and complaints | What you write to us, with the app version and kind of phone                                                                                                                                                                                         |
 
-On Android, the first start also records which link or campaign the install came from, if there was one.
+The app asks about usage counts once, after the first sign-in. Nothing is counted before a yes. The switch in Settings,
+under Privacy, turns it on or off at any time, at once. With a yes, Android also tells us which link or campaign the
+install came from, if there was one. To stop abuse, the server keeps a scrambled form of the internet address for about
+two days. Crash reports are separate and cannot be turned off in the app.
 
 #### Permissions, only when you use the feature
 
@@ -161,8 +166,8 @@ first make someone else an owner or delete the business.
 - The reason for leaving, if you gave one, without a link to you.
 - App use counts, without a link to your account.
 - The store's messages about your subscriptions, which record what was bought and when.
-- A scrambled code made from your email or phone number, kept so that free trials and monthly limits cannot be
-  restarted by making a new account. It cannot be turned back into your email or number.
+- Scrambled codes made from your email, phone number and device, kept so that free trials and monthly limits cannot be
+  restarted by making a new account. They cannot be turned back into your details.
 - A complaint about a business, and what we did about it, even after that business is gone.
 
 #### Your rights
@@ -208,7 +213,7 @@ App paths are under `apps/business/src/`. Migrations are in the Waves repo, `pac
 | Speech stays with the phone's service; no cloud voice, no AI call       | `components/VoiceCapture.tsx`, `app/voice.tsx`; no app code calls an AI function (all `invoke(` calls read)                                |
 | Only picked contacts are sent                                           | `components/ContactPicker.tsx`                                                                                                             |
 | Photos lose their location data                                         | `lib/image.ts`                                                                                                                             |
-| App use counts, always on, include every screen name                    | `lib/eventsCore.ts`, `lib/useScreenViews.ts`                                                                                               |
+| App use counts wait for a yes, are kept per account, and stop at once   | `lib/usageConsent.ts`, `lib/events.ts`, `lib/firstRunAsks.ts`; `test/usageConsent.test.ts`                                                 |
 | Crash reports: account ID attached, details scrubbed, no screenshots    | `lib/observability.ts`, `packages/core/src/observability/scrub.ts`                                                                         |
 | RevenueCat gets the account ID and the business ID                      | `lib/purchases.ts`                                                                                                                         |
 | Account deletion: detach, blank, delete the profile, delete the sign-in | `waves_delete_my_account`, `waves_company_storage_profile_cleanup`; `supabase/functions/account-delete`                                    |
@@ -244,14 +249,14 @@ The owner or the consoles must answer these before the policy is published.
     blanks it, but a name inside a note, a task or a PDF stays.
 14. That nobody under 18 signs up. The app does not ask for an age.
 
-## Text in the app that does not match this draft
+## The app's own text
 
-Settings > Privacy (`privacy` in `apps/business/src/i18n/index.ts`, four languages) should change with the policy:
+Settings > Privacy and the deletion screen were rewritten on 2026-12-29, in four languages, to say the same as this
+draft: counts only after a yes, what a crash report holds, a place only on a claim document, and what outlives a
+deleted account. Three things to know:
 
-- It says the place of an expense is "attached automatically". In this app a place is only added by hand, to a claim.
-- It lists "a few app steps" and "voice-assistant steps". The app now records the name of every screen opened, and
-  the voice assistant is gone.
-- It does not mention bank details, tax numbers or the scrambled codes kept after deletion.
-- App use counts cannot be turned off. Apple's rule
-  [5.1.1(ii)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage) asks for consent
-  and an easy way to withdraw it, even for anonymous usage data. An on/off switch in Settings would settle this.
+- **"Up to about 12 months" for backups is a promise in the app now.** It follows the backup plan in the Waves repo. If
+  the live backups differ, change the text here and in the app.
+- Hindi, Tamil and Arabic were not read by a native speaker.
+- The web app's privacy page has the new text about what is stored, kept and left behind. Its paragraphs on protection
+  and on services are still the short Waves ones.

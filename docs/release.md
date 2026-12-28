@@ -172,6 +172,19 @@ Two ways to get push:
 
 The owner decides. Do not promise notifications in the store text before one of them is done.
 
+## The policy and deletion pages
+
+Both stores want a privacy policy and a deletion page for Waves Business itself. Their addresses are in
+`apps/business/link-host.json`, under `legal`: `openwaves.ai/<language>/business/privacy` and
+`.../business/delete-account`. They did not exist on 2026-12-29, so `published` is `false`: the app opens the Waves
+pages meanwhile, and **every store build stops**, in `app.config.ts` and at the start of both release workflows.
+
+1. Publish both pages in en, hi, ta and ar. The text starts from
+   [store/privacy-policy-draft.md](store/privacy-policy-draft.md), after a lawyer has read it.
+2. Set `published` to `true` and run `node scripts/check-legal-pages.mjs`. Each page must answer 200 at its own
+   address, without a redirect, and name Waves Business. The workflows run the same check.
+3. Merge it, and use the same two addresses in the store consoles.
+
 ## Switching the link host
 
 Invite links should live on `business.openwaves.ai`. That site did not answer on 2026-12-29, so

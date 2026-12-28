@@ -21,8 +21,6 @@ little. Times marked "store" are the stores' own; the others are left out.
     country, and your full address if you earn money with it.
 - [ ] **When does the business space leave Waves?** While both apps have it, Apple can call this one a duplicate (4.3).
 - [ ] **Notifications:** the free Expo project (smallest), or new server code. See "Push notifications" in release.md.
-- [ ] **App use counts:** allow an on/off switch? Apple asks for consent and a way to withdraw it. Recommended: yes.
-- [ ] **iPad:** the app supports it, so iPad screenshots are required. Or say that iPad support should go.
 
 ## 2. Accounts and money
 
@@ -44,9 +42,13 @@ little. Times marked "store" are the stores' own; the others are left out.
 
 - [ ] Fill in the placeholders in [privacy-policy-draft.md](privacy-policy-draft.md) and answer its list of unverified facts.
 - [ ] Have a lawyer check it.
-- [ ] Publish it as a normal web page that anyone can open, and tell us the address so the app can link to it.
-- [ ] Update `openwaves.ai/en/delete-account`: name Waves Business, show both ways to delete, explain deleting a business,
-      and say what stays. [Google's rule](https://support.google.com/googleplay/android-developer/answer/13327111).
+- [ ] Publish it as a normal web page that anyone can open, in the four languages of the app:
+      `openwaves.ai/en/business/privacy`, and the same under `/hi/`, `/ta/` and `/ar/`.
+- [ ] Publish a deletion page for Waves Business the same way, at `openwaves.ai/en/business/delete-account`. It must name
+      the app, show both ways to delete, explain deleting a business, and say what stays.
+      [Google's rule](https://support.google.com/googleplay/android-developer/answer/13327111).
+- [ ] Tell us when both are live. **No store build can be made before that**; one setting then switches the app over
+      ("The policy and deletion pages" in release.md).
 - [ ] Make sure the support address is read by somebody, and that the support page shows how to reach you.
 
 ## 4. Server and website

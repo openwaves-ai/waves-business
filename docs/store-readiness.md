@@ -11,13 +11,13 @@ The owner's checklist, in order and with links: [store/owner-steps.md](store/own
 
 ## Blockers
 
-| #   | Store | What is wrong                                                                                                                          | What is left to do                                                                           |
-| --- | ----- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| 1   | Both  | No Firebase config, no Android upload key, no Apple certificate or profile, and no store entries, so there is no store build to submit | Create them and fill in the secrets: list in [release.md](release.md)                        |
-| 2   | Apple | The privacy manifest is now declared in `app.json`, but nobody has seen it inside a built IPA                                          | Make a build. `ios-build.yml` prints the manifest and fails without one                      |
-| 3   | Both  | Links still use `app.wavs.co.in`, so an invite opens Waves (Apple 2.1, broken flow). The host is now one setting, `link-host.json`     | Put `business.openwaves.ai` online, then follow "Switching the link host" in release.md      |
-| 4   | Both  | Reviewers need a working login to a company with sample data (Apple 2.1, Play app access)                                              | Create a demo owner and a demo employee. The notes with placeholders are in [store/](store/) |
-| 5   | Both  | The linked privacy policy does not name this app, and still has to match its SDKs (5.1.1, Data safety)                                 | Change the policy on openwaves.ai: name Waves Business, and what it collects about staff     |
+| #   | Store | What is wrong                                                                                                                          | What is left to do                                                                                                                                           |
+| --- | ----- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Both  | No Firebase config, no Android upload key, no Apple certificate or profile, and no store entries, so there is no store build to submit | Create them and fill in the secrets: list in [release.md](release.md)                                                                                        |
+| 2   | Apple | The privacy manifest is now declared in `app.json`, but nobody has seen it inside a built IPA                                          | Make a build. `ios-build.yml` prints the manifest and fails without one                                                                                      |
+| 3   | Both  | Links still use `app.wavs.co.in`, so an invite opens Waves (Apple 2.1, broken flow). The host is now one setting, `link-host.json`     | Put `business.openwaves.ai` online, then follow "Switching the link host" in release.md                                                                      |
+| 4   | Both  | Reviewers need a working login to a company with sample data (Apple 2.1, Play app access)                                              | Create a demo owner and a demo employee. The notes with placeholders are in [store/](store/)                                                                 |
+| 5   | Both  | Waves Business has no policy page or deletion page of its own; the live ones are for Waves (5.1.1, Data safety)                        | Drafted in [store/privacy-policy-draft.md](store/privacy-policy-draft.md). A lawyer reads it, the owner publishes both pages. Until then a store build stops |
 
 ## High risk
 
@@ -48,6 +48,8 @@ The owner's checklist, in order and with links: [store/owner-steps.md](store/own
   extensions are gone: nothing for a business used them.
 - Pro is not sold: this app would deliver almost nothing for it.
 - Play signing reads its own property names, so the Waves key on the same computer is never used.
+- Usage counts wait for a yes, asked once after the first sign-in, and a switch in Settings > Privacy stops them at
+  once (Apple 5.1.1(ii)). The privacy, location and deletion texts say what the app does.
 
 ## Scanner findings that are not problems
 
@@ -58,7 +60,7 @@ The owner's checklist, in order and with links: [store/owner-steps.md](store/own
 | External payment without Play Billing (critical) | Digital purchases use the stores through RevenueCat. UPI codes pay people for real-world work                                     |
 | Anonymous or random chat (critical)              | The chat code is the assistant. There is no chat with strangers                                                                   |
 | No prominent disclosure (critical)               | A screen explains contacts, location, microphone, camera and photos before the system asks                                        |
-| No privacy policy                                | Linked from sign-in and the storage plans; the pages load (see blocker 5 for the content)                                         |
+| No privacy policy                                | Linked from sign-in and the storage plans; blocker 5 is about the page itself                                                     |
 | R8 off                                           | On, through `expo-build-properties`                                                                                               |
 | Overlay permission                               | `SYSTEM_ALERT_WINDOW` is in the blocked list                                                                                      |
 | Permissions not checked before use               | They are asked for at the moment of use                                                                                           |
@@ -71,7 +73,7 @@ The owner's checklist, in order and with links: [store/owner-steps.md](store/own
 The medium findings (text size, haptics, touch sizes, restoring a login on a new Android phone) are quality
 work, not reasons for refusal.
 
-Account deletion is in the app (Settings), and the web deletion page loads.
+Account deletion is in the app (Settings). The web deletion page for this app is still to be published (blocker 5).
 
 ## To check in the consoles
 

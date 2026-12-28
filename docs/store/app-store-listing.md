@@ -80,7 +80,7 @@ Waves is our app for friends, families and personal money. Waves Business is onl
 Waves Business never holds your money. Payments happen between you, your team and your bank or payment app.
 
 Terms: https://openwaves.ai/en/terms
-Privacy: https://openwaves.ai/en/privacy
+Privacy: https://openwaves.ai/en/business/privacy
 ```
 
 ### Other fields
@@ -89,7 +89,7 @@ Privacy: https://openwaves.ai/en/privacy
 | ------------------ | -------------------------------------------------------------------------------------- |
 | Category           | Business (second: Productivity)                                                        |
 | Support URL        | `https://openwaves.ai` (Apple wants a page with a way to contact you: owner to check)  |
-| Privacy policy URL | `https://openwaves.ai/en/privacy` (must name this app first)                           |
+| Privacy policy URL | `https://openwaves.ai/en/business/privacy` (not live yet)                              |
 | Copyright          | `<YEAR> <LEGAL OWNER>`                                                                 |
 | Screenshots        | Still to make: iPhone 6.9 inch, and iPad 13 inch if iPad stays supported in `app.json` |
 
@@ -107,10 +107,10 @@ Everything below is **linked to the person**, because it sits under their accoun
 | Contacts       | Contacts (only the people picked)                        | App functionality            |
 | Financial Info | Payment info (a UPI ID or similar), other financial info | App functionality            |
 | Purchases      | Purchase history                                         | App functionality            |
-| Location       | Precise location (place of an expense)                   | App functionality            |
+| Location       | Precise location (place on a claim)                      | App functionality            |
 | User Content   | Photos or videos, customer support, other user content   | App functionality            |
 | Identifiers    | User ID                                                  | App functionality, analytics |
-| Identifiers    | Device ID                                                | App functionality            |
+| Identifiers    | Device ID                                                | App functionality, analytics |
 | Usage Data     | Product interaction                                      | Analytics                    |
 | Diagnostics    | Crash data, performance data, other diagnostic data      | App functionality            |
 
