@@ -9,6 +9,7 @@ import { useEffect, type ReactNode } from 'react';
 
 import { AppFrame } from '@/components/AppFrame';
 import { Section } from '@/components/Shell';
+import { SyncFailed } from '@/components/SyncFailed';
 import { useStrings } from '@/i18n-context';
 import { useCompanyView } from '@/lib/company/view';
 import { useSync } from '@/lib/sync';
@@ -23,7 +24,7 @@ export function CompanyFrame({ groupId, children }: { groupId: string; children:
 
 function Inner({ groupId, children }: { groupId: string; children: ReactNode }) {
   const { t } = useStrings();
-  const { hydrated } = useSync();
+  const { hydrated, error } = useSync();
   const view = useCompanyView(groupId);
   // The companies list marks the company last opened.
   useEffect(() => {
@@ -38,7 +39,13 @@ function Inner({ groupId, children }: { groupId: string; children: ReactNode }) 
     return (
       <div className="app-body">
         <div className="app-main">
-          <p className="faint">{hydrated ? t.company.common.notFound : t.company.common.loading}</p>
+          {error && !hydrated ? (
+            <SyncFailed />
+          ) : (
+            <p className="faint">
+              {hydrated ? t.company.common.notFound : t.company.common.loading}
+            </p>
+          )}
         </div>
       </div>
     );

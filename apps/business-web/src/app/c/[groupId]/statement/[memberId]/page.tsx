@@ -1,6 +1,7 @@
 'use client';
 
 import { useStrings } from '@/i18n-context';
+import { categoryName } from '@/lib/company/labels';
 import { plural } from '@/i18n';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -158,6 +159,7 @@ export default function CompanyStatementPage() {
   );
 
   const runningById = new Map(statement.rows.map((r) => [r.entry.id, r.running]));
+  const category = (key: string): string => categoryName(t.company, view, key);
   const text = (): string => statementText(statement, view.name, who, fmt);
   const share = async (): Promise<void> => {
     try {
@@ -282,11 +284,12 @@ export default function CompanyStatementPage() {
                             type="checkbox"
                             checked={picked.has(e.id)}
                             onChange={() => toggle(e.id)}
-                            aria-label={kindLabel(s, e)}
+                            aria-label={kindLabel(s, e, category)}
                           />
                         ) : null}{' '}
                         <Link href={`/c/${groupId}/entry/${e.id}`}>
-                          {kindLabel(s, e)} · {formatDay(e.occurredOn, locale)} · {fmt(e.amount)}
+                          {kindLabel(s, e, category)} · {formatDay(e.occurredOn, locale)} ·{' '}
+                          {fmt(e.amount)}
                           {view.receiptEntryIds.has(e.id) ? ` · ${s.receipt}` : ''}
                         </Link>
                       </li>
@@ -347,7 +350,7 @@ export default function CompanyStatementPage() {
                       <li key={e.id} style={{ opacity: waiting ? 0.7 : 1 }}>
                         <Link href={`/c/${groupId}/entry/${e.id}`}>
                           {fmt(e.amount)} ·{' '}
-                          {wage ? s.paidWages : gave ? s.gaveMoney : kindLabel(s, e)}
+                          {wage ? s.paidWages : gave ? s.gaveMoney : kindLabel(s, e, category)}
                           {formula ? ` · ${formula}` : ''}
                           {e.note ? ` · ${e.note}` : ''} · {formatDay(e.occurredOn, locale)}
                           {waiting ? ` · ${e.status === 'rejected' ? s.rejected : s.awaiting}` : ''}
@@ -381,7 +384,7 @@ export default function CompanyStatementPage() {
                       saveText(
                         `statement-${slug}.csv`,
                         'text/csv',
-                        statementCsv(statement, view.currency, s),
+                        statementCsv(statement, view.currency, s, category),
                       )
                     }
                   >

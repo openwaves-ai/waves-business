@@ -50,6 +50,9 @@ import { familyRefusalKind, hasVerifiedPhone, isFamilyType } from '@waves/core';
  */
 let signingInFor: string | null = null;
 
+/** Refusals that say nothing about the link itself: the same link works a little later. */
+const PASSING_CODES = new Set(['RATE_LIMITED', 'RATE_LIMIT_UNAVAILABLE', 'INTERNAL']);
+
 export function JoinFlow({ token, resume = false }: { token: string; resume?: boolean }) {
   const router = useRouter();
 
@@ -86,6 +89,9 @@ export function JoinFlow({ token, resume = false }: { token: string; resume?: bo
         : null;
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The preview failed for a passing reason (busy, offline, a server fault), not because of the link. */
+  const [passing, setPassing] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   /** A claim has been sent and is waiting on an admin of the group. */
   const [pending, setPending] = useState(false);
   /**
@@ -127,18 +133,20 @@ export function JoinFlow({ token, resume = false }: { token: string; resume?: bo
         if (active) setPreview(result);
       })
       .catch((caught: unknown) => {
-        if (active)
-          setError(
-            friendlyError(caught, 'web.join.preview', {
-              fallback: t.errors.couldNotLoad,
-              offline: t.errors.offline,
-            }),
-          );
+        if (!active) return;
+        const sentence = friendlyError(caught, 'web.join.preview', {
+          fallback: t.errors.couldNotLoad,
+          offline: t.errors.offline,
+        });
+        const code = (caught as { code?: string } | null)?.code ?? '';
+        setPassing(PASSING_CODES.has(code) || sentence === t.errors.offline);
+        // The shared sentence says it is trying again; this page waits for the person.
+        setError(code === 'RATE_LIMITED' ? t.errors.tooMany : sentence);
       });
     return () => {
       active = false;
     };
-  }, [token, t.errors.couldNotLoad, t.errors.offline]);
+  }, [token, attempt, t.errors.couldNotLoad, t.errors.offline, t.errors.tooMany]);
 
   /**
    * `claim` is a parameter rather than read from state, because "join as
@@ -185,6 +193,7 @@ export function JoinFlow({ token, resume = false }: { token: string; resume?: bo
                     : friendlyError(caught, 'web.join.accept', {
                         fallback: t.errors.couldNotSave,
                         offline: t.errors.offline,
+                        tooMany: t.errors.tooMany,
                       }),
         );
         setJoining(false);
@@ -196,6 +205,7 @@ export function JoinFlow({ token, resume = false }: { token: string; resume?: bo
       router,
       t.errors.couldNotSave,
       t.errors.offline,
+      t.errors.tooMany,
       t.join.accountRequired,
       t.join.leftGroup,
       t.join.removedFromGroup,
@@ -236,6 +246,26 @@ export function JoinFlow({ token, resume = false }: { token: string; resume?: bo
     familyNeedsPhone,
     familyUndecided,
   ]);
+
+  if (error && !preview && passing) {
+    return (
+      <main className="guest">
+        <div className="card">
+          <p role="alert">{error}</p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              setError(null);
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {t.errors.tryAgain}
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   if (error && !preview) {
     return (

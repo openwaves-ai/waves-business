@@ -1,6 +1,7 @@
 'use client';
 
 import { useStrings } from '@/i18n-context';
+import { categoryName } from '@/lib/company/labels';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -24,7 +25,7 @@ import { friendlyError } from '@/lib/errors';
 
 function Inner({ groupId, entryId }: { groupId: string; entryId: string }) {
   const s = useEntryStrings();
-  const { locale } = useStrings();
+  const { t, locale } = useStrings();
   const es = useEmployeeStrings();
   const leaving = useCompanyUndo(groupId);
   const router = useRouter();
@@ -89,7 +90,7 @@ function Inner({ groupId, entryId }: { groupId: string; entryId: string }) {
     [
       s.kind,
       entry.kind === 'expense' && entry.category
-        ? `${s.kinds.expense} (${entry.category})`
+        ? `${s.kinds.expense} (${categoryName(t.company, view, entry.category)})`
         : ((s.kinds as Record<string, string>)[entry.kind] ?? entry.kind),
     ],
     [s.amount, fmt(entry.amount)],
