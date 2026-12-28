@@ -178,7 +178,7 @@ export function VendorLedger({ groupId, vendorId }: { groupId: string; vendorId:
         ...s,
         kinds: { bill: s.bill, advance: s.advance, payment: s.payment },
       },
-      f,
+      f.print,
     );
     try {
       if (!(await shareHtmlAsPdf(html, `${s.statementTitle} ${vendor.name}`))) setPdfError(true);

@@ -7,6 +7,7 @@ import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Linking, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import {
+  ltrText,
   billDueMinor,
   billReminderText,
   billUpiLink,
@@ -54,7 +55,7 @@ import { useBottomClearance } from '@/lib/clearance';
 import { renderCompanyDocHtml, type CompanyDocPdfOptions } from '@/lib/companyDocPdf';
 import { useDialog } from '@/lib/dialog';
 import { closingStamp, docTimeline } from '@/lib/docTimeline';
-import { dateFrom, isoDate, showDate, showTime } from '@/lib/expenseDay';
+import { dateFrom, isoDate, printDate, showDate, showTime } from '@/lib/expenseDay';
 import { router, useGoBack } from '@/lib/navigation';
 import { printAvailable, printHtml, printHtmlToFile } from '@/lib/print';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
@@ -154,7 +155,8 @@ export default function CompanyBillScreen() {
     taxNumber: card?.values.gstin,
     labels: c,
     formatMoney: fmt,
-    formatDate: (d) => showDate(d, locale),
+    formatDate: (d) => printDate(d, locale),
+    locale,
   };
   // The PDF carries the same QR as the screen: read it back off the mounted code.
   const pdfWithUpi = async (): Promise<CompanyDocPdfOptions> => {
@@ -170,7 +172,7 @@ export default function CompanyBillScreen() {
           upi: {
             id: vpa,
             qrDataUrl: `data:image/png;base64,${b64}`,
-            scanLabel: fill(c.upiScan, { amount: fmt(due) }),
+            scanLabel: fill(c.upiScan, { amount: ltrText(fmt(due)) }),
           },
         }
       : pdfOptions;

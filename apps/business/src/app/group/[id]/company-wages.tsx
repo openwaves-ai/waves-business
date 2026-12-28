@@ -39,16 +39,7 @@ import {
 } from '@waves/core';
 import { WageRowEditor } from '@/components/company/WageRowEditor';
 import { usePayRule, workedDaysText } from '@/data/companyCalendar';
-import {
-  Button,
-  Chip,
-  Screen,
-  Text,
-  directionalIcon,
-  iconSize,
-  isRtlLayout,
-  useTheme,
-} from '@waves/ui';
+import { Button, Chip, Screen, Text, directionalIcon, iconSize, useTheme } from '@waves/ui';
 import { teamWorkingDays, wageStatus, type WageStatus } from '@/lib/wageStatusPure';
 
 import { PersonAvatar } from '@/components/PersonAvatar';
@@ -78,7 +69,7 @@ import {
 } from '@/data/companyEntries';
 import { DateField } from '@/components/goals/DateField';
 import { SkeletonList } from '@/components/Skeletons';
-import { dateFrom, showDate } from '@/lib/expenseDay';
+import { dateFrom, printDate, showDate } from '@/lib/expenseDay';
 import { todayIso } from '@/data/personal';
 import { useAttendance } from '@/data/companyWorkday';
 import { displayName, isGhost } from '@/data/types';
@@ -321,7 +312,7 @@ function CompanyWagesScreenInner() {
           stillDue: t.company.payslipStillDue,
           footer: t.company.payslipFooter,
         },
-        { money: fmt, date: (iso) => showDate(iso, locale), lang: locale, rtl: isRtlLayout() },
+        { money: fmt, date: (iso) => printDate(iso, locale), locale },
       );
       if (!shared) toast.show(t.groupExport.exportFailed, 'negative');
     } catch (caught) {
