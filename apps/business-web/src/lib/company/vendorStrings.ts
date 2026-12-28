@@ -95,7 +95,7 @@ export const vendorStringsEn = {
   findId: 'Find',
   helpScan: 'Scan a payment QR or a QR shared by the vendor',
   helpLink: 'Paste a payment link or a phone number',
-  helpId: 'Enter their email or phone to find them on Waves',
+  helpId: 'Enter their email or phone to find their Waves account',
   linkPlaceholder: 'Paste link or phone number',
   idPlaceholder: 'Email or phone number',
   idHint: 'Enter a valid email or phone number',

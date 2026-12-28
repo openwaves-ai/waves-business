@@ -544,13 +544,13 @@ export const companyEn = {
   settings: settingsEn,
   twoStep: {
     title: 'Two-step check',
-    codeIntro: 'Enter the 6-digit code from your Waves phone app or authenticator.',
+    codeIntro: 'Enter the 6-digit code from your Waves Business phone app or authenticator.',
     codeLabel: '6-digit code',
     verify: 'Continue',
     badCode: 'That code is not right. Try the new one.',
     locked: 'Too many wrong codes. Try again in a little while.',
     rateLimited: 'Too many tries. Wait a moment and try again.',
-    noFactor: 'Open Waves on your phone first to set up two-step.',
+    noFactor: 'Open Waves Business on your phone first to set up two-step.',
     failed: 'Could not check the code. Try again.',
     row: 'Two-step authenticator',
     rowHint: 'Use an authenticator app for business sign-in',
@@ -562,7 +562,7 @@ export const companyEn = {
     confirm: 'Turn on',
     done: 'Authenticator is on.',
     noPending: 'That setup expired. Start again.',
-    proveIntro: 'Enter the code from your Waves app or current authenticator',
+    proveIntro: 'Enter the code from your Waves Business app or current authenticator',
   },
 };
 
