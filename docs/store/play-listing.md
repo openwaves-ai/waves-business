@@ -4,9 +4,6 @@ Draft for **Waves Business** (`app.waves.business`), read from the code on 2026-
 [store-readiness.md](../store-readiness.md) says what still blocks it; how a build is made is in
 [release.md](../release.md).
 
-**Two answers depend on an open decision: whether this app keeps ads.** Rows marked _ads_ apply only
-if it does. The recommendation is to remove them.
-
 ## Store listing
 
 ### App name (30 characters max)
@@ -69,7 +66,7 @@ BRING YOUR LISTS WITH YOU
 Import employees, clients and vendors from Excel, CSV or your contacts. Export your records whenever you like.
 
 PRICE
-Your first business is free, with a monthly number of AI voice commands. Optional purchases: Pro, credits, extra storage and extra businesses.
+Your first business is free, with a monthly number of AI voice commands. No ads. Optional purchases: Pro, credits, extra storage and extra businesses.
 
 HOW IT DIFFERS FROM WAVES
 Waves is our app for friends, families and personal money. Waves Business has none of that: it is only for running a business and its team. You can use the same sign-in for both.
@@ -80,7 +77,8 @@ Privacy policy: https://openwaves.ai/en/privacy
 Delete your account: https://openwaves.ai/en/delete-account
 ```
 
-If ads stay, add to PRICE: "Free shows small, non-personalized ads, and short ads you can watch for credits. Pro removes them."
+"No ads" is true from the commit that removed AdMob. If an ad SDK ever comes back, take the words out in
+the same change.
 
 Left out on purpose: buying materials (switched off, `EXPO_PUBLIC_MARKET_ENABLED`), reading receipts with
 AI (this app only attaches the photo), tax filing and payroll filing (not in the app).
@@ -122,33 +120,30 @@ Type the real values in the console only, never here. The demo accounts must not
 - People can ask for deletion: **yes**, in the app (Settings) and at the deletion link above.
 
 "Shared" uses Play's meaning: not a company working for us on our instructions, and not something the
-person asked for. Under that reading only AdMob is "shared".
+person asked for. Under that reading nothing is shared.
 
-| Data type                                                 | Collected | Shared | Optional | Purpose                                    | Where in the code                                                                                        |
-| --------------------------------------------------------- | --------- | ------ | -------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| Name                                                      | Yes       | No     | No       | App functionality, account                 | `src/app/profile.tsx`, `src/data/companyPeople.ts`                                                       |
-| Email address                                             | Yes       | No     | No       | App functionality, account                 | `src/lib/auth.tsx`                                                                                       |
-| Phone number                                              | Yes       | No     | Yes      | App functionality, account                 | `src/app/phone.tsx`, staff and client records                                                            |
-| Address                                                   | Yes       | No     | Yes      | App functionality                          | Profile, business and client details (`src/data/companyDetails.ts`)                                      |
-| User IDs                                                  | Yes       | _ads_  | No       | App functionality, analytics               | Supabase account id; RevenueCat (`src/lib/purchases.ts`); ad reward check (`src/lib/rewardedAdsPure.ts`) |
-| Other info (birthday)                                     | Yes       | No     | Yes      | App functionality                          | `src/data/companyCalendar.ts`                                                                            |
-| User payment info (a UPI ID or similar, no card or login) | Yes       | No     | Yes      | App functionality                          | `src/app/settings/paying.tsx`                                                                            |
-| Purchase history                                          | Yes       | No     | Yes      | App functionality                          | `src/lib/purchases.ts` (RevenueCat)                                                                      |
-| Other financial info (wages, bills, expenses, dues)       | Yes       | No     | Yes      | App functionality                          | `src/data/companyEntries.ts`, `companyDocuments.ts`, `companyVendors.ts`                                 |
-| Precise location (place of an expense, app open only)     | Yes       | No     | Yes      | App functionality                          | `src/lib/location.ts`                                                                                    |
-| Approximate location                                      | Yes       | _ads_  | Yes      | App functionality                          | `src/lib/location.ts`; AdMob derives it from the IP address                                              |
-| Photos                                                    | Yes       | No     | Yes      | App functionality                          | Receipts, work, logo, profile (`expo-image-picker`, `expo-camera`)                                       |
-| Files and docs                                            | Yes       | No     | Yes      | App functionality                          | `src/data/companyFiles.ts`                                                                               |
-| Contacts (only the people picked)                         | Yes       | No     | Yes      | App functionality                          | `src/app/contact-picker.tsx`                                                                             |
-| Voice recordings (processed, not stored)                  | Yes       | No     | Yes      | App functionality                          | `src/lib/voiceAgent.ts`: Deepgram, then text to OpenRouter, after consent                                |
-| Other user content (tasks, notes, complaints, comments)   | Yes       | No     | Yes      | App functionality                          | `src/data/companyWorkday.ts`, `companyClients.ts`, `companyTickets.ts`                                   |
-| App interactions                                          | Yes       | _ads_  | No       | Analytics                                  | `src/lib/events.ts` (our own database)                                                                   |
-| Crash logs                                                | Yes       | No     | No       | Analytics                                  | Sentry                                                                                                   |
-| Diagnostics                                               | Yes       | _ads_  | No       | Analytics                                  | Sentry; AdMob                                                                                            |
-| Device or other IDs                                       | Yes       | _ads_  | No       | App functionality, analytics, fraud checks | Push token, install id (`src/lib/events.ts`), signed-in devices; advertising ID for AdMob                |
-
-Every row marked _ads_ is "Shared: yes, for advertising and fraud prevention" while AdMob is in the app.
-Without AdMob each becomes "No", and nothing is shared at all.
+| Data type                                                 | Collected | Shared | Optional | Purpose                      | Where in the code                                                                  |
+| --------------------------------------------------------- | --------- | ------ | -------- | ---------------------------- | ---------------------------------------------------------------------------------- |
+| Name                                                      | Yes       | No     | No       | App functionality, account   | `src/app/profile.tsx`, `src/data/companyPeople.ts`                                 |
+| Email address                                             | Yes       | No     | No       | App functionality, account   | `src/lib/auth.tsx`                                                                 |
+| Phone number                                              | Yes       | No     | Yes      | App functionality, account   | `src/app/phone.tsx`, staff and client records                                      |
+| Address                                                   | Yes       | No     | Yes      | App functionality            | Profile, business and client details (`src/data/companyDetails.ts`)                |
+| User IDs                                                  | Yes       | No     | No       | App functionality, analytics | Supabase account id; RevenueCat (`src/lib/purchases.ts`)                           |
+| Other info (birthday)                                     | Yes       | No     | Yes      | App functionality            | `src/data/companyCalendar.ts`                                                      |
+| User payment info (a UPI ID or similar, no card or login) | Yes       | No     | Yes      | App functionality            | `src/app/settings/paying.tsx`                                                      |
+| Purchase history                                          | Yes       | No     | Yes      | App functionality            | `src/lib/purchases.ts` (RevenueCat)                                                |
+| Other financial info (wages, bills, expenses, dues)       | Yes       | No     | Yes      | App functionality            | `src/data/companyEntries.ts`, `companyDocuments.ts`, `companyVendors.ts`           |
+| Precise location (place of an expense, app open only)     | Yes       | No     | Yes      | App functionality            | `src/lib/location.ts`                                                              |
+| Approximate location                                      | Yes       | No     | Yes      | App functionality            | `src/lib/location.ts`                                                              |
+| Photos                                                    | Yes       | No     | Yes      | App functionality            | Receipts, work, logo, profile (`expo-image-picker`, `expo-camera`)                 |
+| Files and docs                                            | Yes       | No     | Yes      | App functionality            | `src/data/companyFiles.ts`                                                         |
+| Contacts (only the people picked)                         | Yes       | No     | Yes      | App functionality            | `src/app/contact-picker.tsx`                                                       |
+| Voice recordings (processed, not stored)                  | Yes       | No     | Yes      | App functionality            | `src/lib/voiceAgent.ts`: Deepgram, then text to OpenRouter, after consent          |
+| Other user content (tasks, notes, complaints, comments)   | Yes       | No     | Yes      | App functionality            | `src/data/companyWorkday.ts`, `companyClients.ts`, `companyTickets.ts`             |
+| App interactions                                          | Yes       | No     | No       | Analytics                    | `src/lib/events.ts` (our own database)                                             |
+| Crash logs                                                | Yes       | No     | No       | Analytics                    | Sentry                                                                             |
+| Diagnostics                                               | Yes       | No     | No       | Analytics                    | Sentry                                                                             |
+| Device or other IDs                                       | Yes       | No     | No       | App functionality, analytics | Push token, install id (`src/lib/events.ts`), signed-in devices. No advertising ID |
 
 Answer **no** to: SMS and call logs, calendar, installed apps, web browsing, health, music, videos,
 emails. SMS reading is not in this app, and a store build stops if an SMS permission appears.
@@ -170,10 +165,10 @@ Digital purchases: **yes**.
 
 ## Other declarations
 
-| Question                 | Answer                                                                                             |
-| ------------------------ | -------------------------------------------------------------------------------------------------- |
-| Target audience          | 18 and over                                                                                        |
-| Contains ads             | **Yes** while AdMob is in the app, otherwise **No**                                                |
-| Advertising ID           | **Yes** while AdMob is in the app. Without it, check the merged manifest has no `AD_ID` permission |
-| Financial features       | None: it records wages and bills. No loans, no money transfer, no bank connection                  |
-| Government, health, news | No                                                                                                 |
+| Question                 | Answer                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------- |
+| Target audience          | 18 and over                                                                                 |
+| Contains ads             | **No**                                                                                      |
+| Advertising ID           | **No**. `AD_ID` is in `blockedPermissions`; check the merged manifest of the final AAB once |
+| Financial features       | None: it records wages and bills. No loans, no money transfer, no bank connection           |
+| Government, health, news | No                                                                                          |

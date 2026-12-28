@@ -16,10 +16,7 @@ import { useAuth } from '@/lib/auth';
 import { useVoiceConsent } from '@/lib/voiceConsentStore';
 import { useVoiceLanguages } from '@/lib/voiceLanguages';
 import { SPOKEN_LANGUAGES } from '@/lib/voiceStreamPure';
-import { openAdPrivacyOptions } from '@/lib/adsSdk';
 import { router } from '@/lib/navigation';
-import { useAdChoicesVisible } from '@/lib/useAdChoicesVisible';
-import { useToast } from '@/lib/toast';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
 
 /**
@@ -88,8 +85,6 @@ export default function PrivacyScreen() {
   const clearance = useTabBarClearance();
   const [collapseRef, collapse] = useCollapsingTitle();
   const { t, locale } = useStrings();
-  const toast = useToast();
-  const adChoices = useAdChoicesVisible();
   // The controls act on an account a signed-out reader does not have yet, so
   // they are shown only once there is a session (a guest counts — they have
   // data to manage).
@@ -211,21 +206,6 @@ export default function PrivacyScreen() {
                   }
                   onPress={() => router.push('/settings/blocked')}
                 />
-                {/* Google's consent form for reward ads (EEA, UK, Switzerland). Only for
-                    people who can be offered an ad; the SDK loads when it is tapped. */}
-                {adChoices ? (
-                  <ListRow
-                    leading={tile('options-outline')}
-                    title={t.rewardedAds.adChoicesRow}
-                    subtitle={t.rewardedAds.adChoicesHint}
-                    divider={voiceAgentOn}
-                    onPress={() => {
-                      void openAdPrivacyOptions().then((result) => {
-                        if (result === 'none') toast.show(t.rewardedAds.adChoicesNone, 'info');
-                      });
-                    }}
-                  />
-                ) : null}
                 {/* Advanced voice (Pro): revoke or re-grant consent to send voice to
                     cloud providers. Visible only when the agent is enabled. */}
                 {voiceAgentOn ? (

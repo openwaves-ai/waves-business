@@ -13,22 +13,15 @@ import {
   StandardCard,
 } from '@/components/standard';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
-import { fill, plural, useStrings } from '@/i18n';
+import { plural, useStrings } from '@/i18n';
 import { useViewerId } from '@/lib/auth';
 import { queryCredits, readCredits } from '@/lib/adCredits';
-import { creditButtonKey } from '@/lib/adCreditsPure';
 import { useBottomClearance } from '@/lib/clearance';
 import { buyCreditPack, loadCreditPacks, purchasesAvailable } from '@/lib/purchases';
-import { watchCreditAd } from '@/lib/watchCreditAd';
 import { useEntitlement } from '@/lib/useEntitlement';
 import { router } from '@/lib/navigation';
-import { useDialog } from '@/lib/dialog';
-import { formatDateTime } from '@/lib/dates/format';
 
-const USES = [
-  { kind: 'voice', icon: 'mic-outline', sub: 'voiceSub', tint: 'lilac' },
-  { kind: 'export', icon: 'document-text-outline', sub: 'exportSub', tint: 'mint' },
-] as const;
+const USES = [{ kind: 'voice', icon: 'mic-outline', sub: 'voiceSub', tint: 'lilac' }] as const;
 
 export default function CreditsScreen() {
   const [collapseRef, collapse] = useCollapsingTitle();
@@ -50,18 +43,6 @@ export default function CreditsScreen() {
   const [packs, setPacks] = useState<PurchasesStoreProduct[]>([]);
   const s = wallet.data;
   const free = !isPaid;
-  const { notify } = useDialog();
-  // One pop-up that says why, instead of a disabled tile with a raw status line.
-  const explain = (key: 'tomorrow' | 'later' | 'full' | 'unavailable') =>
-    notify({
-      title: key === 'unavailable' ? t.adGates.blockedTitle : t.credits[key],
-      body:
-        key === 'unavailable'
-          ? t.adGates.blockedBody
-          : s?.nextAt
-            ? fill(t.credits.nextAt, { time: formatDateTime(new Date(s.nextAt), locale) })
-            : t.credits.earn,
-    });
 
   useEffect(() => {
     if (!free || !purchasesAvailable()) return;
@@ -72,47 +53,19 @@ export default function CreditsScreen() {
     };
   }, [free]);
 
-  const watch = async () => {
-    if (busy || !viewerId || isPaid) return;
-    if (!s?.canWatch) {
-      const key = s ? creditButtonKey(s) : 'unavailable';
-      return void explain(key === 'watch' ? 'unavailable' : key);
-    }
-    setBusy(true);
-    try {
-      const result = await watchCreditAd(viewerId, 'voluntary', 'credit_voluntary');
-      if (result === 'credited')
-        setMessage(plural(locale, (await readCredits())?.credits ?? s.credits, t.credits.balance));
-      else if (result === 'pending') setMessage(t.rewardedAds.pending);
-      else void explain('unavailable');
-      await wallet.refetch();
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const buy = async (pack: PurchasesStoreProduct) => {
     if (busy) return;
     setBusy(true);
     try {
-      if ((await buyCreditPack(pack)) === 'pending') setMessage(t.rewardedAds.pending);
+      if ((await buyCreditPack(pack)) === 'pending') setMessage(t.paywall.purchasePending);
       else setMessage(plural(locale, (await readCredits())?.credits ?? 0, t.credits.balance));
       await wallet.refetch();
     } catch {
-      setMessage(t.rewardedAds.error);
+      setMessage(t.paywall.genericError);
     } finally {
       setBusy(false);
     }
   };
-
-  const tile = {
-    flex: 1,
-    minHeight: 64,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing.md,
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-  } as const;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -164,40 +117,29 @@ export default function CreditsScreen() {
                 </Text>
               </StandardCard>
 
-              <Row style={{ gap: theme.spacing.md }}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: busy }}
-                  disabled={busy}
-                  onPress={() => void watch()}
-                  style={[tile, { flexDirection: 'row', backgroundColor: c.brand }]}
-                >
-                  <Ionicons name="play-circle" size={iconSize.xl} color={c.onBrand} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ color: c.onBrand, fontWeight: '700' }} numberOfLines={1}>
-                      {fill(t.credits.watch, { n: s?.perAd ?? 6 })}
-                    </Text>
-                    <Text variant="micro" style={{ color: c.onBrand }} numberOfLines={2}>
-                      {fill(t.credits.watchSub, { n: s?.perAd ?? 6 })}
-                    </Text>
-                  </View>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => router.push('/settings/upgrade')}
-                  style={[tile, { flexDirection: 'row', backgroundColor: c.brandSoft }]}
-                >
-                  <Ionicons name="ribbon-outline" size={iconSize.lg} color={c.brand} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ fontWeight: '700' }} numberOfLines={1}>
-                      {t.credits.getPro}
-                    </Text>
-                    <Text variant="micro" tone="muted" numberOfLines={2}>
-                      {t.credits.proSub}
-                    </Text>
-                  </View>
-                </Pressable>
-              </Row>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push('/settings/upgrade')}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: theme.spacing.sm,
+                  minHeight: 64,
+                  padding: theme.spacing.md,
+                  borderRadius: theme.radius.xl,
+                  backgroundColor: c.brandSoft,
+                }}
+              >
+                <Ionicons name="ribbon-outline" size={iconSize.lg} color={c.brand} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontWeight: '700' }} numberOfLines={1}>
+                    {t.credits.getPro}
+                  </Text>
+                  <Text variant="micro" tone="muted" numberOfLines={2}>
+                    {t.credits.proSub}
+                  </Text>
+                </View>
+              </Pressable>
               {message ? <Text variant="caption">{message}</Text> : null}
 
               {s ? (

@@ -24,7 +24,6 @@ import { canUploadGroupPhoto, uploadGroupPhoto } from '@/data/api';
 import { useCreateGroup, useGroups } from '@/data/hooks';
 import { GroupType } from '@/data/types';
 import { deviceCountry, useStrings } from '@/i18n';
-import { AdGateCancelledError } from '@/lib/adGateBridge';
 import { useDefaultCurrency } from '@/lib/currency';
 import { friendlyError } from '@/lib/errors';
 import { useGuestGuard } from '@/lib/guestGuard';
@@ -69,7 +68,7 @@ function NewCompanyScreenBody() {
     }
   };
   const create = async (slotReady: boolean): Promise<void> => {
-    // Same gates as a new group: guest limit here, the ad gate inside the hook.
+    // Same guest limit as a new group.
     if (guard.blockAddGroup()) return;
     setError(null);
     // The first company you own is free; another needs a company subscription (the server enforces it too).
@@ -109,7 +108,6 @@ function NewCompanyScreenBody() {
       router.replace(`/group/${groupId}`);
       requestJoinPushPrompt(trimmed);
     } catch (caught) {
-      if (caught instanceof AdGateCancelledError) return;
       if (isSlotRequired(caught)) {
         setPaywall(true);
         return;

@@ -2,7 +2,6 @@ import { safeBig } from '@/lib/safeBig';
 import { trackFeature } from '@/lib/events';
 import { owedByGroup, viewerEdge, type OwedDirection, type OwedGroupMeta } from '@/lib/owedByGroup';
 import { COMPANIES_ENABLED, visibleGroups } from '@/lib/companiesEnabled';
-import { requestActionAd, AdGateCancelledError } from '@/lib/adGateBridge';
 import { requestFirstExpensePushPrompt } from '@/lib/pushPromptStore';
 import { assertStillPending } from '@/lib/paymentWithdrawn';
 /**
@@ -2016,7 +2015,6 @@ export function useCreateGroup() {
   const { profile } = useAuth();
   return useMutation({
     mutationFn: async (input: Parameters<typeof createGroup>[0]) => {
-      if (!(await requestActionAd('group_create_rewarded'))) throw new AdGateCancelledError();
       const groupId = input.groupId ?? randomUUID();
       // Always name the creator's membership id, even when the caller did not,
       // so any expense made in this group offline references a member that will

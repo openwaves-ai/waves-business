@@ -34,7 +34,7 @@
  * Setting the credentials up is a console job — see docs/release.md, "Push notifications".
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import type { ConfigContext, ExpoConfig } from 'expo/config';
@@ -151,85 +151,43 @@ function commit(): string | null {
   }
 }
 
-/**
- * The AdMob app ids for the rewarded-ads plugin (`react-native-google-mobile-ads`).
- *
- * `app.json` carries Google's official TEST app ids, so a clone builds and shows
- * test ads. A store build refuses them (`assertNoTestAds`). A real build sets `ADMOB_ANDROID_APP_ID` / `ADMOB_IOS_APP_ID` (the
- * `ca-app-pub-…~…` ids from the AdMob console) and they replace the test ones
- * here, at config time. The rewarded ad UNIT ids are not native config: the app
- * reads `EXPO_PUBLIC_ADMOB_REWARDED_ANDROID` / `_IOS` and
- * `EXPO_PUBLIC_ADMOB_NATIVE_ANDROID` / `_IOS` at runtime. A new native
- * build is needed when the app ids change, never for the unit ids.
- */
-function withAdMobAppIds(config: ExpoConfig): ExpoConfig {
-  const androidAppId = process.env.ADMOB_ANDROID_APP_ID?.trim();
-  const iosAppId = process.env.ADMOB_IOS_APP_ID?.trim();
-  if (!androidAppId && !iosAppId) return config;
-  return {
-    ...config,
-    plugins: (config.plugins ?? []).map((plugin) => {
-      if (!Array.isArray(plugin) || plugin[0] !== 'react-native-google-mobile-ads') return plugin;
-      const options = (plugin[1] ?? {}) as Record<string, unknown>;
-      return [
-        plugin[0],
-        {
-          ...options,
-          ...(androidAppId ? { androidAppId } : {}),
-          ...(iosAppId ? { iosAppId } : {}),
-        },
-      ];
-    }),
-  };
-}
-
-/** Google's AdMob publisher id for test ads. Any id under it earns nothing and must not ship. */
-const ADMOB_TEST_PUBLISHER = 'ca-app-pub-3940256099942544';
-
-/** The ad unit ids the app reads at runtime; unset, each falls back to a Google test unit. */
-const AD_UNIT_VARS = ['REWARDED', 'NATIVE', 'BANNER', 'INTERSTITIAL', 'REWARDED_INTERSTITIAL'];
-
 /** A build meant for a store: the release workflows, or an EAS production profile if one is ever used. */
 function isStoreBuild(): boolean {
   return process.env.EAS_BUILD_PROFILE === 'production' || process.env.WAVES_STORE_BUILD === '1';
 }
 
+/** Packages that show ads or read the advertising id. Business ships none of them. */
+const AD_PACKAGE =
+  /admob|google-mobile-ads|applovin|unity-ads|ironsource|tracking-transparency|fbads/i;
+
+/** Google's AdMob publisher id for test ads; it must never reach a store. */
+const ADMOB_TEST_PUBLISHER = 'ca-app-pub-3940256099942544';
+
 /**
- * Stop a store build that would show Google's test ads.
+ * Stop a store build that carries ads again.
  *
- * Every ad id falls back to a test one so a clone builds and runs. In a store
- * build that fallback is a rejection (and an AdMob policy breach), and nothing on
- * screen says so until a reviewer sees "Test Ad". So the config refuses to
- * evaluate. Whether this app carries ads at all is the owner's decision; see
- * docs/store-readiness.md. Until then a store build needs real ids of its own.
+ * The owner decided Business has no ads, and the store listings, the Play Data
+ * safety form and the App Store privacy answers all say so. An ad SDK that came
+ * back with a dependency or a merge would make those false, so the config refuses
+ * to evaluate for a store build. See docs/release.md.
  */
-function assertNoTestAds(config: ExpoConfig): void {
+function assertNoAds(config: ExpoConfig): void {
   if (!isStoreBuild()) return;
-  const plugin = (config.plugins ?? []).find(
-    (p) => Array.isArray(p) && p[0] === 'react-native-google-mobile-ads',
-  );
-  // No ad plugin, no ads: nothing to check.
-  if (!plugin) return;
-  const options = (Array.isArray(plugin) ? plugin[1] : {}) as Record<string, string | undefined>;
-  const only = process.env.EAS_BUILD_PLATFORM;
-  const platforms = (['android', 'ios'] as const).filter((p) => !only || p === only);
-  const bad: string[] = [];
-  const check = (name: string, value: string | undefined): void => {
-    const id = value?.trim();
-    if (!id || id.startsWith(ADMOB_TEST_PUBLISHER)) bad.push(name);
+  const manifest = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8')) as {
+    dependencies?: Record<string, string>;
   };
-  for (const platform of platforms) {
-    const upper = platform.toUpperCase();
-    check(`ADMOB_${upper}_APP_ID`, options[`${platform}AppId`]);
-    for (const unit of AD_UNIT_VARS) {
-      const name = `EXPO_PUBLIC_ADMOB_${unit}_${upper}`;
-      check(name, process.env[name]);
-    }
+  const plugins = (config.plugins ?? []).map((p) => String(Array.isArray(p) ? p[0] : p));
+  const found = [...Object.keys(manifest.dependencies ?? {}), ...plugins].filter((name) =>
+    AD_PACKAGE.test(name),
+  );
+  if (JSON.stringify(config).includes(ADMOB_TEST_PUBLISHER)) found.push('a Google test ad id');
+  for (const [name, value] of Object.entries(process.env)) {
+    if (/ADMOB/.test(name) && value) found.push(name);
   }
-  if (bad.length > 0) {
+  if (found.length > 0) {
     throw new Error(
-      `Store build stopped: these ad ids are missing or are Google test ids: ${bad.join(', ')}. ` +
-        'Set the real ids of this app, or remove ads from it. See docs/release.md.',
+      `Store build stopped: Waves Business has no ads, but this build has ${[...new Set(found)].join(', ')}. ` +
+        'Remove it, or change the owner decision and the store answers first. See docs/release.md.',
     );
   }
 }
@@ -336,8 +294,8 @@ export default ({ config: fromAppJson }: ConfigContext): ExpoConfig => {
   // one", and importing `./app.json` directly — which worked, and produced
   // identical output — failed that check and read as a project with two
   // configs disagreeing.
-  const base = withLinkHost(withAdMobAppIds(fromAppJson as ExpoConfig));
-  assertNoTestAds(base);
+  const base = withLinkHost(fromAppJson as ExpoConfig);
+  assertNoAds(base);
 
   // Which OTA channel this binary asks for (`ota/<runtime>/<channel>/...` in the
   // update bucket). EAS cloud builds name their profile, so a preview build and

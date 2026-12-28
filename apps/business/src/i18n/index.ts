@@ -1206,7 +1206,6 @@ export interface UiStrings {
    * account-wide data export under Settings.
    */
   groupExport: {
-    creditUsage: string;
     /** Overflow-menu row + screen title. */
     menu: string;
     title: string;
@@ -4425,7 +4424,6 @@ export interface UiStrings {
     splitCustom: string;
     saveToGroup: string;
     includeExpense: string;
-    adToCreateGroup: string;
     whichPerson: string;
     details: string;
     addAll: string;
@@ -4808,125 +4806,25 @@ export interface UiStrings {
   /** Consent to send voice to third-party AI, and its Settings row. */
   /** Rewarded ads for Free (docs/ads.md): the sheet at the voice and scan limits. {count} is filled in. */
   credits: {
-    sheetTitle: string;
-    sheetLeft: string;
-    sheetHelp: string;
-    sheetWatch: string;
-    sheetAdded: string;
-    sheetBalance: string;
-    sheetFull: string;
-    sheetFullBody: string;
-    sheetGap: string;
-    sheetUnavailable: string;
-    sheetRetry: string;
-    sheetPro: string;
-    sheetProSubtitle: string;
-    sheetVoice: string;
-    sheetPrice: string;
-    sheetLater: string;
-    sheetStatusEmpty: string;
-    sheetWatchSub: string;
-    sheetStatusHas: string;
-    sheetMiniScans: string;
-    sheetMiniScansSub: string;
-    sheetMiniAds: string;
-    sheetMiniAdsSub: string;
-    sheetMiniDevices: string;
-    sheetMiniDevicesSub: string;
-    sheetContinue: string;
     title: string;
     balance: PluralForms;
-    usedOne: string;
-    used: string;
-    offer: string;
-    watch: string;
-    tomorrow: string;
-    later: string;
-    full: string;
-    unavailable: string;
     earn: string;
     voice: string;
-    scan: string;
-    export: string;
-    group: string;
     price: PluralForms;
     yourCredits: string;
     yourCreditsHint: string;
-    watchSub: string;
     proSub: string;
     getPro: string;
     howUsed: string;
     learnMore: string;
     voiceSub: string;
-    scanSub: string;
-    exportSub: string;
-    groupSub: string;
     buyTitle: string;
     popular: string;
     buy: string;
     neverExpire: string;
     neverExpireSub: string;
-    nextAt: string;
     paidNote: string;
     help: string;
-  };
-  adGates: {
-    title: string;
-    groupBody: string;
-    exportBody: string;
-    watchBtn: string;
-    proLink: string;
-    failedTitle: string;
-    failedBody: string;
-    groupRetryBtn: string;
-    exportRetryBtn: string;
-    /** Shown instead of failedTitle when an ad blocker or blocking Private DNS stopped the ad. */
-    blockedTitle: string;
-    /** Shown instead of failedBody when an ad blocker or blocking Private DNS stopped the ad. */
-    blockedBody: string;
-    /** Optional credit offer after using an offline pass. */
-    creditOfferTitle: string;
-    creditOfferBody: string;
-    creditUsedToast: string;
-    offlineCappedGroup: string;
-    offlineCappedExport: string;
-  };
-  rewardedAds: {
-    outOfCredits: string;
-    watchShort: string;
-    goPro: string;
-    balance: string;
-    perAdVoice: string;
-    watchWithCount: string;
-    upgradeBody: string;
-    dailyLimit: string;
-    adLabel: string;
-    removeAds: string;
-    voiceTitle: string;
-    scanTitle: string;
-    voiceBody: string;
-    scanBody: string;
-    watch: string;
-    tryAgain: string;
-    upgrade: string;
-    notNow: string;
-    done: string;
-    preparing: string;
-    confirming: string;
-    creditedVoice: string;
-    creditedScan: string;
-    pending: string;
-    closedEarly: string;
-    noFill: string;
-    offline: string;
-    consent: string;
-    unavailable: string;
-    error: string;
-    footnote: string;
-    /** Privacy screen row (shown only to people who can be offered ads). */
-    adChoicesRow: string;
-    adChoicesHint: string;
-    adChoicesNone: string;
   };
   voiceConsent: {
     title: string;
@@ -5639,7 +5537,6 @@ export interface UiStrings {
     creditOne: string;
     creditMany: string;
     creditReward: string;
-    creditPro: string;
     totalOwed: string;
     totalOwe: string;
     totalSettled: string;
@@ -8487,8 +8384,6 @@ export interface UiStrings {
     freeFeatureAds: string;
     /** Pro card subtitle: "Everything in Free, plus:" */
     proCardSubtitle: string;
-    /** Pro feature: no ads */
-    proFeatureNoAds: string;
     /** Pro feature: N AI voice commands a month (use {commands} placeholder) */
     proFeatureVoice: string;
     /** Pro feature: use on N devices (use {devices} placeholder) */
@@ -8808,7 +8703,7 @@ export interface UiStrings {
     usedFor: string;
     dataLabel: string;
     svc: Record<
-      'supabase' | 'files' | 'purchases' | 'sentry' | 'firebase' | 'maps' | 'ads' | 'appStore',
+      'supabase' | 'files' | 'purchases' | 'sentry' | 'firebase' | 'maps' | 'appStore',
       { purpose: string; data: string }
     >;
     builtinNote: string;
@@ -10994,7 +10889,6 @@ const en: UiStrings = {
     shareTitle: 'Your Waves Business export',
   },
   groupExport: {
-    creditUsage: '⚡ Uses {cost} credits · you have {balance}',
     menu: 'Export',
     title: 'Export this group',
     intro:
@@ -14299,7 +14193,6 @@ const en: UiStrings = {
     splitCustom: 'Custom',
     saveToGroup: 'Save to group',
     includeExpense: 'Include {name}',
-    adToCreateGroup: 'Watch the ad to create the group.',
     whichPerson: 'Which {name}?',
     details: 'Details',
     addAll: 'Add all',
@@ -14586,130 +14479,31 @@ const en: UiStrings = {
     traps: 'Read the sentence exactly as written.',
   },
   credits: {
-    sheetTitle: 'Voice credits',
-    sheetLeft: '{n} credits left',
-    sheetHelp: 'Use credits for AI voice commands, like adding an expense or a task.',
-    sheetWatch: 'Watch ad · Get {n} credits',
-    sheetAdded: '+{n} credits added!',
-    sheetBalance: 'You now have {n} credits.',
-    sheetFull: 'Credits full',
-    sheetFullBody: 'You have {n} of {max} credits. Use some, then watch again.',
-    sheetGap: 'Next ad in a minute',
-    sheetUnavailable: 'Ads unavailable right now',
-    sheetRetry:
-      'An ad blocker, VPN or Private DNS can stop ads loading. Turn it off for Waves, or try again later.',
-    sheetPro: 'No ads · {n} voice commands/month',
-    sheetProSubtitle: 'No ads and {n} voice commands a month',
-    sheetVoice: '{n} voice commands per month',
-    sheetPrice: 'Go Pro – {price}/month',
-    sheetLater: 'Maybe later',
-    sheetStatusEmpty: "You've used this month's free voice credits.",
-    sheetWatchSub: 'Watch a short ad to get more voice credits now.',
-    sheetStatusHas: 'Ready for your next voice command.',
-    sheetMiniScans: '{n} scans',
-    sheetMiniScansSub: 'every month',
-    sheetMiniAds: 'No ads',
-    sheetMiniAdsSub: 'on Pro',
-    sheetMiniDevices: '{n} devices',
-    sheetMiniDevicesSub: 'on one account',
-    sheetContinue: 'Continue',
     title: 'Credits',
     balance: {
       one: 'You have {n} credit',
       other: 'You have {n} credits',
     },
-    usedOne: 'Used {n} credit',
-    used: 'Used {n} credits',
-    offer: 'Watch a short ad to earn +{n} credits.',
-    watch: 'Watch ad +{n}',
-    tomorrow: 'Come back tomorrow',
-    later: 'Try again later',
-    full: 'Wallet full',
-    unavailable: 'Ads unavailable',
-    earn: 'Credits never expire. Watch one ad to earn credits. Monthly free uses come first.',
+    earn: 'Credits pay for AI voice commands after your free monthly ones. Buy a pack here, or get Pro for more commands each month. Credits never expire.',
     voice: 'AI voice',
-    scan: 'Receipt scan',
-    export: 'Export',
-    group: 'Additional group',
     price: {
       one: '{n} credit',
       other: '{n} credits',
     },
     yourCredits: 'Your Credits',
-    yourCreditsHint: 'Use credits for AI voice and exports.',
-    watchSub: 'Watch a short ad to get {n} credits',
-    proSub: 'No ads, more credits',
+    yourCreditsHint: 'Use credits for AI voice.',
+    proSub: 'More AI voice commands every month',
     getPro: 'Get Pro',
     howUsed: 'How credits are used',
     learnMore: 'Learn more',
     voiceSub: 'Add expenses using voice',
-    scanSub: 'Scan and extract details',
-    exportSub: 'Export to CSV or Excel',
-    groupSub: 'Create and manage extra groups',
     buyTitle: 'Get more credits',
     popular: 'Popular',
     buy: 'Buy',
     neverExpire: 'Credits never expire',
     neverExpireSub: 'Use anytime. Monthly free uses are applied first.',
-    nextAt: 'You can watch the next ad after {time}.',
-    paidNote: 'You’re on Pro, so there are no ads. Your credits stay in your wallet.',
+    paidNote: 'You’re on Pro. Your credits stay in your wallet.',
     help: 'Help',
-  },
-  adGates: {
-    title: 'Watch a short ad',
-    groupBody: 'Then you can create this group.',
-    exportBody: 'Then you can export.',
-    watchBtn: 'Watch ad',
-    proLink: 'Get Pro for no ads',
-    failedTitle: 'Couldn’t load the ad',
-    failedBody: 'Then try again.',
-    groupRetryBtn: 'Retry ad to create group',
-    exportRetryBtn: 'Retry ad to export',
-    blockedTitle: 'The ad seems blocked',
-    blockedBody: 'Turn off ad blocking or Private DNS.',
-    creditOfferTitle: 'Get a free group or export',
-    creditOfferBody: 'Watch a short ad to earn 1 credit.',
-    creditUsedToast: 'Used 1 free credit',
-    offlineCappedGroup: 'Connect to the internet to create this group',
-    offlineCappedExport: 'Connect to the internet to export',
-  },
-  rewardedAds: {
-    outOfCredits: 'Out of credits',
-    watchShort: 'Watch a short ad (+{count})',
-    goPro: 'Go Pro',
-    balance: 'You have {n} credits',
-    perAdVoice: 'Each ad gives {count} more AI voice commands.',
-    watchWithCount: 'Watch ad (+{count} commands)',
-    upgradeBody: 'Get unlimited voice commands, no ads and more.',
-    dailyLimit: 'Daily ad limit reached — try tomorrow',
-    adLabel: 'Ad',
-    removeAds: 'Remove ads',
-    voiceTitle: 'Watch a short ad for {count} more AI voice commands',
-    scanTitle: 'Watch a short ad for {count} more receipt scans',
-    voiceBody:
-      "You've used this month's free AI voice commands. Watch one short ad to get more now, or continue with basic voice.",
-    scanBody:
-      "You have used this month's free receipt scans. Watch one short ad to get more now, or add the items by hand, which is always free.",
-    watch: 'Watch ad',
-    tryAgain: 'Try again',
-    upgrade: 'Upgrade to Pro',
-    notNow: 'Not now',
-    done: 'Done',
-    preparing: 'Getting an ad ready…',
-    confirming: 'Adding your reward…',
-    creditedVoice: '{count} more AI voice commands added',
-    creditedScan: '{count} more receipt scans added',
-    pending: 'Thanks for watching. Your reward is on its way and will show up in a moment.',
-    closedEarly: 'The ad was closed before the end, so no reward this time.',
-    noFill: 'No ad is available right now. Please try again in a little while.',
-    offline: 'You are offline. Connect to the internet and try again.',
-    consent: 'Ads are off because of your privacy choice.',
-    unavailable: 'Ads are not available in this version of Waves.',
-    error: 'The ad could not load. Please try again.',
-    footnote: 'Ads are never personalized and never shown on the settle-up screen. Pro has none.',
-    adChoicesRow: 'Ad choices',
-    adChoicesHint: 'Your privacy choices for ads',
-    adChoicesNone: 'There are no ad privacy choices to change where you are.',
   },
   voiceConsent: {
     title: "Use Waves Business' advanced voice?",
@@ -15179,7 +14973,7 @@ const en: UiStrings = {
     statCurrencies: { one: '{n} currency', other: '{n} currencies' },
   },
   exportForm: {
-    freeBadge: 'Free. A short ad may play first.',
+    freeBadge: 'Exports are free.',
     jsonSub: '(lossless)',
     csvSub: '(spreadsheet)',
     pdfSub: '(print friendly)',
@@ -15392,7 +15186,6 @@ const en: UiStrings = {
     creditOne: '{n} credit',
     creditMany: '{n} credits',
     creditReward: 'Get {n} credits',
-    creditPro: 'No ads, {n} voice/month',
     totalOwed: 'Total you are owed',
     totalOwe: 'Total you owe',
     totalSettled: 'You are all settled up',
@@ -17793,7 +17586,6 @@ const en: UiStrings = {
     freeFeatureVoice: '{commands} AI voice commands a month',
     freeFeatureAds: 'More AI voice commands use credits',
     proCardSubtitle: 'Everything in Free, plus:',
-    proFeatureNoAds: 'No ads',
     proFeatureVoice: '{commands} AI voice commands a month',
     proFeatureDevices: 'Use on {devices} devices',
     ctaGetPro: 'Get Pro · {price}/{period}',
@@ -17803,7 +17595,7 @@ const en: UiStrings = {
     heroEyebrow: 'GET MORE WITH WAVES',
     heroTitle: 'Simple plans to do more',
     heroBody:
-      'Run your business on Free with a monthly limit on AI voice, or go Pro for more AI voice and no ads.',
+      'Run your business on Free with a monthly limit on AI voice, or go Pro for more AI voice.',
     freePrice: 'Free forever',
     freeCaption: 'A great way to get started.',
   },
@@ -18101,10 +17893,6 @@ const en: UiStrings = {
         purpose: 'The map behind a place on an expense.',
         data: 'The map area being shown, which is roughly where the place is.',
       },
-      ads: {
-        purpose: 'Showing ads on the free plan. Not loaded on Pro.',
-        data: 'An advertising id, if you allow it, and a rough region.',
-      },
       appStore: {
         purpose: 'Checking whether a newer version of Waves is out (iPhone).',
         data: "Waves' app id and your country.",
@@ -18131,10 +17919,10 @@ const en: UiStrings = {
     couldNotSave: 'That did not save. Please try again in a moment.',
     analyticsTitle: 'How the app is used',
     analyticsBody:
-      "To improve the app, Waves Business counts a few app steps — that the app was installed, that sign-up was started, that onboarding was finished, that the plans were viewed, and which voice-assistant steps were used (never what was said). On Free, which ad placements were shown is also counted so daily limits can apply. They are always on, counted against a random install ID and, once you have an account, against that account. On Android, the install also counts which ad or link it came from (its campaign tag). These counts are kept in our own database and never sent to advertisers. On Free, the ad software (Google AdMob) can read the device's advertising ID to show ads and prevent fraud; it is never used to personalize ads. Nothing records your screen. Nothing here is sold.",
+      'To improve the app, Waves Business counts a few app steps — that the app was installed, that sign-up was started, that onboarding was finished, that the plans were viewed, and which voice-assistant steps were used (never what was said). They are always on, counted against a random install ID and, once you have an account, against that account. On Android, the install also counts which ad or link it came from (its campaign tag). These counts are kept in our own database and never sent to advertisers. The app shows no ads and does not read the advertising ID. Nothing records your screen. Nothing here is sold.',
     servicesTitle: 'Who else touches your data',
     servicesBody:
-      "Waves Business runs on Supabase — the database and sign-in, on servers we control. It shares its account system with the Waves app, so one sign-in works in both. Receipts, photos and files sit in Cloudflare R2. Crash reports go to Sentry, scrubbed of your details before they leave the phone. Phone sign-in codes are sent through Google Firebase or Twilio, email through Resend, push notifications through Expo, and subscriptions through RevenueCat. Free accounts see ads served by Google AdMob: small ads on some screens, and reward ads you choose to watch. They are non-personalized, and AdMob receives the device and network details it needs to show them and prevent fraud. Your data is never sold. AI: with advanced voice on, your recording is streamed to Deepgram to become text and is not stored; the text, with the names of your businesses and the people in them and their balances, goes to a language model through OpenRouter, which is told to route it only to providers that don't store it or train on it. A photo of a receipt or a bill is stored and attached; it is not sent to an AI service.",
+      "Waves Business runs on Supabase — the database and sign-in, on servers we control. It shares its account system with the Waves app, so one sign-in works in both. Receipts, photos and files sit in Cloudflare R2. Crash reports go to Sentry, scrubbed of your details before they leave the phone. Phone sign-in codes are sent through Google Firebase or Twilio, email through Resend, push notifications through Expo, and subscriptions through RevenueCat. The app shows no ads. Your data is never sold. AI: with advanced voice on, your recording is streamed to Deepgram to become text and is not stored; the text, with the names of your businesses and the people in them and their balances, goes to a language model through OpenRouter, which is told to route it only to providers that don't store it or train on it. A photo of a receipt or a bill is stored and attached; it is not sent to an AI service.",
     retentionTitle: 'How long we keep it',
     retentionBody:
       "Your data stays while your account is open. Export or delete everything yourself, any time, from Settings. Some of what you leave behind survives deleting your account, and you should know it before you do. What you added to a business stays with that business — entries, bills, payments, attendance, notes and comments, and the images and files you added — because it is also that business's own record. Your profile name, photo, contact details and payment handles are removed, and you become an unnamed former member. A staff record the business typed about you stays with the business, and notifications and activity already written to other people can still carry the name you had at the time. And if you write an answer into the box asking why you are leaving, that answer is kept exactly as you typed it, with the link back to you removed. Nothing is kept for advertising.",
@@ -18151,9 +17939,9 @@ const en: UiStrings = {
       'Your profile, your businesses and what is recorded in them, receipts, files and settings.',
     protectSummary: 'Database rules on every read, private receipt links, scrubbed crash reports.',
     servicesSummary:
-      'Supabase for the database, Cloudflare for photos and files, Sentry for crashes, Deepgram and OpenRouter for voice, Google AdMob for the ads on Free.',
+      'Supabase for the database, Cloudflare for photos and files, Sentry for crashes, Deepgram and OpenRouter for voice.',
     analyticsSummary:
-      'Free shows ads (small ads, and reward ads you choose to watch), never personalized. A few app steps are always counted in our own database. Nothing records your screen.',
+      'No ads. A few app steps are always counted in our own database. Nothing records your screen.',
     retentionSummary:
       'Kept while your account is open. Business records stay on without your profile.',
     choicesSummary: 'Export everything, mute anything, or delete your account.',
