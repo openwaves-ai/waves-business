@@ -838,7 +838,7 @@ export const companyAr: CompanyStrings = {
         many: '{n} عضواً',
         other: '{n} عضو',
       },
-      businessSetup: 'إعداد النشاط التجاري',
+      businessSetup: 'إعداد المنشأة',
       billing: 'الفواتير والمدفوعات',
       billingSub: 'المدفوعات والفواتير وكشوف الحساب',
       preferences: 'التفضيلات',

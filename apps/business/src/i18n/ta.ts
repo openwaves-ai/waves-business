@@ -6201,7 +6201,7 @@ export const ta: UiStrings = {
     deleteUnsettledHint:
       'இந்தக் குழு தீர்க்கப்படவில்லை. அழித்தால் யார் யாருக்குத் தர வேண்டும் என்ற பதிவு அனைவருக்கும் போய்விடும்.',
     deleteAnyway: 'இருந்தாலும் அழி',
-    deleteAdminOnly: 'வணிக நிர்வாகி மட்டுமே இந்த வணிகத்தை அழிக்க முடியும்.',
+    deleteAdminOnly: 'உரிமையாளர் மட்டுமே இந்த வணிகத்தை அழிக்க முடியும்.',
     archivedTitle: 'காப்பகக் குழுக்கள்',
     archivedEmpty: 'இன்னும் காப்பகக் குழுக்கள் இல்லை',
     archivedEmptyBody:
