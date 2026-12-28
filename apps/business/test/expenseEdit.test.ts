@@ -8,15 +8,18 @@
  * replaced, and `expectedShares` is seeded with the expense id (ADR-009).
  */
 
-import { describe,expect,it } from 'vitest';
-import { computeShares,serialisePayers,type SplitParams } from '@waves/core';
+import { describe, expect, it } from 'vitest';
+import { computeShares, serialisePayers, type SplitParams } from '@waves/core';
 
 import type { ExpenseVersionRow } from '@/data/types';
 import {
-canEditInline,editStateFromVersion,
-expenseWritePayload,previewShares,type ExpenseEditState
+  canEditInline,
+  editStateFromVersion,
+  expenseWritePayload,
+  previewShares,
+  type ExpenseEditState,
 } from '@/lib/expenseEdit';
-import { entryValues,exactValues,SplitKind } from '@/lib/split';
+import { entryValues, exactValues, SplitKind } from '@/lib/split';
 
 const EXPENSE = 'exp-7f3a';
 

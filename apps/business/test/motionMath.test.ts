@@ -6,13 +6,11 @@
  * stagger grows without bound the longer the list is. Both are caught here.
  */
 
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { format,minorUnitScale,money,type CurrencyCode } from '@waves/core';
+import { format, minorUnitScale, money, type CurrencyCode } from '@waves/core';
 
-import {
-easeOutCubic,lerpBig,rollFrame
-} from '@/lib/motionMath';
+import { easeOutCubic, lerpBig, rollFrame } from '@/lib/motionMath';
 
 describe('easeOutCubic', () => {
   it('pins the ends and eases in between', () => {

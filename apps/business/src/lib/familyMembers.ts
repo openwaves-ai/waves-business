@@ -10,7 +10,6 @@
 
 import { familyRefusalKind } from '@waves/core';
 
-
 export {
   familyRefusalKind,
   familyShareMessage,

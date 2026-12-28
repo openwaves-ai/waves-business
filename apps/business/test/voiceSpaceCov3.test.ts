@@ -1,5 +1,5 @@
-import { describe,expect,it } from 'vitest';
-import { canAddInto,canMoveInto,moveTargets } from '../src/lib/voiceSpace';
+import { describe, expect, it } from 'vitest';
+import { canAddInto, canMoveInto, moveTargets } from '../src/lib/voiceSpace';
 
 describe('voice space rules', () => {
   it('filters archived move targets and checks company/currency restrictions', () => {

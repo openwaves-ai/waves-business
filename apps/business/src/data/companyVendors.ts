@@ -9,20 +9,18 @@ import { useMutation } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 
 import {
-materialiseVendors,
-pendingVendorBills,
-MutationKind,
-vendorBalance,
-type Vendor,
-type VendorLine,
-type VendorLineKind,
-type VendorPayMethod,
+  materialiseVendors,
+  pendingVendorBills,
+  MutationKind,
+  vendorBalance,
+  type Vendor,
+  type VendorLine,
+  type VendorLineKind,
+  type VendorPayMethod,
 } from '@waves/core';
 
 import { groupJoinLink } from '@/data/api';
-import {
-attachCompanyPhoto,useCompanyEntries
-} from '@/data/companyEntries';
+import { attachCompanyPhoto, useCompanyEntries } from '@/data/companyEntries';
 import { backend } from '@/lib/backend';
 import type { PickedImage } from '@/lib/image';
 import { useSync } from '@/sync';

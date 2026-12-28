@@ -29,24 +29,24 @@
  * stacking a second modal on top of the first.
  */
 
-import { useMemo,useState,type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable,ScrollView,TextInput,useWindowDimensions,View } from 'react-native';
+import { Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 
-import { Button,ListRow,Row,Sheet,Text,directionalIcon,iconSize,useTheme } from '@waves/ui';
+import { Button, ListRow, Row, Sheet, Text, directionalIcon, iconSize, useTheme } from '@waves/ui';
 
 import { SectionHeader } from '@/components/standard';
 import { useStrings } from '@/i18n';
 
-import { GroupMark,markForEmoji } from './GroupMark';
+import { GroupMark, markForEmoji } from './GroupMark';
 import {
-GROUP_ICON_CATALOG,
-GROUP_ICON_CATEGORY_IDS,
-filterGroupIcons,
+  GROUP_ICON_CATALOG,
+  GROUP_ICON_CATEGORY_IDS,
+  filterGroupIcons,
 } from '@/lib/groupIconCatalog';
-import { planCoverCommit,useCoverTile } from '@/lib/groupCoverColor';
+import { planCoverCommit, useCoverTile } from '@/lib/groupCoverColor';
 import { COVER_SWATCHES } from '@/lib/groupCoverTone';
-import { QUICK_ICONS,quickIconFor } from '@/lib/groupCoverQuick';
+import { QUICK_ICONS, quickIconFor } from '@/lib/groupCoverQuick';
 import type { PhotoGateStatus } from '@/lib/groupPhotoGate';
 
 /** An icon tile, and a colour swatch. Both above the 44pt touch size once padded by the gaps. */

@@ -8,25 +8,25 @@
  */
 
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable,View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import {
-companyError,
-companyErrorText,
-pendingMutations,
-RefusalReason,
-refusalReason,
-SyncTable,
+  companyError,
+  companyErrorText,
+  pendingMutations,
+  RefusalReason,
+  refusalReason,
+  SyncTable,
 } from '@waves/core';
-import { Card,iconSize,Row,Text,useTheme } from '@waves/ui';
+import { Card, iconSize, Row, Text, useTheme } from '@waves/ui';
 
-import { fill,plural,useStrings,withDialCode } from '@/i18n';
+import { fill, plural, useStrings, withDialCode } from '@/i18n';
 
 import { useDialog } from '@/lib/dialog';
 import { router } from '@/lib/navigation';
 
 import { isPhoneCountryError } from '@/lib/phone';
-import { SyncNetworkPreference,useSyncNetwork } from '@/lib/syncNetwork';
+import { SyncNetworkPreference, useSyncNetwork } from '@/lib/syncNetwork';
 import { useSync } from '@/sync';
 
 /**

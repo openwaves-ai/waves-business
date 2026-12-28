@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
-import { afterEach,describe,expect,it,vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { GroupCoverSheet } from '@/components/CoverEmojiPicker';
 import { activeStrings } from '@/i18n';
-import { cleanup,find,flush,mount,press,type } from './covA-dom';
+import { cleanup, find, flush, mount, press, type } from './covA-dom';
 
 const api = vi.hoisted(() => ({ disabledCountries: vi.fn() }));
 vi.mock('@/data/api', () => ({ disabledCountries: () => api.disabledCountries() }));
@@ -94,7 +94,12 @@ describe('GroupCoverSheet', () => {
   });
 
   it('keeps a locked photo row off, says why, and reopens on the icon tab', async () => {
-    const props = { ...base, hasPhoto: false, photoStatus: 'locked' as const , onPickPhoto: vi.fn() };
+    const props = {
+      ...base,
+      hasPhoto: false,
+      photoStatus: 'locked' as const,
+      onPickPhoto: vi.fn(),
+    };
     const m = await mount(<GroupCoverSheet {...props} />);
     await press(t.group.coverTabPhoto);
     expect(m.text()).toContain(t.company.logoLocked);

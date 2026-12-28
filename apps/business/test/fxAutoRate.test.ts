@@ -2,20 +2,21 @@
  * Making sure a foreign bill carries a rate: the decisions, without the screens.
  */
 
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { rateFromDecimal,toFxRecord,type FxRecord } from '@waves/core';
+import { rateFromDecimal, toFxRecord, type FxRecord } from '@waves/core';
 
-import type { ExpenseRow,ExpenseVersionRow } from '../src/data/types';
+import type { ExpenseRow, ExpenseVersionRow } from '../src/data/types';
 import {
-backfillRateFor,
-countMissing,
-fetchKey,
-needsRate,
-rateDateFor,
-selectBackfill,localToday,
-canRewrite,
-activeMemberId
+  backfillRateFor,
+  countMissing,
+  fetchKey,
+  needsRate,
+  rateDateFor,
+  selectBackfill,
+  localToday,
+  canRewrite,
+  activeMemberId,
 } from '../src/lib/fxAutoRate';
 
 const ME = 'member-me';

@@ -4,11 +4,9 @@
  * and drops, and never throws.
  */
 
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-containRect
-} from '../src/lib/annotations';
+import { containRect } from '../src/lib/annotations';
 
 describe('containRect', () => {
   it('letterboxes a wide image top and bottom', () => {

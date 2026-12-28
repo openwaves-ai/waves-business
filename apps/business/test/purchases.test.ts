@@ -8,7 +8,7 @@
  * env once at import, so every test loads a fresh copy (`load`).
  */
 
-import { beforeEach,describe,expect,it,vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PlanTier } from '@waves/core';
 

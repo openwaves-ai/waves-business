@@ -8,14 +8,11 @@
  * src/lib/expenseForm.ts as plain functions and are checked here.
  */
 
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-todayIso
-} from '@/lib/expenseForm';
+import { todayIso } from '@/lib/expenseForm';
 
 describe('expenseDateFor', () => {
-
   it('uses the device local calendar day for 23:30 IST', () => {
     const instant = new Date('2026-11-30T18:00:00.000Z');
     // The instant is 23:30 on Dec 1 in IST; model the device's local getters

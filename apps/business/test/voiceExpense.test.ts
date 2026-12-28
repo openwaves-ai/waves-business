@@ -1,16 +1,18 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import {
-parseVoiceCategory,
-parseVoiceExpense,
-parseVoiceExpenseDate,type VoiceGroupRef
+  parseVoiceCategory,
+  parseVoiceExpense,
+  parseVoiceExpenseDate,
+  type VoiceGroupRef,
 } from '@/lib/voiceExpense';
 
 import {
-detectCreateGroup,detectRelativeGroup,
-isSelfOnlyVoiceIntent,
-normalizeDigits,
-parseVoiceExpenses
+  detectCreateGroup,
+  detectRelativeGroup,
+  isSelfOnlyVoiceIntent,
+  normalizeDigits,
+  parseVoiceExpenses,
 } from '@/lib/voiceExpense';
 
 const groups: VoiceGroupRef[] = [
@@ -1140,7 +1142,6 @@ describe('parseVoiceExpenses resolves a relative group to the newest', () => {
 });
 
 describe('voiceAutoAction', () => {
-
   it('parses an expense amount spoken in words', () => {
     const result = parseVoiceExpenses('lunch two hundred fifty', groups);
     expect(result.items[0]?.amountMajor).toBe(250);

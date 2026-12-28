@@ -1,11 +1,12 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import {
-decideFirstRun,
-firstRunDisplayDecision,isInviteRoute,
-nameForField,
-nameFromEmail,
-shouldShowIntro
+  decideFirstRun,
+  firstRunDisplayDecision,
+  isInviteRoute,
+  nameForField,
+  nameFromEmail,
+  shouldShowIntro,
 } from '@/lib/firstRunFlow';
 
 const ready = { groupsReady: true, groupCount: 0 };

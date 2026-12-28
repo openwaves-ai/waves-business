@@ -5,11 +5,12 @@
  * packages/core/test/familyMembers.test.ts.
  */
 
-import { beforeEach,describe,expect,it,vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-familyRefusalText,phoneChangeOpensAt,
-PHONE_CHANGE_LOCK_MS
+  familyRefusalText,
+  phoneChangeOpensAt,
+  PHONE_CHANGE_LOCK_MS,
 } from '../src/lib/familyMembers';
 
 const device = vi.hoisted(() => ({ country: 'IN' as string | null }));

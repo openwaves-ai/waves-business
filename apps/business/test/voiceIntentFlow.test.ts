@@ -4,11 +4,11 @@
  * rails that keep a sentence like this from being acted on unseen.
  */
 
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { buildVoiceSplit } from '@waves/core';
 
-import { parseVoiceExpenses,type VoiceGroupRef } from '@/lib/voiceExpense';
+import { parseVoiceExpenses, type VoiceGroupRef } from '@/lib/voiceExpense';
 
 const groups: VoiceGroupRef[] = [
   { id: 'g-goa', name: 'Goa Trip' },
@@ -29,7 +29,6 @@ const parse = (say: string, withMembers = true) =>
   parseVoiceExpenses(say, groups, { members: withMembers ? members : undefined, now: NOW });
 
 describe('the three sentences customers say', () => {
-
   it('"Madan and Renny split 500 equally"', () => {
     const result = parse('Madan and Renny split 500 equally');
     expect(result.items.map((item) => item.amountMajor)).toEqual([500]);

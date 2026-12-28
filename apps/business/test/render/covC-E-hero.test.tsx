@@ -1,4 +1,4 @@
-import { beforeEach,describe,expect,it,vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as Plain from '@/components/ScreenHero';
 import * as Scenic from '@/components/ScenicScreenHero';

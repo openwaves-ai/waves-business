@@ -29,9 +29,6 @@
  * still a field, and a figure that is not on the ladder is still typed.
  */
 
-
-
-
 /**
  * The flag for a currency, from the country its ISO code starts with — INR →
  * 🇮🇳, USD → 🇺🇸, EUR → 🇪🇺. Regional-indicator letters, so there is no image

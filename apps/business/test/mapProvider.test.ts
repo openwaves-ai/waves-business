@@ -1,10 +1,6 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-mapProviderFor,
-mapViewProviderProp,
-regionForZoom
-} from '../src/lib/mapProvider';
+import { mapProviderFor, mapViewProviderProp, regionForZoom } from '../src/lib/mapProvider';
 
 describe('regionForZoom', () => {
   it('halves the span per zoom level and keeps the centre', () => {

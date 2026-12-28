@@ -18,25 +18,25 @@
  */
 
 import {
-cleanPayee,
-computeShares,formatMinorInput,serialisePayers,
-unitsSplitParams,type CategoryMeta,
-type CurrencyCode,
-type ExpenseLocation,
-type FxRecord,
-type GroupUnits,
-type MemberId,
-type PayerMap,
-type PaymentMethod,
-type SplitParams,
-type UnitsParams
+  cleanPayee,
+  computeShares,
+  formatMinorInput,
+  serialisePayers,
+  unitsSplitParams,
+  type CategoryMeta,
+  type CurrencyCode,
+  type ExpenseLocation,
+  type FxRecord,
+  type GroupUnits,
+  type MemberId,
+  type PayerMap,
+  type PaymentMethod,
+  type SplitParams,
+  type UnitsParams,
 } from '@waves/core';
 
 import { type ExpenseVersionRow } from '../data/types';
-import {
-entryValues,exactValues,
-formatEntry,SplitKind,type SplitEntries
-} from './split';
+import { entryValues, exactValues, formatEntry, SplitKind, type SplitEntries } from './split';
 
 /** Everything an expense write is made from, in the units the ledger keeps. */
 export interface ExpenseEditState {

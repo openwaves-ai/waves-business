@@ -1,9 +1,6 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-photoGateParam,
-photoGateStatus
-} from '@/lib/groupPhotoGate';
+import { photoGateParam, photoGateStatus } from '@/lib/groupPhotoGate';
 
 describe('photoGateStatus', () => {
   it('is loading while the RPC is in flight', () => {

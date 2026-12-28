@@ -17,19 +17,20 @@
  */
 
 import { useSyncExternalStore } from 'react';
-import { AppState,Linking,Platform } from 'react-native';
-import Purchases,{
-PRODUCT_CATEGORY,
-PRORATION_MODE,
-PURCHASES_ERROR_CODE,
-type CustomerInfo,type PurchasesStoreProduct
+import { AppState, Linking, Platform } from 'react-native';
+import Purchases, {
+  PRODUCT_CATEGORY,
+  PRORATION_MODE,
+  PURCHASES_ERROR_CODE,
+  type CustomerInfo,
+  type PurchasesStoreProduct,
 } from 'react-native-purchases';
 
 import { PlanTier } from '@waves/core';
 
 import { COMPANY_SLOT_PRODUCT_IDS } from './companySlots';
 import { reportHandled } from './observability';
-import { activeProductId,revenueCatApiKey,tierFromCustomerInfo } from './pricing';
+import { activeProductId, revenueCatApiKey, tierFromCustomerInfo } from './pricing';
 
 const API_KEY = revenueCatApiKey(
   Platform.OS,

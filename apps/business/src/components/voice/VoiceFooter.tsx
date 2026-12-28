@@ -9,7 +9,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { View } from 'react-native';
 
-import { Button,iconSize,useTheme } from '@waves/ui';
+import { Button, iconSize, useTheme } from '@waves/ui';
 
 import { TextAction } from './SavedSummary';
 

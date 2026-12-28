@@ -8,54 +8,54 @@ import '@/lib/netLogInstall';
 // Must run before GestureHandlerRootView renders. Side-effect import.
 import '@/lib/gestureHandlerInstall';
 
-import { useEffect,useRef,useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
-import { QueryClient,QueryClientProvider,useQueryClient } from '@tanstack/react-query';
-import { Stack,usePathname,useSegments } from 'expo-router';
+import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import { Stack, usePathname, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
-AppState,
-I18nManager,
-Platform,
-Text as RNText,
-useWindowDimensions,
-View,
+  AppState,
+  I18nManager,
+  Platform,
+  Text as RNText,
+  useWindowDimensions,
+  View,
 } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import {
-Button,
-CurvedPanel,
-iconSize,
-setLayoutDirection,
-Text,
-ThemeProvider,
-useTheme,
+  Button,
+  CurvedPanel,
+  iconSize,
+  setLayoutDirection,
+  Text,
+  ThemeProvider,
+  useTheme,
 } from '@waves/ui';
 
 import { PermissionHost } from '@/components/PermissionHost';
 import { InteractionManager } from '@/lib/afterInteractions';
-import { firstRunGateUp,setOverlayBusy } from '@/lib/firstRun';
+import { firstRunGateUp, setOverlayBusy } from '@/lib/firstRun';
 import { askFirstRunPermissions } from '@/lib/firstRunPermissions';
 import {
-decideFirstRun,
-firstRunDisplayDecision,
-FIRST_RUN_WAIT_TIMEOUT_MS,
-isInviteRoute,
-shouldShowIntro,
-firstRunSeen,
-rememberFirstRunSeen,
-useFirstRunSeen,
+  decideFirstRun,
+  firstRunDisplayDecision,
+  FIRST_RUN_WAIT_TIMEOUT_MS,
+  isInviteRoute,
+  shouldShowIntro,
+  firstRunSeen,
+  rememberFirstRunSeen,
+  useFirstRunSeen,
 } from '@/lib/firstRunFlow';
 import { useGroups } from '@/data/hooks';
 import { isDemoGroupId } from '@/demo/ids';
-import { AnimatedSplash,SplashField } from '@/components/AnimatedSplash';
-import { HomeSkeleton,SkeletonCover } from '@/components/Skeletons';
+import { AnimatedSplash, SplashField } from '@/components/AnimatedSplash';
+import { HomeSkeleton, SkeletonCover } from '@/components/Skeletons';
 import { AppTabBar } from '@/components/AppTabBar';
 import { PageColumn } from '@/components/PageColumn';
 import { LanguageRestartPrompt } from '@/components/LanguageRestartPrompt';
@@ -63,24 +63,24 @@ import { NotificationPrompt } from '@/components/NotificationPrompt';
 import { SeedRegion } from '@/components/SeedRegion';
 import { PhoneLinkPrompt } from '@/components/PhoneLinkPrompt';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { StatusBanner,UpdateGate } from '@/components/AppStatus';
-import { AuthProvider,useAuth } from '@/lib/auth';
+import { StatusBanner, UpdateGate } from '@/components/AppStatus';
+import { AuthProvider, useAuth } from '@/lib/auth';
 import { DollarMeansApply } from '@/lib/dollarMeansStore';
 import { markLaunchReady } from '@/lib/launchReady';
 import { lockGateView } from '@/lib/lockGateView';
 import { startupMark } from '@/lib/startupMarks';
 import { backendConfigured } from '@/lib/backend';
 import { DeviceSessionProvider } from '@/lib/deviceSession';
-import { isRtl,isRtlLanguage,useStrings } from '@/i18n';
-import { LanguageProvider,useLanguage } from '@/i18n/language';
+import { isRtl, isRtlLanguage, useStrings } from '@/i18n';
+import { LanguageProvider, useLanguage } from '@/i18n/language';
 import { LocaleSync } from '@/i18n/localeSync';
-import { LockProvider,useLock } from '@/lib/lock';
+import { LockProvider, useLock } from '@/lib/lock';
 import { useRouter } from '@/lib/navigation';
-import { knownInitialUrl,readInitialUrl } from '@/lib/initialUrl';
+import { knownInitialUrl, readInitialUrl } from '@/lib/initialUrl';
 import { PendingLinkReplay } from '@/components/PendingLinkReplay';
-import { knownOnboardingSeen,onboardingSeen } from '@/lib/onboardingSeen';
+import { knownOnboardingSeen, onboardingSeen } from '@/lib/onboardingSeen';
 import { decideAuthRedirect } from '@/lib/authRedirect';
-import { ReducedMotionProvider,useReducedMotion } from '@/lib/reducedMotion';
+import { ReducedMotionProvider, useReducedMotion } from '@/lib/reducedMotion';
 import { RecentCountProvider } from '@/lib/recentCount';
 import { DemoGateHost } from '@/components/demo/DemoGateHost';
 import { GroupRemovedNotice } from '@/lib/GroupRemovedNotice';
@@ -88,7 +88,7 @@ import { PendingInviteResume } from '@/lib/PendingInviteResume';
 import { TourProvider } from '@/lib/tour';
 import { PromptQueueProvider } from '@/lib/promptQueue';
 import { SyncNetworkProvider } from '@/lib/syncNetwork';
-import { ThemePreferenceProvider,useThemePreference } from '@/lib/theme';
+import { ThemePreferenceProvider, useThemePreference } from '@/lib/theme';
 import { DialogProvider } from '@/lib/dialog';
 import { ToastProvider } from '@/lib/toast';
 import { AppStatusProvider } from '@/lib/appStatus';
@@ -97,21 +97,21 @@ import { StoreUpdateProvider } from '@/lib/storeUpdate';
 import '@/lib/legacyKeys';
 import { trackInstallOnce } from '@/lib/events';
 import { useScreenViews } from '@/lib/useScreenViews';
-import { initObservability,withObservability } from '@/lib/observability';
+import { initObservability, withObservability } from '@/lib/observability';
 import { useCustomerTier } from '@/lib/purchases';
 import { PLAN_CHANGE_QUERY_KEYS } from '@/lib/planChangeKeys';
 import {
-createOnceGate,
-openDeepLink,
-queueDeepLink,
-takeExternalLink,
-takeQueuedDeepLink,
+  createOnceGate,
+  openDeepLink,
+  queueDeepLink,
+  takeExternalLink,
+  takeQueuedDeepLink,
 } from '@/lib/deepLink';
-import { COMPANIES_ENABLED,isCompanyRoute } from '@/lib/companiesEnabled';
-import { ensureAndroidChannel,pushSupported,routeForNotification } from '@/lib/push';
+import { COMPANIES_ENABLED, isCompanyRoute } from '@/lib/companiesEnabled';
+import { ensureAndroidChannel, pushSupported, routeForNotification } from '@/lib/push';
 import { holdPhonesUpright } from '@/lib/phoneOrientation';
 import { AppCaptureGuard } from '@/lib/screenshots';
-import { SyncProvider,syncEngine,useSync } from '@/sync';
+import { SyncProvider, syncEngine, useSync } from '@/sync';
 
 // Before the first screen draws, so a phone never shows a sideways frame.
 holdPhonesUpright();

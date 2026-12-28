@@ -8,19 +8,18 @@
  * rounded copy of it.
  */
 
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { convert,money,rateFromDecimal } from '@waves/core';
+import { convert, money, rateFromDecimal } from '@waves/core';
 
+import { COMMON_CURRENCIES } from '../src/lib/currencyChoices';
 import {
-COMMON_CURRENCIES
-} from '../src/lib/currencyChoices';
-import {
-homeFirstFor,
-rateFromTyped,
-rateLine,
-ratePlaces,
-shownText,tripRateFor
+  homeFirstFor,
+  rateFromTyped,
+  rateLine,
+  ratePlaces,
+  shownText,
+  tripRateFor,
 } from '../src/lib/tripRates';
 
 const VND_ROW = { from: 'VND', num: 32n, den: 10000n, source: 'manual' };

@@ -8,7 +8,6 @@
  * ago" without a round trip.
  */
 
-
 /** The phone's digits as WhatsApp wants them: no `+`, no spaces. */
 export function phoneDigits(phone: string | null | undefined): string {
   return (phone ?? '').replace(/\D/g, '');

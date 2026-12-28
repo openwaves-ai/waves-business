@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { AUTH_ROUTES, isAuthRoute, isPublicRoute, isRouteAllowed } from '../src/lib/routeAccess';
 
-
 describe('isAuthRoute', () => {
   it('names every door, so a session appearing on one moves the person into the app', () => {
     for (const route of AUTH_ROUTES) {

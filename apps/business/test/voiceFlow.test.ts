@@ -1,13 +1,14 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-CAPTURE_IDLE,
-captureReducer,
-initialCapture,
-voiceFlowState,
-voiceStatusKey,
-statusAnnouncement,type CaptureState,
-type VoiceFlowInput,
-type VoiceFlowState
+  CAPTURE_IDLE,
+  captureReducer,
+  initialCapture,
+  voiceFlowState,
+  voiceStatusKey,
+  statusAnnouncement,
+  type CaptureState,
+  type VoiceFlowInput,
+  type VoiceFlowState,
 } from '../src/lib/voiceFlowPure';
 
 const listening = { ...CAPTURE_IDLE, mic: 'listening' } as const;

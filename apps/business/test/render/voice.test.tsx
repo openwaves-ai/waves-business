@@ -1,10 +1,10 @@
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { LiveTranscript } from '@/components/voice/LiveTranscript';
 import { VoiceFooter } from '@/components/voice/VoiceFooter';
 import { statusText } from '@/components/voice/VoiceStage';
 import { STRINGS_BY_LANGUAGE } from '@/i18n';
 
-import { html,text } from './render';
+import { html, text } from './render';
 
 const noop = () => {};
 

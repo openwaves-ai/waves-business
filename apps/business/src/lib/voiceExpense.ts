@@ -15,31 +15,33 @@
  */
 
 import {
-CATEGORIES,
-findAmbiguousPriceIdioms,
-foldSpokenAmountWords,
-guessCategory,
-marketForCurrency,
-isCurrencyCode,majorToMinor,
-bindGroupNameNumbers,
-maskNonMoneyNumbers,
-maskRestatedShares,
-minorToDecimal,
-minorUnitScale,normaliseDigits,
-normaliseSpokenAmounts,
-parseVoiceIntent,
-readVoiceAmounts,
-resolveSpokenDollar,
-spokenNumberValue,
-unbindGroupNameNumbers,
-unmaskDigits,
-CategoryId,
-nameMatches,
-type VoiceAmountReading,
-type VoiceIntent,
-type VoiceIntentContext
+  CATEGORIES,
+  findAmbiguousPriceIdioms,
+  foldSpokenAmountWords,
+  guessCategory,
+  marketForCurrency,
+  isCurrencyCode,
+  majorToMinor,
+  bindGroupNameNumbers,
+  maskNonMoneyNumbers,
+  maskRestatedShares,
+  minorToDecimal,
+  minorUnitScale,
+  normaliseDigits,
+  normaliseSpokenAmounts,
+  parseVoiceIntent,
+  readVoiceAmounts,
+  resolveSpokenDollar,
+  spokenNumberValue,
+  unbindGroupNameNumbers,
+  unmaskDigits,
+  CategoryId,
+  nameMatches,
+  type VoiceAmountReading,
+  type VoiceIntent,
+  type VoiceIntentContext,
 } from '@waves/core';
-import { groupByCurrency,itemList,largest } from '@/lib/voiceItemList';
+import { groupByCurrency, itemList, largest } from '@/lib/voiceItemList';
 
 /** Above this, a voice parse is more likely corrupted or misheard than safe to book. */
 export const MAX_VOICE_AMOUNT_MAJOR = 1_000_000_000;

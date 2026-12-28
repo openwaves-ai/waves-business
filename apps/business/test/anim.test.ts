@@ -3,10 +3,10 @@
  * each stands still when the OS asks for reduced motion.
  */
 
-import { beforeEach,describe,expect,it,vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PressableScale } from '../src/lib/anim';
-import { renderHook,type FakeElement } from './support/fakeReact';
+import { renderHook, type FakeElement } from './support/fakeReact';
 
 vi.mock('react', async () => (await import('./support/fakeReact')).reactModule());
 vi.mock('react/jsx-runtime', async () => (await import('./support/fakeReact')).jsxModule());

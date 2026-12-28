@@ -8,7 +8,6 @@
 
 import { type FxRecord } from '@waves/core';
 
-
 /**
  * The credit a source's terms require wherever its rate is shown, or null.
  * ExchangeRate-API's open access asks for exactly this text, linking to them;
