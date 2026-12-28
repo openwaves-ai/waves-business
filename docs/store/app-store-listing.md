@@ -80,7 +80,7 @@ Waves is our app for friends, families and personal money. Waves Business is onl
 Waves Business never holds your money. Payments happen between you, your team and your bank or payment app.
 
 Terms: https://openwaves.ai/en/terms
-Privacy: https://openwaves.ai/en/privacy
+Privacy: https://openwaves.ai/en/business/privacy
 ```
 
 ### Other fields
@@ -89,7 +89,7 @@ Privacy: https://openwaves.ai/en/privacy
 | ------------------ | -------------------------------------------------------------------------------------- |
 | Category           | Business (second: Productivity)                                                        |
 | Support URL        | `https://openwaves.ai` (Apple wants a page with a way to contact you: owner to check)  |
-| Privacy policy URL | `https://openwaves.ai/en/privacy` (must name this app first)                           |
+| Privacy policy URL | `https://openwaves.ai/en/business/privacy` (not live yet)                              |
 | Copyright          | `<YEAR> <LEGAL OWNER>`                                                                 |
 | Screenshots        | Still to make: iPhone 6.9 inch, and iPad 13 inch if iPad stays supported in `app.json` |
 
@@ -107,10 +107,10 @@ Everything below is **linked to the person**, because it sits under their accoun
 | Contacts       | Contacts (only the people picked)                        | App functionality            |
 | Financial Info | Payment info (a UPI ID or similar), other financial info | App functionality            |
 | Purchases      | Purchase history                                         | App functionality            |
-| Location       | Precise location (place of an expense)                   | App functionality            |
+| Location       | Precise location (place on a claim)                      | App functionality            |
 | User Content   | Photos or videos, customer support, other user content   | App functionality            |
 | Identifiers    | User ID                                                  | App functionality, analytics |
-| Identifiers    | Device ID                                                | App functionality            |
+| Identifiers    | Device ID                                                | App functionality, analytics |
 | Usage Data     | Product interaction                                      | Analytics                    |
 | Diagnostics    | Crash data, performance data, other diagnostic data      | App functionality            |
 
@@ -118,6 +118,8 @@ Audio is not declared: the phone's own speech service turns speech into text, an
 recording. If cloud voice is ever turned on, declare audio data again here and in `app.json`.
 
 ## Age rating
+
+The full answers, with reasons, are in [data-answers.md](data-answers.md). Where the two differ, that file is right.
 
 No to every content question. In the 2026 questions: user-generated content **yes**, only inside a private
 business; messaging with strangers **no**; ads **no**; an AI assistant **no**
@@ -129,6 +131,8 @@ business; messaging with strangers **no**; ads **no**; an AI assistant **no**
 iOS, plus standard algorithms for data on the phone. The account holder answers for this; check it once.
 
 ## Review notes
+
+**Paste the longer version in [review-notes.md](review-notes.md)**, not this first draft.
 
 ```
 Waves Business is for owners of small businesses and their staff: attendance, leave, wages, tasks, clients, estimates and bills, vendors, budgets.
@@ -161,5 +165,3 @@ Type the real login in App Store Connect only, never here.
 
 - A business space still exists in Waves too. If a reviewer opens both apps they will see that overlap, so
   the owner should decide when it leaves Waves.
-- Settings still has a few screens that came from Waves (friend invites, money packs, categories). Hiding
-  them would make the case stronger.

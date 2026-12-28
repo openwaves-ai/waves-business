@@ -16,9 +16,8 @@
  * page must not do:
  *
  *   * **There is no "on this device" section.** The phone keeps a sealed copy
- *     of the ledger and can describe the seal. This page keeps a session and
- *     nothing else, and inventing a paragraph about it would be inventing a
- *     protection.
+ *     of the ledger and can describe the seal. The browser keeps a session and
+ *     small choices (theme, language), which `protectBody` says in one line.
  *   * **There is no screen-recording switch.** Nothing records the screen: this
  *     site carries no analytics tag at all, and Sentry here is explicitly
  *     configured with no session replay.
@@ -54,7 +53,7 @@ import { fill } from '@/i18n';
  * a constant rather than a build stamp because a redeploy is not a policy
  * change, and a date that moves on its own teaches people to ignore it.
  */
-const POLICY_UPDATED = '2026-11-29';
+const POLICY_UPDATED = '2026-12-29';
 
 export default function PrivacyPage() {
   return <AppFrame current={Section.Settings}>{() => <Privacy />}</AppFrame>;

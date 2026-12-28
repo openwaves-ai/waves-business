@@ -36,6 +36,7 @@ import { identifyForReporting, reportHandled } from './observability';
 import { syncPurchasesUser } from './purchases';
 import { claimCode } from './oauthClaim';
 import { track } from '@/lib/events';
+import { setUsageOwner } from '@/lib/usageConsent';
 import { confirmPhoneCode, sendPhoneCode } from './phoneAuth';
 import { refreshPushToken, revokePushToken } from './push';
 import { authedMyProfile, backend, peekSession } from './backend';
@@ -536,6 +537,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // enough to tell one person hitting a bug fifty times from fifty people.
   useEffect(() => {
     identifyForReporting(currentUserId);
+    void setUsageOwner(currentUserId);
   }, [currentUserId]);
 
   // RevenueCat's app user id is the profile id, so the subscription webhook

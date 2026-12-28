@@ -214,15 +214,16 @@ export const MIN_VIEW_MS = 1000;
  * each view names the screen counted before it as `from`.
  */
 export function screenViewTracker(
-  emit: (props: { screen: string; from?: string }) => void,
+  /** Returns false when the view was not counted; it must not show up later as `from`. */
+  emit: (props: { screen: string; from?: string }) => boolean | void,
   schedule: (fn: () => void, ms: number) => () => void,
 ): (screen: string | null) => () => void {
   let last: string | null = null;
   return (screen) => {
     if (!screen || screen === last) return () => {};
     return schedule(() => {
-      emit(last ? { screen, from: last } : { screen });
-      last = screen;
+      const counted = emit(last ? { screen, from: last } : { screen });
+      last = counted === false ? null : screen;
     }, MIN_VIEW_MS);
   };
 }

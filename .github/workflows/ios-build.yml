@@ -84,6 +84,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - name: Check the policy and deletion pages
+        run: node scripts/check-legal-pages.mjs
 
       # pnpm 11 ignores .npmrc's node-linker; the native build needs the hoisted layout.
       - name: Install dependencies
