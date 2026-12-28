@@ -139,7 +139,7 @@ describe('JoinFlow', () => {
     await open();
     expect(await screen.findByText('Create an account to join')).toBeTruthy();
     expect(document.body.textContent).toContain('You are using Waves as a guest');
-    expect(document.body.textContent).toContain("Your team on Waves Business");
+    expect(document.body.textContent).toContain('Your team on Waves Business');
   });
 
   it('uses the company reason for a signed-out visitor', async () => {
