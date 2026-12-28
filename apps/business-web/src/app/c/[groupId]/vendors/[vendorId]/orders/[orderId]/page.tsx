@@ -18,7 +18,8 @@ import { fill } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
 import { useAction, useVendorsData } from '@/lib/company/useVendors';
 import { orderStatusPayload, trimQty } from '@/lib/company/vendorOrders';
-import { printHtml, renderOrderHtml } from '@/lib/company/vendorPrint';
+import { printHtml } from '@/lib/company/print';
+import { renderOrderHtml } from '@/lib/company/vendorPrint';
 import { formatMoment } from '@/lib/company/dates';
 import {
   BackLink,

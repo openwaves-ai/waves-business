@@ -115,7 +115,7 @@ describe('company export csv', () => {
       subtitle: 'S',
       generatedOn: '2026-01-01',
       headline: [['a', 'b']],
-      isRtl: false,
+      locale: 'en-IN',
       footer: '',
       sections: [
         {

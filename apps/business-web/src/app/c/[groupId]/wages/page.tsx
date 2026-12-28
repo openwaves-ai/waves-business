@@ -39,7 +39,7 @@ import { printHtml } from '@/lib/company/print';
 import { renderPayslipHtml, syncedSlip } from '@/lib/company/wagesPayslip';
 import { AdminsOnly } from '@/components/company/Bits';
 import { useStrings } from '@/i18n-context';
-import { isRtlLanguage, plural } from '@/i18n';
+import { plural } from '@/i18n';
 import { useWagesStrings } from '@/lib/company/useCompanyStrings';
 import { useWagesSites } from '@/lib/company/wagesSites';
 import { money } from '@/lib/money';
@@ -73,7 +73,7 @@ function spanRange(span: Span, today: string): { start: string; end: string } {
 export default function CompanyWagesPage() {
   const s = useWagesStrings();
   const x = useLocalized(b55);
-  const { language, locale } = useStrings();
+  const { locale } = useStrings();
   const { groupId } = useParams<{ groupId: string }>();
   const view = useCompanyView(groupId);
   const actions = useEntryActions(groupId);
@@ -219,7 +219,6 @@ export default function CompanyWagesPage() {
   const slipFor = (memberId: string) => syncedSlip(slips, memberId, { start, end }, view.entries);
   const downloadSlip = (m: (typeof people)[number], slip: Slip): void => {
     const { line } = slip;
-    const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
     printHtml(
       renderPayslipHtml(
         {
@@ -258,9 +257,8 @@ export default function CompanyWagesPage() {
         },
         {
           money: fmt,
-          date: (iso) => date.format(new Date(`${iso}T00:00:00Z`)),
-          lang: locale,
-          rtl: isRtlLanguage(language),
+          date: (iso) => formatDay(iso, locale),
+          locale,
         },
       ),
     );

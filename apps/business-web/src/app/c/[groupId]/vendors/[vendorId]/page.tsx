@@ -35,7 +35,8 @@ import {
   vendorSetMutation,
   whatsappUrl,
 } from '@/lib/company/vendors';
-import { printHtml, renderStatementHtml } from '@/lib/company/vendorPrint';
+import { printHtml } from '@/lib/company/print';
+import { renderStatementHtml } from '@/lib/company/vendorPrint';
 import { BankNotice, useNoted } from '../../details/_components/DetailsCard';
 import { LineForm } from '../_components/LineForm';
 import { RejectBill } from '../_components/RejectBill';

@@ -36,6 +36,13 @@ export function showDate(iso: string, locale: string): string {
   }).format(dateFrom(iso));
 }
 
+/** "7 Dec 2026": a printed page is read long after, so its dates always carry the year. */
+export function printDate(iso: string, locale: string): string {
+  return dateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(
+    dateFrom(iso),
+  );
+}
+
 /**
  * A day and a time of day, as one instant.
  *
