@@ -1,6 +1,7 @@
 # ADR 0001: Waves Business has its own repo and shares the Waves backend
 
-Status: accepted for the repo split; items under "Still open" need the owner.
+Status: accepted for the repo split; items under "Still open" need the owner. Point 2 is replaced by
+[ADR 0003](0003-separate-business-data.md).
 Date: 2026-12-22
 
 ## Context
