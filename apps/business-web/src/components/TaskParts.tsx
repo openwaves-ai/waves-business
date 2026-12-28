@@ -93,6 +93,7 @@ export function TaskMonth({
   selected: string | null;
   onSelect: (day: string | null) => void;
 }) {
+  const { locale } = useStrings();
   const s = useWorkStrings();
   const [ym, setYm] = useState(() => ({
     y: Number(today.slice(0, 4)),
@@ -106,7 +107,7 @@ export function TaskMonth({
     setYm({ y: n.getUTCFullYear(), m: n.getUTCMonth() + 1 });
   };
   const wd = (i: number) =>
-    new Date(Date.UTC(2026, 0, 4 + i)).toLocaleDateString(undefined, {
+    new Date(Date.UTC(2026, 0, 4 + i)).toLocaleDateString(locale, {
       weekday: 'short',
       timeZone: 'UTC',
     });
@@ -122,7 +123,7 @@ export function TaskMonth({
           <ChevronLeft size={16} />
         </button>
         <strong>
-          {first.toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' })}
+          {first.toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })}
         </strong>
         <button
           type="button"

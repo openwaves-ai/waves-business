@@ -23,7 +23,7 @@ import { router } from '@/lib/navigation';
 import { renderOrderHtml, shareHtmlAsPdf } from '@/lib/vendorPdf';
 import { StatusScrollView } from '@/components/standard/StatusScrollView';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
-import { dateTimeFormat } from '@/lib/dateTimeFormat';
+import { formatDateTime } from '@/lib/dates/format';
 
 export default function CompanyVendorOrderDetailScreen() {
   const { id = '', orderId = '' } = useLocalSearchParams<{ id: string; orderId?: string }>();
@@ -139,7 +139,7 @@ export default function CompanyVendorOrderDetailScreen() {
           <StandardCard style={{ gap: theme.spacing.sm }}>
             {order.events.map((e, index) => (
               <Text key={index} variant="caption">
-                {`${labels.status[e.status]} · ${dateTimeFormat(locale).format(new Date(e.at))}`}
+                {`${labels.status[e.status]} · ${formatDateTime(e.at, locale)}`}
               </Text>
             ))}
           </StandardCard>

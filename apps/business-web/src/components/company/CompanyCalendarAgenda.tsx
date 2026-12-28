@@ -9,6 +9,7 @@ import type { CalendarItem } from '@/lib/company/calendarItems';
 import { useCalendarStrings } from '@/lib/company/useCompanyStrings';
 import { memberName, todayIso, useCompanyView } from '@/lib/company/view';
 import { friendlyError } from '@/lib/errors';
+import { useStrings } from '@/i18n-context';
 
 const kindLabels = (
   s: ReturnType<typeof useCalendarStrings>,
@@ -43,6 +44,7 @@ export function CompanyCalendarAgenda({
   onOpenHoliday: (holiday: MirrorHoliday) => void;
   onError: (message: string) => void;
 }) {
+  const { locale } = useStrings();
   const s = useCalendarStrings();
   const access = useCalendarAccess(groupId);
   const company = useCompanyView(groupId);
@@ -89,7 +91,7 @@ export function CompanyCalendarAgenda({
   const title = selectedDay
     ? s.agendaFor.replace(
         '{date}',
-        new Date(`${selectedDay}T00:00:00Z`).toLocaleDateString(undefined, {
+        new Date(`${selectedDay}T00:00:00Z`).toLocaleDateString(locale, {
           month: 'short',
           day: 'numeric',
           timeZone: 'UTC',

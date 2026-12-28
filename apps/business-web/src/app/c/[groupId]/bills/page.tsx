@@ -15,6 +15,7 @@ import { fill, plural } from '@/i18n';
 import { docStats, filterDocs, type DocFilter } from '@/lib/company/documents';
 import { useCompanyDocs } from '@/lib/company/useCompanyDocs';
 import { todayIso } from '@/lib/company/view';
+import { formatDay } from '@/lib/company/dates';
 
 export default function CompanyBillsPage() {
   const { groupId } = useParams<{ groupId: string }>();
@@ -106,10 +107,8 @@ export default function CompanyBillsPage() {
                     </b>
                     <br />
                     <span className="faint">
-                      {new Date(`${d.docDate}T00:00:00`).toLocaleDateString(locale)}
-                      {d.dueOn
-                        ? ` · ${fill(c.dueOn, { date: new Date(`${d.dueOn}T00:00:00`).toLocaleDateString(locale) })}`
-                        : ''}
+                      {formatDay(d.docDate, locale)}
+                      {d.dueOn ? ` · ${fill(c.dueOn, { date: formatDay(d.dueOn, locale) })}` : ''}
                       {d.number === null ? ` · ${c.syncing}` : ''} ·{' '}
                       {isOverdueBill(d, today) ? `${c.overdue} · ` : ''}
                       {c[d.status]}

@@ -3,6 +3,7 @@
 import type { CalendarItem } from '@/lib/company/calendarItems';
 import { useCalendarStrings } from '@/lib/company/useCompanyStrings';
 import { todayIso } from '@/lib/company/view';
+import { useStrings } from '@/i18n-context';
 
 const DOT: Record<CalendarItem['kind'], string> = {
   leave: 'var(--w-warning)',
@@ -26,6 +27,7 @@ export function CompanyCalendarGrid({
   onSelect: (day: string) => void;
   onMonthChange: (year: number, month: number) => void;
 }) {
+  const { locale } = useStrings();
   const s = useCalendarStrings();
   const today = todayIso();
   const first = new Date(Date.UTC(year, month - 1, 1));
@@ -50,7 +52,7 @@ export function CompanyCalendarGrid({
           ‹
         </button>
         <strong>
-          {first.toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' })}
+          {first.toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })}
         </strong>
         <button type="button" className="btn soft" aria-label={s.nextMonth} onClick={() => move(1)}>
           ›
@@ -59,7 +61,7 @@ export function CompanyCalendarGrid({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', textAlign: 'center' }}>
         {Array.from({ length: 7 }, (_, i) => (
           <span key={i} className="faint">
-            {new Date(Date.UTC(2026, 0, 4 + i)).toLocaleDateString(undefined, {
+            {new Date(Date.UTC(2026, 0, 4 + i)).toLocaleDateString(locale, {
               weekday: 'narrow',
               timeZone: 'UTC',
             })}

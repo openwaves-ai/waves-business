@@ -36,6 +36,7 @@ import { printHtml } from '@/lib/company/print';
 import { useCompanyDocs } from '@/lib/company/useCompanyDocs';
 import { NO_QUEUE, useSync } from '@/lib/sync';
 import { todayIso } from '@/lib/company/view';
+import { formatDay } from '@/lib/company/dates';
 
 interface Line {
   key: number;
@@ -265,7 +266,7 @@ function Form({
           })?.values?.gstin,
           labels: c,
           formatMoney: fmt,
-          formatDate: (d) => new Date(`${d}T00:00:00`).toLocaleDateString(locale),
+          formatDate: (d) => formatDay(d, locale),
         },
       ),
     );

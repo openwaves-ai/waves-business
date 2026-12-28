@@ -50,6 +50,7 @@ import { NO_QUEUE, useSync } from '@/lib/sync';
 import { needsTwoStep, type TwoStepStatus } from '@/lib/twoStep';
 import { putImage, removeImage } from '@/lib/upload';
 import { supabase, waves } from '@/lib/waves';
+import { formatDay, formatMoment } from '@/lib/company/dates';
 
 const INDUSTRIES: CompanyIndustry[] = ['construction', 'transport', 'field_sales'];
 const pretty = (s: string) => s.replace(/_/g, ' ').replace(/^./, (ch) => ch.toUpperCase());
@@ -985,6 +986,7 @@ interface AgentWrite {
 }
 
 function AgentAccess({ groupId }: { groupId: string }) {
+  const { locale } = useStrings();
   const { t, err } = useCompanyText('INR');
   const s = t.company.settings;
   const [problem, setProblem] = useState('');
@@ -1063,7 +1065,7 @@ function AgentAccess({ groupId }: { groupId: string }) {
                 <br />
                 <span className="faint">
                   {l.lastUsedAt
-                    ? fill(s.agentsLastUsed, { when: new Date(l.lastUsedAt).toLocaleDateString() })
+                    ? fill(s.agentsLastUsed, { when: formatDay(l.lastUsedAt, locale) })
                     : s.agentsNeverUsed}
                 </span>
               </span>
@@ -1081,7 +1083,7 @@ function AgentAccess({ groupId }: { groupId: string }) {
             ) : (
               (writes ?? []).map((w) => (
                 <p key={w.id} className="faint">
-                  {new Date(w.created_at).toLocaleString()} · {w.person} · {w.action}
+                  {formatMoment(w.created_at, locale)} · {w.person} · {w.action}
                 </p>
               ))
             )

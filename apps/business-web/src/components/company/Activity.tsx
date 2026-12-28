@@ -6,6 +6,7 @@ import { fill } from '@/i18n';
 import { useStrings } from '@/i18n-context';
 import { webHref, type CompanyActivityEvent } from '@/lib/company/activity';
 import { money } from '@/lib/money';
+import { formatMoment } from '@/lib/company/dates';
 
 /** The sentence for one event, in the reader's language. */
 export function activityText(a: Record<string, string>, event: CompanyActivityEvent): string {
@@ -33,7 +34,7 @@ export function ActivityRows({
         <Link key={event.id} href={webHref(groupId, event.href)} className="item">
           <span className="grow">
             <span className="title sentence">{activityText(t.company.activity, event)}</span>
-            <span className="meta">{new Date(event.at).toLocaleString(locale)}</span>
+            <span className="meta">{formatMoment(event.at, locale)}</span>
           </span>
           {event.amount ? (
             <span>{money(event.amount.minor, event.amount.currency, locale)}</span>

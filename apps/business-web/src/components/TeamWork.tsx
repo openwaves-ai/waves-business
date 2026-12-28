@@ -42,6 +42,7 @@ import {
 import { NO_QUEUE, useSync } from '@/lib/sync';
 import { StorageCapError } from '@/lib/upload';
 import { friendlyError } from '@/lib/errors';
+import { useStrings } from '@/i18n-context';
 
 type Payload = CompanyWorkSetPayload;
 type Status = Payload['status'];
@@ -123,6 +124,7 @@ function Photos({
 }
 
 export function TeamWork({ groupId }: { groupId: string }) {
+  const { locale } = useStrings();
   const s = useWorkStrings();
   const view = useCompanyView(groupId);
   const access = useWorkdayAccess(groupId);
@@ -318,7 +320,7 @@ export function TeamWork({ groupId }: { groupId: string }) {
       : sec.kind === 'day'
         ? sec.ref === today
           ? s.today
-          : new Date(`${sec.ref}T12:00:00`).toLocaleDateString(undefined, {
+          : new Date(`${sec.ref}T12:00:00`).toLocaleDateString(locale, {
               weekday: 'short',
               month: 'short',
               day: 'numeric',
