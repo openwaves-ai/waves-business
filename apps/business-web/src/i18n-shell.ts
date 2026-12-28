@@ -27,7 +27,7 @@ const en = {
   scGoHome: 'Go to Overview',
   scGoSettings: 'Go to Settings',
   prefTitle: 'Keyboard shortcuts',
-  prefBody: 'Single-key shortcuts like A for a new expense. Ctrl or Cmd+K always works.',
+  prefBody: 'Single-key shortcuts like N for a new business. Ctrl or Cmd+K always works.',
 };
 
 export type ShellStrings = typeof en;
@@ -53,7 +53,7 @@ const ta: ShellStrings = {
   scGoHome: 'மேலோட்டத்திற்குச் செல்',
   scGoSettings: 'அமைப்புகளுக்குச் செல்',
   prefTitle: 'விசைப்பலகை குறுக்குவழிகள்',
-  prefBody: 'புதிய செலவுக்கு A போன்ற ஒற்றை விசை குறுக்குவழிகள். Ctrl அல்லது Cmd+K எப்போதும் வேலை செய்யும்.',
+  prefBody: 'புதிய வணிகத்துக்கு N போன்ற ஒற்றை விசை குறுக்குவழிகள். Ctrl அல்லது Cmd+K எப்போதும் வேலை செய்யும்.',
 };
 
 const hi: ShellStrings = {
@@ -77,7 +77,7 @@ const hi: ShellStrings = {
   scGoHome: 'ओवरव्यू पर जाएँ',
   scGoSettings: 'सेटिंग्स पर जाएँ',
   prefTitle: 'कीबोर्ड शॉर्टकट',
-  prefBody: 'नए खर्च के लिए A जैसे एक-कुंजी शॉर्टकट। Ctrl या Cmd+K हमेशा काम करता है।',
+  prefBody: 'नए बिज़नेस के लिए N जैसे एक-कुंजी शॉर्टकट। Ctrl या Cmd+K हमेशा काम करता है।',
 };
 
 const ar: ShellStrings = {
@@ -101,7 +101,7 @@ const ar: ShellStrings = {
   scGoHome: 'الانتقال إلى نظرة عامة',
   scGoSettings: 'الانتقال إلى الإعدادات',
   prefTitle: 'اختصارات لوحة المفاتيح',
-  prefBody: 'اختصارات بمفتاح واحد مثل A لمصروف جديد. يعمل Ctrl أو Cmd+K دائمًا.',
+  prefBody: 'اختصارات بمفتاح واحد مثل N لشركة جديدة. يعمل Ctrl أو Cmd+K دائمًا.',
 };
 
 const BY_LANGUAGE: Record<Language, ShellStrings> = {
