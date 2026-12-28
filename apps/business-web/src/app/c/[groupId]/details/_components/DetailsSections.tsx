@@ -97,7 +97,7 @@ export function DetailsSections({
     margin: '14px 0 6px',
   };
   return (
-    <div style={{ maxWidth: 760, margin: '0 auto' }}>
+    <div>
       <p className="faint" style={{ marginBottom: 10 }}>
         {s.subtitle}
       </p>

@@ -288,7 +288,9 @@ export default function CompanyFilesPage() {
       ) : null}
 
       <div className="field">
-        <label htmlFor="files-search">{s.search}</label>
+        <label className="sr-only" htmlFor="files-search">
+          {s.search}
+        </label>
         <input
           id="files-search"
           type="search"

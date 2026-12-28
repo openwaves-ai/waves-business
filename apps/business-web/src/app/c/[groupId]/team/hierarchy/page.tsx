@@ -51,13 +51,14 @@ function Tree({ groupId }: { groupId: string }) {
       key={m.id}
       style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}
     >
-      <div>
+      <div style={{ flex: '1 1 50%', minWidth: 0 }}>
         <Link href={`/c/${groupId}/statement/${m.id}`}>{memberName(m, s.someone)}</Link>
         {pill ? <span className="faint"> · {pill}</span> : null}
         <div className="faint">{[m.employee_id, sub].filter(Boolean).join(' · ')}</div>
       </div>
       {m.role === 'member' ? (
         <select
+          style={{ flex: '1 1 50%', minWidth: 0 }}
           aria-label={s.reportsTo}
           value={m.manager_id ?? ''}
           onChange={(e) => void move(m, e.target.value)}

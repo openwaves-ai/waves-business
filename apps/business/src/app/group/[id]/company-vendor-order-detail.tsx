@@ -117,7 +117,7 @@ export default function CompanyVendorOrderDetailScreen() {
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text>{i.name}</Text>
                   <Text variant="caption" tone="muted">
-                    {`${i.qty.includes('.') ? i.qty.replace(/\.?0+$/, '') : i.qty} ${labels.unit[i.unit]} × ${f.money(i.unitPrice)}`}
+                    {`${i.qty.includes('.') ? i.qty.replace(/\.?0+$/, '') : i.qty} ${labels.unit[i.unit] ?? i.unit} × ${f.money(i.unitPrice)}`}
                   </Text>
                 </View>
                 <Text tabular style={{ fontWeight: '600' }}>

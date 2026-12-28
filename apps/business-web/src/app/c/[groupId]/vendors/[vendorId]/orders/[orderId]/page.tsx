@@ -98,7 +98,7 @@ function Inner({
         {order.items.map((i) => (
           <p key={i.position}>
             {i.name}{' '}
-            <span className="faint">{`${trimQty(i.qty)} ${f.units[i.unit]} × ${f.money(i.unitPrice)}`}</span>{' '}
+            <span className="faint">{`${trimQty(i.qty)} ${f.units[i.unit] ?? i.unit} × ${f.money(i.unitPrice)}`}</span>{' '}
             <strong>{f.money(orderLineTotal(i.qty, i.unitPrice))}</strong>
           </p>
         ))}

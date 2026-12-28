@@ -1366,7 +1366,8 @@ export const companyAr: CompanyStrings = {
   },
   twoStep: {
     title: 'التحقق بخطوتين',
-    codeIntro: 'أدخل الرمز المكوّن من 6 أرقام من تطبيق Waves Business على هاتفك أو من تطبيق المصادقة.',
+    codeIntro:
+      'أدخل الرمز المكوّن من 6 أرقام من تطبيق Waves Business على هاتفك أو من تطبيق المصادقة.',
     codeLabel: 'رمز من 6 أرقام',
     verify: 'متابعة',
     badCode: 'هذا الرمز غير صحيح. جرّب الرمز الجديد.',

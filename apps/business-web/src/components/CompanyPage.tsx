@@ -36,7 +36,7 @@ export function CompanyPage({
               </Link>
             ) : null}
             <h1>{title}</h1>
-            {actions}
+            {actions ? <div className="head-actions">{actions}</div> : null}
           </div>
           {children}
         </div>
