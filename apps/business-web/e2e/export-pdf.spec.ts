@@ -44,6 +44,7 @@ for (const [language, text] of Object.entries(SAMPLES) as [keyof typeof SAMPLES,
         labels: STRINGS_BY_LANGUAGE[language].company.docs,
         formatMoney: (minor) => (Number(minor) / 100).toLocaleString('en-IN', FIXED),
         formatDate: (date) => date,
+        locale: `${language}-IN`,
       },
     );
     await page.setContent(html);
