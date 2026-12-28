@@ -686,6 +686,10 @@
     gap: 6px 16px;
     margin-bottom: 20px;
   }
+  /* Back, then the title beside it, not pushed to the far edge. */
+  .page-head > .btn:first-child + h1 {
+    margin-inline-end: auto;
+  }
   .page-head h1 {
     font-size: var(--w-font-title);
     line-height: var(--w-leading-title);
@@ -760,6 +764,20 @@
   .home-task input {
     width: auto;
     flex: none;
+  }
+  .home-task .grow {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+  }
+  .home-task .title {
+    font-weight: 600;
+  }
+  .home-task .meta {
+    font-size: var(--w-font-caption);
+    color: var(--w-text-muted);
   }
   .home-task-end {
     display: flex;
@@ -3106,6 +3124,26 @@
   .row-field > input:not([type='checkbox']):not([type='radio']),
   .row-field > select {
     flex: 1;
+  }
+  /* Several filters in one row: on a phone they take the lines they need
+     instead of each being cut to a few letters. */
+  .row-field.filters {
+    flex-wrap: wrap;
+  }
+  .row-field.filters > select,
+  .row-field.filters > input:not([type='checkbox']):not([type='radio']) {
+    flex: 1 1 150px;
+  }
+  /* The way back above a title: small text, but a box a finger can hit. */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+  }
+  @media (pointer: coarse) {
+    .back-link {
+      min-height: 44px;
+    }
   }
   .textarea {
     min-height: 88px;

@@ -7,7 +7,14 @@ import Link from 'next/link';
 import { buildReimbursementPreview, MutationKind, paidToVendors } from '@waves/core';
 
 import { CompanyFrame } from '@/components/CompanyFrame';
-import { EntryRow, ErrorLine, Page, useAction, useMoney } from '@/components/company/Bits';
+import {
+  AdminsOnly,
+  EntryRow,
+  ErrorLine,
+  Page,
+  useAction,
+  useMoney,
+} from '@/components/company/Bits';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { fill } from '@/i18n';
 import { useStrings } from '@/i18n-context';
@@ -40,7 +47,12 @@ function Payments({ groupId }: { groupId: string }) {
   const s = useLocalized(b58);
   const { vendors } = useVendorsData(groupId);
 
-  if (!view.isAdmin) return <Page title={p.title}>{null}</Page>;
+  if (!view.isAdmin)
+    return (
+      <Page title={p.title}>
+        <AdminsOnly ready={view.ready} />
+      </Page>
+    );
 
   const teamIds = new Set(view.members.filter((m) => m.id !== view.me?.id).map((m) => m.id));
   const payments = view.entries.filter(

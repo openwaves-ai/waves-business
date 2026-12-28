@@ -426,18 +426,24 @@ export default function CompanySettingsPage() {
 
           <Section title={s.title}>
             <p>
-              <Link className="btn soft" href={`/c/${groupId}/import`}>
-                {s.import}
-              </Link>{' '}
+              {view.isAdmin ? (
+                <Link className="btn soft" href={`/c/${groupId}/import`}>
+                  {s.import}
+                </Link>
+              ) : null}{' '}
               <Link className="btn soft" href={`/c/${groupId}/export`}>
                 {s.export}
               </Link>{' '}
-              <Link className="btn soft" href={`/c/${groupId}/storage`}>
-                {s.storage}
-              </Link>{' '}
-              <Link className="btn soft" href={`/c/${groupId}/bills`}>
-                {docs.title}
-              </Link>
+              {view.isAdmin ? (
+                <Link className="btn soft" href={`/c/${groupId}/storage`}>
+                  {s.storage}
+                </Link>
+              ) : null}{' '}
+              {view.isAdmin ? (
+                <Link className="btn soft" href={`/c/${groupId}/bills`}>
+                  {docs.title}
+                </Link>
+              ) : null}
             </p>
           </Section>
 

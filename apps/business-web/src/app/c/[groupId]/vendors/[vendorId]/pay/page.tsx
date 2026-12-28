@@ -113,6 +113,15 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
       );
   };
 
+  // No vendor, no form: nothing typed here could be saved.
+  if (!vendor)
+    return (
+      <Page title={s.recordPayment}>
+        <BackLink href={`/c/${groupId}/vendors`}>{s.title}</BackLink>
+        {d.company.ready ? <p className="faint">{s.notFound}</p> : null}
+      </Page>
+    );
+
   return (
     <Page title={s.recordPayment}>
       <BackLink href={back}>{vendor?.name ?? s.vendorTitle}</BackLink>
@@ -190,7 +199,7 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
             </div>
           </div>
         ) : null}
-        <Field label={`${s.date} (${s.dateHint})`} value={date} onChange={setDate} maxLength={10} />
+        <Field type="date" label={s.date} value={date} onChange={setDate} maxLength={10} />
         {kind === 'payment' ? (
           <Field label={s.reference} value={reference} onChange={setReference} maxLength={64} />
         ) : null}

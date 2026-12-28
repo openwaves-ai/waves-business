@@ -13,7 +13,14 @@ import {
 } from '@waves/core';
 
 import { CompanyFrame } from '@/components/CompanyFrame';
-import { EntryRow, ErrorLine, Page, useAction, useMoney } from '@/components/company/Bits';
+import {
+  AdminsOnly,
+  EntryRow,
+  ErrorLine,
+  Page,
+  useAction,
+  useMoney,
+} from '@/components/company/Bits';
 import { Rollups } from '@/components/company/Rollups';
 import { fill, plural } from '@/i18n';
 import { useStrings } from '@/i18n-context';
@@ -28,6 +35,7 @@ import {
 import { useVendorsData } from '@/lib/company/useVendors';
 import { awaitingApprovals, memberName, useCompanyView } from '@/lib/company/view';
 import { NO_QUEUE, useSync } from '@/lib/sync';
+import { formatDay } from '@/lib/company/dates';
 
 /** How long Undo stays before the change is sent (the server cannot reverse a review, so the wait is the Undo). */
 const UNDO_MS = 5000;
@@ -44,6 +52,7 @@ export default function CompanyPendingPage() {
 function Pending({ groupId }: { groupId: string }) {
   const { t, locale } = useStrings();
   const p = t.company.pending;
+  const cal = t.company.calendar;
   const w = useLocalized(pendingWords);
   const view = useCompanyView(groupId);
   const vendors = useVendorsData(groupId);
@@ -134,7 +143,12 @@ function Pending({ groupId }: { groupId: string }) {
     [view.isOwner, view.entries, vendors.vendors.lines],
   );
 
-  if (!view.isAdmin) return <Page title={p.title}>{null}</Page>;
+  if (!view.isAdmin)
+    return (
+      <Page title={p.title}>
+        <AdminsOnly ready={view.ready} />
+      </Page>
+    );
 
   const all = awaitingApprovals(view).filter((e) => !hidden.has(e.id));
   const requests = view.isOwner
@@ -335,11 +349,16 @@ function Pending({ groupId }: { groupId: string }) {
         <section className="panel">
           <h2>{p.leave}</h2>
           {leave.map((l) => (
-            <div key={l.id} className="item">
-              <span className="grow">
+            <div key={l.id} className="item" style={{ flexWrap: 'wrap' }}>
+              <span className="grow" style={{ flexBasis: 220 }}>
                 <span className="title">{name(l.memberId)}</span>
                 <span className="meta">
-                  {l.startDay} – {l.endDay} · {l.kind}
+                  {formatDay(l.startDay, locale)} – {formatDay(l.endDay, locale)} ·{' '}
+                  {l.kind === 'casual'
+                    ? cal.leaveCasual
+                    : l.kind === 'sick'
+                      ? cal.leaveSick
+                      : cal.leaveOther}
                   {l.halfDay ? ` · ${p.halfDay}` : ''}
                 </span>
                 {view.suspended ? null : (
