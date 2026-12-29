@@ -1,6 +1,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { test, expect as baseExpect, type BrowserContext } from '@playwright/test';
 
+import { removeTestData } from './support/cleanup';
+
 // `next dev` compiles each route on first visit, which can take well over the default 5 s.
 const expect = baseExpect.configure({ timeout: 30_000 });
 
@@ -16,6 +18,9 @@ test.skip(
   !(url && anonKey && serviceKey),
   'needs a running Supabase stack: set E2E_SUPABASE_URL, E2E_SUPABASE_ANON_KEY and E2E_SUPABASE_SERVICE_KEY',
 );
+
+// A new business takes the visitor's own currency, and the amounts below are in rupees.
+test.use({ locale: 'en-IN' });
 
 const PASSWORD = 'correct-horse-battery-1';
 const stamp = Date.now();
@@ -85,6 +90,7 @@ test.describe.serial('company payslip', () => {
 
   test.afterAll(async () => {
     await ownerCtx?.close();
+    await removeTestData(admin, `-${stamp}@example.com`);
   });
 
   test('owner pays wages and downloads the payslip', async () => {

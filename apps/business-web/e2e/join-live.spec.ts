@@ -1,6 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { test, expect } from '@playwright/test';
 
+import { removeTestData } from './support/cleanup';
+
 /**
  * An invite link needs an account — against a real Supabase stack (ADR-006
  * amendment, 2026-10-11).
@@ -37,6 +39,15 @@ test.skip(
 
 const PASSWORD = 'correct-horse-battery-1';
 const stamp = Date.now();
+const visitors: string[] = [];
+
+test.afterAll(() =>
+  removeTestData(
+    createClient(url!, serviceKey!, { auth: { persistSession: false } }),
+    `-${stamp}@example.com`,
+    visitors,
+  ),
+);
 
 test('a link opened signed out needs sign up or log in, and logging in joins the group', async ({
   browser,
@@ -92,6 +103,7 @@ test('a link opened signed out needs sign up or log in, and logging in joins the
   });
   const anonSession = await anon.auth.signInAnonymously();
   expect(anonSession.error).toBeNull();
+  visitors.push(anonSession.data.user!.id);
   const refused = await anon.functions.invoke('business-invite-accept', {
     body: { token, mode: 'join' },
   });
@@ -129,6 +141,7 @@ test('a link opened signed out needs sign up or log in, and logging in joins the
   });
   const guestSession = await guestClient.auth.signInAnonymously();
   expect(guestSession.error).toBeNull();
+  visitors.push(guestSession.data.user!.id);
   const storageKey = `sb-${new URL(url!).hostname.split('.')[0]}-auth-token`;
   await guestPage.addInitScript(
     ([key, value]) => window.localStorage.setItem(key as string, value as string),

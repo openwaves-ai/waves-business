@@ -1,6 +1,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { test, expect as baseExpect, type Page } from '@playwright/test';
 
+import { removeTestData } from './support/cleanup';
+
 const expect = baseExpect.configure({ timeout: 20_000 });
 
 /**
@@ -23,6 +25,9 @@ test.skip(
   !(url && anonKey && serviceKey),
   'needs a running Supabase stack: set E2E_SUPABASE_URL, E2E_SUPABASE_ANON_KEY and E2E_SUPABASE_SERVICE_KEY',
 );
+
+// A new business takes the visitor's own currency, and the amounts below are in rupees.
+test.use({ locale: 'en-IN' });
 
 const PASSWORD = 'correct-horse-battery-1';
 const inr = (n: number) => new RegExp(`₹\\s?${n.toLocaleString('en-IN')}(\\.00)?(?![\\d,])`);
@@ -51,28 +56,44 @@ async function fits(page: Page, where: string) {
   expect(wide, `${where} must not scroll sideways`).toEqual([]);
 }
 
+const stamp = Date.now();
+const admin = (): SupabaseClient =>
+  createClient(url!, serviceKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
+
 for (const size of SIZES) {
+  test.afterAll(() => removeTestData(admin(), `-${size.name}-${stamp}@example.com`));
+
   test(`a contractor runs the business on a ${size.name}`, async ({ browser }) => {
     test.setTimeout(150_000);
-    const admin: SupabaseClient = createClient(url!, serviceKey!, {
-      auth: { persistSession: false },
-    });
-    const email = `e2e-contractor-${size.name}-${Date.now()}@example.com`;
-    const made = await admin.auth.admin.createUser({
+    const email = `e2e-contractor-${size.name}-${stamp}@example.com`;
+    const made = await admin().auth.admin.createUser({
       email,
       password: PASSWORD,
       email_confirm: true,
     });
     expect(made.error).toBeNull();
-    await admin
+    const named = await admin()
+      .schema('public')
       .from('profiles')
       .update({ display_name: 'Lakshmi Owner' })
       .eq('id', made.data.user!.id);
+    expect(named.error).toBeNull();
 
     const context = await browser.newContext({
       viewport: { width: size.width, height: size.height },
       hasTouch: size.name !== 'computer',
     });
+    // The development server's own badge sits on the first tab of the phone menu; users never get it.
+    await context.addInitScript(() =>
+      document.addEventListener('DOMContentLoaded', () => {
+        const style = document.createElement('style');
+        style.textContent = 'nextjs-portal { display: none }';
+        document.head.append(style);
+      }),
+    );
     const page = await context.newPage();
     const menu = (name: string) =>
       page
@@ -81,7 +102,7 @@ for (const size of SIZES) {
         .filter({ visible: true });
     let groupId = '';
     const rows = async (table: string) => {
-      const { data, error } = await admin.from(table).select('*').eq('group_id', groupId);
+      const { data, error } = await admin().from(table).select('*').eq('group_id', groupId);
       expect(error).toBeNull();
       return (data ?? []) as Array<Record<string, any>>;
     };
