@@ -37,8 +37,9 @@ interpreted code that does not change what the app is for: Apple's license agree
 Network Abuse policy. Apple's guideline 2.5.2 is stricter in words, so a new feature goes into a store version and an update
 only repairs. The texts, links and our rules: "What the stores allow" in [ota.md](ota.md).
 
-Not proven yet, because no build with updates has run on a phone: a normal start with the server missing or slow, and the
-refusal of an update signed with another key. The steps are under "Try an update on this computer" there.
+Tried on an Android tablet on 2026-12-29, with a preview build and a server on our own computer: a good update arrived and
+ran after a restart, one signed with another key was refused, and the app opened with the server missing, silent or
+answering 404. Not tried yet: an iPhone, a store build, and the real server and bucket.
 
 ## Later features
 

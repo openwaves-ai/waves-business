@@ -130,6 +130,8 @@ Then, in the Waves repo, run `scripts/business-ota-local.ts D:/try/out`; its `do
 - Settings > App updates shows the update after a check and a restart.
 - Sign the next one with another key: the app must stay as it is.
 - Stop the server: the app must start as usual.
+- "Code signing verification failed" in `adb logcat -s dev.expo.updates` can also mean an unsafe asset name in the manifest,
+  such as one with a backslash: Expo reports both with the same message.
 
 A store build refuses both variables.
 
