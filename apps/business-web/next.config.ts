@@ -44,11 +44,17 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Page cross-fade via React <ViewTransition>; a browser without it just navigates.
-  experimental: { viewTransition: true },
-  // The Siri / Shortcuts link (AASA claims it); the web page is /settle.
-  redirects: async () => [{ source: '/settle-up', destination: '/settle', permanent: false }],
-  headers: async () => [{ source: '/:path*', headers: SECURITY_HEADERS }],
+  headers: async () => [
+    { source: '/:path*', headers: SECURITY_HEADERS },
+    // The link in an email carries an address: later entries win over the ones above.
+    {
+      source: '/unsubscribe',
+      headers: [
+        { key: 'Referrer-Policy', value: 'no-referrer' },
+        { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+      ],
+    },
+  ],
 };
 
 /**

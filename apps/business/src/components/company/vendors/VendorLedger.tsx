@@ -45,6 +45,7 @@ import {
   useCompanyVendors,
   useRemoveVendor,
   useReviewVendorLine,
+  useRefusedVendor,
 } from '@/data/companyVendors';
 import { fill, useStrings } from '@/i18n';
 import { useBottomClearance } from '@/lib/clearance';
@@ -126,6 +127,7 @@ export function VendorLedger({ groupId, vendorId }: { groupId: string; vendorId:
   const clearance = useBottomClearance();
   const { t } = useStrings();
   const s = t.companyVendors;
+  const refused = useRefusedVendor(groupId, vendorId);
   const catLabels = {
     supplier: s.catSupplier,
     contractor: s.catContractor,
@@ -178,10 +180,11 @@ export function VendorLedger({ groupId, vendorId }: { groupId: string; vendorId:
         ...s,
         kinds: { bill: s.bill, advance: s.advance, payment: s.payment },
       },
-      f,
+      f.print,
     );
     try {
-      if (!(await shareHtmlAsPdf(html, `${s.statementTitle} ${vendor.name}`))) setPdfError(true);
+      if (!(await shareHtmlAsPdf(html, `${s.statementTitle} ${vendor.name} ${company.name}`)))
+        setPdfError(true);
     } catch {
       setPdfError(true);
     }
@@ -289,7 +292,7 @@ export function VendorLedger({ groupId, vendorId }: { groupId: string; vendorId:
           {/* A refused payment or review (OVERPAYMENT after someone else paid, say): the plain
               sentence, retry and let-go. The queued line itself is hidden, so without this the
               payment would just vanish from this screen. */}
-          <StalledSyncBanner groupId={groupId} />
+          <StalledSyncBanner groupId={groupId} aboutId={vendorId} />
           {vendor ? (
             <>
               <StandardCard style={{ gap: theme.spacing.md }}>
@@ -369,10 +372,10 @@ export function VendorLedger({ groupId, vendorId }: { groupId: string; vendorId:
                           {s.lastPaymentLabel}
                         </Text>
                         <Text tabular style={{ fontWeight: '700' }}>
-                          {fmt(last.amount)}
+                          {fmt(last.total)}
                         </Text>
                         <Text variant="caption" tone="muted">
-                          {`${f.date(last.occurredOn)}${last.method ? ` · ${methods[last.method]}` : ''}`}
+                          {`${f.date(last.line.occurredOn)}${last.line.method ? ` · ${methods[last.line.method]}` : ''}`}
                         </Text>
                       </View>
                     </>
@@ -516,7 +519,7 @@ export function VendorLedger({ groupId, vendorId }: { groupId: string; vendorId:
               )}
             </>
           ) : (
-            <Text tone="muted">{s.notFound}</Text>
+            <Text tone="muted">{refused ? t.sync.vendorNotSaved : s.notFound}</Text>
           )}
         </ScenicBody>
       </StatusScrollView>

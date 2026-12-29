@@ -5,16 +5,17 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Receipt } from 'lucide-react';
 
-import { billDueMinor, docNumberLabel, isOverdueBill } from '@waves/core';
+import { billDueMinor, docNumberLabel, docTotals, isOverdueBill } from '@waves/core';
 
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
 import { EmptyState } from '@/components/EmptyState';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { SkeletonRows } from '@/components/Skeleton';
-import { fill } from '@/i18n';
-import { docStats, filterDocs, type DocFilter } from '@/lib/company/documents';
+import { fill, plural } from '@/i18n';
+import { filterDocs, type DocFilter } from '@/lib/company/documents';
 import { useCompanyDocs } from '@/lib/company/useCompanyDocs';
 import { todayIso } from '@/lib/company/view';
+import { formatDay } from '@/lib/company/dates';
 
 export default function CompanyBillsPage() {
   const { groupId } = useParams<{ groupId: string }>();
@@ -32,7 +33,7 @@ export default function CompanyBillsPage() {
     (d) => docNumberLabel(d.docType, d.number),
     today,
   );
-  const stats = docStats(view.docs);
+  const stats = docTotals(view.docs);
   const base = `/c/${groupId}/bills`;
 
   return (
@@ -60,16 +61,25 @@ export default function CompanyBillsPage() {
         <>
           <section className="panel">
             <p>
-              {c.total}: <b>{fmt(stats.total)}</b> ({fill(c.docsCount, { n: String(stats.count) })})
+              {c.total}: <b>{fmt(stats.total.amount)}</b> (
+              {plural(locale, stats.total.count, c.billsCount)})
             </p>
             <p>
-              {c.unpaid}: <b>{fmt(stats.unpaidMinor)}</b> (
-              {fill(c.billsCount, { n: String(stats.unpaidCount) })})
+              {c.unpaid}: <b>{fmt(stats.unpaid.amount)}</b> (
+              {plural(locale, stats.unpaid.count, c.billsCount)})
             </p>
             <p>
-              {c.paid}: <b>{fmt(stats.paidMinor)}</b> (
-              {fill(c.billsCount, { n: String(stats.paidCount) })})
+              {c.paid}: <b>{fmt(stats.paid.amount)}</b> (
+              {plural(locale, stats.paid.count, c.billsCount)})
             </p>
+            {stats.estimates.count > 0 ? (
+              <p className="faint">
+                {fill(c.estimatesOpenTotal, {
+                  amount: fmt(stats.estimates.amount),
+                  n: stats.estimates.count,
+                })}
+              </p>
+            ) : null}
           </section>
           <SegmentedTabs<DocFilter>
             label={c.title}
@@ -91,7 +101,7 @@ export default function CompanyBillsPage() {
             aria-label={c.searchLabel}
           />
           {docs.length === 0 ? (
-            stats.count > 0 ? (
+            view.docs.some((d) => !d.deleted) ? (
               <p className="muted">{c.noMatch}</p>
             ) : (
               <EmptyState Icon={Receipt} title={c.noDocsTitle} body={c.noDocsBody} />
@@ -106,10 +116,8 @@ export default function CompanyBillsPage() {
                     </b>
                     <br />
                     <span className="faint">
-                      {new Date(`${d.docDate}T00:00:00`).toLocaleDateString(locale)}
-                      {d.dueOn
-                        ? ` · ${fill(c.dueOn, { date: new Date(`${d.dueOn}T00:00:00`).toLocaleDateString(locale) })}`
-                        : ''}
+                      {formatDay(d.docDate, locale)}
+                      {d.dueOn ? ` · ${fill(c.dueOn, { date: formatDay(d.dueOn, locale) })}` : ''}
                       {d.number === null ? ` · ${c.syncing}` : ''} ·{' '}
                       {isOverdueBill(d, today) ? `${c.overdue} · ` : ''}
                       {c[d.status]}

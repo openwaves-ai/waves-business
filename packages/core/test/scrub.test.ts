@@ -15,7 +15,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { redactText, redactUrl, scrub, REDACTED } from '../src/index';
+import { redactText, redactUrl, scrub, scrubTransaction, REDACTED } from '../src/index';
 
 describe('things that identify a person', () => {
   it('takes out an email address', () => {
@@ -37,7 +37,7 @@ describe('things that identify a person', () => {
     // 64 base36 characters, exactly what invite-mint returns. Anybody reading
     // this in a bug report could join the group.
     const token = 'a'.repeat(40) + '9k3m2p1q8z';
-    expect(redactText(`GET /join/${token}`)).toBe('GET /join/[token]');
+    expect(redactText(`GET /join/${token}`)).toBe('GET /join/[id]');
   });
 });
 
@@ -64,7 +64,11 @@ describe('things that are the whole reason to send a report', () => {
     // Sentry's own event_id and trace_id are 32 hex characters, which is
     // exactly the shape of an opaque token. Redacting one detaches the report
     // from its own trace.
-    const event = { event_id: 'f8e92a2994cf4cb69eaa3585d4c1b207' };
+    const event = {
+      event_id: 'f8e92a2994cf4cb69eaa3585d4c1b207',
+      release: 'com.example.business@1.0.0+7',
+      dist: '7',
+    };
     expect(scrub(event)).toEqual(event);
   });
 
@@ -114,7 +118,7 @@ describe('URLs, where the private part travels in the query string', () => {
   it('drops the query, which is where PostgREST puts the filter', () => {
     expect(
       redactUrl('https://x.supabase.co/rest/v1/expenses?description=eq.Dinner%20with%20Asha'),
-    ).toBe(`https://x.supabase.co/rest/v1/expenses?${REDACTED}`);
+    ).toBe('https://x.supabase.co/rest/v1/expenses');
   });
 
   it('keeps the path, which is the endpoint that broke', () => {
@@ -128,6 +132,122 @@ describe('URLs, where the private part travels in the query string', () => {
       breadcrumbs: [{ data: { url: 'https://x.supabase.co/rest/v1/groups?name=eq.Goa%20trip' } }],
     });
     expect(JSON.stringify(scrubbed)).not.toContain('Goa');
+  });
+});
+
+describe('every URL becomes its route', () => {
+  const ID = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
+  const TOKEN = 'k3J9xQ2mZ7pL0aBcDeFgHiJkLmNoPqRs';
+
+  it.each([
+    [`https://app.example.in/join/${TOKEN}`, 'https://app.example.in/join/[id]'],
+    [`https://app.example.in/join#${TOKEN}`, 'https://app.example.in/join'],
+    ['https://app.example.in/join/goa', 'https://app.example.in/join/[id]'],
+    [`wavesbusiness://join/${TOKEN}`, 'wavesbusiness://join/[id]'],
+    [`wavesbusiness:///join/${TOKEN}`, 'wavesbusiness:///join/[id]'],
+    [`wavesbusiness://auth?code=${ID}`, 'wavesbusiness://auth'],
+    [`wavesbusiness://auth#access_token=${TOKEN}`, 'wavesbusiness://auth'],
+    ['upi://pay?pa=ravi@okaxis&pn=Ravi', 'upi://pay'],
+    [`/auth/callback?code=${ID}`, '/auth/callback'],
+    ['/unsubscribe?address=asha%40example.com&sig=a1', '/unsubscribe'],
+    [`/c/${ID}/statement/${ID}`, '/c/[id]/statement/[id]'],
+    ['/c/[groupId]/(tabs)/team', '/c/[groupId]/(tabs)/team'],
+    [
+      'https://x.supabase.co/rest/v1/profiles?phone=eq.%2B919876543210',
+      'https://x.supabase.co/rest/v1/profiles',
+    ],
+    [
+      'https://x.supabase.co/rest/v1/rpc/waves_company_leave_policies_set',
+      'https://x.supabase.co/rest/v1/rpc/waves_company_leave_policies_set',
+    ],
+    [
+      `https://x.supabase.co/storage/v1/object/sign/company/${ID}/ravi/payslip.pdf`,
+      'https://x.supabase.co/storage/v1/object/sign/company/[path]',
+    ],
+    [
+      'https://acct.r2.cloudflarestorage.com/ravi/photo.jpg?X-Amz-Signature=1',
+      'https://acct.r2.cloudflarestorage.com/[path]',
+    ],
+    ['https://asha:pw@example.com/a', 'https://example.com/a'],
+    ['file:///data/user/0/app/cache/Ravi%20bill.pdf', 'file:///data/user/[id]/app/cache/[id]'],
+  ])('%s', (url, route) => {
+    expect(redactUrl(url)).toBe(route);
+    // The same inside a sentence, and as the value of any field.
+    expect(redactText(`Failed: ${url} (offline)`)).toBe(`Failed: ${route} (offline)`);
+    expect(scrub({ 'http.url': url, to: url })).toEqual({ 'http.url': route, to: route });
+  });
+
+  it('leaves sentences with a slash in them alone', () => {
+    for (const text of ['paid 1/2 of it', 'and/or', '500 / day', 'n/a'])
+      expect(redactText(text)).toBe(text);
+  });
+
+  it('takes the text out of the name of what was pressed', () => {
+    expect(redactText('form > button.btn[aria-label="Pay Ravi 900"]')).toBe(
+      'form > button.btn[aria-label]',
+    );
+    expect(redactText('open tel:9876543210')).toBe(`open tel:${REDACTED}`);
+  });
+
+  it('cuts down a timing and every step in it, and keeps what makes it useful', () => {
+    const out = scrubTransaction({
+      type: 'transaction',
+      transaction: `/join/${TOKEN}`,
+      contexts: {
+        trace: {
+          op: 'navigation',
+          trace_id: 'f8e92a2994cf4cb69eaa3585d4c1b207',
+          data: {
+            'route.name': '/c/[groupId]',
+            'route.params.token': TOKEN,
+            'deeplink.url': `wavesbusiness://join/${TOKEN}`,
+          },
+        },
+      },
+      spans: [
+        {
+          op: 'http.client',
+          start_timestamp: 1,
+          timestamp: 2,
+          description: 'GET https://x.supabase.co/storage/v1/object/files/Asha wage slip.pdf',
+          data: {
+            url: 'https://x.supabase.co/storage/v1/object/files/Asha wage slip.pdf',
+            'http.query': '?name=eq.Asha',
+            'http.fragment': '#Asha',
+            'http.response.status_code': 200,
+          },
+        },
+      ],
+    });
+    expect(out).toEqual({
+      type: 'transaction',
+      transaction: '/join/[id]',
+      contexts: {
+        trace: {
+          op: 'navigation',
+          trace_id: 'f8e92a2994cf4cb69eaa3585d4c1b207',
+          data: {
+            'route.name': '/c/[groupId]',
+            'route.params.token': REDACTED,
+            'deeplink.url': 'wavesbusiness://join/[id]',
+          },
+        },
+      },
+      spans: [
+        {
+          op: 'http.client',
+          start_timestamp: 1,
+          timestamp: 2,
+          description: 'GET https://x.supabase.co/storage/v1/object/files/[path]',
+          data: {
+            url: 'https://x.supabase.co/storage/v1/object/files/[path]',
+            'http.query': REDACTED,
+            'http.fragment': REDACTED,
+            'http.response.status_code': 200,
+          },
+        },
+      ],
+    });
   });
 });
 

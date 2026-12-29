@@ -26,7 +26,7 @@
  * for the one that owns the number.
  */
 
-import { AuthMethod, planAuth, type Viewer } from '@waves/core';
+import { AuthMethod, planAuth, type Viewer, SERVER_FUNCTIONS } from '@waves/core';
 
 import { ensureAppCheck } from '@/lib/appCheck';
 import { backend } from '@/lib/backend';
@@ -309,7 +309,7 @@ export async function confirmPhoneCode(phone: string, code: string): Promise<voi
 
   const idToken = await proveNumber(phone, code);
 
-  const { data, error } = await backend.functions.invoke('phone-verify', {
+  const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.phoneVerify, {
     body: { idToken, mode: 'signin' },
   });
   if (error) throw await explain(error, 'Could not sign you in just now.');
@@ -345,7 +345,7 @@ export async function attachPhoneCode(phone: string, code: string): Promise<void
  * identical and the account they keep is the whole point.
  */
 async function attachProof(idToken: string): Promise<void> {
-  const { data, error } = await backend.functions.invoke('phone-verify', {
+  const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.phoneVerify, {
     body: { idToken, mode: 'attach' },
   });
   if (error) throw await explain(error, 'Could not add that number just now.');

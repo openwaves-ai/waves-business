@@ -19,7 +19,7 @@ import { useUnpaidBills } from '@/data/companyDocuments';
 import { useCompanyEntries } from '@/data/companyEntries';
 import { useCompanyVendors } from '@/data/companyVendors';
 import { fill, useStrings } from '@/i18n';
-import type { ActionColor } from '@/lib/allActions';
+import type { ActionColor } from '@/lib/actionColor';
 import { usePendingCount } from '@/lib/companyPending';
 import { filterMoreGroups } from '@/lib/moreFilter';
 import { router } from '@/lib/navigation';
@@ -236,14 +236,7 @@ export function CompanyMore({ groupId }: { groupId: string }) {
         ) : null}
         {shown.map((g) => (
           <View key={g.label} style={{ gap: GAP }}>
-            <SectionHeader
-              title={g.label}
-              trailing={
-                <Text variant="caption" tone="muted" numberOfLines={2} style={{ flexShrink: 1 }}>
-                  {g.sub}
-                </Text>
-              }
-            />
+            <SectionHeader title={g.label} subtitle={g.sub} />
             <ActionGrid>
               {g.tiles.map((tile) => (
                 <ActionTileButton

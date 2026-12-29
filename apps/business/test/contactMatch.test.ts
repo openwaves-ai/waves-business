@@ -11,10 +11,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  buildKnownIndex,
   digitsOf,
   fold,
-  lookupKnown,
   matchesContactQuery,
   sameAddress,
   samePhone,
@@ -144,67 +142,5 @@ describe('searching the address book', () => {
 
   it('treats an empty query as everybody', () => {
     expect(matchesContactQuery(ravi, '   ')).toBe(true);
-  });
-});
-
-describe('the index of people already written down', () => {
-  const index = buildKnownIndex([
-    {
-      id: 'goa',
-      label: 'Goa trip',
-      members: [
-        { name: 'Ravi Kumar', email: null, phone: '+919876543210' },
-        { name: 'Priya', email: 'priya@example.com', phone: null },
-      ],
-    },
-    {
-      id: 'flat',
-      label: 'Flatmates',
-      members: [
-        // The same Ravi, written down without his country code this time.
-        { name: 'Ravi', email: null, phone: '9876543210' },
-        { name: 'Meera', email: null, phone: null },
-      ],
-    },
-  ]);
-
-  it('folds one person across the groups they are in', () => {
-    const ravi = lookupKnown(index, { name: 'Ravi K', email: null, phone: '098765 43210' });
-    expect(ravi?.groupIds).toEqual(['goa', 'flat']);
-    expect(ravi?.groupNames).toEqual(['Goa trip', 'Flatmates']);
-  });
-
-  it('recognises an already-known person whose phone uses local numerals', () => {
-    const ravi = lookupKnown(index, { name: 'Ravi K', email: null, phone: '+٩١ ٩٨٧٦٥ ٤٣٢١٠' });
-    expect(ravi?.groupIds).toEqual(['goa', 'flat']);
-  });
-
-  it('names the single group somebody is in', () => {
-    const priya = lookupKnown(index, { name: 'Priya S', email: 'PRIYA@example.com', phone: null });
-    expect(priya?.groupNames).toEqual(['Goa trip']);
-  });
-
-  it('falls back to the name only for a member with no address at all', () => {
-    expect(lookupKnown(index, { name: 'Meera', email: null, phone: null })?.groupIds).toEqual([
-      'flat',
-    ]);
-  });
-
-  it('does not match a stranger who happens to share a first name', () => {
-    // Ravi is known by number, so a different Ravi with a different number is a
-    // different person — the name must not reach past the address.
-    expect(lookupKnown(index, { name: 'Ravi', email: null, phone: '+919999999999' })).toBeNull();
-  });
-
-  it('returns null for somebody nobody has written down', () => {
-    expect(lookupKnown(index, { name: 'Sam', email: 'sam@x.com', phone: null })).toBeNull();
-  });
-
-  it('skips members with no name at all', () => {
-    expect(
-      buildKnownIndex([
-        { id: 'g', label: 'G', members: [{ name: '  ', email: 'x@y.com', phone: null }] },
-      ]).people,
-    ).toEqual([]);
   });
 });

@@ -6,6 +6,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
 
 import {
+  ltrText,
   billDueMinor,
   billUpiLink,
   computeDocTotals,
@@ -22,6 +23,7 @@ import {
   parseMinorInput,
   validatePayment,
   type CurrencyCode,
+  RequestIds,
 } from '@waves/core';
 
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
@@ -43,6 +45,7 @@ import { printHtml } from '@/lib/company/print';
 import { useCompanyDocs } from '@/lib/company/useCompanyDocs';
 import { memberName, todayIso, useCompanyView } from '@/lib/company/view';
 import { NO_QUEUE, useSync } from '@/lib/sync';
+import { formatDay, formatMoment } from '@/lib/company/dates';
 
 export default function CompanyBillPage() {
   return (
@@ -69,6 +72,8 @@ function BillPage() {
   const search = useSearchParams();
   const unsureText = search.get('payment') === 'failed' ? (search.get('amount') ?? '') : '';
   const unsure = /^\d+$/.test(unsureText) ? BigInt(unsureText) : null;
+  // A retry after a lost answer must not record the money twice.
+  const [ids] = useState(() => new RequestIds(() => crypto.randomUUID()));
   const [recording, setRecording] = useState(false);
   const [amountText, setAmountText] = useState('');
   const [paidOn, setPaidOn] = useState(todayIso());
@@ -115,7 +120,7 @@ function BillPage() {
           customer: doc.customerName,
           billNumber: docNumberLabel('bill', doc.number),
           amount: fmt(due),
-          dueOn: new Date(`${doc.dueOn ?? doc.docDate}T00:00:00`).toLocaleDateString(locale),
+          dueOn: formatDay(doc.dueOn ?? doc.docDate, locale),
           company: company.name,
         }),
       )}`
@@ -138,9 +143,8 @@ function BillPage() {
           '',
         )
       : '';
-  const day = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString(locale);
-  const stamp = (at: string, dayOnly?: boolean) =>
-    dayOnly ? day(at) : new Date(at).toLocaleString(locale);
+  const day = (d: string) => formatDay(d, locale);
+  const stamp = (at: string, dayOnly?: boolean) => (dayOnly ? day(at) : formatMoment(at, locale));
   const closed = closingStamp(doc);
   const events = docTimeline(doc);
   const shownEvents = allEvents ? events : events.slice(0, 3);
@@ -209,9 +213,11 @@ function BillPage() {
       }
       const code = validatePayment(doc.totalMinor, doc.paidMinor, amount);
       if (code) return setError(c[`${code}Error` as keyof typeof c] as string);
+      const paymentId = ids.for([doc.id, amount, paidOn]);
       await mutate(MutationKind.CompanyDocPayment, groupId, {
-        ...docPaymentPayload(doc.id, crypto.randomUUID(), amount, paidOn),
+        ...docPaymentPayload(doc.id, paymentId, amount, paidOn),
       });
+      ids.done();
       setRecording(false);
       setAmountText('');
       if (unsure !== null) router.replace(`${base}/${doc.id}`);
@@ -225,6 +231,7 @@ function BillPage() {
       labels: c,
       formatMoney: fmt,
       formatDate: day,
+      locale,
     };
     const png = upiLink && vpa ? qrRef.current?.toDataURL('image/png') : null;
     printHtml(
@@ -233,7 +240,11 @@ function BillPage() {
         png && vpa
           ? {
               ...options,
-              upi: { id: vpa, qrDataUrl: png, scanLabel: fill(c.upiScan, { amount: fmt(due) }) },
+              upi: {
+                id: vpa,
+                qrDataUrl: png,
+                scanLabel: fill(c.upiScan, { amount: ltrText(fmt(due)) }),
+              },
             }
           : options,
       ),
@@ -284,7 +295,7 @@ function BillPage() {
           </span>
         </div>
         <div className="row">
-          <span>{c.discount}</span>
+          <span>{c.discountLine}</span>
           <span className="row-right">{fmt(doc.discountMinor)}</span>
         </div>
         {doc.tax ? (
@@ -306,7 +317,7 @@ function BillPage() {
             {company.isOwner
               ? doc.payments.map((p) => (
                   <div className="row" key={p.id}>
-                    <span>{p.paidOn}</span>
+                    <span>{formatDay(p.paidOn, locale)}</span>
                     <span className="row-right">
                       {fmt(p.amountMinor)}{' '}
                       <button

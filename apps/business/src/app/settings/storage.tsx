@@ -2,9 +2,7 @@
  * A meter for how much image storage this account has used (A44).
  *
  * Free accounts hold up to a ceiling (`app_config.free_storage_cap_bytes`, 10 MB)
- * of photos and receipts; this shows how close to it they are and routes to the
- * upgrade when it is full. A paid account is uncapped, so it gets a plain
- * "Unlimited" statement rather than a bar that would always read empty.
+ * of photos and receipts, paid ones up to a larger one; this shows how close to it they are.
  *
  * The figure is a live server read (`waves_my_storage_usage`), not the local
  * mirror: byte accounting lives only server-side, where the cap is enforced, so
@@ -14,85 +12,43 @@
 import type { ReactNode } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQuery } from '@tanstack/react-query';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Reanimated from 'react-native-reanimated';
 
-import {
-  Button,
-  Card,
-  iconSize,
-  Row,
-  Screen,
-  Skeleton,
-  Text,
-  useTabBarClearance,
-  useTheme,
-} from '@waves/ui';
+import { Button, Card, Row, Screen, Skeleton, Text, useTabBarClearance, useTheme } from '@waves/ui';
 
 import { PlainHeader } from '@/components/standard/PlainHeader';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import { canUploadGroupPhoto, myStorageUsage } from '@/data/api';
 import { formatBytes } from '@/lib/bytes';
-import { PRO_DEVICE_LIMIT } from '@waves/core';
-import { fill as fillText, useStrings } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { useCrossfade } from '@/lib/anim';
-import { router } from '@/lib/navigation';
-import { r2Enabled } from '@/lib/storage';
 import { SPEC_INK, SPEC_MUTED } from '@/lib/specPalette';
-
-type IconName = keyof typeof Ionicons.glyphMap;
 
 export default function StorageUsageScreen() {
   const theme = useTheme();
   const clearance = useTabBarClearance();
   const [collapseRef, collapse] = useCollapsingTitle();
   const { t, locale } = useStrings();
-  const { ink, muted, accent } = useStorageInks();
+  const { accent } = useStorageInks();
 
   // "Am I paid" over the same SECURITY DEFINER path the photo gate uses
-  // (`canUploadGroupPhoto(null)`, A39) — a paid account is uncapped, so the meter
-  // becomes an "Unlimited" statement instead of a bar. `undefined` while loading.
+  // (`canUploadGroupPhoto(null)`, A39): it only picks the sentence under the bar.
   const paid = useQuery({
     queryKey: ['is-paid-storage'],
     queryFn: () => canUploadGroupPhoto(null),
   });
-  // If the paid-status read fails outright (no cached answer), fall back to
-  // "free" so the screen resolves — otherwise `isPaid` stays undefined forever,
-  // the skeleton never exits, and the usage query below is left disabled. Free is
-  // the safe default: the meter shows, and the cap is enforced server-side anyway.
+  // A failed read falls back to the free wording, so the screen still resolves.
   const isPaid = paid.data ?? (paid.isError ? false : undefined);
 
-  // The meter only means anything once storage is on R2, where per-user bytes are
-  // tracked; before that there is no tally to show. It is also pointless for a
-  // paid account, which is never charged bytes — so the query only runs for a
-  // free account with R2 live.
-  const shouldMeasure = r2Enabled() && isPaid === false;
   const usage = useQuery({
     queryKey: ['storage-usage'],
     queryFn: myStorageUsage,
-    enabled: shouldMeasure,
   });
 
   const header = <PlainHeader title={t.storage.title} collapse={collapse} />;
 
   const body = () => {
-    // Paid, or R2 not yet live: no ceiling applies, so state it plainly rather
-    // than drawing an empty bar. Still a skeleton's business to stand in for —
-    // `isPaid === undefined` falls through to the meter-shaped skeleton below
-    // instead of a card of its own, because the common case (a free account)
-    // ends on that shape and a skeleton is for what is *likely* coming, not a
-    // third shape nobody else on the screen ever shows.
-    if (isPaid || (isPaid !== undefined && !r2Enabled())) {
-      return (
-        <MeterCard>
-          <Text style={{ fontSize: 20, fontWeight: '800', color: ink }}>{t.storage.unlimited}</Text>
-          <Text style={{ fontSize: 12, lineHeight: 16, color: muted }}>
-            {t.storage.unlimitedBody}
-          </Text>
-        </MeterCard>
-      );
-    }
-
     // A failed read must not sit as a skeleton forever — offer a retry. But a
     // refetch that fails while an earlier read still holds data keeps showing the
     // (stale) meter rather than blanking it: only a failure with nothing cached
@@ -110,10 +66,10 @@ export default function StorageUsageScreen() {
     }
 
     // `isPaid === undefined` (still checking who pays) and `usage.isLoading`
-    // (checking the bytes) both land here, in the exact shape the free loaded
-    // screen below renders — meter card, then perks card — so there is nothing
+    // (checking the bytes) both land here, in the exact shape the loaded
+    // screen below renders, so there is nothing
     // to swap when either resolves, only values inside that shape to reveal.
-    const ready = isPaid === false && !usage.isLoading && !!usage.data;
+    const ready = isPaid !== undefined && !usage.isLoading && !!usage.data;
     const data = usage.data;
     const fraction = data && data.capBytes > 0 ? data.usedBytes / data.capBytes : 0;
     const percent = Math.min(100, Math.round(fraction * 100));
@@ -121,79 +77,32 @@ export default function StorageUsageScreen() {
     const fill = full ? theme.color.negative : accent;
 
     return (
-      <>
-        <MeterCard
-          note={
-            ready && data ? (
-              full ? (
-                t.storage.full
-              ) : (
-                t.storage.freeBody.replace('{cap}', formatBytes(data.capBytes, locale))
-              )
+      <MeterCard
+        note={
+          ready && data ? (
+            full ? (
+              t.storage.full
             ) : (
-              <Skeleton width="70%" height={12} />
+              (isPaid ? t.storage.paidBody : t.storage.freeBody).replace(
+                '{cap}',
+                formatBytes(data.capBytes, locale),
+              )
             )
-          }
-          alarm={ready && full}
-        >
-          <MeterValues
-            ready={ready}
-            usedBytes={data?.usedBytes ?? 0}
-            capBytes={data?.capBytes ?? 0}
-            percent={percent}
-            full={full}
-            fill={fill}
-          />
-        </MeterCard>
-
-        <SoftCard>
-          <Text style={{ fontSize: 15, fontWeight: '800', color: ink }}>
-            {t.storage.perksTitle}
-          </Text>
-          <Perk
-            icon="infinite"
-            fg={theme.color.brand}
-            bg={theme.color.brandSoft}
-            title={t.storage.perkUnlimited}
-            sub={t.storage.perkUnlimitedSub}
-          />
-          <Perk
-            icon="star-outline"
-            fg={theme.color.warning}
-            bg={theme.color.warningSoft}
-            title={fillText(t.planScreen.proFeatureDevices, { devices: PRO_DEVICE_LIMIT })}
-            sub={t.storage.perkDevicesSub}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.storage.upgrade}
-            onPress={() => router.push('/settings/upgrade')}
-            style={({ pressed }) => ({ marginTop: theme.spacing.xs, opacity: pressed ? 0.88 : 1 })}
-          >
-            <View
-              style={[
-                { backgroundColor: theme.color.brand },
-                {
-                  // The standard button height (and this screen's 44pt floor
-                  // for anything tappable) — the old 50pt disc read as a hero
-                  // action this screen doesn't have room for any more.
-                  height: 44,
-                  borderRadius: 12,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: theme.spacing.sm,
-                },
-              ]}
-            >
-              <Ionicons name="rocket-outline" size={18} color={theme.color.onBrand} />
-              <Text style={{ fontSize: 15, fontWeight: '700', color: theme.color.onBrand }}>
-                {t.storage.upgrade}
-              </Text>
-            </View>
-          </Pressable>
-        </SoftCard>
-      </>
+          ) : (
+            <Skeleton width="70%" height={12} />
+          )
+        }
+        alarm={ready && full}
+      >
+        <MeterValues
+          ready={ready}
+          usedBytes={data?.usedBytes ?? 0}
+          capBytes={data?.capBytes ?? 0}
+          percent={percent}
+          full={full}
+          fill={fill}
+        />
+      </MeterCard>
     );
   };
 
@@ -208,9 +117,9 @@ export default function StorageUsageScreen() {
           paddingHorizontal: theme.spacing.lg,
           paddingBottom: clearance,
           paddingTop: theme.spacing.xs,
-          // Tight enough that the meter card and the perks card both read as
+          // Tight enough that the meter card reads as
           // one screen rather than a scroll — see the density note on
-          // `MeterCard` and `SoftCard` below.
+          // `MeterCard` below.
           gap: theme.spacing.sm,
         }}
         showsVerticalScrollIndicator={false}
@@ -233,25 +142,6 @@ function useStorageInks() {
     accent: theme.color.brand,
     lavender: theme.color.brandSoft,
   };
-}
-
-/** A white card with the redesign's soft corners and lift. */
-function SoftCard({ children }: { children: ReactNode }) {
-  const theme = useTheme();
-  return (
-    <View
-      style={{
-        backgroundColor: theme.color.surface,
-        borderWidth: 1,
-        borderColor: theme.color.border,
-        borderRadius: theme.radius.md,
-        padding: theme.spacing.md,
-        gap: theme.spacing.sm,
-      }}
-    >
-      {children}
-    </View>
-  );
 }
 
 /** The top card: the "Storage used" label over the figures on the left, the
@@ -436,56 +326,5 @@ function MeterValues({
         </Reanimated.View>
       ) : null}
     </View>
-  );
-}
-
-/**
- * One thing an upgrade brings: a tinted disc, a title and a line.
- *
- * Not a tappable row — just three facts in a list — so it carries none of the
- * 44pt touch-target floor the upgrade button below it does, and can run as
- * tight as `SettingsSection`'s own rows: a smaller disc (32pt, an 18pt glyph,
- * the same `iconSize.md` the rest of the app's list rows draw at), a tighter
- * gap to the text, and both lines capped to one so three perks plus the
- * button fit without the card growing past a phone's fold.
- */
-function Perk({
-  icon,
-  fg,
-  bg,
-  title,
-  sub,
-}: {
-  icon: IconName;
-  fg: string;
-  bg: string;
-  title: string;
-  sub: string;
-}) {
-  const theme = useTheme();
-  const { dark, ink, muted } = useStorageInks();
-  return (
-    <Row style={{ alignItems: 'center', gap: theme.spacing.sm }}>
-      <View
-        style={{
-          width: 32,
-          height: 32,
-          borderRadius: theme.radius.pill,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: dark ? theme.color.surfaceMuted : bg,
-        }}
-      >
-        <Ionicons name={icon} size={iconSize.md} color={fg} />
-      </View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ fontSize: 14, fontWeight: '700', color: ink }} numberOfLines={1}>
-          {title}
-        </Text>
-        <Text style={{ fontSize: 12, color: muted }} numberOfLines={1}>
-          {sub}
-        </Text>
-      </View>
-    </Row>
   );
 }

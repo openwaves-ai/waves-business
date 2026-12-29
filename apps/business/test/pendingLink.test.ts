@@ -30,9 +30,9 @@ describe('parseResumableLink', () => {
   it('keys a sentence with no nonce by the sentence', () => {
     expect(parseResumableLink('/voice?heard=hello%20there')?.key).toBe('hello there');
   });
-  it('keeps bare voice and capture links, which land the app-icon shortcuts', () => {
+  it('keeps a bare voice link', () => {
     expect(parseResumableLink('waves:///voice')?.base).toBe('voice');
-    expect(parseResumableLink('waves:///capture?category=food')?.base).toBe('capture');
+    expect(parseResumableLink('waves:///capture?category=food')).toBeNull();
   });
   it('keeps an invite only when it carries a token', () => {
     expect(parseResumableLink('/join?token=abc')).toMatchObject({ base: 'join', key: 'abc' });
@@ -42,9 +42,6 @@ describe('parseResumableLink', () => {
     expect(
       parseResumableLink('waves:///voice?heard=a%20b&hn=1&resume=/settings&evil=1')?.path,
     ).toBe('/voice?heard=a+b&hn=1');
-    expect(parseResumableLink('waves:///capture?category=food&x=1&scan=5')?.path).toBe(
-      '/capture?scan=5&category=food',
-    );
     expect(parseResumableLink('waves:///settings/backup')).toBeNull();
     expect(parseResumableLink('waves:///voice/../settings')).toBeNull();
     expect(parseResumableLink('https://voice/voice?heard=a%20b')).toBeNull();
@@ -57,6 +54,9 @@ describe('parseResumableLink', () => {
   });
   it('ignores everything else', () => {
     expect(parseResumableLink('waves:///settings/lock')).toBeNull();
+    // An invite to a personal group, and one of ours.
+    expect(parseResumableLink('waves:///join?token=abc')).toBeNull();
+    expect(parseResumableLink('wavesbusiness:///join?token=abc')?.path).toBe('/join?token=abc');
     expect(parseResumableLink('waves://auth?code=1')).toBeNull();
     expect(parseResumableLink('')).toBeNull();
   });

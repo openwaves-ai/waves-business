@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { paymentQuickActions, signedAmount } from '../src/lib/paymentRows';
+import { paymentQuickActions } from '../src/lib/paymentRows';
 
 describe('Payments quick actions', () => {
   it('shows all four, in order, when bills are allowed', () => {
@@ -20,13 +20,6 @@ describe('Payments quick actions', () => {
       'addExpense',
       'giveMoney',
     ]);
-  });
-});
-
-describe('signedAmount', () => {
-  it('prefixes + for money in and a real minus for money out', () => {
-    expect(signedAmount(true, '₹5,000.00')).toBe('+₹5,000.00');
-    expect(signedAmount(false, '₹5,000.00')).toBe('−₹5,000.00');
   });
 });
 

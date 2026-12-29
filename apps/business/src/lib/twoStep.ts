@@ -3,13 +3,13 @@
  *
  * The phone holds a secret in the keystore and proves itself with a 6-digit
  * code made from it (RFC 6238, the same code an authenticator app shows). The
- * server contract is `two-step-trust`; nothing here blocks the app starting and
+ * server contract is `business-two-step-trust`; nothing here blocks the app starting and
  * every failure is quiet: the sync banner is what tells the person.
  */
 
 import * as SecureStore from 'expo-secure-store';
 
-import { base32Decode, totpNow, totpSecondsLeft } from '@waves/core';
+import { base32Decode, totpNow, totpSecondsLeft, SERVER_FUNCTIONS } from '@waves/core';
 
 import { limitedUseAppCheckToken } from '@/lib/appCheck';
 import { backend } from '@/lib/backend';
@@ -102,7 +102,7 @@ export async function trustThisPhone(
       if (!token) return { status: 'unavailable' };
       const stored = options.code ? null : await readSecret(profileId);
       const auto = codeFor(stored, now());
-      const { data, error } = await backend.functions.invoke('two-step-trust', {
+      const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.twoStepTrust, {
         headers: { 'X-Firebase-AppCheck': token },
         body: {
           deviceId,

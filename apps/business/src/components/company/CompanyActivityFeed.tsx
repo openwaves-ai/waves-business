@@ -9,14 +9,14 @@ import { SectionCard, useMoney } from '@/components/company/dashboard/parts';
 import { IconDisc } from '@/components/company/dashboard/overviewKit';
 import { useCompanyActivity } from '@/data/companyActivity';
 import { useCompanyEntries } from '@/data/companyEntries';
-import { fill, useStrings } from '@/i18n';
+import { fill, plural, useStrings } from '@/i18n';
 import type { ActivityGroup, CompanyActivityEvent } from '@/lib/companyActivity';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
 import { router } from '@/lib/navigation';
 import { companyInk } from '@/components/company/ink';
 
 export function useActivityText(): (e: CompanyActivityEvent) => string {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const a = t.companyActivity;
   return (e) => {
     const status = e.vars.status;
@@ -28,7 +28,11 @@ export function useActivityText(): (e: CompanyActivityEvent) => string {
           : status === 'absent'
             ? a.statusAbsent
             : undefined;
-    return fill(a[e.text], word ? { ...e.vars, status: word } : e.vars);
+    const text =
+      e.text === 'attendanceMany'
+        ? plural(locale, Number(e.vars.count), a.attendanceMany)
+        : a[e.text];
+    return fill(text, word ? { ...e.vars, status: word } : e.vars);
   };
 }
 

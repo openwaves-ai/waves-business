@@ -20,14 +20,9 @@
 import {
   cleanPayee,
   computeShares,
-  dropRemovedParticipants,
-  format,
   formatMinorInput,
-  money,
-  PayerProblemCode,
   serialisePayers,
   unitsSplitParams,
-  validatePayers,
   type CategoryMeta,
   type CurrencyCode,
   type ExpenseLocation,
@@ -40,17 +35,8 @@ import {
   type UnitsParams,
 } from '@waves/core';
 
-import { hasLeft, type ExpenseVersionRow } from '../data/types';
-import {
-  entryValues,
-  exactRemainder,
-  exactValues,
-  formatEntry,
-  parseEntry,
-  SplitKind,
-  splitProblem,
-  type SplitEntries,
-} from './split';
+import { type ExpenseVersionRow } from '../data/types';
+import { entryValues, exactValues, formatEntry, SplitKind, type SplitEntries } from './split';
 
 /** Everything an expense write is made from, in the units the ledger keeps. */
 export interface ExpenseEditState {
@@ -290,89 +276,6 @@ export function previewShares(input: {
   }
 }
 
-/** The entries of whichever weighted/exact kind is in force. */
-export function entriesFor(
-  state: Pick<ExpenseEditState, 'splitKind' | 'weights' | 'percents' | 'exacts'>,
-): SplitEntries {
-  return state.splitKind === SplitKind.Shares
-    ? state.weights
-    : state.splitKind === SplitKind.Exact
-      ? state.exacts
-      : state.percents;
-}
-
-/**
- * What one person is down for as their figure changes: the ledger's own preview
- * when it exists, else — for a percent split still short of 100 — this line's
- * own share of the total, so the number being typed towards is never blank.
- */
-export function lineAmountFor(
-  memberId: MemberId,
-  preview: ReadonlyMap<MemberId, bigint> | null,
-  state: Pick<ExpenseEditState, 'splitKind' | 'percents' | 'amount'>,
-): bigint {
-  const previewed = preview?.get(memberId);
-  if (previewed !== undefined) return previewed;
-  if (state.splitKind !== SplitKind.Percent) return 0n;
-  const basisPoints = parseEntry('percent', state.percents[memberId] ?? '') ?? 0;
-  return (state.amount * BigInt(basisPoints)) / 10000n;
-}
-
-/** The sentences the two checks below speak in (from `t.expense`). */
-export interface EditIssueStrings {
-  paidLeftToAssign: string;
-  paidOverAssigned: string;
-  chooseWhoPaid: string;
-  /** A shares field typed with more than two decimal places. */
-  sharesDecimalPlaces: string;
-}
-
-/**
- * Why the split does not add up, as the editor says it — an exact split's
- * money left over (or over-assigned) first, then the weighted check. Null when
- * the split is fine.
- */
-export function splitIssueFor(
-  state: Pick<
-    ExpenseEditState,
-    'splitKind' | 'weights' | 'percents' | 'exacts' | 'participants' | 'currency' | 'amount'
-  >,
-  strings: EditIssueStrings,
-  locale: string,
-): string | null {
-  if (state.splitKind === SplitKind.Exact && state.amount > 0n && state.participants.length > 0) {
-    const left = exactRemainder(state.exacts, state.participants, state.currency, state.amount);
-    if (left !== 0n) {
-      return (left > 0n ? strings.paidLeftToAssign : strings.paidOverAssigned).replace(
-        '{amount}',
-        format(money(left < 0n ? -left : left, state.currency), { locale }),
-      );
-    }
-  }
-  return splitProblem(state.splitKind, entriesFor(state), state.participants, strings);
-}
-
-/** Why the payers do not add up to the total, in money; null when they do. */
-export function payerIssueFor(
-  state: Pick<ExpenseEditState, 'amount' | 'payers' | 'currency'>,
-  strings: EditIssueStrings,
-  locale: string,
-): string | null {
-  const problem = validatePayers(state.amount, state.payers);
-  if (problem === null) return null;
-  if (problem.code === PayerProblemCode.NoPayers || problem.code === PayerProblemCode.Negative) {
-    return strings.chooseWhoPaid;
-  }
-  return (
-    problem.code === PayerProblemCode.Short ? strings.paidLeftToAssign : strings.paidOverAssigned
-  ).replace(
-    '{amount}',
-    format(money(problem.delta < 0n ? -problem.delta : problem.delta, state.currency), {
-      locale,
-    }),
-  );
-}
-
 /**
  * The payload an expense write queues — the one object the full editor and the
  * pop-ups both hand to `mutate(ExpenseUpdate | ExpenseCreate, …)`.
@@ -433,46 +336,6 @@ export function expenseWritePayload(input: {
   };
 }
 
-/**
- * The first reason this edit cannot be saved, or null when it can — the same
- * gate as the editor's Save button: a total, somebody to split with, a split
- * that adds up, and payers that add up to the total.
- */
-export function editBlocker(
-  state: ExpenseEditState,
-  strings: EditIssueStrings & { saveNeedsAmount: string; saveNeedsWho: string },
-  locale: string,
-): string | null {
-  if (state.amount <= 0n) return strings.saveNeedsAmount;
-  if (state.participants.length === 0) return strings.saveNeedsWho;
-  return splitIssueFor(state, strings, locale) ?? payerIssueFor(state, strings, locale);
-}
-
-/**
- * Whether a saved split can be changed one field at a time.
- *
- * Only the four kinds the editor has controls for. An itemized or adjusted
- * split has no editor of its own — the state above reopens it as equal — so a
- * pop-up changing the day of an itemized bill would quietly re-split it evenly
- * on save. Those bills stay read-only on the expense screen; the pencil is the
- * way in, as it always was.
- */
-/**
- * Whether the amount alone can be changed in a pop-up. Not on an exact split
- * (the typed amounts would stop adding up) nor on a bill several people paid
- * (their figures would): the amount pop-up has no controls for either, so the
- * change belongs on the full editor.
- */
-export function amountEditsInline(
-  version: Pick<ExpenseVersionRow, 'split_type' | 'payers'>,
-): boolean {
-  return (
-    canEditInline(version.split_type) &&
-    version.split_type !== 'exact' &&
-    version.payers.length <= 1
-  );
-}
-
 export function canEditInline(splitType: SplitParams['kind']): boolean {
   return (
     splitType === 'equal' ||
@@ -480,82 +343,4 @@ export function canEditInline(splitType: SplitParams['kind']): boolean {
     splitType === 'percent' ||
     splitType === 'exact'
   );
-}
-
-/**
- * A vendor advance with its balance paid: the same bill, still a deposit (so it
- * keeps showing under its vendor as "Paid off"), with nothing left owing and no
- * due date. Written as an ordinary expense edit (a new version), so it needs no
- * server change: the schema allows `balance_due_minor = 0`.
- */
-export function withBalanceCleared(state: ExpenseEditState): ExpenseEditState {
-  return { ...state, isDeposit: true, balanceDueMinor: 0n, balanceDueDate: null };
-}
-
-interface Leaver {
-  id: MemberId;
-  left_at?: string | null;
-  removed_at?: string | null;
-}
-
-export type ParticipantCheck =
-  | { status: 'ok' }
-  | {
-      status: 'dropped';
-      participants: MemberId[];
-      ids: MemberId[];
-      /** The ones who would have carried money; only they are worth a note. */
-      moved: MemberId[];
-    }
-  | { status: 'blocked'; ids: MemberId[] };
-
-/**
- * The last look before saving, against the latest mirror: has anyone chosen
- * left in the meantime? `held` is who already holds a share on the bill being
- * edited — their history stays as it was. An equal or shares split drops the
- * leaver; typed amounts are blocked for a re-check only when the leaver carries
- * money in `shares` (the split as it stands), otherwise they are just left off
- * (same rule the server applies).
- */
-export function checkParticipants(
-  members: readonly Leaver[] | undefined,
-  participants: readonly MemberId[],
-  kind: SplitParams['kind'],
-  held: readonly MemberId[] = [],
-  shares?: ReadonlyMap<MemberId, bigint> | null,
-): ParticipantCheck {
-  const keep = new Set(held);
-  const gone = new Set(
-    (members ?? [])
-      .filter((member) => hasLeft(member) && !keep.has(member.id))
-      .map((member) => member.id),
-  );
-  // Only the kind matters to the rule; the figures are the server's to recompute.
-  const params: SplitParams =
-    kind === 'equal'
-      ? { kind: 'equal' }
-      : kind === 'shares'
-        ? { kind: 'shares', weights: {} }
-        : kind === 'exact'
-          ? { kind: 'exact', amounts: {} }
-          : kind === 'percent'
-            ? { kind: 'percent', basisPoints: {} }
-            : kind === 'adjustment'
-              ? { kind: 'adjustment', adjustments: {} }
-              : { kind: 'units', units: {} };
-  const outcome = dropRemovedParticipants(
-    params,
-    participants,
-    gone,
-    shares ? new Map(shares) : undefined,
-  );
-  if (outcome.status === 'unchanged') return { status: 'ok' };
-  if (outcome.status === 'resplit')
-    return {
-      status: 'dropped',
-      participants: outcome.participants,
-      ids: outcome.dropped,
-      moved: outcome.dropped.filter((id) => !shares || (shares.get(id) ?? 0n) !== 0n),
-    };
-  return { status: 'blocked', ids: outcome.dropped };
 }

@@ -51,6 +51,7 @@ const PENDING: Record<string, string> = {
   'group/[id]/company-import.tsx': SCENIC,
   'group/[id]/company-statement.tsx': SCENIC,
   'group/[id]/company-vendor-add.tsx': SCENIC,
+  'group/[id]/settings.tsx': SCENIC,
 };
 
 function folds(src: string): boolean {

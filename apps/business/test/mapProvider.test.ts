@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  mapProviderFor,
-  mapViewProviderProp,
-  regionForZoom,
-  staticGoogleAllowed,
-} from '../src/lib/mapProvider';
+import { mapProviderFor, mapViewProviderProp, regionForZoom } from '../src/lib/mapProvider';
 
 describe('regionForZoom', () => {
   it('halves the span per zoom level and keeps the centre', () => {
@@ -27,10 +22,5 @@ describe('map provider selection', () => {
   it('omits the MapView provider prop on iOS only', () => {
     expect(mapViewProviderProp('ios')).toBeUndefined();
     expect(mapViewProviderProp('android')).toBe('google');
-  });
-
-  it('allows Google Static Maps everywhere except iOS', () => {
-    expect(staticGoogleAllowed('ios')).toBe(false);
-    expect(staticGoogleAllowed('android')).toBe(true);
   });
 });

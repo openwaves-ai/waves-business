@@ -25,13 +25,12 @@
 /** `<Apple Team ID>.<bundle id>` — `ios.appleTeamId` and `ios.bundleIdentifier`. */
 export const APP_ID = 'JBAY4E524Q.app.waves.business';
 
-/** The invite and referral paths (the same five the Android intent filter claims). */
+/** The invite paths (the same four the Android intent filter claims). */
 export const INVITE_COMPONENTS = [
   { '/': '/join', comment: 'Invite, token in the fragment or the query' },
   { '/': '/join/*', comment: 'Invite, the older path form' },
   { '/': '/g', comment: 'Short group invite' },
   { '/': '/g/*', comment: 'Short group invite with its code' },
-  { '/': '/r/*', comment: "A friend's referral link (the app remembers the code)" },
 ];
 
 export const runtime = 'nodejs';

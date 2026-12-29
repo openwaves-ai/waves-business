@@ -62,28 +62,20 @@ describe('isCalmRoute', () => {
   it.each([
     // forms and editors
     '/group/abc/add-expense',
-    '/group/abc/settle',
     '/group/abc/income-edit',
     '/group/abc/company-client-add',
-    '/personal/entry',
-    '/personal/ask',
     '/new-group',
     '/dates/edit',
     // capture
     '/voice',
     '/scan',
-    '/capture',
     // auth and one-time links
     '/sign-in',
     '/verify-email',
     '/welcome',
     '/join',
-    '/r/ABC123',
     '/auth',
     // payment
-    '/paywall',
-    '/settle-up',
-    '/friends/person/k1/settle',
     // a screen added later that reads like a form
     '/group/abc/thing-edit',
     '/widgets/add',
@@ -176,7 +168,7 @@ describe('buildResumeRecord / resumeHref', () => {
 describe('isTabRoot', () => {
   it('knows the tab roots', () => {
     expect(isTabRoot('/')).toBe(true);
-    expect(isTabRoot('/me?tab=x')).toBe(true);
+    expect(isTabRoot('/?tab=x')).toBe(true);
     expect(isTabRoot('/group/abc')).toBe(false);
   });
 });

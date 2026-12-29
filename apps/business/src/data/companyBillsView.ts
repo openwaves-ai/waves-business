@@ -5,7 +5,6 @@ import {
   minorUnitScale,
   overdueBills,
   unpaidBills,
-  unpaidBillsTotal,
   type MirrorCompanyDoc,
 } from '@waves/core';
 
@@ -37,23 +36,10 @@ export function searchDocs(
   );
 }
 
-/** Bills only: an estimate and the bill made from it would count the same money twice. */
-export function summarise(docs: readonly MirrorCompanyDoc[]) {
-  const bills = docs.filter((d) => !d.deleted && d.docType === 'bill');
-  return {
-    total: { amount: bills.reduce((a, d) => a + d.totalMinor, 0n), count: bills.length },
-    unpaid: { amount: unpaidBillsTotal(bills), count: unpaidBills(bills).length },
-    paid: {
-      amount: bills.reduce((a, d) => a + d.paidMinor, 0n),
-      count: bills.filter((d) => d.paidMinor > 0n).length,
-    },
-  };
-}
-
 /** "Part paid · Balance due: X" for a part-paid bill, else just the status. */
 export function statusLabel(
   d: Pick<MirrorCompanyDoc, 'status' | 'totalMinor' | 'paidMinor'>,
-  names: Record<string, string>,
+  names: Partial<Record<MirrorCompanyDoc['status'], string>>,
   balanceLabel: string,
   fmt: (v: bigint) => string,
 ) {

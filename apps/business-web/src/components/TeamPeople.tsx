@@ -19,19 +19,25 @@ import {
   type Balance,
   type PeopleRow,
 } from '@/lib/company/people';
+import { linesOf } from '@/lib/company/pool';
 import { startStrings } from '@/lib/company/startStrings';
 import { useTeamStrings } from '@/lib/company/useCompanyStrings';
 import { memberName, todayIso, useCompanyView, type CompanyMember } from '@/lib/company/view';
 import { useAttendance, useWorkTasks } from '@/lib/company/workday';
+import { useSync } from '@/lib/sync';
+import { useStrings } from '@/i18n-context';
+import { plural } from '@/i18n';
 
 const SETTLED: Balance = { kind: 'settled', amount: 0n };
 
 export function TeamPeople({ groupId }: { groupId: string }) {
+  const { locale } = useStrings();
   const s = useTeamStrings();
   const b = useLocalized(b58);
   const start = useLocalized(startStrings);
   const departments = useDepartments(groupId);
   const view = useCompanyView(groupId);
+  const { mirror } = useSync();
   const marks = useAttendance(groupId);
   const allTasks = useWorkTasks(groupId);
   const [query, setQuery] = useState('');
@@ -55,6 +61,7 @@ export function TeamPeople({ groupId }: { groupId: string }) {
     const pools = managerBalances(
       view.entries,
       [...managers, ...employeeRows].filter((m) => m.role === 'manager').map((m) => m.id),
+      linesOf(mirror, groupId),
     );
     const tasks = openTasksToday(allTasks, today);
     return [
@@ -79,7 +86,7 @@ export function TeamPeople({ groupId }: { groupId: string }) {
             : (balances.get(m.id) ?? SETTLED),
       };
     });
-  }, [view, marks, allTasks, today]);
+  }, [view, marks, allTasks, today, mirror, groupId]);
 
   const shown = listPeople(rows, { byName, admins, notEmployed: former }, query);
   // Group by department only when the company has any; people with none sit last.
@@ -115,7 +122,7 @@ export function TeamPeople({ groupId }: { groupId: string }) {
               {r.mark
                 ? ` · ${r.mark === 'present' ? s.present : r.mark === 'half' ? s.half : s.absent}`
                 : ''}
-              {r.tasks ? ` · ${r.tasks} ${s.openTasks}` : ''}
+              {r.tasks ? ` · ${plural(locale, r.tasks, s.openTasks)}` : ''}
             </span>
           </span>
           <span>{r.balance ? balanceText(r.balance) : ''}</span>
@@ -126,7 +133,7 @@ export function TeamPeople({ groupId }: { groupId: string }) {
   const balanceText = (b: Balance | null) =>
     !b || b.kind === 'settled'
       ? s.settled
-      : `${b.kind === 'companyOwes' ? s.companyOwes : s.owesCompany} ${wholeMoney(b.amount, view.currency, 'en-IN')}`;
+      : `${b.kind === 'companyOwes' ? s.companyOwes : s.owesCompany} ${wholeMoney(b.amount, view.currency, locale)}`;
 
   return (
     <div>

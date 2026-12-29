@@ -275,6 +275,22 @@ function targetOf(mutation: MutationEnvelope): MutationTarget | null {
     };
   }
 
+  // A refused vendor is saved again from its form under the same id: correct it in place, so a bill or
+  // payment queued behind it still finds its vendor. A removal is not matched, because the refused
+  // change may be an edit of a vendor the server does have.
+  const vendorId = stringPayloadField(mutation.payload, 'vendorId');
+  if (vendorId && mutation.kind === MutationKind.CompanyVendorSet) {
+    return {
+      primaryKind: MutationKind.CompanyVendorSet,
+      correctionKinds: [MutationKind.CompanyVendorSet],
+      removalKinds: [],
+      groupId: mutation.groupId,
+      id: vendorId,
+      // The form sends the whole vendor.
+      mergeCorrection: false,
+    };
+  }
+
   const itemId = stringPayloadField(mutation.payload, 'itemId');
   if (
     itemId &&

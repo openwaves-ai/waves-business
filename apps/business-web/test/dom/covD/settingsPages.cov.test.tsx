@@ -123,24 +123,18 @@ describe('delete account', () => {
 
   it('shows what stays, exports first, and erases only after the word is typed', async () => {
     seedGroup();
-    api.handlers.erasurePreview = () => ({
-      groups_count: 2,
-      expenses_authored: 1,
-      settlements_involved: 3,
-      outstanding_currencies: ['INR', 'EUR'],
-    });
+    api.handlers.businessCount = () => 2;
     api.handlers.exportData = () => ({ filename: 'a.json', mime: 'application/json', body: '{}' });
     api.handlers.deleteMyAccount = () => ({ memberships_anonymised: 2 });
     await open();
-    expect(await screen.findByText('You are in 2 groups.')).toBeTruthy();
-    expect(screen.getByText('You entered 1 expense that will stay.')).toBeTruthy();
-    expect(screen.getByText('You still have an unsettled balance in INR, EUR.')).toBeTruthy();
+    expect(await screen.findByText('You are in 2 businesses.')).toBeTruthy();
+    expect(screen.getByText(/shared with the personal Waves app/)).toBeTruthy();
 
     fireEvent.click(screen.getByText('Download JSON'));
     await waitFor(() => expect(saveFile).toHaveBeenCalledTimes(1));
     expect(api.calls.find((c) => c.path === 'exportData')?.args[0]).toEqual({ format: 'json' });
 
-    const erase = button(/^Delete my data$/);
+    const erase = button(/^Delete account$/);
     expect(erase.disabled).toBe(true);
     fireEvent.change(screen.getByPlaceholderText(/It helps to know/), {
       target: { value: '  moving on ' },
@@ -148,14 +142,14 @@ describe('delete account', () => {
     fireEvent.change(screen.getByPlaceholderText('DELETE'), { target: { value: ' delete ' } });
     expect(erase.disabled).toBe(false);
     fireEvent.click(erase);
-    expect(await screen.findByText('Your data has been deleted.')).toBeTruthy();
-    expect(screen.getByText('You are now a former member of 2 groups.')).toBeTruthy();
+    expect(await screen.findByText('Your account has been deleted.')).toBeTruthy();
+    expect(screen.getByText('You are now a former member of 2 businesses.')).toBeTruthy();
     expect(api.calls.find((c) => c.path === 'deleteMyAccount')?.args[0]).toBe('moving on');
   });
 
   it('still lets somebody leave without the counts, and reports failures', async () => {
     seedGroup();
-    api.handlers.erasurePreview = () => {
+    api.handlers.businessCount = () => {
       throw new Error('x');
     };
     api.handlers.exportData = () => {
@@ -169,10 +163,26 @@ describe('delete account', () => {
     await waitFor(() => expect(document.querySelector('.error')).toBeTruthy());
     expect(screen.queryByText(/You are in/)).toBeNull();
     fireEvent.change(screen.getByPlaceholderText('DELETE'), { target: { value: 'DELETE' } });
-    fireEvent.click(button(/^Delete my data$/));
+    fireEvent.click(button(/^Delete account$/));
     await waitFor(() => expect(api.calls.some((c) => c.path === 'deleteMyAccount')).toBe(true));
     expect(api.calls.find((c) => c.path === 'deleteMyAccount')?.args[0]).toBeNull();
-    expect(screen.queryByText('Your data has been deleted.')).toBeNull();
+    expect(screen.queryByText('Your account has been deleted.')).toBeNull();
+  });
+
+  it('names the business that still needs an owner', async () => {
+    seedGroup();
+    api.handlers.businessCount = () => 1;
+    api.handlers.deleteMyAccount = () => {
+      throw Object.assign(new Error('g1'), { code: 'LAST_OWNER_COMPANY' });
+    };
+    await open();
+    await screen.findByText('You are in 1 business.');
+    fireEvent.change(screen.getByPlaceholderText('DELETE'), { target: { value: 'DELETE' } });
+    fireEvent.click(button(/^Delete account$/));
+    // The business's name, never the id or the placeholder.
+    expect((await screen.findByText(/You are the only owner of/)).textContent).toMatch(
+      /only owner of (?!g1|…)\S+/,
+    );
   });
 });
 

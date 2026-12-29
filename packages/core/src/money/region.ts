@@ -385,6 +385,22 @@ export function weekStartForRegion(countryCode: string | null | undefined): 0 | 
   return 1; // AE moved to Monday-start; GB, AU and the rest of Europe too
 }
 
+/** Two zone names on the same clock all year ("Asia/Calcutta" is an old name of "Asia/Kolkata"). */
+export function sameTimeZone(a: string, b: string): boolean {
+  if (a === b) return true;
+  const clock = (timeZone: string, month: number): string =>
+    new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      dateStyle: 'short',
+      timeStyle: 'short',
+    }).format(new Date(Date.UTC(2026, month, 15, 12)));
+  try {
+    return [0, 6].every((month) => clock(a, month) === clock(b, month));
+  } catch {
+    return false;
+  }
+}
+
 /** The device's own IANA zone, for a group or day with no stored zone; UTC if unreadable. */
 export function deviceTimeZone(): string {
   try {

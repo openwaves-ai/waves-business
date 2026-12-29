@@ -10,13 +10,18 @@ import { useSegments } from 'expo-router';
 
 import { track } from '@/lib/events';
 import { screenTemplate, screenViewTracker } from '@/lib/eventsCore';
+import { usageAllowed } from '@/lib/usageConsent';
 
 export function useScreenViews(): void {
   const screen = screenTemplate(useSegments());
   const show = useMemo(
     () =>
       screenViewTracker(
-        (props) => track('screen_viewed', props),
+        (props) => {
+          if (!usageAllowed()) return false;
+          track('screen_viewed', props);
+          return true;
+        },
         (fn, ms) => {
           const timer = setTimeout(fn, ms);
           return () => clearTimeout(timer);

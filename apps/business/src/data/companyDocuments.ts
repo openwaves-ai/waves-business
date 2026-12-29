@@ -10,6 +10,7 @@ import { randomUUID } from 'expo-crypto';
 import {
   MutationKind,
   materialiseCompanyDocs,
+  openEstimates,
   unpaidBills,
   unpaidBillsTotal,
   type CompanyDocSavePayload,
@@ -17,6 +18,7 @@ import {
   type DocItemInput,
   type DocTax,
   type MirrorCompanyDoc,
+  localDay,
 } from '@waves/core';
 
 import { useCompanyEntries } from '@/data/companyEntries';
@@ -60,10 +62,12 @@ export function useUnpaidBills(groupId: string) {
   return useMemo(() => {
     const list = unpaidBills(docs);
     // Estimates still awaiting an answer or a bill; the More hub counts them as open too.
-    const openEstimates = docs.filter(
-      (d) => !d.deleted && d.docType === 'estimate' && d.status !== 'declined' && !d.convertedTo,
-    ).length;
-    return { count: list.length, dueMinor: unpaidBillsTotal(docs), bills: list, openEstimates };
+    return {
+      count: list.length,
+      dueMinor: unpaidBillsTotal(docs),
+      bills: list,
+      openEstimates: openEstimates(docs).length,
+    };
   }, [docs]);
 }
 
@@ -136,7 +140,11 @@ export function useConvertToBill(groupId: string) {
   return useMutation({
     mutationFn: async (input: { docId: string }) => {
       const billId = randomUUID();
-      await mutate(MutationKind.CompanyDocConvert, groupId, { docId: input.docId, billId });
+      await mutate(MutationKind.CompanyDocConvert, groupId, {
+        docId: input.docId,
+        billId,
+        localDay: localDay(),
+      });
       return billId;
     },
   });

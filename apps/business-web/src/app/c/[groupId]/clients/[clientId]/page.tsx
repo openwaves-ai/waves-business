@@ -11,6 +11,7 @@ import {
   inquiryLabel,
   inquiryStatus,
   sortInquiries,
+  dayOf,
 } from '@waves/core';
 import { addDays } from '@waves/core';
 
@@ -43,6 +44,7 @@ import { b56, categoryLabel } from '@/lib/company/b56Strings';
 import { useLocalized } from '@/lib/company/localized';
 import { useCompanyTickets } from '@/lib/company/useClients';
 import { isTicketOpen } from '@waves/core';
+import { formatDay } from '@/lib/company/dates';
 
 export default function ClientPage() {
   const { groupId, clientId } = useParams<{ groupId: string; clientId: string }>();
@@ -121,11 +123,17 @@ export default function ClientPage() {
     if (!window.confirm(s.removeConfirm)) return;
     if (await run(clientKinds.remove, { clientId })) router.replace(`/c/${groupId}/clients`);
   };
+  const inquiryLabels: Record<string, string> = {
+    open: x.inqOpen,
+    quoted: x.inqQuoted,
+    won: x.inqWon,
+    rejected: x.inqRejected,
+  };
   const events = [
-    { key: 'created', at: client.createdAt.slice(0, 10), title: s.evCreated, sub: '' },
+    { key: 'created', at: dayOf(client.createdAt), title: s.evCreated, sub: '' },
     ...view.notes
       .filter((n) => n.clientId === clientId)
-      .map((n) => ({ key: n.id, at: n.createdAt.slice(0, 10), title: s.evNote, sub: n.body })),
+      .map((n) => ({ key: n.id, at: dayOf(n.createdAt), title: s.evNote, sub: n.body })),
     ...followUps.all
       .filter((x) => x.clientId === clientId)
       .map((x) => ({ key: x.id, at: x.day, title: s.evFollowUp, sub: x.title })),
@@ -283,7 +291,7 @@ export default function ClientPage() {
                 <br />
                 <span className="faint">{inquiryLabel(i.number)}</span>
               </span>
-              <span>{inquiryStatus(i, docsAll)}</span>{' '}
+              <span>{inquiryLabels[inquiryStatus(i, docsAll)]}</span>{' '}
               <span>
                 {(() => {
                   const a = inquiryAmount(i, docsAll);
@@ -343,8 +351,8 @@ export default function ClientPage() {
           <p>
             {next.title} ·{' '}
             {next.day < today
-              ? fill(s.overdueSince, { when: next.day })
-              : fill(s.dueAt, { when: next.day })}
+              ? fill(s.overdueSince, { when: formatDay(next.day, locale) })
+              : fill(s.dueAt, { when: formatDay(next.day, locale) })}
           </p>
           {canWrite ? (
             <button className="btn brand" onClick={() => setPanel('done')}>
@@ -428,7 +436,7 @@ export default function ClientPage() {
           ) : null}
           {events.map((e) => (
             <p key={e.key}>
-              <span className="faint">{e.at}</span> <strong>{e.title}</strong>
+              <span className="faint">{formatDay(e.at, locale)}</span> <strong>{e.title}</strong>
               {e.sub ? ` · ${e.sub}` : ''}
             </p>
           ))}
@@ -438,7 +446,8 @@ export default function ClientPage() {
       ) : (
         docs.map((d) => (
           <p key={d.id}>
-            {docNumberLabel(d.docType, d.number)} · {d.docDate} · {fmt(d.totalMinor)}
+            {docNumberLabel(d.docType, d.number)} · <bdi>{formatDay(d.docDate, locale)}</bdi> ·{' '}
+            {fmt(d.totalMinor)}
           </p>
         ))
       )}

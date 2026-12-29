@@ -9,8 +9,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   familyRefusalText,
-  FamilyPhoneProblem,
-  normaliseFamilyPhone,
   phoneChangeOpensAt,
   PHONE_CHANGE_LOCK_MS,
 } from '../src/lib/familyMembers';
@@ -21,27 +19,6 @@ vi.mock('@/i18n', () => ({ deviceCountry: () => device.country }));
 
 beforeEach(() => {
   device.country = 'IN';
-});
-
-describe('normaliseFamilyPhone', () => {
-  it('reads a local number in the account country', () => {
-    expect(normaliseFamilyPhone('98765 43210', 'IN')).toEqual({ ok: true, phone: '+919876543210' });
-  });
-
-  it('falls back to the device region when the account names none', () => {
-    expect(normaliseFamilyPhone('98765 43210', null)).toEqual({
-      ok: true,
-      phone: '+919876543210',
-    });
-  });
-
-  it('asks for the country code when there is no region at all', () => {
-    device.country = null;
-    expect(normaliseFamilyPhone('98765 43210', null)).toEqual({
-      ok: false,
-      problem: FamilyPhoneProblem.NeedsCountryCode,
-    });
-  });
 });
 
 describe('familyRefusalText', () => {

@@ -12,12 +12,15 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, Chip, IconButton, iconSize, Sheet, Text, useTheme } from '@waves/ui';
 
 import { OverflowMenu } from '@/components/OverflowMenu';
-import { fill, useStrings } from '@/i18n';
+import { fill, useStrings, plural } from '@/i18n';
 import { useRowAnchors } from '@/lib/useOverflowAnchor';
 
 export interface TagRow {
   readonly key: string;
+  /** The name as drawn, in the reader's language. */
   readonly label: string;
+  /** The name as stored: what renaming starts from, so a translation is never saved. */
+  readonly storedLabel: string;
   readonly unit?: string | null;
   readonly hidden: boolean;
   /** Who added it, already resolved to a name. */
@@ -56,7 +59,7 @@ export function CompanyTagsSheet({
   onPick: (key: string) => void;
 }) {
   const theme = useTheme();
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
@@ -67,7 +70,7 @@ export function CompanyTagsSheet({
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? rows.filter((r) => r.label.toLowerCase().includes(q)) : rows;
+    return q ? rows.filter((r) => `${r.label} ${r.storedLabel}`.toLowerCase().includes(q)) : rows;
   }, [rows, query]);
 
   const input = {
@@ -194,7 +197,7 @@ export function CompanyTagsSheet({
                   onCard
                   label={
                     industry.missing > 0
-                      ? `${industry.label} · ${fill(t.company.packAdd, { n: industry.missing })}`
+                      ? `${industry.label} · ${plural(locale, industry.missing, t.company.packAdd)}`
                       : industry.label
                   }
                   onPress={industry.missing > 0 ? () => onAddPack(industry.id) : undefined}
@@ -216,7 +219,7 @@ export function CompanyTagsSheet({
                   label: t.company.tagRename,
                   onPress: () => {
                     setEditing(menuRow.key);
-                    setEditText(menuRow.label);
+                    setEditText(menuRow.storedLabel);
                   },
                 },
                 {

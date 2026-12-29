@@ -34,7 +34,7 @@ import { usePayRule } from '@/data/companyCalendar';
 import { useAttendance } from '@/data/companyWorkday';
 import { advanceLeft } from '@/lib/advanceLeftPure';
 import { todayIso } from '@/data/personal';
-import { deviceCountry, fill, useStrings } from '@/i18n';
+import { deviceCountry, fill, useStrings, plural } from '@/i18n';
 import { useBalanceHidden } from '@/lib/balanceHidden';
 import { earnedThisWeek } from '@/lib/earnedThisWeek';
 import { firstWeekday } from '@/lib/weekStart';
@@ -72,10 +72,12 @@ export function EmployeeHome({ groupId }: { groupId: string }) {
       })
     : null;
   const earnedText = earned
-    ? fill(earned.kind === 'days' ? t.company.earnedWeekDays : t.company.earnedWeekHours, {
-        ...(earned.kind === 'days' ? { days: earned.days } : { hours: earned.hours }),
-        amount: fmt(earned.amount),
-      })
+    ? fill(
+        earned.kind === 'days'
+          ? plural(locale, Number(earned.days), t.company.earnedWeekDays)
+          : plural(locale, Number(earned.hours), t.company.earnedWeekHours),
+        { amount: fmt(earned.amount) },
+      )
     : '';
   const boss =
     people.find((p) => p.member_id === me?.manager_id) ?? people.find((p) => p.role === 'admin');

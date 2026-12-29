@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, View, type GestureResponderEvent } from 'react-native';
+import { homeTasks } from '@waves/core';
 
 import { directionalIcon, iconSize, Text, useTheme } from '@waves/ui';
 
@@ -16,7 +17,7 @@ import {} from '@/components/company/dashboard/parts';
 import { OverflowMenu } from '@/components/OverflowMenu';
 import { PersonAvatar } from '@/components/PersonAvatar';
 import type { MenuAnchor } from '@/components/SortMenu';
-import { StandardCard } from '@/components/standard';
+import { FitRow, StandardCard } from '@/components/standard';
 import { useCompanyEntries, useCompanyProjects } from '@/data/companyEntries';
 import {
   useSetWorkTask,
@@ -29,6 +30,7 @@ import { displayName, isGhost } from '@/data/types';
 import { fill, plural, useStrings } from '@/i18n';
 import { bucketOverviewTasks, canChangeTask, formatWorkTime } from '@/lib/companyWork';
 import { router } from '@/lib/navigation';
+import { textRoom } from '@/lib/textRoom';
 import { companyInk } from '@/components/company/ink';
 import { SECTION_GAP } from '@/components/standard/sectionGap';
 
@@ -66,12 +68,8 @@ function useBoard(groupId: string) {
   const sites = useCompanyProjects(groupId);
   const all = useWorkTasks(groupId);
   const today = todayIso();
-  // Assignees, not people: managers can hold tasks too (owner sees employees + managers).
-  const ids = new Set(access.assignees.map((m) => m.id));
-  const buckets = bucketOverviewTasks(
-    all.filter((x) => ids.has(x.memberId)),
-    today,
-  );
+  // Assignees, not people: managers can hold tasks too. The viewer's own tasks count as well.
+  const buckets = bucketOverviewTasks(homeTasks(all, access.assignees, access.meId), today);
   return { view, access, sites, buckets, today };
 }
 
@@ -97,8 +95,9 @@ export function TaskBoard({ groupId }: { groupId: string }) {
     !view.suspended &&
     canChangeTask(x, {
       enabled: access.enabled,
-      isEmployee: false,
-      meId: null,
+      // As in the Tasks list: the viewer's own task is theirs to tick off.
+      isEmployee: !!access.meId,
+      meId: access.meId,
       allowedPerson: (id) => access.canManage && access.people.some((p) => p.id === id),
     });
   const setStatus = (x: MirrorWorkTask, status: MirrorWorkTask['status']) => {
@@ -293,10 +292,49 @@ export function TaskBoard({ groupId }: { groupId: string }) {
                     <IconDisc ink={s.ink} size={34}>
                       <Ionicons name="checkbox-outline" size={iconSize.sm} color={s.ink} />
                     </IconDisc>
-                    <View style={{ flex: 1, minWidth: 0 }}>
+                    <FitRow
+                      style={{ flex: 1, paddingVertical: 6 }}
+                      gap={8}
+                      stackGap={4}
+                      room={textRoom([x.title], 14)}
+                      side={
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                            {crew.slice(0, 2).map((m, k) => (
+                              <View key={m.id} style={{ marginStart: k === 0 ? 0 : -8 }}>
+                                <PersonAvatar
+                                  member={m}
+                                  name={displayName(m)}
+                                  ghost={isGhost(m)}
+                                  size={24}
+                                  tint={TINTS[k % 6]}
+                                />
+                              </View>
+                            ))}
+                            {crew.length > 2 ? (
+                              <Text variant="micro" tone="muted" style={{ marginStart: 4 }}>
+                                {fill(c.tkMore, { n: crew.length - 2 })}
+                              </Text>
+                            ) : null}
+                          </View>
+                          <View style={{ alignItems: 'flex-end', gap: 2 }}>
+                            <Pillbox label={st.label} ink={st.ink} />
+                            <Text variant="micro" tone="muted">
+                              {formatWorkTime(
+                                x.day,
+                                x.dueTime ?? null,
+                                today,
+                                locale,
+                                t.calendar.today,
+                              )}
+                            </Text>
+                          </View>
+                        </View>
+                      }
+                    >
                       <Text
                         variant="body"
-                        numberOfLines={1}
+                        numberOfLines={2}
                         style={{ fontSize: 14, fontWeight: '700' }}
                       >
                         {x.title}
@@ -304,31 +342,7 @@ export function TaskBoard({ groupId }: { groupId: string }) {
                       <Text variant="micro" tone="muted" numberOfLines={1}>
                         {site ?? (owner ? displayName(owner) : '')}
                       </Text>
-                    </View>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                      {crew.slice(0, 2).map((m, k) => (
-                        <View key={m.id} style={{ marginStart: k === 0 ? 0 : -8 }}>
-                          <PersonAvatar
-                            member={m}
-                            name={displayName(m)}
-                            ghost={isGhost(m)}
-                            size={24}
-                            tint={TINTS[k % 6]}
-                          />
-                        </View>
-                      ))}
-                      {crew.length > 2 ? (
-                        <Text variant="micro" tone="muted" style={{ marginStart: 4 }}>
-                          {fill(c.tkMore, { n: crew.length - 2 })}
-                        </Text>
-                      ) : null}
-                    </View>
-                    <View style={{ alignItems: 'flex-end', gap: 2 }}>
-                      <Pillbox label={st.label} ink={st.ink} />
-                      <Text variant="micro" tone="muted">
-                        {formatWorkTime(x.day, x.dueTime ?? null, today, locale, t.calendar.today)}
-                      </Text>
-                    </View>
+                    </FitRow>
                   </Pressable>
                   {may ? (
                     <Pressable

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  lastVendorPayment,
   buildReceipt,
   buildVendorStatement,
   filterVendorRows,
+  pairedAdvanceId,
   paymentOutcome,
   splitVendorPayment,
   receiptStatus,
@@ -14,6 +16,7 @@ import {
   type Vendor,
   type VendorLine,
   paidToVendors,
+  VendorPaymentDraft,
 } from '../src';
 
 const vendor = (id: string, name: string, phone: string | null = null): Vendor => ({
@@ -228,5 +231,42 @@ describe('paidToVendors', () => {
         '2027-01-20',
       ),
     ).toEqual({ thisMonth: 100n, lastMonth: 40n });
+  });
+});
+
+describe('paying more than is owed', () => {
+  const PAID = '0b7c0c0e-6a51-4c53-9d3c-1f2e3d4c5b6a';
+
+  it('the receipt shows the total handed over, both parts, and the advance as the balance', async () => {
+    const draft = new VendorPaymentDraft(() => PAID);
+    const bill = line('p', 'bill', 1250075, '2026-12-01');
+    const saved: VendorLine[] = [bill];
+    await draft.send({ balance: 1250075n, amount: 1300000n, kind: 'payment' }, async (part) => {
+      saved.push(
+        line('p', part.kind, Number(part.amountMinor), '2026-12-29', {
+          id: part.entryId,
+          // The advance is saved a moment after the payment.
+          createdAt: `2026-12-29T10:00:0${saved.length}Z`,
+        }),
+      );
+    });
+    const r = buildReceipt(saved[1]!, vendor('p', 'Sharma'), saved);
+    expect([r.amount, r.advance, r.total]).toEqual([1250075n, 49925n, 1300000n]);
+    expect(r.balanceAfter).toBe(-49925n);
+    // "Last payment" on the vendor page says the same.
+    expect(lastVendorPayment(saved)).toEqual({ line: saved[1], total: r.total });
+    expect(lastVendorPayment(saved.slice(0, 2))?.total).toBe(1250075n);
+    expect(lastVendorPayment([bill])).toBeNull();
+
+    // A deleted advance, or another vendor payment, is not part of it.
+    const gone = saved.map((l) => (l.kind === 'advance' ? { ...l, deleted: true } : l));
+    expect(buildReceipt(saved[1]!, vendor('p', 'Sharma'), gone).total).toBe(1250075n);
+    const other = saved.map((l) => (l.kind === 'advance' ? { ...l, id: 'x' } : l));
+    expect(buildReceipt(saved[1]!, vendor('p', 'Sharma'), other).advance).toBe(0n);
+  });
+
+  it('pairs a UUID with a different valid UUID, and nothing else', () => {
+    expect(pairedAdvanceId(PAID)).toBe('0b7c0c0e-6a51-4c53-9d3c-1f2e3d4c5b6b');
+    expect(pairedAdvanceId('l1')).toBeNull();
   });
 });

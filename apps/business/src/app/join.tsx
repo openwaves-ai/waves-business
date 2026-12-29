@@ -36,7 +36,7 @@ import {
   shouldAutoJoin,
 } from '@waves/core';
 
-import { fill, plural, useStrings } from '@/i18n';
+import { fill, useStrings } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
 
 import { COMPANIES_ENABLED, COMPANIES_SOON_MESSAGE } from '@/lib/companiesEnabled';
@@ -51,7 +51,6 @@ import { pendingInvite } from '@/lib/pendingInvite';
 import { familyRefusalKind, hasVerifiedPhone, isFamilyType } from '@/lib/familyMembers';
 import { expectGroup } from '@/lib/groupArrival';
 import { useRememberSpace } from '@/lib/useSpaces';
-import { requestPhonePrompt } from '@/lib/phonePrompt';
 import { requestJoinPushPrompt } from '@/lib/pushPromptStore';
 import { router, useGoBack } from '@/lib/navigation';
 import { useToast } from '@/lib/toast';
@@ -68,7 +67,7 @@ import { PersonAvatar } from '@/components/PersonAvatar';
  */
 export default function JoinScreen() {
   const theme = useTheme();
-  const { t, locale } = useStrings();
+  const { t } = useStrings();
   const toast = useToast();
   const remember = useRememberSpace();
   // `from` says how the link was opened. The scanner sends `scan`, because a
@@ -176,7 +175,7 @@ export default function JoinScreen() {
     // the button below sends them to add one first, and the server refuses
     // regardless (`PHONE_REQUIRED`).
     if (familyNeedsPhone) return;
-    if (!COMPANIES_ENABLED && preview?.group?.type === 'company') return;
+    if (!COMPANIES_ENABLED) return;
     setJoining(true);
     setError(null);
     try {
@@ -202,7 +201,7 @@ export default function JoinScreen() {
       // Twice on purpose: a flush already in flight is joined rather than
       // restarted, and that one never asked for this group. The second runs
       // fresh with the id. Bounded, so a hung request cannot hold the button.
-      if (result.group.type === 'company') remember(result.group.id);
+      remember(result.group.id);
       expectGroup(result.group.id);
       const pull = async (): Promise<void> => {
         await flush([result.group.id]).catch(() => undefined);
@@ -222,7 +221,6 @@ export default function JoinScreen() {
       if (result.group.name) toast.show(fill(t.misc.joinedToast, { name: result.group.name }));
       // A good moment to offer notifications, if the phone is not yet set up.
       requestJoinPushPrompt(result.group.name);
-      requestPhonePrompt();
     } catch (caught) {
       setError(
         isAccountRequired(caught)
@@ -232,13 +230,9 @@ export default function JoinScreen() {
             : isNotEmployedFailure(caught)
               ? t.misc.joinNotEmployed
               : isRemovedFromGroup(caught)
-                ? preview?.group?.type === 'company'
-                  ? t.misc.joinRemovedCompany
-                  : t.misc.joinRemoved
+                ? t.misc.joinRemovedCompany
                 : isLeftGroup(caught)
-                  ? preview?.group?.type === 'company'
-                    ? t.misc.joinLeftCompany
-                    : t.misc.joinLeft
+                  ? t.misc.joinLeftCompany
                   : isVendorInviteForMember(caught)
                     ? t.misc.joinVendorForMember
                     : friendlyError(caught, t.misc.couldNotJoin, 'join.accept'),
@@ -344,7 +338,7 @@ export default function JoinScreen() {
     );
   }
 
-  if (!COMPANIES_ENABLED && preview.group.type === 'company') {
+  if (!COMPANIES_ENABLED) {
     return (
       <Screen>
         <BackRow onPress={goBack} label={t.common.back} />
@@ -403,48 +397,32 @@ export default function JoinScreen() {
       </Screen>
     );
   }
-
-  const isCompany = preview.group.type === 'company';
   // Already in it (a link opened again, a QR scanned twice): "Join" would be wrong, and
   // joining again only lands on the same home, so the button opens it.
   const groupId = preview.group.id;
   const alreadyIn = gate === JoinGate.Ready && myGroups.data.some((g) => g.id === groupId);
   const features: { icon: ComponentProps<typeof Ionicons>['name']; title: string; body: string }[] =
-    isCompany
-      ? [
-          {
-            icon: 'add-circle',
-            title: preview.vendor ? t.misc.joinVendorAddTitle : t.misc.joinCompanyAddTitle,
-            body: preview.vendor ? t.misc.joinVendorAddBody : t.misc.joinCompanyAddBody,
-          },
-          {
-            icon: 'lock-closed',
-            title: t.misc.joinCompanyPrivateTitle,
-            body: t.misc.joinCompanyPrivateBody,
-          },
-          {
-            icon: 'people',
-            title: preview.vendor ? t.misc.joinVendorTeamTitle : t.misc.joinCompanyTeamTitle,
-            body: preview.vendor ? t.misc.joinVendorTeamBody : t.misc.joinCompanyTeamBody,
-          },
-        ]
-      : [
-          { icon: 'flash', title: t.misc.joinFeatureQuickTitle, body: t.misc.joinFeatureQuickBody },
-          {
-            icon: 'shield-outline',
-            title: t.misc.joinFeatureAccountTitle,
-            body: t.misc.joinFeatureAccountBody,
-          },
-          {
-            icon: 'people',
-            title: t.misc.joinFeatureTogetherTitle,
-            body: t.misc.joinFeatureTogetherBody,
-          },
-        ];
+    [
+      {
+        icon: 'add-circle',
+        title: preview.vendor ? t.misc.joinVendorAddTitle : t.misc.joinCompanyAddTitle,
+        body: preview.vendor ? t.misc.joinVendorAddBody : t.misc.joinCompanyAddBody,
+      },
+      {
+        icon: 'lock-closed',
+        title: t.misc.joinCompanyPrivateTitle,
+        body: t.misc.joinCompanyPrivateBody,
+      },
+      {
+        icon: 'people',
+        title: preview.vendor ? t.misc.joinVendorTeamTitle : t.misc.joinCompanyTeamTitle,
+        body: preview.vendor ? t.misc.joinVendorTeamBody : t.misc.joinCompanyTeamBody,
+      },
+    ];
 
   // The foot scene is backdrop, not content: on a short screen it would sit
   // under the button, so it is left out rather than shrunk to a sliver.
-  const showScene = windowHeight >= 700 && !isCompany;
+  const showScene = false;
   // Roughly square art: about 70% of the width, capped, and smaller on short
   // screens so the Join button stays in view without scrolling.
   const heroSize = Math.min(
@@ -484,7 +462,7 @@ export default function JoinScreen() {
         <BackRow onPress={goBack} label={t.common.back} />
         <View style={{ alignItems: 'center' }}>
           <Image
-            source={isCompany ? COMPANY_HERO : HERO}
+            source={COMPANY_HERO}
             accessible={false}
             resizeMode="contain"
             style={{ width: heroSize, height: heroSize * (1000 / 1010) }}
@@ -504,9 +482,7 @@ export default function JoinScreen() {
               {preview.group.name}
             </Text>
             <Text variant="caption" tone="muted" align="center">
-              {isCompany
-                ? t.misc.joinCompanyLine
-                : plural(locale, preview.memberCount, t.misc.peopleSplitting)}
+              {t.misc.joinCompanyLine}
             </Text>
             <Badge label={t.misc.joinFreeBadge} tone="positive" />
             <Row style={{ alignItems: 'flex-start', marginTop: theme.spacing.sm }}>
@@ -643,18 +619,14 @@ export default function JoinScreen() {
                 which of the two is about to happen. */}
               <Text variant="subheading" style={{ color: theme.color.onBrand }}>
                 {alreadyIn
-                  ? isCompany
-                    ? t.misc.joinOpenCompany
-                    : t.misc.joinOpenGroup
+                  ? t.misc.joinOpenCompany
                   : claimId
                     ? fill(t.claims.askToJoinAs, {
                         name:
                           preview.claimable.find((candidate) => candidate.memberId === claimId)
                             ?.name ?? t.misc.unnamed,
                       })
-                    : isCompany
-                      ? t.misc.joinCompany
-                      : t.misc.joinGroup}
+                    : t.misc.joinCompany}
               </Text>
               {joining ? (
                 <ActivityIndicator color={theme.color.onBrand} />
@@ -711,8 +683,6 @@ export default function JoinScreen() {
     </Screen>
   );
 }
-
-const HERO = require('../../assets/images/join-hero.webp') as number;
 const COMPANY_HERO = require('../../assets/images/company/hero-building.webp') as number;
 const SCENE = require('../../assets/images/join-scene.webp') as number;
 

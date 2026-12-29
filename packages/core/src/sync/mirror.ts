@@ -16,6 +16,8 @@
  */
 
 import type { GroupUnits } from '../group/units';
+import type { AttendanceTouch } from '../company/wageLate';
+import { dayOf } from '../time/day';
 import { computeShares } from '../split/computeShares';
 import { parseSplitParams } from '../split/wire';
 import { resolvePayee } from '../expense/payee';
@@ -2292,7 +2294,7 @@ export function materialiseCompanyEntries(
               ? (options.myMemberId ?? null)
               : null
             : (data.fundingManagerId ?? null),
-        occurred_on: data.occurredOn ?? mutation.clientCreatedAt.slice(0, 10),
+        occurred_on: data.occurredOn ?? dayOf(mutation.clientCreatedAt),
         direction:
           payload.entryKind === 'reimbursement' ? (data.direction ?? 'company_to_employee') : null,
         status:
@@ -2863,6 +2865,61 @@ export function materialiseAttendance(
   return out;
 }
 
+/**
+ * The same marks with when each was first made and last changed, removed ones included: what
+ * `wageChangesAfterPayment` compares with a payment. A change still queued here counts from when
+ * it was tapped.
+ */
+export function materialiseAttendanceTouches(
+  state: MirrorState,
+  queue: readonly QueuedMutation[],
+  options: { readonly groupId: string },
+): AttendanceTouch[] {
+  const out = new Map<string, AttendanceTouch>();
+  for (const row of rowsFor(state, SyncTable.CompanyAttendance, options.groupId) as unknown as {
+    member_id: string;
+    day: string;
+    status: MirrorAttendance['status'];
+    created_at?: string | null;
+    updated_at?: string | null;
+    deleted_at: string | null;
+  }[]) {
+    if (!row.created_at || !row.updated_at) continue;
+    out.set(`${row.member_id}|${row.day}`, {
+      memberId: row.member_id,
+      day: row.day,
+      status: row.status,
+      removed: Boolean(row.deleted_at),
+      firstAt: row.created_at,
+      changedAt: row.deleted_at ?? row.updated_at,
+    });
+  }
+  for (const mutation of [...queue].sort((a, b) => a.seq - b.seq)) {
+    if (
+      mutation.groupId !== options.groupId ||
+      mutation.rejection ||
+      mutation.kind !== 'company_attendance.set'
+    )
+      continue;
+    const p = mutation.payload as unknown as CompanyAttendanceSetPayload;
+    const key = `${p.memberId}|${p.day}`;
+    const was = out.get(key);
+    const at = mutation.clientCreatedAt;
+    if (p.status === null) {
+      if (was && !was.removed) out.set(key, { ...was, removed: true, changedAt: at });
+    } else
+      out.set(key, {
+        memberId: p.memberId,
+        day: p.day,
+        status: p.status,
+        removed: false,
+        firstAt: was?.firstAt ?? at,
+        changedAt: at,
+      });
+  }
+  return [...out.values()];
+}
+
 /** "8.00" -> "8", "2.50" -> "2.5": the way an hours figure is typed and shown. */
 function trimDecimal(v: string | number): string {
   const s = String(v);
@@ -3145,7 +3202,7 @@ export function materialiseCalendar(
         paid: t.paid,
         allowOverdraw: t.allowOverdraw,
         active: t.active,
-        startsOn: old?.startsOn ?? m.clientCreatedAt.slice(0, 10),
+        startsOn: old?.startsOn ?? dayOf(m.clientCreatedAt),
         pending: true,
       });
     } else if (m.kind === 'company_leave_type.remove')
@@ -3402,7 +3459,7 @@ export function materialiseCompanyDocs(
           ...ex,
           id: p.billId,
           docType: 'bill',
-          docDate: mutation.clientCreatedAt.slice(0, 10),
+          docDate: p.localDay ?? dayOf(mutation.clientCreatedAt),
           number: null,
           status: 'unpaid',
           payments: [],

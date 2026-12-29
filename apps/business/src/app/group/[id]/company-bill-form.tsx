@@ -2,7 +2,7 @@ import { SuspendedGate } from '@/components/company/SuspendedBanner';
 import { useState, type ComponentProps } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker, { DateTimePickerAndroid } from '@/components/standard/DatePicker';
-import { useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -15,13 +15,12 @@ import {
   computeDocTotals,
   DOC_TAX_LABEL_MAX,
   docNumberLabel,
-  format,
   formatQty,
   formatTaxBp,
   lineAmount,
-  money,
   parseQtyMilli,
   parseTaxBp,
+  contactPhoneError,
   validateDoc,
   type CurrencyCode,
 } from '@waves/core';
@@ -42,13 +41,15 @@ import {
 import { useGroup } from '@/data/hooks';
 import { todayIso } from '@/data/personal';
 import { fill, useStrings } from '@/i18n';
+import { errorLanguage } from '@/lib/errorLanguage';
 import { decideBillPayment, type BillPayChoice } from '@/lib/billPayment';
 import { useBottomClearance } from '@/lib/clearance';
 import { renderCompanyDocHtml } from '@/lib/companyDocPdf';
 import { percentToMinor } from '@/lib/discount';
-import { dateFrom, isoDate, showDate } from '@/lib/expenseDay';
+import { dateFrom, isoDate, printDate, showDate } from '@/lib/expenseDay';
 import { router } from '@/lib/navigation';
 import { printAvailable, printHtml } from '@/lib/print';
+import { moneyText } from '@/lib/moneyText';
 
 export default function CompanyBillFormScreen() {
   const { id = '' } = useLocalSearchParams<{ id: string }>();
@@ -79,6 +80,8 @@ function BillForm() {
   const { t } = useStrings();
   const doc = view.docs.find((d) => d.id === docId && !d.deleted);
   const copy = view.docs.find((d) => d.id === copyFrom && !d.deleted);
+  // An employee (or a stale link) has no bills: their own home, not an empty screen.
+  if (view.ready && !view.canUse) return <Redirect href={`/group/${id}`} />;
   if (!view.canUse) return null;
   if ((docId && !doc) || (copyFrom && !copy))
     return (
@@ -207,7 +210,7 @@ function DocumentForm({
   const tax = taxOn ? { label: taxLabel, bp: parseTaxBp(taxRate) ?? 0 } : null;
   const totals = computeDocTotals(parsed, discount, tax);
   const total = totals.totalMinor;
-  const fmt = (v: bigint) => format(money(v, currency), { locale });
+  const fmt = (v: bigint) => moneyText(v, currency, locale);
   const input = {
     color: theme.color.text,
     borderBottomColor: theme.color.border,
@@ -255,6 +258,11 @@ function DocumentForm({
     };
     if (docType === 'bill' && dueOn && dueOn < date) {
       setError(c.dueDate);
+      return;
+    }
+    const badPhone = contactPhoneError(phone, doc?.customerPhone, errorLanguage());
+    if (badPhone) {
+      setError(badPhone);
       return;
     }
     const code = validateDoc(values, doc?.paidMinor ?? 0n);
@@ -320,7 +328,8 @@ function DocumentForm({
           taxNumber,
           labels: c,
           formatMoney: fmt,
-          formatDate: (d) => showDate(d, locale),
+          formatDate: (d) => printDate(d, locale),
+          locale,
         },
       ),
     ).catch(() => setError(t.groupExport.exportFailed));

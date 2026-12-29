@@ -14,7 +14,7 @@ import { View } from 'react-native';
 import { Row, useTheme } from '@waves/ui';
 
 import { useHeroStatusBar } from '@/components/ScreenHero';
-import { PHOTO_OVERLAP, PhotoBody, PhotoHeader } from '@/components/standard/PhotoHeader';
+import { PhotoBody, PhotoHeader } from '@/components/standard/PhotoHeader';
 import { HeaderBar } from '@/components/standard/HeaderBar';
 
 /** The body no longer rides over the header; kept at 0 for the screens that read it. */
@@ -26,11 +26,6 @@ type HeaderProps = Parameters<typeof PhotoHeader>[0];
 export function ScenicHeader(props: HeaderProps) {
   const theme = useTheme();
   return theme.scenic ? <PhotoHeader {...props} /> : <PlainBar {...props} />;
-}
-
-/** How far the body rides up over the header: the photo's overlap, 0 on the plain bar. */
-export function useScenicOverlap(): number {
-  return useTheme().scenic ? PHOTO_OVERLAP : SCENIC_OVERLAP;
 }
 
 function PlainBar({

@@ -51,7 +51,7 @@ async function open(query: string) {
 describe('developer consent', () => {
   it('refuses a malformed request and goes back', async () => {
     await open('client_id=x');
-    await screen.findByText(/missing something Waves needs/);
+    await screen.findByText(/missing something Waves Business needs/);
     fireEvent.click(screen.getByText('Back to developers'));
     expect(api.router.push).toHaveBeenCalledWith('/developers');
   });
@@ -59,14 +59,16 @@ describe('developer consent', () => {
   it('shows the server refusal and no Approve', async () => {
     serve(() => json({ error: { code: 'invalid_scope', message: 'Scope not registered' } }, 400));
     await open(QUERY);
-    await screen.findByText('Waves will not show this request.');
+    await screen.findByText('Waves Business will not show this request.');
     expect(screen.queryByText('Approve')).toBeNull();
   });
 
   it('asks to sign in again when the session is gone', async () => {
     serve(() => json({}), undefined, false);
     await open(QUERY);
-    await waitFor(() => expect(screen.queryByText('Waves will not show this request.')).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByText('Waves Business will not show this request.')).toBeNull(),
+    );
     expect(document.querySelector('p.error')?.textContent).toBeTruthy();
     expect(screen.queryByText('Approve')).toBeNull();
   });

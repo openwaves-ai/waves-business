@@ -1,13 +1,18 @@
 'use client';
 
+import { useStrings } from '@/i18n-context';
+import { categoryName } from '@/lib/company/labels';
+import { plural } from '@/i18n';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
+  exportPersonName,
   buildReimbursementPreview,
   companyStatement,
   reimbursementOutcome,
   type CompanyEntry,
+  RequestIds,
 } from '@waves/core';
 
 import { CompanyEmployeePanel } from '@/components/CompanyEmployeePanel';
@@ -16,9 +21,14 @@ import { CompanyFrame } from '@/components/CompanyFrame';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { SkeletonRows } from '@/components/Skeleton';
 import { useEntryActions } from '@/lib/company/entryActions';
+import { buildCompanyExport, renderCompanyExportHtml } from '@/lib/company/export';
+import { companyExportLabels, exportTagLabel } from '@/lib/company/exportLabels';
+import { printHtml } from '@/lib/company/print';
+import { parseCompanyTags } from '@/lib/company/settings';
 import { employeeDue } from '@/lib/company/employee';
 import {
   kindLabel,
+  moneySide,
   periodRange,
   saveText,
   statementCsv,
@@ -30,10 +40,10 @@ import { fillText } from '@/lib/company/wagesStrings';
 import { useWagesStrings } from '@/lib/company/useCompanyStrings';
 import { money } from '@/lib/money';
 import { friendlyError } from '@/lib/errors';
-
-const GIVEN = new Set(['advance', 'wages', 'wage_payment', 'allocation']);
+import { formatDay } from '@/lib/company/dates';
 
 export default function CompanyStatementPage() {
+  const { locale, t } = useStrings();
   const s = useWagesStrings();
   const { groupId, memberId } = useParams<{ groupId: string; memberId: string }>();
   const view = useCompanyView(groupId);
@@ -53,7 +63,9 @@ export default function CompanyStatementPage() {
   const member = view.members.find((m) => m.id === memberId) ?? null;
   const mine = !!member && view.me?.id === member.id;
   const who = memberName(member ?? undefined, 'Someone');
-  const fmt = (minor: bigint): string => money(minor, view.currency);
+  /** The same person in a file or a message, which other people read. */
+  const fileWho = exportPersonName(member, { company: view.name, locale, someone: 'Someone' });
+  const fmt = (minor: bigint): string => money(minor, view.currency, locale);
 
   const statement = useMemo(() => {
     const { from, to } = periodRange(period, todayIso());
@@ -95,15 +107,15 @@ export default function CompanyStatementPage() {
     setPicked(new Set(due.filter((e) => e.occurredOn <= date).map((e) => e.id)));
   };
 
+  // A retry after a lost answer must not record the money twice.
+  const [ids] = useState(() => new RequestIds(() => crypto.randomUUID()));
   const pay = async (): Promise<void> => {
     setError(null);
     setBusy(true);
     const versioned = (rows: readonly CompanyEntry[]) =>
       rows.map((e) => ({ entryId: e.id, expectedVersion: e.version }));
     try {
-      const reimbursementId = crypto.randomUUID();
-      await actions.reimburse({
-        reimbursementId,
+      const body = {
         memberId,
         claims: versioned(preview.claims),
         adjustments: versioned(preview.adjustments),
@@ -111,7 +123,10 @@ export default function CompanyStatementPage() {
         paidOn: todayIso(),
         expectedAmountMinor: preview.payoutMinor.toString(),
         note: null,
-      });
+      };
+      const reimbursementId = ids.for(body);
+      await actions.reimburse({ reimbursementId, ...body });
+      ids.done();
       setLastPay({ reimbursementId, claimIds: preview.claims.map((e) => e.id) });
       setSelecting(false);
       setPicked(new Set());
@@ -133,11 +148,9 @@ export default function CompanyStatementPage() {
           view.members.find((m) => m.id === a.by),
           'Someone',
         );
-        return a.count === 1
-          ? fillText(s.payAlreadyOne, { name: payer })
-          : fillText(s.payAlreadyMany, { count: a.count, name: payer });
+        return fillText(plural(locale, a.count, s.payAlready), { name: payer });
       });
-  }, [lastPay, view.entries, view.members, s.payAlreadyOne, s.payAlreadyMany]);
+  }, [lastPay, view.entries, view.members, s.payAlready, locale]);
 
   const bubbles = [...statement.rows.map(({ entry }) => entry), ...statement.pending].sort(
     (a, b) =>
@@ -147,7 +160,8 @@ export default function CompanyStatementPage() {
   );
 
   const runningById = new Map(statement.rows.map((r) => [r.entry.id, r.running]));
-  const text = (): string => statementText(statement, view.name, who, fmt);
+  const category = (key: string): string => categoryName(t.company, view, key);
+  const text = (): string => statementText(statement, view.name, fileWho, fmt);
   const share = async (): Promise<void> => {
     try {
       if (navigator.share) await navigator.share({ text: text() });
@@ -159,7 +173,28 @@ export default function CompanyStatementPage() {
       // A dismissed share sheet is not an error.
     }
   };
-  const slug = who.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
+  /** The statement itself as a page, not a picture of this screen with its forms. */
+  const print = (): void => {
+    const e = t.company.docs.export;
+    const { from, to } = periodRange(period, todayIso());
+    const tags = parseCompanyTags((view.group as { company_tags?: unknown } | null)?.company_tags);
+    const model = buildCompanyExport({
+      scope: 'employee',
+      memberId,
+      employeeName: fileWho,
+      entries: view.entries,
+      company: view.name,
+      currency: view.currency,
+      locale,
+      from,
+      to,
+      generatedOn: todayIso(),
+      periodLabel: { month: s.periodMonth, last: s.periodLast, all: s.periodAll }[period],
+      labels: companyExportLabels(e, exportTagLabel(e, tags), locale),
+    });
+    printHtml(renderCompanyExportHtml(model, e.none));
+  };
+  const slug = fileWho.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
 
   return (
     <CompanyFrame groupId={groupId}>
@@ -234,7 +269,7 @@ export default function CompanyStatementPage() {
                       </label>
                     </>
                   ) : null}
-                  <ul>
+                  <ul className="lines">
                     {due.map((e) => (
                       <li key={e.id}>
                         {selecting ? (
@@ -242,11 +277,12 @@ export default function CompanyStatementPage() {
                             type="checkbox"
                             checked={picked.has(e.id)}
                             onChange={() => toggle(e.id)}
-                            aria-label={kindLabel(s, e)}
+                            aria-label={kindLabel(s, e, category)}
                           />
                         ) : null}{' '}
                         <Link href={`/c/${groupId}/entry/${e.id}`}>
-                          {kindLabel(s, e)} · {e.occurredOn} · {fmt(e.amount)}
+                          <bdi>{kindLabel(s, e, category)}</bdi> ·{' '}
+                          <bdi>{formatDay(e.occurredOn, locale)}</bdi> · {fmt(e.amount)}
                           {view.receiptEntryIds.has(e.id) ? ` · ${s.receipt}` : ''}
                         </Link>
                       </li>
@@ -256,7 +292,7 @@ export default function CompanyStatementPage() {
                     <>
                       <p>
                         {[
-                          fillText(s.payCount, { count: preview.claims.length }),
+                          plural(locale, preview.claims.length, s.payCount),
                           preview.creditsMinor !== 0n
                             ? fillText(s.payCredits, { amount: fmt(preview.creditsMinor) })
                             : null,
@@ -284,11 +320,9 @@ export default function CompanyStatementPage() {
               {bubbles.length === 0 ? (
                 <p>{s.threadEmpty}</p>
               ) : (
-                <ul>
+                <ul className="lines">
                   {bubbles.map((e) => {
-                    const gave =
-                      GIVEN.has(e.kind) ||
-                      (e.kind === 'reimbursement' && e.direction !== 'employee_to_company');
+                    const side = moneySide(e);
                     const wage = e.kind === 'wages' || e.kind === 'wage_payment';
                     const waiting = e.status === 'submitted' || e.status === 'rejected';
                     const formula =
@@ -299,15 +333,27 @@ export default function CompanyStatementPage() {
                             net: fmt(e.amount),
                           })
                         : e.calcMode === 'days_rate' && e.days && e.rateMinor !== null
-                          ? fillText(s.daysAt, { days: e.days, rate: fmt(e.rateMinor) })
+                          ? fillText(plural(locale, Number(e.days), s.daysAt), {
+                              rate: fmt(e.rateMinor),
+                            })
                           : null;
                     return (
                       <li key={e.id} style={{ opacity: waiting ? 0.7 : 1 }}>
                         <Link href={`/c/${groupId}/entry/${e.id}`}>
-                          {fmt(e.amount)} ·{' '}
-                          {wage ? s.paidWages : gave ? s.gaveMoney : kindLabel(s, e)}
+                          {side
+                            ? fillText(side === 'given' ? s.given : s.claimed, {
+                                amount: fmt(e.amount),
+                              })
+                            : fmt(e.amount)}{' '}
+                          · <bdi>{wage ? s.paidWages : kindLabel(s, e, category)}</bdi>
                           {formula ? ` · ${formula}` : ''}
-                          {e.note ? ` · ${e.note}` : ''} · {e.occurredOn}
+                          {e.note ? (
+                            <>
+                              {' '}
+                              · <bdi>{e.note}</bdi>
+                            </>
+                          ) : null}{' '}
+                          · <bdi>{formatDay(e.occurredOn, locale)}</bdi>
                           {waiting ? ` · ${e.status === 'rejected' ? s.rejected : s.awaiting}` : ''}
                           {view.receiptEntryIds.has(e.id) ? ` · ${s.receipt}` : ''}
                           {runningById.has(e.id)
@@ -339,18 +385,19 @@ export default function CompanyStatementPage() {
                       saveText(
                         `statement-${slug}.csv`,
                         'text/csv',
-                        statementCsv(statement, view.currency, s),
+                        statementCsv(statement, view.currency, s, category),
                       )
                     }
                   >
                     {s.downloadCsv}
                   </button>{' '}
-                  <button type="button" className="btn soft" onClick={() => window.print()}>
+                  <button type="button" className="btn soft" onClick={print}>
                     {s.print}
                   </button>
                 </div>
               ) : null}
-              <p>{view.isAdmin ? s.privacyAdmin : s.privacyEmployee}</p>
+              {/* An owner sees everybody, so there is no limit to explain. */}
+              {view.isOwner ? null : <p>{view.isAdmin ? s.privacyAdmin : s.privacyEmployee}</p>}
             </>
           )}
           <CompanyEmployeePanel groupId={groupId} memberId={memberId} />

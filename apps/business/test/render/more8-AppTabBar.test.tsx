@@ -25,15 +25,9 @@ vi.mock('@/lib/useCompanyTab', () => ({
   useViewerCompanyIds: () => [],
   useViewerRole: () => null,
 }));
-vi.mock('@/lib/useHouseholdMode', () => ({ useHouseholdMode: () => false }));
 vi.mock('@/lib/tabBarSuppress', () => ({ useTabBarSuppressed: () => false }));
-vi.mock('@/lib/fabOverride', () => ({ useFabOverride: () => null }));
 vi.mock('@/lib/useSpaces', () => ({ useFollowSpace: () => {} }));
-vi.mock('@/lib/voiceWarmup', () => ({ useVoiceWarmup: () => {} }));
-vi.mock('@/lib/voiceConsentStore', () => ({ useVoiceConsent: () => true }));
-vi.mock('@/lib/calmScreens', () => ({ useCalmScreens: () => false }));
 vi.mock('@/lib/reducedMotion', () => ({ useReducedMotion: () => true }));
-vi.mock('@/components/voice/HoldVoiceHost', () => ({ HoldVoiceHost: () => null }));
 vi.mock('@/lib/navigation', () => ({
   router: { push: vi.fn() },
   backOrHome: vi.fn(),

@@ -134,7 +134,7 @@ export function TicketRow({
         .join(' · ')}
       leading={<PersonAvatar name={ticket.clientName ?? ticket.title ?? '?'} size={36} />}
       trailing={
-        <View style={{ alignItems: 'flex-end', gap: 2, maxWidth: '45%' }}>
+        <View style={{ alignItems: 'flex-end', gap: 2, maxWidth: 120 }}>
           <PriorityChip priority={ticket.priority} />
           <Text
             variant="micro"

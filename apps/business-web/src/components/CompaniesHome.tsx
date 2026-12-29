@@ -6,12 +6,13 @@ import { Building2 } from 'lucide-react';
 
 import { materialiseLedgerGroups, rowsFor, SyncTable } from '@waves/core';
 
+import { SyncFailed } from '@/components/SyncFailed';
 import { AppFrame } from '@/components/AppFrame';
 import { PageHeader } from '@/components/PageHeader';
 import { EmptyState } from '@/components/EmptyState';
 import { Section } from '@/components/Shell';
 import { SkeletonRows } from '@/components/Skeleton';
-import { fill } from '@/i18n';
+import { plural } from '@/i18n';
 import { useStrings } from '@/i18n-context';
 import { b58 } from '@/lib/company/b58Strings';
 import { useLocalized } from '@/lib/company/localized';
@@ -25,9 +26,9 @@ export function CompaniesHome() {
 }
 
 function Companies({ query }: { query: string }) {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const c = t.company.list;
-  const { mirror, hydrated } = useSync();
+  const { mirror, hydrated, error } = useSync();
   const s = useLocalized(b58);
   // Server and first paint see no marker; the browser's last-opened company follows.
   const currentId = useSyncExternalStore(
@@ -81,7 +82,9 @@ function Companies({ query }: { query: string }) {
           }
         />
         <section className="panel">
-          {!hydrated ? (
+          {error && !hydrated ? (
+            <SyncFailed />
+          ) : !hydrated ? (
             <SkeletonRows rows={4} />
           ) : shown.length === 0 ? (
             <EmptyState
@@ -89,6 +92,7 @@ function Companies({ query }: { query: string }) {
               title={c.empty}
               body={c.emptyBody}
               action={{ label: c.create, href: '/companies/new' }}
+              secondary={{ label: t.groupsIo.invitePaste, href: '/join' }}
             />
           ) : (
             shown.map((x) => (
@@ -99,8 +103,8 @@ function Companies({ query }: { query: string }) {
                     <span className="pill-badge">{s.currentCompany}</span>
                   ) : null}
                   <span className="meta">
-                    {fill(c.employees, { n: x.employees })} · {fill(c.managers, { n: x.managers })}{' '}
-                    · {fill(c.owners, { n: x.owners })}
+                    {plural(locale, x.employees, c.employees)} ·{' '}
+                    {plural(locale, x.managers, c.managers)} · {plural(locale, x.owners, c.owners)}
                   </span>
                 </span>
               </Link>

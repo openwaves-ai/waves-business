@@ -32,9 +32,3 @@ export function pageForSlide(slideIndex: number, count: number, rtl: boolean): n
 export function slideForPage(page: number, count: number, rtl: boolean): number {
   return pageForSlide(page, count, rtl);
 }
-
-/** The cards in the order they are laid out, first page first. */
-export function pageOrder<T>(slides: readonly T[], rtl: boolean): { slide: T; index: number }[] {
-  const withIndex = slides.map((slide, index) => ({ slide, index }));
-  return rtl ? withIndex.reverse() : withIndex;
-}

@@ -28,13 +28,11 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle } from 'lucide-react';
 
-import type { ErasurePreview } from '@waves/api-client';
-
 import { AppFrame } from '@/components/AppFrame';
 import { Section } from '@/components/Shell';
 import { SkeletonRows } from '@/components/Skeleton';
 import { useStrings } from '@/i18n-context';
-import { fill, plural } from '@/i18n';
+import { plural } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { saveFile } from '@/lib/download';
 import { friendlyError } from '@/lib/errors';
@@ -48,7 +46,7 @@ function DeleteAccount() {
   const { t, locale } = useStrings();
   const { signOut } = useAuth();
 
-  const [preview, setPreview] = useState<ErasurePreview | null>(null);
+  const [businesses, setBusinesses] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
   const [reason, setReason] = useState('');
   const [typed, setTyped] = useState('');
@@ -60,8 +58,8 @@ function DeleteAccount() {
     let active = true;
     void (async () => {
       try {
-        const rows = await waves.erasurePreview();
-        if (active) setPreview(rows);
+        const count = await waves.businessCount();
+        if (active) setBusinesses(count);
       } catch {
         // The counts are context, not a gate. Failing to fetch them is not a
         // reason to refuse somebody their own deletion.
@@ -99,11 +97,19 @@ function DeleteAccount() {
     setBusy(true);
     setError(null);
     try {
-      const result = await waves.deleteMyAccount(reason.trim() || null);
-      setDone(result.memberships_anonymised ?? 0);
+      await waves.deleteMyAccount(reason.trim() || null);
+      setDone(businesses ?? 0);
     } catch (caught) {
+      // The message of this one refusal is the business's id.
+      const { code, message } = caught as { code?: string; message?: string };
+      const owned =
+        code === 'LAST_OWNER_COMPANY' && message
+          ? await waves.groupRow(message).catch(() => null)
+          : null;
       setError(
-        friendlyError(caught, 'web.deleteAccount.delete', { fallback: t.errors.couldNotSave }),
+        code === 'LAST_OWNER_COMPANY'
+          ? t.privacy.deleteLastOwner.replace('{name}', () => owned?.name?.trim() || '…')
+          : friendlyError(caught, 'web.deleteAccount.delete', { fallback: t.errors.couldNotSave }),
       );
       setBusy(false);
       return;
@@ -125,7 +131,7 @@ function DeleteAccount() {
     return (
       <section className="panel">
         <h2>{t.privacy.deleteDone}</h2>
-        <p className="meta">{plural(locale, done, t.privacy.deleteSummary)}</p>
+        {done > 0 ? <p className="meta">{plural(locale, done, t.privacy.deleteSummary)}</p> : null}
       </section>
     );
   }
@@ -146,20 +152,9 @@ function DeleteAccount() {
           <h2>{t.privacy.deleteStaysTitle}</h2>
         </div>
         <p className="meta">{t.privacy.deleteStaysBody}</p>
-        {preview ? (
+        {businesses ? (
           <ul className="erasure-counts">
-            <li>{plural(locale, preview.groups_count, t.privacy.previewGroups)}</li>
-            <li>{plural(locale, preview.expenses_authored, t.privacy.previewExpenses)}</li>
-            <li>{plural(locale, preview.settlements_involved, t.privacy.previewSettlements)}</li>
-            {preview.outstanding_currencies.length > 0 ? (
-              // An unsettled balance is not a reason to refuse, but somebody
-              // owed money by a person about to become unnamed should know.
-              <li className="tone-negative">
-                {fill(t.privacy.previewOutstanding, {
-                  list: preview.outstanding_currencies.join(', '),
-                })}
-              </li>
-            ) : null}
+            <li>{plural(locale, businesses, t.privacy.previewGroups)}</li>
           </ul>
         ) : null}
       </section>
@@ -186,6 +181,10 @@ function DeleteAccount() {
             <AlertTriangle size={16} strokeWidth={2} aria-hidden /> {t.privacy.deleteTitle}
           </h2>
         </div>
+        {/* One sign-in for both apps: said right above the confirm step. */}
+        <p>
+          <strong>{t.privacy.deleteShared}</strong>
+        </p>
 
         <label className="field">
           <span className="field-label">{t.privacy.deleteWhyLabel}</span>
@@ -204,7 +203,6 @@ function DeleteAccount() {
         <label className="field">
           <span className="field-label">{t.privacy.deleteConfirmLabel}</span>
           <input
-            className="split-input"
             value={typed}
             autoComplete="off"
             spellCheck={false}

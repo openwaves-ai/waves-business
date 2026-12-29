@@ -41,6 +41,30 @@ test.describe('company bills and settings slice (fixtures, no real account)', ()
     });
   });
 
+  test('saving a new bill again after a lost answer updates the same bill', async ({ page }) => {
+    let lost = true;
+    await signInAs(page, OWNER_PROFILE);
+    const backend = await mockBackend(page, {
+      ...owner(),
+      fail: () => (lost ? 'lost' : undefined),
+    });
+    await page.goto(`/c/${GROUP}/bills/new?type=bill`);
+    await page.getByLabel(/^customer name/i).fill('Walk-in customer');
+    await page.getByLabel(/^description 1/i).fill('Tiles');
+    await page.getByLabel(/^qty$/i).first().fill('1');
+    const rate = page.getByLabel(/^rate$/i).first();
+    await rate.fill('100');
+    const save = page.getByRole('button', { name: /^save$/i });
+    await save.click();
+    await expect.poll(() => backend.mutations.length).toBeGreaterThanOrEqual(1);
+    await expect(save).toBeEnabled();
+    lost = false;
+    await rate.fill('120');
+    await save.click();
+    await page.waitForURL(/\/bills\/[0-9a-f-]{36}/);
+    expect(new Set(backend.mutations.map((m) => m.payload.docId)).size).toBe(1);
+  });
+
   test('settings: adding a receipt rule sends company.policies_set', async ({ page }) => {
     await signInAs(page, OWNER_PROFILE);
     const backend = await mockBackend(page, owner());

@@ -1,11 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 import { test, expect } from '@playwright/test';
 
+import { removeTestData } from './support/cleanup';
+
 /**
  * An invite link needs an account — against a real Supabase stack (ADR-006
  * amendment, 2026-10-11).
  *
- * Needs a stack with the migrations applied and `invite-accept` / `invite-mint`
+ * Needs a stack with the migrations applied and `business-invite-accept` / `business-invite-mint`
  * served (`supabase start`, `supabase functions serve`), and:
  *
  *   E2E_SUPABASE_URL          e.g. http://127.0.0.1:54321
@@ -37,11 +39,23 @@ test.skip(
 
 const PASSWORD = 'correct-horse-battery-1';
 const stamp = Date.now();
+const visitors: string[] = [];
+
+test.afterAll(() =>
+  removeTestData(
+    createClient(url!, serviceKey!, { auth: { persistSession: false } }),
+    `-${stamp}@example.com`,
+    visitors,
+  ),
+);
 
 test('a link opened signed out needs sign up or log in, and logging in joins the group', async ({
   browser,
 }) => {
-  const admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
+  const admin = createClient(url!, serviceKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
   const person = async (label: string) => {
     const email = `e2e-join-${label}-${stamp}@example.com`;
     const { data, error } = await admin.auth.admin.createUser({
@@ -56,7 +70,10 @@ test('a link opened signed out needs sign up or log in, and logging in joins the
   const b = await person('b');
 
   // 1. A makes a group and an invite link.
-  const clientA = createClient(url!, anonKey!, { auth: { persistSession: false } });
+  const clientA = createClient(url!, anonKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
   const signedA = await clientA.auth.signInWithPassword({ email: a.email, password: PASSWORD });
   expect(signedA.error).toBeNull();
   const created = await clientA.rpc('waves_create_group', {
@@ -66,7 +83,7 @@ test('a link opened signed out needs sign up or log in, and logging in joins the
   });
   expect(created.error).toBeNull();
   const groupId = created.data as string;
-  const minted = await clientA.functions.invoke('invite-mint', { body: { groupId } });
+  const minted = await clientA.functions.invoke('business-invite-mint', { body: { groupId } });
   expect(minted.error).toBeNull();
   const token = (minted.data as { token: string }).token;
 
@@ -80,10 +97,16 @@ test('a link opened signed out needs sign up or log in, and logging in joins the
   await expect(page.getByRole('button', { name: /guest/i })).toHaveCount(0);
 
   // 3. The API refuses an anonymous caller outright.
-  const anon = createClient(url!, anonKey!, { auth: { persistSession: false } });
+  const anon = createClient(url!, anonKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
   const anonSession = await anon.auth.signInAnonymously();
   expect(anonSession.error).toBeNull();
-  const refused = await anon.functions.invoke('invite-accept', { body: { token, mode: 'join' } });
+  visitors.push(anonSession.data.user!.id);
+  const refused = await anon.functions.invoke('business-invite-accept', {
+    body: { token, mode: 'join' },
+  });
   expect(refused.error).not.toBeNull();
   const refusal = await (refused.error as { context: Response }).context.json();
   expect(refusal.code).toBe('ACCOUNT_REQUIRED');
@@ -112,9 +135,13 @@ test('a link opened signed out needs sign up or log in, and logging in joins the
   // 5. A guest session on the link is asked to create an account.
   const guestContext = await browser.newContext();
   const guestPage = await guestContext.newPage();
-  const guestClient = createClient(url!, anonKey!, { auth: { persistSession: false } });
+  const guestClient = createClient(url!, anonKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
   const guestSession = await guestClient.auth.signInAnonymously();
   expect(guestSession.error).toBeNull();
+  visitors.push(guestSession.data.user!.id);
   const storageKey = `sb-${new URL(url!).hostname.split('.')[0]}-auth-token`;
   await guestPage.addInitScript(
     ([key, value]) => window.localStorage.setItem(key as string, value as string),

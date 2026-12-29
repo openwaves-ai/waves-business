@@ -12,22 +12,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { darkTheme, lightTheme, type Theme } from '@waves/ui/themes';
 
-import {
-  CHIP_HEIGHT,
-  CHIP_HIT_SLOP,
-  CHIP_LABEL_MAX,
-  REDUCED_DURATION_MS,
-  UNDO_RING_MS,
-  cardCollapse,
-  checkPop,
-  chipLabel,
-  isOpacityOnly,
-  questionEnter,
-  questionSwap,
-  undoRing,
-  undoRingProgress,
-} from '../src/lib/assistantMotion';
-
 const h = vi.hoisted(() => ({ os: 'ios' }));
 
 vi.mock('react-native', () => ({
@@ -37,74 +21,6 @@ vi.mock('react-native', () => ({
     },
   },
 }));
-
-describe('MC-UI-01 motion under Reduce Motion', () => {
-  const makers = { questionEnter, questionSwap, cardCollapse, checkPop };
-
-  for (const [name, make] of Object.entries(makers)) {
-    it(`${name} is a short fade and nothing else`, () => {
-      const config = make(true);
-      expect(isOpacityOnly(config)).toBe(true);
-      expect(config.durationMs).toBe(REDUCED_DURATION_MS);
-      expect(config.opacity).toEqual([0, 1]);
-      expect(config.translateY[0]).toBe(config.translateY[1]);
-      expect(config.scale).toEqual([1, 1]);
-      expect(config.animatesHeight).toBe(false);
-    });
-  }
-
-  it('keeps the spec timings when motion is allowed', () => {
-    expect(questionEnter(false)).toMatchObject({ durationMs: 160, translateY: [8, 0] });
-    expect(questionSwap(false)).toMatchObject({ durationMs: 120 });
-    expect(cardCollapse(false)).toMatchObject({ durationMs: 180, animatesHeight: true });
-    expect(checkPop(false)).toMatchObject({ durationMs: 120, scale: [0.6, 1] });
-    // The swap is a cross-fade by design: opacity only even when motion is allowed.
-    expect(isOpacityOnly(questionSwap(false))).toBe(true);
-    for (const make of [questionEnter, cardCollapse, checkPop])
-      expect(isOpacityOnly(make(false))).toBe(false);
-  });
-
-  it('draws the Undo ring full and still under Reduce Motion, draining over 6 s otherwise', () => {
-    expect(undoRing(true)).toEqual({ durationMs: UNDO_RING_MS, size: 16, animated: false });
-    expect(undoRing(false)).toEqual({ durationMs: 6000, size: 16, animated: true });
-    expect(undoRingProgress(0)).toBe(1);
-    expect(undoRingProgress(3000)).toBeCloseTo(0.5);
-    expect(undoRingProgress(6000)).toBe(0);
-    expect(undoRingProgress(9000)).toBe(0);
-    expect(undoRingProgress(Number.NaN)).toBe(1);
-  });
-});
-
-describe('MC-UI-02 chip label truncation', () => {
-  it('leaves a label of 24 characters or fewer alone', () => {
-    expect(chipLabel('Blue Tokai')).toBe('Blue Tokai');
-    expect(chipLabel('x'.repeat(CHIP_LABEL_MAX))).toBe('x'.repeat(24));
-  });
-
-  it('cuts a longer one to 24 characters including the ellipsis', () => {
-    const cut = chipLabel('Phoenix Marketcity Mall, Kurla West');
-    expect(Array.from(cut)).toHaveLength(24);
-    expect(cut.endsWith('…')).toBe(true);
-    expect(cut.startsWith('Phoenix Marketcity')).toBe(true);
-  });
-
-  it('counts characters, not UTF-16 units, so a Tamil or emoji name is not split', () => {
-    const cut = chipLabel('🍽'.repeat(30));
-    expect(Array.from(cut)).toHaveLength(24);
-    expect(cut).toBe(`${'🍽'.repeat(23)}…`);
-  });
-
-  it('collapses runs of whitespace before measuring', () => {
-    expect(chipLabel('  Blue    Tokai  ')).toBe('Blue Tokai');
-  });
-});
-
-describe('MC-UI-03 chip size and hit slop', () => {
-  it('is 40 high with a 4 point slop on every side', () => {
-    expect(CHIP_HEIGHT).toBe(40);
-    expect(CHIP_HIT_SLOP).toEqual({ top: 4, bottom: 4, left: 4, right: 4 });
-  });
-});
 
 describe('MC-UI-04 haptics', () => {
   const stub = () => ({

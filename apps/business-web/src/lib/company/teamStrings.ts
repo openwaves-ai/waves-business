@@ -16,7 +16,7 @@ export const teamStrings = {
   present: 'Present',
   half: 'Half day',
   absent: 'Absent',
-  openTasks: 'open tasks',
+  openTasks: { one: '{n} open task', other: '{n} open tasks' },
   companyOwes: 'Business owes',
   owesCompany: 'Owes business',
   settled: 'Settled',

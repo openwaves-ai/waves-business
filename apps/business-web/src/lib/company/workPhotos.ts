@@ -3,11 +3,11 @@
 /** Task photos (private bucket + the task-image RPCs), as the phone's attachCompanyPhoto with kind 'task'. */
 import { putImage } from '@/lib/upload';
 import { supabase } from '@/lib/waves';
+import { companyPhotoPath } from './photoPath';
 
 export async function attachTaskPhoto(groupId: string, taskId: string, file: File): Promise<void> {
   const attachmentId = crypto.randomUUID();
-  const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-  const path = `${taskId}/${attachmentId}/${crypto.randomUUID()}.${ext}`;
+  const path = companyPhotoPath(taskId, attachmentId);
   await putImage({
     bucket: 'company-entry-images',
     path,

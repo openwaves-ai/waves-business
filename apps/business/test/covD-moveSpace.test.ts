@@ -9,7 +9,6 @@ const s = vi.hoisted(() => ({
   rows: [] as { id: string }[],
   members: [] as Record<string, unknown>[],
   attach: vi.fn(async (..._a: unknown[]) => undefined),
-  upload: vi.fn(async (..._a: unknown[]) => undefined),
   download: vi.fn(),
   deleteFile: vi.fn(),
 }));
@@ -30,10 +29,6 @@ vi.mock('expo-file-system', () => ({
 }));
 vi.mock('@/data/hooks', () => ({ useAllGroupMembers: () => s.members }));
 vi.mock('@/data/companyEntries', () => ({ attachCompanyPhoto: s.attach }));
-vi.mock('@/data/api', () => ({ uploadExpenseReceipt: s.upload }));
-vi.mock('@/data/serialiseExpense', () => ({
-  serialiseExpense: (v: Record<string, unknown>) => ({ serialised: true, ...v }),
-}));
 vi.mock('@/lib/auth', () => ({ useViewerId: () => 'p1' }));
 vi.mock('@/sync', () => ({
   useSync: () => ({ mutate: s.mutate }),
@@ -47,15 +42,14 @@ vi.mock('@/sync', () => ({
 const { useMoveToSpace, pickedFromUrl } = await import('../src/data/moveSpace');
 
 const base = {
-  from: { kind: 'group' as const, groupId: 'gA', id: 'e-old' },
-  to: { id: 'gB', type: 'trip' } as never,
+  from: { groupId: 'gA', id: 'e-old' },
+  to: { id: 'gB', type: 'company' } as never,
   amount: 900n,
   currency: 'INR',
   date: '2026-12-01',
   note: 'Taxi',
   category: 'transport',
   receiptUrls: async () => [] as string[],
-  plan: { payerId: 'mB', participantIds: ['mB', 'mC'] },
   newId: 'e-new',
 };
 
@@ -78,7 +72,6 @@ beforeEach(() => {
   s.flush.mockImplementation(async () => undefined);
   s.discard.mockClear();
   s.attach.mockClear();
-  s.upload.mockClear();
   s.download.mockReset();
   s.deleteFile.mockClear();
   s.state = { mirror: {}, queue: [] };
@@ -110,39 +103,11 @@ describe('useMoveToSpace', () => {
     await expect(useMoveToSpace()(base)).rejects.toThrow('not a member');
   });
 
-  it('creates an equal-split copy, uploads the first bill, then deletes the original', async () => {
-    s.download.mockImplementation(async (_u: string, dest: { uri: string }) => fakeFile(dest.uri));
-    await useMoveToSpace()({ ...base, receiptUrls: async () => ['u1', 'u2'] });
-    const [kind, group, payload] = s.mutate.mock.calls[0]!;
-    expect(kind).toBe(MutationKind.ExpenseCreate);
-    expect(group).toBe('gB');
-    expect(payload).toMatchObject({
-      serialised: true,
-      description: 'Taxi',
-      expenseId: 'e-new',
-      payers: { mB: 900n },
-      participants: ['mB', 'mC'],
-    });
-    const shares = (payload as { expectedShares: Record<string, bigint> }).expectedShares;
-    expect(shares.mB! + shares.mC!).toBe(900n);
-    expect(s.upload).toHaveBeenCalledTimes(1);
-    expect(s.upload).toHaveBeenCalledWith(
-      expect.objectContaining({ groupId: 'gB', expenseId: 'e-new', mimeType: 'image/jpeg' }),
-    );
-    expect(s.mutate.mock.calls[1]).toEqual([
-      MutationKind.ExpenseDelete,
-      'gA',
-      { expenseId: 'e-old' },
-    ]);
-    expect(s.flush).toHaveBeenLastCalledWith({ groupIds: ['gA', 'gB'] });
-  });
-
   it('moves into a company as an entry with a known category, attaching every bill, then voids', async () => {
     s.download.mockImplementation(async (_u: string, dest: { uri: string }) => fakeFile(dest.uri));
     await useMoveToSpace()({
       ...base,
-      from: { kind: 'company', groupId: 'cA', id: 'entry-old' },
-      to: { id: 'gB', type: 'company' } as never,
+      from: { groupId: 'cA', id: 'entry-old' },
       category: 'not-a-company-category',
       receiptUrls: async () => ['u1', 'u2'],
     });
@@ -166,13 +131,13 @@ describe('useMoveToSpace', () => {
     s.rows = [{ id: 'e-new' }];
     await useMoveToSpace()(base);
     expect(s.mutate).toHaveBeenCalledTimes(1);
-    expect(s.mutate.mock.calls[0]![0]).toBe(MutationKind.ExpenseDelete);
+    expect(s.mutate.mock.calls[0]![0]).toBe(MutationKind.CompanyEntryVoid);
   });
 
   it('waits on an already queued copy instead of creating another', async () => {
     let calls = 0;
     s.state.queue = [
-      { clientMutationId: 'queued-1', groupId: 'gB', payload: { expenseId: 'e-new' } },
+      { clientMutationId: 'queued-1', groupId: 'gB', payload: { entryId: 'e-new' } },
     ];
     s.flush.mockImplementation(async () => {
       calls += 1;
@@ -180,7 +145,7 @@ describe('useMoveToSpace', () => {
     });
     await useMoveToSpace()(base);
     expect(s.mutate).toHaveBeenCalledTimes(1);
-    expect(s.mutate.mock.calls[0]![0]).toBe(MutationKind.ExpenseDelete);
+    expect(s.mutate.mock.calls[0]![0]).toBe(MutationKind.CompanyEntryVoid);
   });
 
   it('discards the copy and throws when the server refused it', async () => {

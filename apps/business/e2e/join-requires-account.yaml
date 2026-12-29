@@ -18,7 +18,7 @@
 # The deep link the flow opens, which is also what the QR scanner and a pasted
 # link resolve to:
 #
-#   waves:///join?token=<token>
+#   wavesbusiness:///join?token=<token>
 #
 # (Universal links — https://app.wavs.co.in/join#<token> — reach the same
 # screen through app/+native-intent.ts, but Maestro cannot drive the Safari
@@ -31,7 +31,7 @@ appId: app.waves.business
     clearState: true
 
 # The invite, from outside the app. iOS may ask whether to open it in Waves.
-- openLink: 'waves:///join?token=${JOIN_TOKEN}'
+- openLink: 'wavesbusiness:///join?token=${JOIN_TOKEN}'
 - tapOn:
     text: 'Open'
     optional: true
@@ -63,7 +63,7 @@ appId: app.waves.business
 - assertNotVisible: 'Continue as guest'
 
 # The invite again, and "Log in" goes to the login sheet.
-- openLink: 'waves:///join?token=${JOIN_TOKEN}'
+- openLink: 'wavesbusiness:///join?token=${JOIN_TOKEN}'
 - tapOn:
     text: 'Open'
     optional: true

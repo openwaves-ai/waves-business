@@ -120,9 +120,9 @@ describe('counting people', () => {
   });
 
   it('formats the number for the locale', () => {
-    expect(plural('en-IN', 4, STRINGS_BY_LANGUAGE.en.group.peopleCount)).toBe('4 people');
+    expect(plural('en-IN', 4, { one: '{n} person', other: '{n} people' })).toBe('4 people');
     // Arabic-Indic digits where the locale asks for them.
-    expect(plural('ar-EG', 8, STRINGS_BY_LANGUAGE.ar.group.peopleCount)).toContain('٨');
+    expect(plural('ar-EG', 8, STRINGS_BY_LANGUAGE.ar.join.splittingHere)).toContain('٨');
   });
 });
 

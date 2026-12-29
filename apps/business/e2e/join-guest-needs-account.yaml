@@ -16,13 +16,13 @@ appId: app.waves.business
 - extendedWaitUntil:
     visible: 'Home'
     timeout: 40000
-- openLink: 'waves:///join?token=${JOIN_TOKEN}'
+- openLink: 'wavesbusiness:///join?token=${JOIN_TOKEN}'
 - tapOn:
     text: 'Open'
     optional: true
 - extendedWaitUntil:
     visible: 'Create an account to join'
     timeout: 30000
-- assertVisible: '.*You are using Waves as a guest.*'
+- assertVisible: '.*You are using Waves Business as a guest.*'
 - assertNotVisible: 'Join this group'
 - assertNotVisible: '.*[Cc]ontinue as (a )?guest.*'

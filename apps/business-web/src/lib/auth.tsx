@@ -27,6 +27,7 @@ import type { Session } from '@supabase/supabase-js';
 import { waves } from '@/lib/waves';
 import { rememberProvider } from '@/lib/guestSwitch';
 import { markSignedIn } from '@/lib/signedInHint';
+import { setViewerProfileId } from '@/lib/viewerLabel';
 
 interface AuthValue {
   session: Session | null;
@@ -123,6 +124,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await waves.signOut();
   }, []);
+
+  setViewerProfileId(session?.user.id ?? null);
 
   const value = useMemo<AuthValue>(
     () => ({

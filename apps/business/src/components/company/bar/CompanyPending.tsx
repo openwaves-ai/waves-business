@@ -122,7 +122,11 @@ export function CompanyPending({ groupId }: { groupId: string }) {
           {links.map((l, i) => (
             <ListRow
               key={l.to}
-              title={fill(l.label, { n: String(l.n) })}
+              title={
+                typeof l.label === 'string'
+                  ? fill(l.label, { n: l.n })
+                  : plural(locale, l.n, l.label)
+              }
               onPress={() => router.push(`/group/${groupId}/${l.to}`)}
               divider={i < links.length - 1}
             />

@@ -1,10 +1,14 @@
 'use client';
 
+import { formatDay } from '@/lib/company/dates';
+import { useStrings } from '@/i18n-context';
+import { categoryName } from '@/lib/company/labels';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
   advanceRecovered,
+  entryPayer,
   flagsForEntry,
   materialiseCompanyProjects,
   reimbursedOn,
@@ -18,11 +22,12 @@ import { canOfferUndo, undoErrorKey, undoTargetOf, useCompanyUndo } from '@/lib/
 import { memberName, useCompanyView } from '@/lib/company/view';
 import { money } from '@/lib/money';
 import { NO_QUEUE, useSync } from '@/lib/sync';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
 
 function Inner({ groupId, entryId }: { groupId: string; entryId: string }) {
   const s = useEntryStrings();
+  const { t, locale } = useStrings();
   const es = useEmployeeStrings();
   const leaving = useCompanyUndo(groupId);
   const router = useRouter();
@@ -38,7 +43,7 @@ function Inner({ groupId, entryId }: { groupId: string; entryId: string }) {
   if (!entry) return <p>{view.ready ? s.none : s.loading}</p>;
 
   const owner = view.members.find((m) => m.id === entry.memberId);
-  const fmt = (minor: bigint): string => money(minor, view.currency);
+  const fmt = (minor: bigint): string => money(minor, view.currency, locale);
   const mine = entry.memberId === view.me?.id;
   const ownKind = entry.kind === 'expense' || entry.kind === 'allowance';
   const frozen =
@@ -53,6 +58,7 @@ function Inner({ groupId, entryId }: { groupId: string; entryId: string }) {
   const paidOn = reimbursedOn(entry, view.entries);
   const flags = flagsForEntry(entry, view.entries, view.policies, view.receiptEntryIds);
   const blockFlag = flags.find((f) => f.effect === 'block');
+  const payer = entryPayer(entry);
   const ownerName = entry.paidByCompany ? s.companyPayer : memberName(owner, 'Someone');
   const status =
     entry.status === 'submitted'
@@ -87,17 +93,18 @@ function Inner({ groupId, entryId }: { groupId: string; entryId: string }) {
     [
       s.kind,
       entry.kind === 'expense' && entry.category
-        ? `${s.kinds.expense} (${entry.category})`
+        ? `${s.kinds.expense} (${categoryName(t.company, view, entry.category)})`
         : ((s.kinds as Record<string, string>)[entry.kind] ?? entry.kind),
     ],
     [s.amount, fmt(entry.amount)],
-    [s.date, entry.occurredOn],
-    [s.paidBy, entry.paidByCompany ? s.companyPayer : view.isAdmin ? ownerName : null],
+    [s.date, formatDay(entry.occurredOn, locale)],
+    [s.paidBy, payer === 'business' ? s.companyPayer : payer && view.isAdmin ? ownerName : null],
+    [s.employee, payer !== 'member' && !entry.paidByCompany && view.isAdmin ? ownerName : null],
     [s.site, projectName],
     [
       s.days,
       entry.calcMode === 'days_rate' && entry.days && entry.rateMinor !== null
-        ? fill(s.daysAt, { days: entry.days, rate: fmt(entry.rateMinor) })
+        ? fill(plural(locale, Number(entry.days), s.daysAt), { rate: fmt(entry.rateMinor) })
         : null,
     ],
     [
@@ -143,7 +150,7 @@ function Inner({ groupId, entryId }: { groupId: string; entryId: string }) {
           <dd>
             {status}
             {entry.status === 'submitted' ? ` - ${s.notCounted}` : ''}
-            {paidOn ? ` - ${fill(s.reimbursedOn, { date: paidOn })}` : ''}
+            {paidOn ? ` - ${fill(s.reimbursedOn, { date: formatDay(paidOn, locale) })}` : ''}
           </dd>
         </div>
       </dl>

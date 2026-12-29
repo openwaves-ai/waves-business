@@ -3,7 +3,6 @@ import { useEffect, useRef } from 'react';
 import { currencyForCountry } from '@waves/core';
 
 import { useGroups } from '@/data/hooks';
-import { usePersonalRecords } from '@/data/personal';
 import { deviceCountry } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { isDemoGroupId } from '@/demo/ids';
@@ -18,7 +17,6 @@ export function SeedRegion() {
   const tried = useRef<string | null>(null);
   const ready = hasSynced && !groups.isLoading;
   const groupCount = groups.data.filter((g) => !isDemoGroupId(g.id)).length;
-  const personalCount = usePersonalRecords().length;
   useEffect(() => {
     if (!session || !profile || !ready || tried.current === profile.id) return;
     const country = deviceCountry();
@@ -28,7 +26,6 @@ export function SeedRegion() {
       accountCreatedAt: session.user.created_at,
       now: Date.now(),
       groupCount,
-      personalCount,
       deviceCountry: country,
       deviceCurrency: country ? (currencyForCountry(country) ?? null) : null,
     });
@@ -37,6 +34,6 @@ export function SeedRegion() {
     void updateProfile(patch).catch(() => {
       tried.current = null;
     });
-  }, [session, profile, ready, groupCount, personalCount, updateProfile]);
+  }, [session, profile, ready, groupCount, updateProfile]);
   return null;
 }

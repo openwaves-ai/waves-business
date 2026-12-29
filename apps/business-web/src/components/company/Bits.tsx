@@ -10,6 +10,7 @@ import { friendlyError } from '@/lib/errors';
 import { kindLabel } from '@/lib/company/labels';
 import { memberName, type CompanyView } from '@/lib/company/view';
 import { money } from '@/lib/money';
+import { formatDay } from '@/lib/company/dates';
 
 /** The page body wrapper every company page uses. */
 export function Page({
@@ -80,7 +81,7 @@ export function EntryRow({
   groupId: string;
   extra?: ReactNode;
 }) {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const fmt = useMoney(view.currency);
   const who = entry.paidByCompany
     ? view.name
@@ -96,7 +97,7 @@ export function EntryRow({
           {who} · {kindLabel(t.company, view, entry)}
         </span>
         <span className="meta">
-          {entry.occurredOn}
+          {formatDay(entry.occurredOn, locale)}
           {status}
           {entry.note ? ` · ${entry.note}` : ''}
         </span>
@@ -105,6 +106,12 @@ export function EntryRow({
       {extra}
     </div>
   );
+}
+
+/** What an employee sees on an owners' and managers' page: a reason, not an empty page. */
+export function AdminsOnly({ ready }: { ready: boolean }) {
+  const { t } = useStrings();
+  return ready ? <p className="muted">{t.company.common.adminsOnly}</p> : null;
 }
 
 export function ErrorLine({ message }: { message: string | null }) {

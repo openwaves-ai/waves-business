@@ -124,7 +124,7 @@ describe('two-step setup', () => {
     seedGroup();
     const writeText = vi.fn(async () => {});
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    fns.handlers['two-step-authenticator'] = (body) =>
+    fns.handlers['business-two-step-authenticator'] = (body) =>
       body.action === 'start'
         ? { data: { secret: 'SECRET1', uri: 'otpauth://totp/x' }, error: null }
         : { data: {}, error: null };
@@ -146,7 +146,7 @@ describe('two-step setup', () => {
   it('asks for proof first when the server wants it, then sends it', async () => {
     seedGroup();
     let first = true;
-    fns.handlers['two-step-authenticator'] = (body) => {
+    fns.handlers['business-two-step-authenticator'] = (body) => {
       if (first) {
         first = false;
         return refuse('CODE_REQUIRED');
@@ -156,7 +156,7 @@ describe('two-step setup', () => {
     };
     await open();
     fireEvent.click(await screen.findByText('Set up'));
-    expect(await screen.findByText(/Enter the code from your Waves app/)).toBeTruthy();
+    expect(await screen.findByText(/Enter the code from your Waves Business app/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText('6-digit code'), { target: { value: '654321' } });
     fireEvent.click(screen.getByText('Set up'));
     expect((await screen.findByRole('alert')).textContent).toBe(
@@ -167,7 +167,7 @@ describe('two-step setup', () => {
   it('starts again when the setup expired, and routes to the check when required', async () => {
     seedGroup();
     let step = 0;
-    fns.handlers['two-step-authenticator'] = () => {
+    fns.handlers['business-two-step-authenticator'] = () => {
       step += 1;
       if (step === 1) return { data: { secret: 'S', uri: 'u' }, error: null };
       if (step === 2) return refuse('NO_PENDING');

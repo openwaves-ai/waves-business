@@ -7,7 +7,7 @@
  */
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { BusinessClient } from './client';
 
 import { registerCompanyTools } from './companyTools';
 import { annotateTools } from './toolMeta';
@@ -23,7 +23,7 @@ const WAVES_ICON =
  *   `tools/list` and a model is not tempted to try one.
  */
 export function buildBusinessServer(
-  supabase: SupabaseClient,
+  supabase: BusinessClient,
   meId: string,
   readOnly: boolean,
 ): McpServer {

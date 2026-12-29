@@ -3,8 +3,6 @@ import type { CompanyEntry } from '@waves/core';
 
 import {
   buildCompanyActivity,
-  groupByDay,
-  countNewActivity,
   type ActivityInput,
   type ActivityRole,
 } from '../src/lib/companyActivity';
@@ -194,29 +192,6 @@ describe('buildCompanyActivity', () => {
     );
     expect(ev).toHaveLength(1);
     expect(ev[0]).toMatchObject({ text: 'vendorBillPending', href: 'company-vendor?vendorId=v1' });
-  });
-});
-
-describe('feed helpers', () => {
-  it('groups by local day and counts for the bell only for others after the last look', () => {
-    const ev = buildCompanyActivity(
-      input('owner', 'owner', {
-        entries: [
-          entry({ id: 'x', createdAt: '2026-10-30T09:00:00Z' }),
-          entry({ id: 'y', createdAt: '2026-10-20T09:00:00Z', createdBy: 'owner' }),
-        ],
-      }),
-    );
-    expect(groupByDay(ev)).toHaveLength(2);
-    expect(countNewActivity(ev, null)).toBe(0);
-    expect(countNewActivity(ev, Date.parse('2026-10-30T08:00:00Z'))).toBe(1);
-    expect(countNewActivity(ev, Date.parse('2026-10-30T10:00:00Z'))).toBe(0);
-    expect(
-      countNewActivity(
-        ev.filter((e) => e.byMe),
-        0,
-      ),
-    ).toBe(0);
   });
 });
 

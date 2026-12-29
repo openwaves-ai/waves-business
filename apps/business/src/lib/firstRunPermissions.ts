@@ -7,7 +7,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
-import { enablePush, pushPermissionDetail, PushPermission } from '@/lib/push';
+import { enablePush, pushConfigured, pushPermissionDetail, PushPermission } from '@/lib/push';
 
 const KEY = 'firstRunPermissions:done';
 
@@ -22,6 +22,8 @@ export function shouldAskNotifications(detail: {
 /** Never throws; every failure just leaves the flag done so nobody is asked twice. */
 export async function askFirstRunPermissions(): Promise<void> {
   if (Platform.OS !== 'ios' && Platform.OS !== 'android') return;
+  // Left undone, so a later build that can receive pushes still asks.
+  if (!pushConfigured()) return;
   try {
     if (await AsyncStorage.getItem(KEY)) return;
     await AsyncStorage.setItem(KEY, '1');

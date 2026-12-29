@@ -25,8 +25,6 @@ export enum SplitKind {
 /** What a weighted split kind holds: one line of text per member. */
 export type SplitEntries = Record<string, string>;
 
-const TOTAL_BASIS_POINTS = 10000;
-
 /** Up to three digits, then at most two decimal places. */
 const PERCENT = /^(?:\d{1,3}|\d{0,3}\.\d{1,2})$/;
 
@@ -97,95 +95,6 @@ export function entryValues(
   return values;
 }
 
-/** The one `splitProblem` message that is translated — see i18n/index.ts. */
-export interface SplitProblemStrings {
-  readonly sharesDecimalPlaces: string;
-}
-
-/**
- * What is wrong with these entries, in words somebody can act on — or `null`
- * when the split is ready to save.
- *
- * The percent case is the one that matters: `computeShares` throws unless the
- * basis points sum to exactly 10000, and a thrown preview looks to the user
- * like the screen simply stopped working. Saying "3.5% left" instead is the
- * whole point of this function.
- *
- * `strings` is optional so every other caller — including every test in this
- * file — can keep calling this with three arguments; only the shares-decimals
- * message is translated, via the caller's `t.expense`.
- */
-export function splitProblem(
-  kind: SplitKind,
-  entries: SplitEntries,
-  participants: readonly string[],
-  strings?: SplitProblemStrings,
-): string | null {
-  if (kind === 'equal') return null;
-  // An exact split's complaint is money, and money needs a currency and a total
-  // this function is not given. `exactRemainder` answers it instead, and the
-  // screen turns the figure into a localised sentence.
-  if (kind === 'exact') return null;
-  if (participants.length === 0) return null;
-
-  for (const id of participants) {
-    if (parseEntry(kind, entries[id] ?? '') === null) {
-      return kind === 'shares'
-        ? (strings?.sharesDecimalPlaces ?? 'Shares can have at most two decimal places.')
-        : 'Percentages can have at most two decimal places.';
-    }
-  }
-
-  const values = entryValues(kind, entries, participants);
-  const total = Object.values(values).reduce((sum, value) => sum + value, 0);
-
-  if (kind === 'shares') {
-    return total > 0 ? null : 'Give at least one person a share.';
-  }
-
-  if (total === TOTAL_BASIS_POINTS) return null;
-  const off = formatEntry('percent', Math.abs(total - TOTAL_BASIS_POINTS));
-  return total < TOTAL_BASIS_POINTS
-    ? `That is ${formatEntry('percent', total)}% — ${off}% left to give out.`
-    : `That is ${formatEntry('percent', total)}% — ${off}% too much.`;
-}
-
-/**
- * Entries for anybody who has none yet, or `null` when everyone already has
- * one. Returning `null` rather than an equal object is what lets the caller
- * set this during render without looping.
- *
- * A fresh percent split is divided evenly with the odd basis point on the first
- * person, so the form opens on something valid. Somebody added to a split that
- * is already filled in starts at 0 instead — quietly rebalancing would rewrite
- * numbers the user chose deliberately.
- */
-export function fillEntries(
-  kind: 'shares' | 'percent',
-  entries: SplitEntries,
-  participants: readonly string[],
-): SplitEntries | null {
-  const missing = participants.filter((id) => entries[id] === undefined);
-  if (missing.length === 0 || participants.length === 0) return null;
-
-  if (kind === 'shares') {
-    return { ...entries, ...Object.fromEntries(missing.map((id) => [id, '1'])) };
-  }
-
-  const untouched = missing.length === participants.length;
-  if (!untouched) {
-    return { ...entries, ...Object.fromEntries(missing.map((id) => [id, '0'])) };
-  }
-
-  const each = Math.floor(TOTAL_BASIS_POINTS / participants.length);
-  const filled: SplitEntries = { ...entries };
-  participants.forEach((id, index) => {
-    const basisPoints = index === 0 ? TOTAL_BASIS_POINTS - each * (participants.length - 1) : each;
-    filled[id] = formatEntry('percent', basisPoints);
-  });
-  return filled;
-}
-
 /**
  * The typed exact amounts, as the minor units `computeShares` takes.
  *
@@ -208,28 +117,4 @@ export function exactValues(
     values[id] = parseMinorInput(entries[id] ?? '', currency as CurrencyCode);
   }
   return values;
-}
-
-/**
- * What is left to hand out: the bill minus everything typed so far.
- *
- * Signed, like the payer side's `delta` — positive is still to assign, negative
- * is more than the bill. The screen turns it into money and a sentence; this
- * stays a number so it can be tested without a locale.
- *
- * This is the same rule `computeShares` enforces (`EXACT_SUM_MISMATCH`) and the
- * one the sync function re-checks. Doing it here as well is not a second source
- * of truth — it is the difference between a sentence under the field and a
- * rejection that arrives minutes later off the queue.
- */
-export function exactRemainder(
-  entries: SplitEntries,
-  participants: readonly string[],
-  currency: string,
-  amount: bigint,
-): bigint {
-  const values = exactValues(entries, participants, currency);
-  let assigned = 0n;
-  for (const value of Object.values(values)) assigned += value;
-  return amount - assigned;
 }

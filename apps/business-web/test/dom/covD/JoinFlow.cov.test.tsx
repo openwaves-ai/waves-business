@@ -54,8 +54,20 @@ describe('JoinFlow', () => {
       throw new Error('JWT expired');
     };
     await open();
-    expect(await screen.findByText('This link does not work')).toBeTruthy();
+    expect(await screen.findByText('This invite is not valid for a business')).toBeTruthy();
     expect(document.body.textContent).not.toContain('JWT');
+  });
+
+  it('does not blame the link when there were too many tries, and tries again', async () => {
+    api.handlers.previewInvite = () => {
+      throw Object.assign(new Error('Too many requests'), { code: 'RATE_LIMITED' });
+    };
+    await open();
+    expect(await screen.findByText(/Too many tries in a row/)).toBeTruthy();
+    expect(screen.queryByText('This invite is not valid for a business')).toBeNull();
+    api.handlers.previewInvite = () => preview();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { name: /Goa trip/ })).toBeTruthy();
   });
 
   it('defaults the claim to the best name match and asks to join as them', async () => {
@@ -97,7 +109,7 @@ describe('JoinFlow', () => {
     ['ACCOUNT_REQUIRED', /You need an account/],
     ['REMOVED_FROM_GROUP', /You were removed/],
     ['NOT_EMPLOYED', /not marked as working/],
-    ['LEFT_GROUP', /You left this group/],
+    ['LEFT_GROUP', /You left this business/],
     ['VENDOR_INVITE_FOR_MEMBER', /already in this business/],
     ['something else', /couldn|could not|try again/i],
   ])('explains a %s refusal', async (code, text) => {
@@ -138,8 +150,8 @@ describe('JoinFlow', () => {
       preview({ group: { id: 'c1', name: 'Acme', type: 'company' } });
     await open();
     expect(await screen.findByText('Create an account to join')).toBeTruthy();
-    expect(document.body.textContent).toContain('You are using Waves as a guest');
-    expect(document.body.textContent).toContain("Your team's business on Waves");
+    expect(document.body.textContent).toContain('You are using Waves Business as a guest');
+    expect(document.body.textContent).toContain('Your team on Waves Business');
   });
 
   it('uses the company reason for a signed-out visitor', async () => {
@@ -148,11 +160,11 @@ describe('JoinFlow', () => {
       preview({ group: { id: 'c1', name: 'Acme', type: 'company' } });
     await open();
     expect((await screen.findByTestId('join-account-why')).textContent).toMatch(
-      /private to you and the admin/,
+      /between you, your manager and the owners/,
     );
     fireEvent.click(screen.getByText('Sign up to join'));
     await waitFor(() => expect(screen.queryByText('Sign up to join')).toBeNull());
-    expect(screen.getByTestId('join-account-why').textContent).toMatch(/private to you/);
+    expect(screen.getByTestId('join-account-why').textContent).toMatch(/between you/);
   });
 
   it('stops a family join without a verified phone and points at the app', async () => {

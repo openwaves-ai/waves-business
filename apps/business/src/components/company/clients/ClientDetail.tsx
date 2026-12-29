@@ -3,6 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Linking, Pressable, TextInput, View } from 'react-native';
 
 import {
+  isolateIn,
   clientInquiryStats,
   docNumberLabel,
   inquiryAmount,
@@ -10,6 +11,7 @@ import {
   inquiryStatus,
   sortInquiries,
   type MirrorWorkTask,
+  dayOf,
 } from '@waves/core';
 import { Button, palette, Row, Screen, Text, useTheme, directionalIcon } from '@waves/ui';
 
@@ -32,6 +34,7 @@ import { OverflowMenu, type OverflowMenuItem } from '@/components/OverflowMenu';
 import { useOverflowAnchor } from '@/lib/useOverflowAnchor';
 import { PersonAvatar } from '@/components/PersonAvatar';
 import {
+  FitRow,
   ListRow,
   ScenicBody,
   ScenicHeader,
@@ -65,6 +68,7 @@ import { companyInk } from '@/components/company/ink';
 import { StatusScrollView } from '@/components/standard/StatusScrollView';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
 import { usePageWidth } from '@/lib/usePageWidth';
+import { textRoom } from '@/lib/textRoom';
 
 type Tab = 'activity' | 'bills' | 'docs';
 interface Event {
@@ -249,7 +253,7 @@ export function ClientDetail({ groupId, clientId }: { groupId: string; clientId:
     ? [
         {
           key: 'created',
-          at: client.createdAt.slice(0, 10),
+          at: dayOf(client.createdAt),
           title: s.evCreated,
           icon: 'sparkles-outline' as const,
         },
@@ -257,7 +261,7 @@ export function ClientDetail({ groupId, clientId }: { groupId: string; clientId:
           .filter((n) => n.clientId === clientId)
           .map((n) => ({
             key: n.id,
-            at: n.createdAt.slice(0, 10),
+            at: dayOf(n.createdAt),
             title: s.evNote,
             sub: n.body,
             icon: 'create-outline' as const,
@@ -395,6 +399,7 @@ export function ClientDetail({ groupId, clientId }: { groupId: string; clientId:
       </Row>
       {assignees.length > 0 ? (
         <Pressable
+          hitSlop={10}
           accessibilityRole={view.canManage && !suspended ? 'button' : 'text'}
           disabled={!(view.canManage && !suspended)}
           onPress={() => setAssigning(true)}
@@ -576,20 +581,24 @@ export function ClientDetail({ groupId, clientId }: { groupId: string; clientId:
                           }}
                         >
                           <InquiryTile inquiry={i} status={status} />
-                          <View style={{ flex: 1, minWidth: 0 }}>
-                            <Text numberOfLines={1} style={{ fontSize: 17, fontWeight: '800' }}>
+                          <FitRow
+                            style={{ flex: 1 }}
+                            gap={theme.spacing.md}
+                            room={textRoom([i.title, amount != null ? fmt(amount) : null], 18)}
+                            side={<InquiryStatusPill status={status} />}
+                          >
+                            <Text numberOfLines={2} style={{ fontSize: 17, fontWeight: '800' }}>
                               {i.title}
                             </Text>
                             <Text variant="caption" tone="muted">
-                              {`${inquiryLabel(i.number)} · ${shortDay(i.inquiryDate)}`}
+                              {`${inquiryLabel(i.number)} · ${isolateIn(locale, shortDay(i.inquiryDate))}`}
                             </Text>
                             {amount != null ? (
                               <Text tabular style={{ fontSize: 18, fontWeight: '800' }}>
                                 {fmt(amount)}
                               </Text>
                             ) : null}
-                          </View>
-                          <InquiryStatusPill status={status} />
+                          </FitRow>
                           <Ionicons
                             name={directionalIcon('chevron-forward')}
                             size={18}
@@ -701,6 +710,32 @@ export function ClientDetail({ groupId, clientId }: { groupId: string; clientId:
                 </StandardCard>
               ) : (
                 <StandardCard style={{ paddingVertical: theme.spacing.xs }}>
+                  {docsAllowed ? (
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        flexWrap: 'wrap',
+                        gap: theme.spacing.sm,
+                        paddingVertical: theme.spacing.sm,
+                      }}
+                    >
+                      {(['estimate', 'bill'] as const).map((type) => (
+                        <Button
+                          key={type}
+                          size="sm"
+                          variant="secondary"
+                          label={
+                            type === 'bill' ? t.companyDocs.newBill : t.companyDocs.newEstimate
+                          }
+                          onPress={() =>
+                            router.push(
+                              `/group/${groupId}/company-bill-form?type=${type}&clientId=${clientId}`,
+                            )
+                          }
+                        />
+                      ))}
+                    </View>
+                  ) : null}
                   {(tab === 'bills' ? bills : docs).length === 0 ? (
                     <Text tone="muted" style={{ paddingVertical: theme.spacing.md }}>
                       {tab === 'bills' ? s.billsEmpty : s.docsEmpty}

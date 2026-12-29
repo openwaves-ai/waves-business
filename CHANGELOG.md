@@ -8,8 +8,9 @@ app. New work goes under `## Unreleased` until the release is cut.
 - Buy materials (not switched on yet): the owner asks for prices, compares what sellers on cnote
   quote and accepts one, which becomes a normal vendor order. On the phone and the web.
 - Orders to a vendor who does not use the app: the business can mark them received.
-- "Paid this month" now counts what was paid to vendors, not only wages and claims. Payments shows it
-  on its own line.
+- "Paid this month" is now all the money handed to staff and vendors: wages, repaid claims, vendor
+  payments and every advance. Payments shows the vendors on their own line, and the business report
+  has the same total.
 - Adding a worker on the phone is one short form: name, daily wage and phone. The rest is under
   More details, and money owed between friends no longer shows on the team list.
 - A new business on the phone starts with the same four first steps as on the web.

@@ -1,4 +1,6 @@
 /** English UI strings for the company calendar and hierarchy pages. */
+import { LEAVE_TYPE_NAMES, type LeaveTypeNames } from '@waves/core';
+
 export const calendarStrings = {
   title: 'Calendar',
   couldNotSave: 'Could not save. Try again.',
@@ -29,8 +31,9 @@ export const calendarStrings = {
   kindBirthday: 'Birthday',
   kindAnniversary: 'Work anniversary',
   birthdayOf: "{name}'s birthday",
-  anniversaryOf: '{name} · {n} years',
+  anniversaryOf: { one: '{name} · {n} year', other: '{name} · {n} years' },
   overdue: 'Overdue',
+  leaveTypeNames: LEAVE_TYPE_NAMES.en as LeaveTypeNames,
   leaveCasual: 'Casual',
   leaveSick: 'Sick',
   leaveOther: 'Other',
@@ -122,7 +125,7 @@ export const calendarStrings = {
   manager: 'Manager',
   reportsToOwners: 'Reports to owners',
   employeeOne: '1 employee',
-  employeeMany: '{n} employees',
+  employeeMany: { one: '{n} employee', other: '{n} employees' },
   none: 'Nothing to show',
   reportsTo: 'Reports to',
   noManager: 'Owners (no manager)',

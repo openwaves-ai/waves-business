@@ -13,7 +13,7 @@ import {
 } from '@waves/core';
 
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import {
   companyFileUrl,
   MAX_COMPANY_FILE_BYTES,
@@ -288,7 +288,9 @@ export default function CompanyFilesPage() {
       ) : null}
 
       <div className="field">
-        <label htmlFor="files-search">{s.search}</label>
+        <label className="sr-only" htmlFor="files-search">
+          {s.search}
+        </label>
         <input
           id="files-search"
           type="search"
@@ -339,9 +341,7 @@ export default function CompanyFilesPage() {
                 <span className="title">{f.name}</span>
                 <span className="meta">
                   {s.folder} ·{' '}
-                  {fill(s.folderItems, {
-                    n: String(files.filter((x) => x.folderId === f.id).length),
-                  })}
+                  {plural(locale, files.filter((x) => x.folderId === f.id).length, s.folderItems)}
                   {f.visibility === 'everyone' ? '' : ` · ${visLabel[f.visibility]}`}
                 </span>
               </button>
@@ -372,10 +372,12 @@ export default function CompanyFilesPage() {
                 <span className="title">{f.name}</span>
                 <span className="meta">
                   {typeLabel[companyFileType(f)]} ·{' '}
-                  {f.kind === 'link'
-                    ? (f.url?.replace(/^https?:\/\//i, '').split('/')[0] ?? '')
-                    : formatBytes(f.sizeBytes, locale)}{' '}
-                  · {date(f.createdAt)}
+                  <bdi>
+                    {f.kind === 'link'
+                      ? (f.url?.replace(/^https?:\/\//i, '').split('/')[0] ?? '')
+                      : formatBytes(f.sizeBytes, locale)}
+                  </bdi>{' '}
+                  · <bdi>{date(f.createdAt)}</bdi>
                   {f.visibility === 'everyone' ? '' : ` · ${visLabel[f.visibility]}`}
                 </span>
               </button>

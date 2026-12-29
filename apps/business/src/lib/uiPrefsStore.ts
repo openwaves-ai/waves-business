@@ -4,6 +4,7 @@
  * `patchUiPrefs`, one at a time, so one key never overwrites another's.
  */
 
+import { accountDb } from '@waves/core';
 import { authedMyProfile, backend } from '@/lib/backend';
 
 let chain: Promise<void> = Promise.resolve();
@@ -22,7 +23,7 @@ export function patchUiPrefs(
   chain = chain.then(async () => {
     try {
       const next = change(await readUiPrefs(profileId));
-      const { error } = await backend
+      const { error } = await accountDb(backend)
         .from('profiles')
         .update({ ui_prefs: next } as never)
         .eq('id', profileId);

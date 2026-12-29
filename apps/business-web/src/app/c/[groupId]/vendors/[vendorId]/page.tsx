@@ -14,6 +14,8 @@ import {
   pendingVendorBills,
   receiptLabel,
   sortVendorLines,
+  contactPhoneError,
+  contactPhoneValid,
   vendorLineByBusiness,
   vendorOverdue,
 } from '@waves/core';
@@ -21,10 +23,11 @@ import {
 import { CompanyFrame } from '@/components/CompanyFrame';
 import { categoryLabel, categoryLabels } from '@/lib/company/vendorCategories';
 import { useStrings } from '@/i18n-context';
+import { errorLanguage } from '@/lib/errorLanguage';
 import { b513 } from '@/lib/company/b513Strings';
 import { useLocalized } from '@/lib/company/localized';
 import { removeMember } from '@/lib/groupWrites';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
 import { bankNotedKey, shouldShowBankNotice } from '@/lib/company/details';
 import { createVendorInviteLink, useAction, useVendorsData } from '@/lib/company/useVendors';
@@ -35,7 +38,8 @@ import {
   vendorSetMutation,
   whatsappUrl,
 } from '@/lib/company/vendors';
-import { printHtml, renderStatementHtml } from '@/lib/company/vendorPrint';
+import { printHtml } from '@/lib/company/print';
+import { renderStatementHtml } from '@/lib/company/vendorPrint';
 import { BankNotice, useNoted } from '../../details/_components/DetailsCard';
 import { LineForm } from '../_components/LineForm';
 import { RejectBill } from '../_components/RejectBill';
@@ -63,7 +67,7 @@ export default function VendorLedgerPage() {
 type Tab = 'tx' | 'orders' | 'bills';
 
 function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const s = t.company.vendors;
   const router = useRouter();
   const w = useLocalized(b513);
@@ -206,13 +210,13 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
             <Pill tone="good">{s.settled}</Pill>
           )}
         </p>
-        <p style={{ fontSize: 28, fontWeight: 800 }}>
+        <p style={{ fontSize: 28, lineHeight: 1.3, fontWeight: 800 }}>
           {f.money(balance < 0n ? -balance : balance)}
         </p>
         {last ? (
           <p className="faint">
-            {s.lastPaymentLabel}: {f.money(last.amount)} · {f.date(last.occurredOn)}
-            {last.method ? ` · ${f.methods[last.method]}` : ''}
+            {s.lastPaymentLabel}: {f.money(last.total)} · <bdi>{f.date(last.line.occurredOn)}</bdi>
+            {last.line.method ? ` · ${f.methods[last.line.method]}` : ''}
           </p>
         ) : null}
         <p>
@@ -276,6 +280,9 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
             label={s.phone}
             value={rename.phone}
             onChange={(phone) => setRename({ ...rename, phone })}
+            maxLength={32}
+            type="tel"
+            error={contactPhoneError(rename.phone, vendor.phone, errorLanguage())}
           />
           <CategoriesField
             value={rename.categories}
@@ -285,7 +292,9 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
           <button
             type="button"
             className="btn brand"
-            disabled={!rename.name.trim() || action.busy}
+            disabled={
+              !rename.name.trim() || action.busy || !contactPhoneValid(rename.phone, vendor.phone)
+            }
             onClick={saveRename}
           >
             {s.save}
@@ -379,7 +388,7 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
             >
               <span className="grow">
                 <span className="title">{orderLabel(o.orderNo) || s.newOrder}</span>
-                <span className="meta">{fill(s.itemsCount, { n: String(o.items.length) })}</span>
+                <span className="meta">{plural(locale, o.items.length, s.itemsCount)}</span>
               </span>
               <span className="title">{f.money(orderTotal(o.items))}</span>
               <OrderStatusChip order={o} />

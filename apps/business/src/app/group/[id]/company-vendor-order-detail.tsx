@@ -13,7 +13,13 @@ import { Button, Screen, Text, useTheme } from '@waves/ui';
 
 import { OrderStatusChip, useOrderLabels } from '@/components/company/vendors/orderParts';
 import { useVendorFormat } from '@/components/company/vendors/parts';
-import { PlainHeader, ScenicBody, SectionHeader, StandardCard } from '@/components/standard';
+import {
+  FitRow,
+  PlainHeader,
+  ScenicBody,
+  SectionHeader,
+  StandardCard,
+} from '@/components/standard';
 import { useCompanyEntries, useCompanySuspended } from '@/data/companyEntries';
 import { useCompanyVendors } from '@/data/companyVendors';
 import { useVendorOrders, useVendorOrderStatus } from '@/data/companyVendorOrders';
@@ -23,7 +29,8 @@ import { router } from '@/lib/navigation';
 import { renderOrderHtml, shareHtmlAsPdf } from '@/lib/vendorPdf';
 import { StatusScrollView } from '@/components/standard/StatusScrollView';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
-import { dateTimeFormat } from '@/lib/dateTimeFormat';
+import { formatDateTime } from '@/lib/dates/format';
+import { textRoom } from '@/lib/textRoom';
 
 export default function CompanyVendorOrderDetailScreen() {
   const { id = '', orderId = '' } = useLocalSearchParams<{ id: string; orderId?: string }>();
@@ -68,14 +75,20 @@ export default function CompanyVendorOrderDetailScreen() {
           vendorLabel: s.vendorLabel,
           itemName: s.itemName,
           itemQty: s.itemQty,
+          itemPrice: s.itemPrice,
           amountLabel: s.amountLabel,
           expectedOn: s.expectedOn,
           total: s.orderTotal,
           units: labels.unit,
         },
-        f,
+        f.print,
       );
-      if (!(await shareHtmlAsPdf(html, `${s.purchaseOrder} ${orderLabel(order.orderNo)}`)))
+      if (
+        !(await shareHtmlAsPdf(
+          html,
+          `${s.purchaseOrder} ${orderLabel(order.orderNo)} ${company.name}`,
+        ))
+      )
         setPdfError(true);
     } catch {
       setPdfError(true);
@@ -93,16 +106,9 @@ export default function CompanyVendorOrderDetailScreen() {
         <LargeTitle collapse={collapse} title={title} padded />
         <ScenicBody flush>
           <StandardCard style={{ gap: theme.spacing.md }}>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
+            <FitRow room={textRoom([vendor?.name])} side={<OrderStatusChip order={order} />}>
               <Text style={{ fontWeight: '700' }}>{vendor?.name ?? ''}</Text>
-              <OrderStatusChip order={order} />
-            </View>
+            </FitRow>
             {order.expectedOn ? (
               <Text variant="caption" tone="muted">
                 {fill(s.expectedOn, { date: f.date(order.expectedOn) })}
@@ -117,7 +123,7 @@ export default function CompanyVendorOrderDetailScreen() {
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text>{i.name}</Text>
                   <Text variant="caption" tone="muted">
-                    {`${i.qty.includes('.') ? i.qty.replace(/\.?0+$/, '') : i.qty} ${labels.unit[i.unit]} × ${f.money(i.unitPrice)}`}
+                    {`${i.qty.includes('.') ? i.qty.replace(/\.?0+$/, '') : i.qty} ${labels.unit[i.unit] ?? i.unit} × ${f.money(i.unitPrice)}`}
                   </Text>
                 </View>
                 <Text tabular style={{ fontWeight: '600' }}>
@@ -139,7 +145,7 @@ export default function CompanyVendorOrderDetailScreen() {
           <StandardCard style={{ gap: theme.spacing.sm }}>
             {order.events.map((e, index) => (
               <Text key={index} variant="caption">
-                {`${labels.status[e.status]} · ${dateTimeFormat(locale).format(new Date(e.at))}`}
+                {`${labels.status[e.status]} · ${formatDateTime(e.at, locale)}`}
               </Text>
             ))}
           </StandardCard>

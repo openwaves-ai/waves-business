@@ -39,7 +39,7 @@ export const b513: Localized<B513> = {
   en: {
     reportCompany: 'Report this business',
     reportBody:
-      'Tell us what is wrong. Waves reviews every report. The business is not told who reported it.',
+      'Tell us what is wrong. Waves Business reviews every report. The business is not told who reported it.',
     reportFraud: 'Fraud',
     reportIllegal: 'Illegal activity',
     reportHarassment: 'Harassment',
@@ -47,7 +47,7 @@ export const b513: Localized<B513> = {
     reportOther: 'Something else',
     reportPlaceholder: 'What happened? (short)',
     reportSend: 'Send report',
-    reportSent: 'Thanks. Waves will look into it.',
+    reportSent: 'Thanks. Waves Business will look into it.',
     reportLimit: 'You have sent several reports today. Try again tomorrow.',
     reportFailed: 'Could not send the report. Check your connection and try again.',
     cancel: 'Cancel',
@@ -73,7 +73,7 @@ export const b513: Localized<B513> = {
   ta: {
     reportCompany: 'இந்த வணிகத்தைப் புகாரளி',
     reportBody:
-      'என்ன தவறு என்று சொல்லுங்கள். Waves ஒவ்வொரு புகாரையும் பரிசீலிக்கும். யார் புகாரளித்தார் என்பது வணிகத்துக்குத் தெரியாது.',
+      'என்ன தவறு என்று சொல்லுங்கள். Waves Business ஒவ்வொரு புகாரையும் பரிசீலிக்கும். யார் புகாரளித்தார் என்பது வணிகத்துக்குத் தெரியாது.',
     reportFraud: 'மோசடி',
     reportIllegal: 'சட்டவிரோத செயல்',
     reportHarassment: 'துன்புறுத்தல்',
@@ -81,7 +81,7 @@ export const b513: Localized<B513> = {
     reportOther: 'வேறு ஏதாவது',
     reportPlaceholder: 'என்ன நடந்தது? (சுருக்கமாக)',
     reportSend: 'புகாரை அனுப்பு',
-    reportSent: 'நன்றி. Waves இதைப் பார்க்கும்.',
+    reportSent: 'நன்றி. Waves Business இதைப் பார்க்கும்.',
     reportLimit: 'இன்று பல புகார்கள் அனுப்பியுள்ளீர்கள். நாளை மீண்டும் முயலுங்கள்.',
     reportFailed: 'புகாரை அனுப்ப முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்.',
     cancel: 'ரத்து',
@@ -107,7 +107,7 @@ export const b513: Localized<B513> = {
   hi: {
     reportCompany: 'इस कंपनी की शिकायत करें',
     reportBody:
-      'बताइए क्या गलत है। Waves हर शिकायत देखता है। कंपनी को नहीं बताया जाता कि किसने शिकायत की।',
+      'बताइए क्या गलत है। Waves Business हर शिकायत देखता है। कंपनी को नहीं बताया जाता कि किसने शिकायत की।',
     reportFraud: 'धोखाधड़ी',
     reportIllegal: 'अवैध गतिविधि',
     reportHarassment: 'उत्पीड़न',
@@ -115,7 +115,7 @@ export const b513: Localized<B513> = {
     reportOther: 'कुछ और',
     reportPlaceholder: 'क्या हुआ? (संक्षेप में)',
     reportSend: 'शिकायत भेजें',
-    reportSent: 'धन्यवाद। Waves इसकी जाँच करेगा।',
+    reportSent: 'धन्यवाद। Waves Business इसकी जाँच करेगा।',
     reportLimit: 'आज आपने कई शिकायतें भेज दी हैं। कल फिर कोशिश करें।',
     reportFailed: 'शिकायत नहीं भेजी जा सकी। कनेक्शन जाँचकर फिर कोशिश करें।',
     cancel: 'रद्द करें',
@@ -140,7 +140,7 @@ export const b513: Localized<B513> = {
   },
   ar: {
     reportCompany: 'الإبلاغ عن هذه الشركة',
-    reportBody: 'أخبرنا بما هو خاطئ. تراجع Waves كل بلاغ. لا تُخبَر الشركة بهوية المُبلِّغ.',
+    reportBody: 'أخبرنا بما هو خاطئ. تراجع Waves Business كل بلاغ. لا تُخبَر الشركة بهوية المُبلِّغ.',
     reportFraud: 'احتيال',
     reportIllegal: 'نشاط غير قانوني',
     reportHarassment: 'مضايقة',
@@ -148,7 +148,7 @@ export const b513: Localized<B513> = {
     reportOther: 'شيء آخر',
     reportPlaceholder: 'ماذا حدث؟ (باختصار)',
     reportSend: 'إرسال البلاغ',
-    reportSent: 'شكراً. ستراجع Waves الأمر.',
+    reportSent: 'شكراً. ستراجع Waves Business الأمر.',
     reportLimit: 'أرسلت عدة بلاغات اليوم. حاول غداً.',
     reportFailed: 'تعذّر إرسال البلاغ. تحقق من الاتصال وحاول مجدداً.',
     cancel: 'إلغاء',

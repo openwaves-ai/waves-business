@@ -10,6 +10,7 @@ import {
   type MarketAward,
   type MarketRequest,
   type MarketRequestSummary,
+  SERVER_FUNCTIONS,
 } from '@waves/core';
 
 import { fill } from '@/i18n';
@@ -40,7 +41,9 @@ export async function market<K extends keyof MarketReply>(
   groupId: string,
   body: Record<string, unknown>,
 ): Promise<Pick<MarketReply, K>> {
-  const { data, error } = await supabase.functions.invoke('market', { body: { groupId, ...body } });
+  const { data, error } = await supabase.functions.invoke(SERVER_FUNCTIONS.market, {
+    body: { groupId, ...body },
+  });
   if (error) throw new MarketError(await marketErrorCode(error));
   return data as Pick<MarketReply, K>;
 }

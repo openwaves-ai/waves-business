@@ -1,16 +1,14 @@
 import { ReadOnlyWhenSuspended } from '@/components/company/SuspendedBanner';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { randomUUID } from 'expo-crypto';
 import { ScrollView } from 'react-native';
-import { useFocusEffect } from 'expo-router';
-import { isSelfMadeTask, type CompanyWorkSetPayload } from '@waves/core';
+import { exportPersonName, isSelfMadeTask, type CompanyWorkSetPayload } from '@waves/core';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, iconSize, Text, useTheme } from '@waves/ui';
 import { CompanyCalendarGrid } from '@/components/company/CompanyCalendarGrid';
 import { OverflowMenu, type OverflowMenuItem } from '@/components/OverflowMenu';
 import { ScenicBody } from '@/components/standard';
 import type { MenuAnchor } from '@/components/SortMenu';
-import { useClaimFab } from '@/lib/fabOverride';
 import { useCompanyEntries, useCompanyProjects } from '@/data/companyEntries';
 import {
   useRemoveWorkTask,
@@ -225,15 +223,6 @@ export default function DailyWorkView({
     setAddKey((key) => key + 1);
     setAddOpen(true);
   };
-  // Embedded in Team, the company bar's round + adds a task here instead of a ledger entry.
-  const [focused, setFocused] = useState(false);
-  useFocusEffect(
-    useCallback(() => {
-      setFocused(true);
-      return () => setFocused(false);
-    }, []),
-  );
-  useClaimFab(embedded && focused && access.canManage, t.company.workAdd, openAdd);
   const fieldTask = tasks.find((task) => task.id === field?.taskId);
   const statusTask = tasks.find((task) => task.id === statusId);
   const body = (
@@ -363,7 +352,10 @@ export default function DailyWorkView({
         tasks={ownTasks}
         today={today}
         company={company.name}
-        personName={personName}
+        personName={(memberId) => {
+          const p = access.assignees.find((person) => person.id === memberId) ?? access.me;
+          return p ? exportPersonName(p, { company: company.name, locale, someone: '' }) : '';
+        }}
         siteName={(projectId) => projects.find((project) => project.id === projectId)?.name ?? ''}
       />
       <AddTaskSheet

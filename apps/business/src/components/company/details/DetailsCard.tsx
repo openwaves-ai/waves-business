@@ -88,7 +88,7 @@ export function BankChangedNotice({
       }}
     >
       <Text>{fill(t.companyDetails.bankChanged, { date })}</Text>
-      <Pressable accessibilityRole="button" onPress={onNoted}>
+      <Pressable hitSlop={14} accessibilityRole="button" onPress={onNoted}>
         <Text style={{ color: theme.color.brand }}>{t.companyDetails.noted}</Text>
       </Pressable>
     </View>
@@ -153,6 +153,7 @@ export function DetailsCard({
         </Text>
         {filled || canEdit ? (
           <Pressable
+            hitSlop={14}
             ref={menuAnchorRef}
             collapsable={false}
             accessibilityRole="button"

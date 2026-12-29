@@ -46,29 +46,17 @@ describe('the string tables', () => {
     }
   });
 
-  it('localizes calm credit offers and keeps the reward count', async () => {
-    const { fill } = await import('../src/i18n');
-    for (const language of LANGUAGES) {
-      const strings = STRINGS_BY_LANGUAGE[language].rewardedAds;
-      expect(strings).not.toHaveProperty('entryVoice');
-      expect(strings).not.toHaveProperty('entryScan');
-      for (const key of ['outOfCredits', 'watchShort', 'goPro'] as const) {
-        expect(strings[key].trim(), `${language}.${key}`).not.toBe('');
-        if (language !== 'en') {
-          expect(strings[key], `${language}.${key}`).not.toBe(
-            STRINGS_BY_LANGUAGE.en.rewardedAds[key],
-          );
-        }
-      }
-      expect(strings.watchShort, language).toContain('{count}');
-      expect(fill(strings.watchShort, { count: 7 }), language).toContain('+7');
+  it('never offers or mentions watching an ad: this app has none', () => {
+    const texts = (value: unknown): string[] =>
+      typeof value === 'string'
+        ? [value]
+        : Object.values((value ?? {}) as Record<string, unknown>).flatMap(texts);
+    for (const text of texts(STRINGS_BY_LANGUAGE.en)) {
+      expect(text).not.toMatch(/admob|watch (an?|the|another|one)( short)? ad\b|ad blocker/i);
     }
-    expect(STRINGS_BY_LANGUAGE.en.rewardedAds.outOfCredits).toBe('Out of credits');
-    expect(STRINGS_BY_LANGUAGE.en.rewardedAds.watchShort).toBe('Watch a short ad (+{count})');
-    expect(STRINGS_BY_LANGUAGE.en.rewardedAds.goPro).toBe('Go Pro');
-    expect(STRINGS_BY_LANGUAGE.en.planScreen.freeFeatureAds).toBe(
-      'AI voice and scans use credits — earn them free from Home',
-    );
+    for (const language of LANGUAGES) {
+      expect(texts(STRINGS_BY_LANGUAGE[language]).join('\n'), language).not.toContain('AdMob');
+    }
   });
 
   it('gives every language every category', () => {
@@ -118,37 +106,6 @@ describe('the string tables', () => {
     }
   });
 
-  it('keeps the placeholder in the plural that carries a count', () => {
-    // `acrossGroups` is a plural now; its `other` form interpolates {n}. A
-    // translation that drops it renders "across groups" and the number simply
-    // disappears. (Arabic's `one`/`two` spell the count out and rightly have
-    // no {n}, so only the always-numeric `other` form is checked.)
-    for (const language of LANGUAGES) {
-      expect(STRINGS_BY_LANGUAGE[language].acrossGroups.other, language).toContain('{n}');
-    }
-  });
-
-  it('uses the same person-name example across add, merge and group people fields', () => {
-    const examples = {
-      en: 'e.g. Alex',
-      ta: 'எ.கா. அலெக்ஸ்',
-      hi: 'जैसे एलेक्स',
-      ar: 'مثال: أليكس',
-    } as const;
-
-    for (const language of LANGUAGES) {
-      expect(STRINGS_BY_LANGUAGE[language].addPerson.namePlaceholder, language).toBe(
-        examples[language],
-      );
-      expect(STRINGS_BY_LANGUAGE[language].mergePeople.namePlaceholder, language).toBe(
-        examples[language],
-      );
-      expect(STRINGS_BY_LANGUAGE[language].people.namePlaceholder, language).toBe(
-        examples[language],
-      );
-    }
-  });
-
   it('actually translated every language rather than copying English', () => {
     // The failure this catches is a half-done language: the table exists, the
     // keys are all there, and half the app is still in English. It went
@@ -184,9 +141,9 @@ describe('the string tables', () => {
   });
 
   it('writes each language in its own script, not transliterated', () => {
-    expect(STRINGS_BY_LANGUAGE.ta.settleUp).toMatch(/\p{Script=Tamil}/u);
-    expect(STRINGS_BY_LANGUAGE.hi.settleUp).toMatch(/\p{Script=Devanagari}/u);
-    expect(STRINGS_BY_LANGUAGE.ar.settleUp).toMatch(/\p{Script=Arabic}/u);
+    expect(STRINGS_BY_LANGUAGE.ta.home).toMatch(/\p{Script=Tamil}/u);
+    expect(STRINGS_BY_LANGUAGE.hi.home).toMatch(/\p{Script=Devanagari}/u);
+    expect(STRINGS_BY_LANGUAGE.ar.home).toMatch(/\p{Script=Arabic}/u);
   });
 
   it('knows which languages read right to left', () => {
@@ -328,7 +285,7 @@ describe('plural forms interpolate the count', () => {
     // pass for ever. This is the canary on it.
     const found = [...pluralForms(STRINGS_BY_LANGUAGE.en, '')];
     expect(found.length).toBeGreaterThan(20);
-    expect(found.map(([path]) => path)).toContain('smsInbox.selected');
+    expect(found.map(([path]) => path)).toContain('signOutSheet.draftsUnsent');
   });
 
   it('leaves manual placeholders in ordinary strings alone', () => {
@@ -340,16 +297,6 @@ describe('plural forms interpolate the count', () => {
     expect(manual.length).toBeGreaterThan(0);
   });
 });
-
-/**
- * Sections shipped English-first on purpose, whose ta/hi/ar tables carry the
- * English as a placeholder until the translation pass. Only ever shrinks: a
- * section leaves this list when it is translated.
- */
-const OWED_TRANSLATIONS: readonly string[] = [
-  // Group Photos tab (A88): English only while the screens settle.
-  'photos.',
-];
 
 describe('translation hygiene', () => {
   type Leaves = Record<string, string>;
@@ -386,9 +333,7 @@ describe('translation hygiene', () => {
       const left = Object.entries(table)
         .filter(
           ([key, text]) =>
-            !OWED_TRANSLATIONS.some((prefix) => key.startsWith(prefix)) &&
-            en[key] === text &&
-            /^[A-Za-z][A-Za-z,.'’ -]*( [A-Za-z,.'’-]+){3,}/.test(text),
+            en[key] === text && /^[A-Za-z][A-Za-z,.'’ -]*( [A-Za-z,.'’-]+){3,}/.test(text),
         )
         .map(([key]) => key);
       expect(left).toEqual([]);

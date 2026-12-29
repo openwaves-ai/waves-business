@@ -10,6 +10,7 @@
  * and manager float movements (the spend itself is the expense).
  */
 
+import { dayOf } from '../time/day';
 import type { CompanyEntry, CompanyPolicies } from './index';
 import type { VendorLine } from './vendors';
 
@@ -132,7 +133,7 @@ export function workingCapital(
   for (const r of policies.rules) {
     if (r.type !== 'capital') continue;
     capital += r.direction === 'out' ? -BigInt(r.limitMinor) : BigInt(r.limitMinor);
-    const day = r.at.slice(0, 10);
+    const day = dayOf(r.at);
     if (since === null || day < since) since = day;
   }
   if (since === null) return { capital, spent: 0n, left: 0n, set: false };

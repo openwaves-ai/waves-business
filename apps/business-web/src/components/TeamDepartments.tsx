@@ -21,6 +21,8 @@ export function TeamDepartments({ groupId }: { groupId: string }) {
             <>
               <input
                 value={editing.name}
+                maxLength={40}
+                aria-label={`${s.rename}: ${d.name}`}
                 onChange={(e) => setEditing({ id: d.id, name: e.target.value })}
               />
               <button

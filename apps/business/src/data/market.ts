@@ -12,6 +12,7 @@ import {
   type MarketAward,
   type MarketRequest,
   type MarketRequestSummary,
+  SERVER_FUNCTIONS,
 } from '@waves/core';
 
 import { backend } from '@/lib/backend';
@@ -29,7 +30,9 @@ class MarketError extends Error {
 }
 
 async function market<T>(groupId: string, body: Record<string, unknown>): Promise<T> {
-  const { data, error } = await backend.functions.invoke('market', { body: { groupId, ...body } });
+  const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.market, {
+    body: { groupId, ...body },
+  });
   if (error) throw new MarketError(await marketErrorCode(error));
   return data as T;
 }

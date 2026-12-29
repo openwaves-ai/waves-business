@@ -27,10 +27,8 @@ import {
   allowanceAmount,
   evaluateCompanyPolicies,
   findDuplicateEntry,
-  format,
   gstFromInclusive,
   mileageAmount,
-  money,
   normaliseDecimalInput,
   normaliseGstin,
   packTags,
@@ -84,6 +82,7 @@ import { entryDayLimits } from '@/lib/companyEntryDays';
 import { router } from '@/lib/navigation';
 import { StatusScrollView } from '@/components/standard/StatusScrollView';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
+import { moneyText } from '@/lib/moneyText';
 
 type Direction = 'company_to_employee' | 'employee_to_company';
 
@@ -278,7 +277,7 @@ function CompanyEntryScreenInner() {
             period: periodLabel(flag.period),
             limit: fmt(flag.limitMinor),
           });
-  const fmt = (minor: bigint): string => format(money(minor, currency), { locale });
+  const fmt = (minor: bigint): string => moneyText(minor, currency, locale);
 
   const industryLabel = (industry: CompanyIndustry): string =>
     industry === 'construction'
@@ -782,7 +781,7 @@ function CompanyEntryScreenInner() {
                     tags={
                       paidByCompany
                         ? COMPANY_PAID_TAGS.map((key) => ({ key, label: tags.label(key) }))
-                        : tags.ranked.map((tag) => ({ key: tag.key, label: tag.label }))
+                        : tags.ranked.map((tag) => ({ key: tag.key, label: tags.show(tag) }))
                     }
                     limit={paidByCompany ? 8 : 7}
                     value={category}
@@ -803,7 +802,7 @@ function CompanyEntryScreenInner() {
                         accessibilityLabel={t.company.qtyPh}
                         style={{ ...lineInput, flex: 1 }}
                       />
-                      <Text variant="body">{unit}</Text>
+                      <Text variant="body">{tags.showUnit(unit)}</Text>
                     </View>
                   ) : null}
                   {!editing &&
@@ -1161,8 +1160,9 @@ function CompanyEntryScreenInner() {
         onClose={() => setTagsOpen(false)}
         rows={tags.all.map((tag) => ({
           key: tag.key,
-          label: tag.label,
-          unit: tag.unit,
+          label: tags.show(tag),
+          storedLabel: tag.label,
+          unit: tag.unit && tags.showUnit(tag.unit),
           hidden: tag.hidden === true,
           addedBy: (() => {
             const adder = view.members.find((m) => m.id === tag.addedBy);

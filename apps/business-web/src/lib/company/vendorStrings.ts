@@ -1,10 +1,10 @@
 /** English source for company.vendors (vendors, orders and details). Other languages copy it until translated. */
+import type { PluralForms } from '@/i18n';
 export const vendorStringsEn = {
   subtitle: 'Bills · Payments · Receipts',
   receipts: 'Receipts',
   pendingN: '{n} Pending',
-  receiptOne: '{n} Receipt',
-  receiptMany: '{n} Receipts',
+  receiptCount: { one: '{n} Receipt', other: '{n} Receipts' },
   periodMonth: 'This month',
   periodLast: 'Last month',
   periodYear: 'This year',
@@ -87,7 +87,7 @@ export const vendorStringsEn = {
   inviteFailed: 'Could not create an invite. Connect to the internet and try again.',
   save: 'Save',
   close: 'Close',
-  addSubtitle: 'Add a vendor to manage payments and bills in Waves.',
+  addSubtitle: 'Add a vendor to manage payments and bills in Waves Business.',
   scanQr: 'Scan QR',
   fromLink: 'From Link',
   wavesId: 'Waves ID',
@@ -95,7 +95,7 @@ export const vendorStringsEn = {
   findId: 'Find',
   helpScan: 'Scan a payment QR or a QR shared by the vendor',
   helpLink: 'Paste a payment link or a phone number',
-  helpId: 'Enter their email or phone to find them on Waves',
+  helpId: 'Enter their email or phone to find their Waves account',
   linkPlaceholder: 'Paste link or phone number',
   idPlaceholder: 'Email or phone number',
   idHint: 'Enter a valid email or phone number',
@@ -169,7 +169,7 @@ export const vendorStringsEn = {
   paymentRecorded: 'Payment recorded',
   receipt: 'Receipt',
   receiptTitle: 'Payment receipt',
-  receiptFooter: 'Payment recorded in Waves — not a bank confirmation or a tax invoice.',
+  receiptFooter: 'Payment recorded in Waves Business — not a bank confirmation or a tax invoice.',
   companyLabel: 'Business',
   vendorLabel: 'Vendor',
   balanceAfter: 'Balance after',
@@ -188,7 +188,10 @@ export const vendorStringsEn = {
   quickOverdue: 'Overdue {amount}',
   stillToPay: 'Still to pay after this: {amount}',
   paidBy: 'Paid by',
-  recordsNote: "This records the payment in Waves. It doesn't send money.",
+  partSaved:
+    '{saved} is saved as a payment. {left} is not saved yet: it will be kept as an advance.',
+  saveRest: 'Save the remaining {left}',
+  recordsNote: "This records the payment in Waves Business. It doesn't send money.",
   waitingVendor: 'Recorded · waiting for vendor',
   openInVendor: "Open in {name}'s transactions",
   downloadPdf: 'Download PDF',
@@ -205,7 +208,7 @@ export const vendorStringsEn = {
   addItem: 'Add item',
   removeItem: 'Remove item',
   expectedDelivery: 'Expected delivery (optional)',
-  orderTotalItems: 'Total · {n} items',
+  orderTotalItems: { one: 'Total · {n} item', other: 'Total · {n} items' },
   orderNotBill: "An order doesn't add to what you owe. The vendor's bill does.",
   sendOrder: 'Send order',
   orderSent: 'Order sent',
@@ -233,7 +236,7 @@ export const vendorStringsEn = {
   expectedOn: 'Expected {date}',
   orderItems: 'Items',
   orderTotal: 'Total',
-  itemsCount: '{n} items',
+  itemsCount: { one: '{n} item', other: '{n} items' },
   takePhoto: 'Take photo',
   choosePhoto: 'Choose photo',
   removePhoto: 'Remove photo',
@@ -268,7 +271,7 @@ export const vendorStringsEn = {
     addMore: 'Add more details',
     peopleAccess: 'People & access',
     teamMembers: 'Team members',
-    members: '{n} members',
+    members: { one: '{n} member', other: '{n} members' },
     businessSetup: 'Business setup',
     billing: 'Billing & payments',
     billingSub: 'Payments, bills and statements',
@@ -289,5 +292,11 @@ export const vendorStringsEn = {
   },
 } as const;
 
-type Widen<T> = { -readonly [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
+type Widen<T> = {
+  -readonly [K in keyof T]: T[K] extends string
+    ? string
+    : T[K] extends { one: string; other: string }
+      ? PluralForms
+      : Widen<T[K]>;
+};
 export type VendorStrings = Widen<typeof vendorStringsEn>;

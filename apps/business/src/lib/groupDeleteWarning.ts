@@ -8,7 +8,6 @@
 
 import { plural, type PluralForms } from '@/i18n';
 import type { DialogRow } from '@/lib/dialogQueue';
-import type { Transfer } from '@waves/core';
 
 /**
  * How many open debts the warning spells out before it starts counting the
@@ -22,35 +21,6 @@ export interface GroupDeleteWarningStrings {
   readonly deleteUnsettledIntro: string;
   readonly deleteUnsettledWarning: string;
   readonly deleteMoreDebts: PluralForms;
-}
-
-/**
- * The order the debts are said in, given only four of them are said at all.
- *
- * `transfers` arrives in the order the balance maths happened to produce —
- * alphabetical by currency then by member id — so slicing it takes four
- * arbitrary debts and counts the rest, which can hide the ₹40,000 nobody paid
- * behind three small ones. The point of naming them is to make the loss
- * concrete, so the biggest go first.
- *
- * "Biggest" only means anything inside one currency: comparing ₹500 with $8.50
- * needs an FX rate this screen does not have, and minor units are not even the
- * same size (JPY has no decimals). So the group's own currency leads, the rest
- * follow alphabetically, and within each the largest debt is first.
- */
-export function orderDebtsForWarning(
-  transfers: readonly Transfer[],
-  defaultCurrency: string,
-): Transfer[] {
-  return [...transfers].sort((a, b) => {
-    if (a.currency !== b.currency) {
-      if (a.currency === defaultCurrency) return -1;
-      if (b.currency === defaultCurrency) return 1;
-      return a.currency.localeCompare(b.currency);
-    }
-    // bigint, so no subtraction into a number that might not hold it.
-    return a.amount > b.amount ? -1 : a.amount < b.amount ? 1 : 0;
-  });
 }
 
 /** What the confirmation is handed: a title's worth of prose, then the ledger. */

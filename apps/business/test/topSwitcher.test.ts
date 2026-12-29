@@ -8,7 +8,6 @@ import {
   COMPANY_TINTS,
   companyTint,
   countBadge,
-  familyTile,
   sheetLayout,
   switcherRows,
 } from '../src/lib/topSwitcher';
@@ -66,12 +65,6 @@ describe('card rows', () => {
     expect(src).toContain('pickedSoft');
     expect(src).toContain('pickedAccent');
     expect(src).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-  });
-});
-
-describe('family rows', () => {
-  it('uses a home for family', () => {
-    expect(familyTile().icon).toBe('home');
   });
 });
 

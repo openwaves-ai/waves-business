@@ -14,7 +14,6 @@ import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Pressable, type PressableProps, type View, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
-  FadeInDown,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -26,9 +25,9 @@ import Animated, {
 import { minorUnitScale, type CurrencyCode } from '@waves/core';
 
 import { useReducedMotion } from './reducedMotion';
-import { rollFrame, staggerDelay } from './motionMath';
+import { rollFrame } from './motionMath';
 
-export { easeOutCubic, lerpBig, MAX_SAFE_MINOR, rollFrame, staggerDelay } from './motionMath';
+export { easeOutCubic, lerpBig, rollFrame } from './motionMath';
 
 /** How long a figure takes to roll to its new value. */
 export const ROLL_MS = 400;
@@ -106,33 +105,8 @@ export function useCrossfade(active: boolean, duration = 180) {
   return { fromStyle, toStyle };
 }
 
-/** How long a bar or ring takes to fill from its old value to the new one. */
-export const FILL_MS = 260;
-
-/**
- * A shared value that eases to `target` on the UI thread: a budget bar or ring filling from
- * where it was. The first value is drawn at once (nothing fills on mount), and reduced motion
- * never eases.
- */
-export function useEasedValue(target: number, duration = FILL_MS) {
-  const reduceMotion = useReducedMotion();
-  const value = useSharedValue(target);
-  useEffect(() => {
-    value.set(reduceMotion ? target : withTiming(target, { duration, easing: EASE_OUT }));
-  }, [target, reduceMotion, duration, value]);
-  return value;
-}
-
-/** How long a screen transition runs. Short enough to feel like a response,
-    not a scene — used by the navigator's `animationDuration`. */
-export const TRANSITION_MS = 260;
-
 /** Strong ease-out for entrances and anything answering a touch. */
 export const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
-/** Strong ease-in-out for things moving on screen (progress, sliding highlight). */
-export const EASE_IN_OUT = Easing.bezier(0.77, 0, 0.175, 1);
-/** Default settle for anything the user can touch: critically damped, no overshoot. */
-export const SPRING_SETTLE = { duration: 350, dampingRatio: 1 } as const;
 /** A small, rare pop (money arrived, a choice made). Slight overshoot, never on frequent controls. */
 export const SPRING_POP = { duration: 400, dampingRatio: 0.7 } as const;
 
@@ -140,32 +114,6 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 /** The spring a press answers with: quick, barely overshooting, back to rest. */
 const PRESS_SPRING = { damping: 18, stiffness: 280, mass: 0.5 } as const;
-
-/**
- * A list item that arrives rather than appears.
- *
- * Each card fades up a beat after the one above it (`staggerDelay`), which is
- * what makes a list read as one thing settling into place instead of a block
- * that blinks on. The delay is capped, so a long list finishes rather than
- * dribbling in for a second and a half.
- *
- * The entrance plays once, when the row mounts — a data refetch that keeps the
- * same keys does not remount, so the list does not re-stagger every pull.
- */
-export function Stagger({ index = 0, children }: { index?: number; children: ReactNode }) {
-  const reduceMotion = useReducedMotion();
-  return (
-    <Animated.View
-      entering={
-        reduceMotion
-          ? undefined
-          : FadeInDown.duration(260).easing(EASE_OUT).delay(staggerDelay(index))
-      }
-    >
-      {children}
-    </Animated.View>
-  );
-}
 
 /**
  * A pressable that dips under the finger.
@@ -211,45 +159,6 @@ export function PressableScale({
   );
 }
 
-/**
- * The detail screen a card opens onto, arriving as if it grew from the tap.
- *
- * Reanimated 4 dropped the shared-element transition tag, so this is not a
- * literal morph of the card into the screen — it is the screen's own content
- * springing up from just under full size while it fades in, which reads as an
- * opening rather than a slide. Paired with `PressableScale` on the card that
- * launched it, the tap and the arrival belong to each other.
- */
-export function DetailEnter({ children, style }: { children: ReactNode; style?: ViewStyle }) {
-  const reduceMotion = useReducedMotion();
-  return (
-    <Animated.View
-      style={[{ flex: 1 }, style]}
-      entering={reduceMotion ? undefined : detailEntering}
-    >
-      {children}
-    </Animated.View>
-  );
-}
-
-/**
- * The open, as a declarative entrance rather than a mount effect: content starts
- * a shade under full size and transparent, then springs up and fades in. Written
- * this way — a worklet Reanimated runs on the UI thread — so nothing here mutates
- * a value from an effect, which the screen never needed and the linter rightly
- * refuses.
- */
-const detailEntering: EntryExitAnimationFunction = () => {
-  'worklet';
-  return {
-    initialValues: { opacity: 0, transform: [{ scale: 0.97 }] },
-    animations: {
-      opacity: withTiming(1, { duration: 220 }),
-      transform: [{ scale: withSpring(1, { damping: 20, stiffness: 200 }) }],
-    },
-  };
-};
-
 /** A small element arriving with a pop: starts at 60% and a touch transparent, overshoots slightly. */
 export function popEntering(delay = 0): EntryExitAnimationFunction {
   return () => {
@@ -259,32 +168,6 @@ export function popEntering(delay = 0): EntryExitAnimationFunction {
       animations: {
         opacity: withDelay(delay, withTiming(1, { duration: 140 })),
         transform: [{ scale: withDelay(delay, withSpring(1, SPRING_POP)) }],
-      },
-    };
-  };
-}
-
-/** A picture that rises 12px into place while fading in (first-run empty states). */
-export const houseEntering: EntryExitAnimationFunction = () => {
-  'worklet';
-  return {
-    initialValues: { opacity: 0, transform: [{ translateY: 12 }] },
-    animations: {
-      opacity: withTiming(1, { duration: 200 }),
-      transform: [{ translateY: withSpring(0, SPRING_SETTLE) }],
-    },
-  };
-};
-
-/** A picture that settles into place: rises 8px while fading in. */
-export function settleEntering(delay = 0): EntryExitAnimationFunction {
-  return () => {
-    'worklet';
-    return {
-      initialValues: { opacity: 0, transform: [{ translateY: 8 }] },
-      animations: {
-        opacity: withDelay(delay, withTiming(1, { duration: 200 })),
-        transform: [{ translateY: withDelay(delay, withSpring(0, SPRING_SETTLE)) }],
       },
     };
   };

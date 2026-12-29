@@ -9,25 +9,9 @@
  *  MC-TY-05  typed text never rides the agent when it is off, appending, or from a link
  */
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-  MAX_TYPED_CHARS,
-  canSendTyped,
-  cleanTyped,
-  transcriptRoute,
-} from '../src/lib/assistantComposerPure';
-
-const base = {
-  agentOn: true,
-  streamed: false,
-  phoneToAgent: false,
-  typed: true,
-  appending: false,
-  heardFromLink: false,
-  answeringAgent: false,
-  localConfident: () => false,
-};
+import { MAX_TYPED_CHARS, canSendTyped, cleanTyped } from '../src/lib/assistantComposerPure';
 
 describe('MC-TY-01 cleaning typed text', () => {
   it('trims and collapses whitespace', () => {
@@ -60,55 +44,5 @@ describe('MC-TY-02 when send is enabled', () => {
     expect(canSendTyped('lunch 800', true)).toBe(false);
     expect(canSendTyped('   ', false)).toBe(false);
     expect(canSendTyped('', false)).toBe(false);
-  });
-});
-
-describe('MC-TY-03 typed text reaches the agent', () => {
-  it('goes to the agent for a Free phone-to-agent person', () => {
-    expect(transcriptRoute({ ...base, phoneToAgent: true })).toBe('agent');
-  });
-
-  it('goes to the agent for a Pro person whose mic would stream (no audio involved)', () => {
-    expect(transcriptRoute({ ...base, streamed: false, phoneToAgent: false })).toBe('agent');
-  });
-
-  it('goes back to the agent when it is the answer to the agent’s own question', () => {
-    const confident = vi.fn(() => true);
-    expect(transcriptRoute({ ...base, answeringAgent: true, localConfident: confident })).toBe(
-      'agent',
-    );
-    expect(confident).not.toHaveBeenCalled();
-  });
-});
-
-describe('MC-TY-04 the fast path still applies', () => {
-  it('uses the phone’s parser when it is fully confident, without waiting on the agent', () => {
-    expect(transcriptRoute({ ...base, localConfident: () => true })).toBe('fast');
-  });
-});
-
-describe('MC-TY-05 when typed text stays on the phone', () => {
-  it('is basic when the agent is off', () => {
-    expect(transcriptRoute({ ...base, agentOn: false })).toBe('basic');
-  });
-
-  it('is basic when adding another to a batch', () => {
-    expect(transcriptRoute({ ...base, appending: true })).toBe('basic');
-  });
-
-  it('is basic for words that came in on a link', () => {
-    expect(transcriptRoute({ ...base, heardFromLink: true })).toBe('basic');
-  });
-
-  it('does not run the parser when the agent cannot be used', () => {
-    const confident = vi.fn(() => true);
-    transcriptRoute({ ...base, agentOn: false, localConfident: confident });
-    expect(confident).not.toHaveBeenCalled();
-  });
-
-  it('keeps the spoken paths as they were: streamed or phone-heard, never typed', () => {
-    expect(transcriptRoute({ ...base, typed: false, streamed: true })).toBe('agent');
-    expect(transcriptRoute({ ...base, typed: false, phoneToAgent: true })).toBe('agent');
-    expect(transcriptRoute({ ...base, typed: false })).toBe('basic');
   });
 });

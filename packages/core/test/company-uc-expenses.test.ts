@@ -175,6 +175,6 @@ describe('capital, caps, pools, sites', () => {
       entry('advance', '5000', '2026-11-01', { project_id: 'p1' }),
       entry('wages', '3000', '2026-11-01', { project_id: 'p1' }),
     ];
-    expect(projectSpend(rows).get('p1')).toBe(6000n);
+    expect(projectSpend(rows, new Map(), []).get('p1')).toBe(6000n);
   });
 });

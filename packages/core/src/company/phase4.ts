@@ -1,5 +1,5 @@
 import { addDays } from '../trip/timeline';
-import { vendorPaidFromPool, type VendorLine } from './vendors';
+import { vendorLineCounts, vendorPaidFromPool, type VendorLine } from './vendors';
 import {
   allowanceAmount,
   entryDelta as entryDeltaOf,
@@ -503,12 +503,18 @@ export function wageLinePayload(l: WageRunDraftLine): Record<string, unknown> {
 // ─────────────────────────────────────────────────────────── projects ──
 
 /**
- * Approved spend per project: expense + bata + wage base + legacy wages (advances are cash, not spend).
+ * Approved spend per project: expense + bata + wage base + legacy wages (advances are cash, not spend),
+ * and approved vendor bills booked to the site, in full on the bill's date. A vendor payment or advance
+ * settles a bill, so it never counts.
  * A wage payment divided across sites (`splits`, by payment id) counts each site's part, not its own site.
+ * `vendorLines` must hold every line of the company, also those of removed vendors: only an owner can
+ * read them all, so only an owner may be shown the result. The server's `waves_company_project_report`
+ * follows the same rule.
  */
 export function projectSpend(
   entries: readonly CompanyEntry[],
-  splits?: ReadonlyMap<string, readonly { projectId: string; amountMinor: bigint }[]>,
+  splits: ReadonlyMap<string, readonly { projectId: string; amountMinor: bigint }[]>,
+  vendorLines: readonly VendorLine[],
 ): Map<string, bigint> {
   const out = new Map<string, bigint>();
   const bump = (projectId: string, amount: bigint): void => {
@@ -516,7 +522,7 @@ export function projectSpend(
   };
   for (const e of entries) {
     if (e.deleted) continue;
-    const parts = e.kind === 'wage_payment' ? splits?.get(e.id) : undefined;
+    const parts = e.kind === 'wage_payment' ? splits.get(e.id) : undefined;
     if (parts?.length) {
       for (const part of parts) bump(part.projectId, part.amountMinor);
       continue;
@@ -528,6 +534,8 @@ export function projectSpend(
     else if (e.kind === 'wage_payment') add = (e.grossMinor ?? e.amount) - (e.claimsMinor ?? 0n);
     bump(e.projectId, add);
   }
+  for (const l of vendorLines)
+    if (l.kind === 'bill' && l.projectId && vendorLineCounts(l)) bump(l.projectId, l.amount);
   return out;
 }
 
@@ -536,6 +544,28 @@ export function evenSplit(base: bigint, count: number): bigint[] {
   if (count <= 0 || base < 0n) return [];
   const n = BigInt(count);
   return Array.from({ length: count }, (_, i) => base / n + (BigInt(i) < base % n ? 1n : 0n));
+}
+
+/**
+ * The managers whose cash an owner sees: everyone still here, and anyone who left holding money
+ * (or owed it), so what is with them never drops out of sight.
+ */
+export function cashManagers<
+  M extends {
+    readonly id: string;
+    readonly role?: string | null;
+    readonly left_at?: string | null;
+  },
+>(
+  members: readonly M[],
+  entries: readonly CompanyEntry[],
+  vendorLines: readonly VendorLine[],
+): M[] {
+  return members.filter(
+    (m) =>
+      m.role === 'manager' &&
+      (!m.left_at || poolBalance(entries, m.id, vendorLines).balance !== 0n),
+  );
 }
 
 /**
@@ -630,6 +660,7 @@ export interface DashboardStats {
   readonly owes: bigint;
   /** Approved claims not yet paid. */
   readonly pendingPayments: number;
+  /** Handed to these people: wages, repaid claims and advances. Vendors are added by `paidToVendors`. */
   readonly paidThisMonth: bigint;
   readonly paidLastMonth: bigint;
   /** Percent change vs last month, whole number; null when last month had nothing. */
@@ -638,6 +669,24 @@ export interface DashboardStats {
   readonly advanceHolders: number;
   /** Company-paid expenses dated this month (approved, GST included). */
   readonly companySpentThisMonth: bigint;
+}
+
+/**
+ * "Payments due", the one figure every dashboard shows: owed to people plus owed to vendors, with
+ * how many payments that is (approved claims, and one for each vendor with money owed).
+ */
+export function paymentsDue(
+  stats: Pick<DashboardStats, 'owes' | 'pendingPayments'>,
+  vendorBalances: Iterable<bigint>,
+): { amount: bigint; count: number } {
+  let amount = stats.owes;
+  let count = stats.pendingPayments;
+  for (const v of vendorBalances) {
+    if (v <= 0n) continue;
+    amount += v;
+    count += 1;
+  }
+  return { amount, count };
 }
 
 const monthOf = (iso: string): string => iso.slice(0, 7);
@@ -663,7 +712,21 @@ export function owedByMember(
   return net;
 }
 
-/** What the viewer's numbers say: money out this month (net payments, reimbursements, wages), owed, advances. */
+/**
+ * Money this entry handed to a person: wages, repaid claims and advances, once approved; else 0. An advance counts
+ * when it is given. A wage run or repayment that takes it back pays that much less, so nothing counts twice.
+ * Not in it: a manager's float, cash a person returned, and expenses the business paid directly.
+ */
+export function paidToStaff(e: CompanyEntry): bigint {
+  const payment =
+    e.kind === 'wage_payment' ||
+    e.kind === 'wages' ||
+    e.kind === 'advance' ||
+    (e.kind === 'reimbursement' && e.direction !== 'employee_to_company');
+  return payment && counted(e) ? e.amount : 0n;
+}
+
+/** What the viewer's numbers say: money out this month (`paidToStaff`), owed, advances. */
 export function dashboardStats(
   entries: readonly CompanyEntry[],
   memberIds: readonly string[],
@@ -698,14 +761,8 @@ export function dashboardStats(
       (e.kind === 'expense' && e.status === 'approved' && e.reimbursementId === null)
     )
       pending += 1;
-    const payment =
-      e.kind === 'wage_payment' ||
-      e.kind === 'wages' ||
-      (e.kind === 'reimbursement' && e.direction !== 'employee_to_company');
-    // A payment still waiting for approval, or rejected, is not money out yet.
-    if (!payment || !counted(e)) continue;
-    if (monthOf(e.occurredOn) === thisMonth) paid += e.amount;
-    else if (monthOf(e.occurredOn) === lastMonth) paidLast += e.amount;
+    if (monthOf(e.occurredOn) === thisMonth) paid += paidToStaff(e);
+    else if (monthOf(e.occurredOn) === lastMonth) paidLast += paidToStaff(e);
   }
   return {
     owes,

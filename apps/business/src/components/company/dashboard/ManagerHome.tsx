@@ -7,7 +7,7 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
-import { dashboardStats, poolBalance } from '@waves/core';
+import { dashboardStats, managerBudget, poolBalance } from '@waves/core';
 import { AmountField, Button, Row, Sheet, Text, useTheme } from '@waves/ui';
 import type { CurrencyCode } from '@waves/core';
 
@@ -47,6 +47,7 @@ export function ManagerHome({ groupId }: { groupId: string }) {
 
   const me = view.me;
   const team = view.members.filter((m) => !m.left_at && m.id !== me?.id && m.role === 'member');
+  // Vendor payments are in it too: what is given out is worked out from what is left.
   const left = usePoolBalance(groupId, me?.id ?? null);
   const pool = useMemo(() => (me ? poolBalance(view.entries, me.id) : null), [view.entries, me]);
   const stats = useMemo(
@@ -60,9 +61,8 @@ export function ManagerHome({ groupId }: { groupId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [view.entries, view.members],
   );
-  const given = pool ? pool.advances + pool.reimbursed + pool.wages + pool.companySpend : 0n;
-  const budget = pool ? pool.allocated + pool.adjusted - pool.returned : 0n;
-  const ratio = budget > 0n ? Math.min(1, Number((given * 1000n) / budget) / 1000) : 0;
+  const { budget, given } = pool ? managerBudget(pool, left) : { budget: 0n, given: 0n };
+  const ratio = budget > 0n ? Math.max(0, Math.min(1, Number((given * 1000n) / budget) / 1000)) : 0;
   const thread = (id: string): void =>
     router.push(`/group/${groupId}/company-statement?member=${id}`);
 

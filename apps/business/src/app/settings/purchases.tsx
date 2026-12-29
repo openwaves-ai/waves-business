@@ -12,7 +12,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 
-import { isPaidTier } from '@waves/core';
+import { isPaidTier, accountDb } from '@waves/core';
 import {
   Badge,
   Button,
@@ -75,7 +75,7 @@ export default function PurchasesScreen() {
     enabled: viewerId !== null,
     staleTime: 5 * 60_000,
     queryFn: async (): Promise<SubscriptionRow | null> => {
-      const { data, error } = await backend
+      const { data, error } = await accountDb(backend)
         .from('subscriptions')
         .select(
           'tier, period, status, current_period_end, store, store_txn_id, price_minor, currency',
@@ -182,7 +182,6 @@ export default function PurchasesScreen() {
             title={p.emptyTitle}
             body={p.emptyBody}
             icon={<Ionicons name="receipt-outline" size={iconSize.xxl} color={theme.color.brand} />}
-            action={<Button label={p.seePlans} onPress={() => router.push('/settings/upgrade')} />}
           />
         ) : (
           <StandardCard style={{ gap: theme.spacing.sm }}>
@@ -203,9 +202,7 @@ export default function PurchasesScreen() {
                 {dateLine}
               </Text>
             ) : null}
-            {status === 'expired' || status === 'refunded' ? (
-              <Button label={p.seePlans} onPress={() => router.push('/settings/upgrade')} />
-            ) : kind !== 'none' ? (
+            {status !== 'expired' && status !== 'refunded' && kind !== 'none' ? (
               // Plans are switched in the store, so Manage is also "Change plan".
               <Button
                 label={t.upgradeScreen.manageSubscription}

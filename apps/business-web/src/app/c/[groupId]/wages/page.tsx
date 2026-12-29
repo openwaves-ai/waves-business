@@ -13,6 +13,8 @@ import {
   nextWagePeriod,
   rowTerms,
   startingRow,
+  unpaidDaysBefore,
+  wageChangesAfterPayment,
   wageDueOutstanding,
   wageLinePayload,
   planWageRuns,
@@ -23,6 +25,8 @@ import {
   type WageMode,
   type WageRow,
   type WageTerms,
+  exportPersonName,
+  type WageStatus,
 } from '@waves/core';
 
 import { CompanyFrame } from '@/components/CompanyFrame';
@@ -31,22 +35,25 @@ import { usePayRule, workedDaysText } from '@/lib/company/calendar';
 import { useEmployeeActions } from '@/lib/company/employeeDetail';
 import { useEntryActions } from '@/lib/company/entryActions';
 import { todayIso, memberName, useCompanyView } from '@/lib/company/view';
-import { useAttendance } from '@/lib/company/workday';
+import { useAttendance, useAttendanceTouches } from '@/lib/company/workday';
+import { WageNotes } from '@/components/company/WageNotes';
 import { fillText } from '@/lib/company/wagesStrings';
 import { b55 } from '@/lib/company/b55Strings';
 import { useLocalized } from '@/lib/company/localized';
 import { printHtml } from '@/lib/company/print';
 import { renderPayslipHtml, syncedSlip } from '@/lib/company/wagesPayslip';
+import { AdminsOnly } from '@/components/company/Bits';
 import { useStrings } from '@/i18n-context';
-import { isRtlLanguage } from '@/i18n';
+import { plural } from '@/i18n';
 import { useWagesStrings } from '@/lib/company/useCompanyStrings';
+import { wagesStatus } from '@/lib/company/wagesStatus';
 import { useWagesSites } from '@/lib/company/wagesSites';
 import { money } from '@/lib/money';
 import { friendlyError } from '@/lib/errors';
+import { formatDay } from '@/lib/company/dates';
 
 type Span = 'week' | 'last' | 'month';
-type Status = 'present' | 'leave' | 'absent';
-type Filter = 'all' | Status;
+type Filter = 'all' | WageStatus;
 type Row = WageRow;
 interface Slip {
   readonly id: string;
@@ -71,16 +78,17 @@ function spanRange(span: Span, today: string): { start: string; end: string } {
 export default function CompanyWagesPage() {
   const s = useWagesStrings();
   const x = useLocalized(b55);
-  const { language, locale } = useStrings();
+  const { locale } = useStrings();
   const { groupId } = useParams<{ groupId: string }>();
   const view = useCompanyView(groupId);
   const actions = useEntryActions(groupId);
   const employee = useEmployeeActions(groupId);
   const attendance = useAttendance(groupId);
+  const touches = useAttendanceTouches(groupId);
   const rule = usePayRule(groupId);
   const { sites, onSites } = useWagesSites(groupId);
   const currency = view.currency as CurrencyCode;
-  const fmt = (minor: bigint): string => money(minor, view.currency);
+  const fmt = (minor: bigint): string => money(minor, view.currency, locale);
 
   const [span, setSpan] = useState<Span>('week');
   const { start, end } = spanRange(span, todayIso());
@@ -111,7 +119,12 @@ export default function CompanyWagesPage() {
   );
   // Each person is paid from the day after their last paid day up to `end`, so no day is skipped
   // or locked; null = paid through `end`.
-  const periodOf = (memberId: string) => nextWagePeriod(view.entries, memberId, start, end);
+  // Someone never paid can start at their first worked day instead of the period on screen.
+  const [startFrom, setStartFrom] = useState<Record<string, string>>({});
+  const periodOf = (memberId: string) => {
+    const from = startFrom[memberId];
+    return nextWagePeriod(view.entries, memberId, from && from < start ? from : start, end);
+  };
   const startOf = (memberId: string): string => periodOf(memberId)?.start ?? start;
   const rateOf = (memberId: string): bigint => {
     const m = people.find((p) => p.id === memberId);
@@ -179,21 +192,11 @@ export default function CompanyWagesPage() {
     attendance,
     rule,
     defaultRate,
+    startFrom,
   ]);
 
-  const statusOf = (memberId: string): Status => {
-    const onLeave = rule.leave.some(
-      (l) =>
-        l.memberId === memberId &&
-        l.status === 'approved' &&
-        l.startDay <= end &&
-        l.endDay >= start,
-    );
-    const days = daysOf(memberId).trim();
-    const worked = days !== '' && Number(days) !== 0;
-    if (onLeave && !worked) return 'leave';
-    return worked ? 'present' : 'absent';
-  };
+  const statusOf = (memberId: string): WageStatus =>
+    wagesStatus(attendance.values(), memberId, startOf(memberId), end, rule);
   const statuses = new Map(people.map((m) => [m.id, statusOf(m.id)] as const));
   const countOf = (f: Filter): number =>
     f === 'all' ? people.length : people.filter((m) => statuses.get(m.id) === f).length;
@@ -217,13 +220,12 @@ export default function CompanyWagesPage() {
   const slipFor = (memberId: string) => syncedSlip(slips, memberId, { start, end }, view.entries);
   const downloadSlip = (m: (typeof people)[number], slip: Slip): void => {
     const { line } = slip;
-    const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
     printHtml(
       renderPayslipHtml(
         {
           companyName: view.name,
           logoUrl: null,
-          employeeName: memberName(m, 'Someone'),
+          employeeName: exportPersonName(m, { company: view.name, locale, someone: 'Someone' }),
           employeeId: m.employee_id,
           periodStart: slip.start,
           periodEnd: slip.end,
@@ -256,9 +258,8 @@ export default function CompanyWagesPage() {
         },
         {
           money: fmt,
-          date: (iso) => date.format(new Date(`${iso}T00:00:00Z`)),
-          lang: locale,
-          rtl: isRtlLanguage(language),
+          date: (iso) => formatDay(iso, locale),
+          locale,
         },
       ),
     );
@@ -417,10 +418,11 @@ export default function CompanyWagesPage() {
     }
   };
 
-  const statusLabel: Record<Status, string> = {
+  const statusLabel: Record<WageStatus, string> = {
     present: s.wagesPresent,
     leave: s.wagesLeave,
     absent: s.wagesAbsent,
+    unmarked: s.wagesNotMarked,
   };
 
   return (
@@ -433,6 +435,8 @@ export default function CompanyWagesPage() {
           </div>
           {!view.ready ? (
             <SkeletonRows />
+          ) : !view.isAdmin ? (
+            <AdminsOnly ready />
           ) : (
             <>
               <div className="tabs" role="group" aria-label={s.wagesTitle}>
@@ -458,7 +462,7 @@ export default function CompanyWagesPage() {
                 ))}
               </div>
               <p>
-                {start} – {end}
+                {formatDay(start, locale)} – {formatDay(end, locale)}
               </p>
               <div className="card">
                 <p>
@@ -481,7 +485,7 @@ export default function CompanyWagesPage() {
               ) : (
                 <>
                   <div className="tabs" role="group" aria-label={s.wagesAll}>
-                    {(['all', 'present', 'leave', 'absent'] as const).map((f) => (
+                    {(['all', 'present', 'leave', 'absent', 'unmarked'] as const).map((f) => (
                       <button
                         key={f}
                         type="button"
@@ -501,12 +505,22 @@ export default function CompanyWagesPage() {
                       const ticked = !!line && !skipped.has(m.id);
                       const isOpen = open.has(m.id) && !paid;
                       const name = memberName(m, 'Someone');
+                      const period = periodOf(m.id);
+                      const changes = wageChangesAfterPayment({
+                        entries: view.entries,
+                        touches,
+                        marks: attendance.values(),
+                        rule,
+                        memberId: m.id,
+                        start,
+                        end,
+                      });
                       const patch = (next: Partial<Row>): void => {
                         setDone(false);
                         setTerms((cur) => ({ ...cur, [m.id]: { ...row, ...next } }));
                       };
                       return (
-                        <div key={m.id} style={{ opacity: paid ? 0.5 : 1 }}>
+                        <div key={m.id} style={{ opacity: paid && changes.length === 0 ? 0.5 : 1 }}>
                           <label>
                             <input
                               type="checkbox"
@@ -517,8 +531,8 @@ export default function CompanyWagesPage() {
                                 setSkipped((cur) => toggle(cur, m.id));
                               }}
                             />{' '}
-                            <strong>{name}</strong> · {statusLabel[statuses.get(m.id) ?? 'absent']}{' '}
-                            ·{' '}
+                            <strong>{name}</strong> ·{' '}
+                            {statusLabel[statuses.get(m.id) ?? 'unmarked']} ·{' '}
                             {row.mode === 'days_rate'
                               ? s.wagesDailyTag
                               : row.mode === 'hours_rate'
@@ -532,10 +546,14 @@ export default function CompanyWagesPage() {
                             {line && !paid
                               ? ` (${
                                   (line.calcMode === 'days_rate'
-                                    ? fillText(s.wagesRateTimesDays, {
-                                        rate: fmt(line.rateMinor ?? 0n),
-                                        n: line.days ?? '',
-                                      })
+                                    ? fillText(
+                                        plural(
+                                          locale,
+                                          Number(line.days ?? 0),
+                                          s.wagesRateTimesDays,
+                                        ),
+                                        { rate: fmt(line.rateMinor ?? 0n) },
+                                      )
                                     : line.calcMode === 'hours_rate'
                                       ? fillText(s.wagesHoursTimes, {
                                           rate: fmt(line.rateMinor ?? 0n),
@@ -586,6 +604,32 @@ export default function CompanyWagesPage() {
                               {isOpen ? '−' : '+'}
                             </button>
                           )}
+                          <WageNotes
+                            groupId={groupId}
+                            changes={changes}
+                            before={
+                              period
+                                ? unpaidDaysBefore(
+                                    view.entries,
+                                    attendance.values(),
+                                    m.id,
+                                    period.start,
+                                  )
+                                : null
+                            }
+                            entries={view.entries}
+                            viewer={{ isOwner: view.isOwner, meId: view.me?.id ?? null }}
+                            onStartFrom={(day) => {
+                              setDone(false);
+                              setStartFrom((cur) => ({ ...cur, [m.id]: day }));
+                              // Typed days were for the shorter period: fill them again.
+                              setTerms((cur) => {
+                                const next = { ...cur };
+                                delete next[m.id];
+                                return next;
+                              });
+                            }}
+                          />
                           {isOpen ? (
                             <div>
                               {line ? (

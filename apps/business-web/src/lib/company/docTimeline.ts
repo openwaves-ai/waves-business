@@ -13,6 +13,9 @@ export interface DocEvent {
   readonly dayOnly?: boolean;
 }
 
+/** A payment has a day and no time: it sorts at the end of that day here, after what happened in it. */
+const sortTime = (e: DocEvent): number => Date.parse(e.dayOnly ? `${e.at}T23:59:59` : e.at);
+
 /**
  * What happened to a document, newest first, from data that exists: the created
  * stamp, the current estimate status (stamped by the last server write), and
@@ -35,7 +38,7 @@ export function docTimeline(doc: MirrorCompanyDoc): DocEvent[] {
       amountMinor: p.amountMinor,
       dayOnly: true,
     });
-  return events.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  return events.sort((a, b) => sortTime(b) - sortTime(a));
 }
 
 /** The "Accepted / Declined / Paid" stamp for the customer card's right half, or null. */

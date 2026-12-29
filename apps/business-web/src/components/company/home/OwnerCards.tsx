@@ -10,15 +10,17 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 
 import {
+  leaveTypeLabel,
   capUsages,
   companySpendItems,
   dashboardStats,
+  paymentsDue,
   paidToVendors,
   workingCapital,
 } from '@waves/core';
 
 import { useMoney } from '@/components/company/Bits';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import { useStrings } from '@/i18n-context';
 import { useCalendar } from '@/lib/company/calendar';
 import {
@@ -37,7 +39,7 @@ import { useCalendarStrings } from '@/lib/company/useCompanyStrings';
 
 export function MoneyCards({ groupId }: { groupId: string }) {
   const s = useLocalized(homeCardStrings);
-  const { locale } = useStrings();
+  const { t, locale } = useStrings();
   const view = useCompanyView(groupId);
   const { vendors } = useVendorsData(groupId);
   const fmt = useMoney(view.currency);
@@ -54,6 +56,8 @@ export function MoneyCards({ groupId }: { groupId: string }) {
     [view.isOwner, view.entries, view.members],
   );
   if (!stats) return null;
+  // The same figure as the "Payments due" tile above: people and vendors.
+  const due = paymentsDue(stats, vendors.balances.values());
   const toVendors = paidToVendors(vendors.lines, todayIso());
   const paidMonth = stats.paidThisMonth + toVendors.thisMonth;
   const paidBefore = stats.paidLastMonth + toVendors.lastMonth;
@@ -64,12 +68,14 @@ export function MoneyCards({ groupId }: { groupId: string }) {
   const base = `/c/${groupId}`;
   const rows = [
     {
-      label: s.pendingPayments,
-      value: fmt(stats.owes),
+      label: t.company.home.tilePayments,
+      value: fmt(due.amount),
       caption:
-        stats.pendingPayments > 0
-          ? fill(s.paymentsPendingN, { n: String(stats.pendingPayments) })
-          : s.nothingToPay,
+        due.count > 0
+          ? fill(s.paymentsPendingN, { n: String(due.count) })
+          : due.amount > 0n
+            ? null
+            : s.nothingToPay,
       href: `${base}/payments`,
     },
     {
@@ -88,7 +94,7 @@ export function MoneyCards({ groupId }: { groupId: string }) {
       value: fmt(stats.advancesOutstanding),
       caption:
         stats.advancesOutstanding > 0n
-          ? fill(s.holdersN, { n: String(stats.advanceHolders) })
+          ? plural(locale, stats.advanceHolders, s.holdersN)
           : s.noAdvancesOut,
       href: `${base}/team?seg=people`,
     },
@@ -114,18 +120,20 @@ export function MoneyCards({ groupId }: { groupId: string }) {
 
 function periodWord(
   s: HomeCardStrings,
+  locale: string,
   period: 'days' | 'week' | 'month' | 'year',
   days: number,
 ): string {
   if (period === 'week') return s.perWeek;
   if (period === 'month') return s.perMonth;
   if (period === 'year') return s.perYear;
-  return days <= 1 ? s.perDay : fill(s.perDays, { n: String(days) });
+  return days <= 1 ? s.perDay : plural(locale, days, s.perDays);
 }
 
 /** Working capital left and each company-wide cap; caps only warn. Changing them lives in settings. */
 export function WorkingCapitalCard({ groupId }: { groupId: string }) {
   const s = useLocalized(homeCardStrings);
+  const { locale } = useStrings();
   const view = useCompanyView(groupId);
   const fmt = useMoney(view.currency);
   const vendors = useVendorsData(groupId);
@@ -175,7 +183,7 @@ export function WorkingCapitalCard({ groupId }: { groupId: string }) {
               {fill(s.capUsage, {
                 used: fmt(u.used),
                 limit: fmt(u.limit),
-                period: periodWord(s, u.period, u.days),
+                period: periodWord(s, locale, u.period, u.days),
               })}
             </span>
             <span className="bar-track" aria-hidden="true">
@@ -325,9 +333,14 @@ export function UpcomingTimeOff({
         </Link>
       </div>
       {rows.map((l) => {
-        const type =
-          cal.leaveTypes.find((x) => x.id === l.leaveTypeId)?.name ??
-          (l.kind === 'casual' ? cs.leaveCasual : l.kind === 'sick' ? cs.leaveSick : cs.leaveOther);
+        const stored = cal.leaveTypes.find((x) => x.id === l.leaveTypeId)?.name;
+        const type = stored
+          ? leaveTypeLabel(stored, cs.leaveTypeNames)
+          : l.kind === 'casual'
+            ? cs.leaveCasual
+            : l.kind === 'sick'
+              ? cs.leaveSick
+              : cs.leaveOther;
         const who = mine
           ? null
           : memberName(

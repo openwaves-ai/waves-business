@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { MutationKind } from '@waves/core';
+import { MutationKind, currencyForCountry, deviceTimeZone } from '@waves/core';
 
 import { AppFrame } from '@/components/AppFrame';
 import { ErrorLine } from '@/components/company/Bits';
@@ -15,9 +15,19 @@ import { friendlyError } from '@/lib/errors';
 import { useSync } from '@/lib/sync';
 import { putImage } from '@/lib/upload';
 import { useAuth } from '@/lib/auth';
-import { supabase } from '@/lib/waves';
+import { supabase, waves } from '@/lib/waves';
 
 const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'AUD', 'CAD'] as const;
+
+/** The browser's region, from the first language that names one ("en-IN"). */
+function browserCountry(): string | null {
+  if (typeof navigator === 'undefined') return null;
+  for (const tag of navigator.languages) {
+    const region = /-([A-Za-z]{2})$/.exec(tag)?.[1];
+    if (region) return region.toUpperCase();
+  }
+  return null;
+}
 
 export default function NewCompanyPage() {
   return <AppFrame current={Section.Companies}>{() => <NewCompany />}</AppFrame>;
@@ -30,7 +40,28 @@ function NewCompany() {
   const { mirror, mutate, refresh } = useSync();
   const { profileId } = useAuth();
   const [name, setName] = useState('');
-  const [currency, setCurrency] = useState<string>('INR');
+  const [country] = useState(browserCountry);
+  // The region's own currency; rupees when it is unknown or not offered here.
+  const [currency, setCurrency] = useState<string>(
+    () => CURRENCIES.find((code) => code === currencyForCountry(country)) ?? 'INR',
+  );
+  // Staff see the owner's name on everything. Asked only while there is none; never required.
+  const [askName, setAskName] = useState(false);
+  const [myName, setMyName] = useState('');
+  useEffect(() => {
+    let active = true;
+    void waves
+      .myProfile()
+      .then((row) => {
+        const stored = (row?.display_name ?? '').trim();
+        if (active && row)
+          setAskName(!stored || stored.toLowerCase() === 'guest' || stored === t.account.you);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [t.account.you]);
   const [logo, setLogo] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +89,7 @@ function NewCompany() {
           emoji: '🏢',
           simplify: false,
           photoPath: null,
-          country: null,
+          country,
           creatorMemberId: crypto.randomUUID(),
           creatorProfileId: profileId,
         });
@@ -72,6 +103,13 @@ function NewCompany() {
         }
         throw caught;
       }
+      // The server gives a new business India's time zone. Its days (joining, leave, reminders) are the owner's.
+      await mutate(MutationKind.GroupUpdate, groupId, { time_zone: deviceTimeZone() }).catch(
+        () => undefined,
+      );
+      // Best effort: the business exists either way, and Settings has the name too.
+      if (askName && myName.trim())
+        await waves.updateProfile({ display_name: myName.trim() }).catch(() => undefined);
       if (logo) {
         // The group exists on the server now (the write is synchronous), so the logo can go up at once.
         try {
@@ -129,6 +167,18 @@ function NewCompany() {
               autoFocus
             />
           </label>
+          {askName ? (
+            <label>
+              {c.yourName}
+              <input
+                value={myName}
+                onChange={(event) => setMyName(event.target.value)}
+                maxLength={60}
+                autoComplete="name"
+              />
+              <span className="faint">{c.yourNameHint}</span>
+            </label>
+          ) : null}
           <label>
             {c.currencyLabel}
             <select value={currency} onChange={(event) => setCurrency(event.target.value)}>

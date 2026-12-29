@@ -13,7 +13,6 @@
  * fade natively, and a plain ScrollView crashes on scroll.
  */
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { FlashList } from '@shopify/flash-list';
 import { BlurTargetView } from 'expo-blur';
 import {
   Animated,
@@ -24,16 +23,13 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Row, useTabBarClearance, useTheme } from '@waves/ui';
+import { Row, useTabBarAtSide, useTabBarClearance, useTheme } from '@waves/ui';
 
 import { useHeroStatusBar } from '@/components/ScenicScreenHero';
 
 /** How far down the card the scene reaches before it has faded into the page. */
 const SCENE_INTO_CARD = 0.72;
 const HERO_WHITE = '#FFFFFF';
-
-/** The list a `list` screen draws: it must be animated, or the native scroll event cannot reach it. */
-export const AnimatedFlashList = Animated.createAnimatedComponent(FlashList) as typeof FlashList;
 
 export function ScenicScreen({
   background,
@@ -122,7 +118,10 @@ export function ScenicScreen({
   useEffect(() => {
     if (listMode) scrollY.setValue(compact ? 24 : 0);
   }, [listMode, compact, scrollY]);
-  useHeroStatusBar(headerOpaque && theme.scheme !== 'dark' ? 'dark' : 'light');
+  // On a tablet the clock sits over the side bar, not the photo: light ink there is white on white.
+  // The status bar then keeps the theme's own ink, on a strip of the page colour over the photo.
+  const rail = useTabBarAtSide();
+  useHeroStatusBar((headerOpaque || rail) && theme.scheme !== 'dark' ? 'dark' : 'light');
 
   const rowStyle = { alignItems: 'center', gap: theme.spacing.md } as const;
 
@@ -198,6 +197,20 @@ export function ScenicScreen({
           </View>
         </Animated.ScrollView>
       )}
+      {rail ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 1,
+            height: insets.top,
+            backgroundColor: theme.color.surface,
+          }}
+        />
+      ) : null}
       <View
         onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
         style={{

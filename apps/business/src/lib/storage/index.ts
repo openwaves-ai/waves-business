@@ -1,21 +1,13 @@
 /**
  * One seam for every image the app stores (A44).
  *
- * Historically each uploader called `backend.storage.from(bucket)…` inline.
- * Storage now has two backends — Cloudflare R2 for everything uploaded since the
- * cut-over, Supabase Storage for anything before it — and the client must not
- * care which. Every read, write and delete goes through here.
- *
- * When R2 is switched on (`EXPO_PUBLIC_R2_ENABLED`), writes are brokered by the
- * `r2-sign` edge function: the client holds no R2 credential, so it asks for a
- * presigned PUT, uploads straight to R2, then asks the function to record the
- * object (which is where the free-tier storage ceiling is enforced). Reads ask
- * the same function for a URL and it resolves whichever backend holds the object.
- *
- * With R2 off, this is exactly the old behaviour — a direct Supabase Storage
- * call — so the seam is safe to ship before any R2 secret exists.
+ * Files live on Cloudflare R2 and are brokered by the `business-r2-sign` function: the client holds
+ * no R2 credential, so it asks for a presigned PUT, uploads straight to R2, then asks the function to
+ * record the object (which is where the storage ceiling is enforced). There is no direct Supabase
+ * Storage path: its policies only know the businesses of personal Waves.
  */
 
+import { SERVER_FUNCTIONS } from '@waves/core';
 import { decode } from 'base64-arraybuffer';
 
 import { backend } from '@/lib/backend';
@@ -23,7 +15,7 @@ import { SIGNED_URL_ABSENT, signedUrlKey, signedUrls, type MintResult } from '@/
 
 import { wantsThumbnail } from './thumbKey';
 
-/** The four private buckets. Values match the R2 namespace and the old bucket. */
+/** The private buckets. Values match the R2 namespace. */
 export type LogicalBucket =
   | 'receipts'
   | 'group-photos'
@@ -37,8 +29,7 @@ export type LogicalBucket =
 
 /**
  * Buckets whose objects are party-only. Their read is by SUBJECT id (the server
- * resolves the key from the party-gated row), their URLs are short-lived, and
- * they only exist on R2 — so these helpers require R2 to be enabled.
+ * resolves the key from the party-gated row), and their URLs are short-lived.
  */
 const RESTRICTED_BUCKETS: ReadonlySet<LogicalBucket> = new Set([
   'settlement-proofs',
@@ -88,14 +79,8 @@ export class ObjectNotFoundError extends Error {
   }
 }
 
-export function r2Enabled(): boolean {
-  return process.env.EXPO_PUBLIC_R2_ENABLED === 'true';
-}
-
 /** Cap on one presigned upload, so a stalled connection fails and retries later. */
 const PUT_TIMEOUT_MS = 120_000;
-
-const SIGNED_URL_TTL_SECONDS = 60 * 60;
 
 /**
  * Turn a failed `r2-sign` invocation into either a `StorageCapError` (a 402 the
@@ -122,7 +107,12 @@ async function asStorageError(error: unknown): Promise<Error> {
 async function signCall(
   body: Record<string, unknown>,
 ): Promise<{ url?: string; headers?: Record<string, string> }> {
-  const { data, error } = await backend.functions.invoke('r2-sign', { body });
+  // A profile photo is the shared account's file: shown here, changed through the account's signer.
+  const change = body.bucket === 'avatars' && body.action !== 'get';
+  const { data, error } = await backend.functions.invoke(
+    change ? SERVER_FUNCTIONS.accountFiles : SERVER_FUNCTIONS.files,
+    { body },
+  );
   if (error) throw await asStorageError(error);
   return (data ?? {}) as { url?: string; headers?: Record<string, string> };
 }
@@ -177,18 +167,7 @@ async function uploadImage(input: PutImageInput): Promise<string> {
   const bytes = decode(input.base64);
 
   if (RESTRICTED_BUCKETS.has(input.bucket)) {
-    // Party-only buckets live only on R2 and are brokered by subject, never a
-    // raw path on the old backend. Without R2 there is nowhere safe to put them.
-    if (!r2Enabled()) throw new Error('Private attachments need cloud storage enabled');
     if (!input.subjectId) throw new Error('A private attachment needs its subject');
-  }
-
-  if (!r2Enabled()) {
-    const { error } = await backend.storage
-      .from(input.bucket)
-      .upload(input.path, bytes, { contentType: input.contentType, upsert: true });
-    if (error) throw new Error(error.message);
-    return input.path;
   }
 
   const { url, headers } = await signCall({
@@ -267,7 +246,6 @@ export async function putCompanyFile(input: {
   bytes: Uint8Array;
   contentType: string;
 }): Promise<string> {
-  if (!r2Enabled()) throw new Error('Files need cloud storage enabled');
   const path = `cf/${input.groupId}/${input.fileId}`;
   const ids = { bucket: 'company-entry-images', path, subjectId: input.fileId };
   const { url, headers } = await signCall({
@@ -308,7 +286,7 @@ export async function restrictedImageUrl(
   subjectId: string | null,
   path: string | null,
 ): Promise<string | null> {
-  if (!subjectId || !path || !r2Enabled()) return null;
+  if (!subjectId || !path) return null;
   try {
     const { url } = await signCall({ action: 'get', bucket, subjectId, path });
     return url ?? null;
@@ -325,7 +303,6 @@ export async function removeRestrictedImage(
   subjectId: string,
   path: string,
 ): Promise<void> {
-  if (!r2Enabled()) return;
   await signCall({ action: 'delete', bucket, subjectId, path }).catch(() => {});
 }
 
@@ -342,14 +319,6 @@ export async function imageUrl(bucket: LogicalBucket, path: string | null): Prom
 }
 
 async function mintImageUrl(bucket: LogicalBucket, path: string): Promise<MintResult> {
-  if (!r2Enabled()) {
-    const { data, error } = await backend.storage
-      .from(bucket)
-      .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
-    if (error) return null;
-    return data?.signedUrl ?? null;
-  }
-
   try {
     const { url } = await signCall({ action: 'get', bucket, path });
     return url ?? null;
@@ -361,19 +330,12 @@ async function mintImageUrl(bucket: LogicalBucket, path: string): Promise<MintRe
 }
 
 /**
- * Delete an object from whichever backend holds it. Throws when the delete
- * fails, so a caller does not record a removal (or clear its UI) for bytes that
- * are still there — the R2 path already threw; this makes the Supabase path
- * match instead of swallowing the error.
+ * Delete an object. Throws when the delete fails, so a caller does not record a
+ * removal (or clear its UI) for bytes that are still there.
  */
 export async function removeImage(bucket: LogicalBucket, path: string | null): Promise<void> {
   if (!path) return;
   signedUrls.invalidate(signedUrlKey(bucket, path));
 
-  if (!r2Enabled()) {
-    const { error } = await backend.storage.from(bucket).remove([path]);
-    if (error) throw new Error(error.message);
-    return;
-  }
   await signCall({ action: 'delete', bucket, path });
 }

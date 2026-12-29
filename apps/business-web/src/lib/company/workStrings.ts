@@ -69,7 +69,7 @@ export const workStrings = {
   assignTitle: 'Assign to people',
   helpersSubtitle: 'Also working on it (optional) · Up to 5 people',
   searchPeople: 'Search people',
-  peopleSelected: '{n} people selected',
+  peopleSelected: { one: '{n} person selected', other: '{n} people selected' },
   clear: 'Clear',
   assignN: 'Assign ({n})',
   doneBtn: 'Done',

@@ -12,17 +12,10 @@ import {
   buildEscalations,
   buildUpcomingCards,
   compactMoney,
-  pct,
   vsLastMonth,
 } from '../src/lib/overviewMath';
 
 describe('overview math', () => {
-  it('rounds percentages and shows nothing for zero employees', () => {
-    expect(pct(4, 6)).toBe(67);
-    expect(pct(1, 6)).toBe(17);
-    expect(pct(0, 0)).toBeNull();
-    expect(pct(7, 6)).toBe(100);
-  });
   it('groups the Indian way and shortens crores', () => {
     const cr = '{n} Cr';
     expect(compactMoney(1250000n, 'INR', 'en-IN', cr)).toBe('₹12,500');

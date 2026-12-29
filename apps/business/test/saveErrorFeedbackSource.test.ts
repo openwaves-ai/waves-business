@@ -12,13 +12,8 @@ import { describe, expect, it } from 'vitest';
 const read = (path: string): string => readFileSync(join(process.cwd(), 'src', path), 'utf8');
 
 describe('failed saves are said out loud', () => {
-  it.each([
-    ['components/TagEditorSheet.tsx', 'onSuccess: onClose,\n          onError'],
-    ['components/company/CompanyEntryPhotos.tsx', "'company.photo.remove'"],
-    ['app/settings/packs.tsx', "'packs.request'"],
-    ['data/personalDates.ts', 'onSuccess: onDone, onError'],
-  ])('%s', (file, needle) => {
-    expect(read(file)).toContain(needle);
+  it('components/company/CompanyEntryPhotos.tsx', () => {
+    expect(read('components/company/CompanyEntryPhotos.tsx')).toContain("'company.photo.remove'");
   });
 
   it('agent-access and role toggles toast on failure', () => {

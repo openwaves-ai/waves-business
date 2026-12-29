@@ -228,11 +228,12 @@ export function ClientsList({ groupId }: { groupId: string }) {
                 paddingEnd: theme.spacing.md,
                 borderEndWidth: 1,
                 borderEndColor: theme.color.border,
+                maxWidth: '45%',
               }}
             >
               <Ionicons name="people-outline" size={iconSize.lg} color={ci.blue} />
-              <View>
-                <Text variant="caption" tone="muted">
+              <View style={{ flexShrink: 1 }}>
+                <Text variant="caption" tone="muted" numberOfLines={1} adjustsFontSizeToFit>
                   {s.title}
                 </Text>
                 <Text

@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { track, trackFeature } from '../src/lib/events';
+import { setUsageChoice, setUsageOwner } from '../src/lib/usageConsent';
 import { FEATURES, MIN_VIEW_MS, screenViewTracker } from '../src/lib/eventsCore';
 
 const h = vi.hoisted(() => ({ rpc: vi.fn(async () => ({ error: null })) }));
@@ -26,7 +27,15 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => '3f2b8c1e-5d4a-4e7b-9c6a-1b2c3d4e5f60' }));
-vi.mock('@/lib/backend', () => ({ backend: { rpc: h.rpc }, backendConfigured: true }));
+vi.mock('@/lib/backend', () => ({
+  backend: {
+    schema() {
+      return this;
+    },
+    rpc: h.rpc,
+  },
+  backendConfigured: true,
+}));
 vi.mock('@/lib/buildIdentity', () => ({ buildIdentity: () => ({ version: '1.4.0' }) }));
 vi.mock('@/lib/installReferrer', () => ({ installCampaign: async () => ({}) }));
 
@@ -34,7 +43,11 @@ const ID = '3f2b8c1e-5d4a-4e7b-9c6a-1b2c3d4e5f60';
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('feature_used on the wire', () => {
-  beforeEach(() => h.rpc.mockClear());
+  beforeEach(async () => {
+    await setUsageOwner('owner');
+    await setUsageChoice('owner', true);
+    h.rpc.mockClear();
+  });
 
   it.each(FEATURES)('%s sends feature_used with only { what }', async (what) => {
     trackFeature(what);
@@ -123,6 +136,25 @@ describe('screen_viewed rules', () => {
     expect(emit).toHaveBeenCalledTimes(1);
   });
 
+  it('never names, as the previous screen, one that was not counted', () => {
+    const sent: unknown[] = [];
+    let agreed = false;
+    const show = screenViewTracker(
+      (props) => {
+        if (agreed) sent.push(props);
+        return agreed;
+      },
+      (fn) => {
+        fn();
+        return () => {};
+      },
+    );
+    show('sign-in');
+    agreed = true;
+    show('index');
+    expect(sent).toEqual([{ screen: 'index' }]);
+  });
+
   it('only ever emits the keys screen and from', () => {
     const { emit, show } = setup();
     show('group/[id]');
@@ -139,40 +171,30 @@ describe('feature_used call sites', () => {
   const SRC = join(__dirname, '..', 'src');
   const SITES: Record<string, string> = {
     group_created: 'data/hooks.ts',
-    expense_group: 'data/hooks.ts',
-    settle_up: 'data/hooks.ts',
-    budget_set: 'data/hooks.ts',
     expense_voice: 'app/voice.tsx',
-    receipt_scan: 'data/api.ts',
     space_switched: 'lib/useSpaces.ts',
-  };
-
-  /** Words sent through their own helper rather than `trackFeature`. */
-  const OTHER_SITES: Record<string, [file: string, call: string]> = {
-    widget_tap: ['app/+native-intent.ts', 'm.trackWidgetTap(kind)'],
-    review_prompt_shown: ['components/ReviewPromptHost.tsx', "trackFeature('review_prompt_shown')"],
-    review_prompt_yes: ['components/ReviewPromptHost.tsx', "'review_prompt_yes'"],
-    review_prompt_not_really: ['components/ReviewPromptHost.tsx', "'review_prompt_not_really'"],
-    review_prompt_not_now: ['components/ReviewPromptHost.tsx', "'review_prompt_not_now'"],
   };
 
   /** Words only Waves sends: the event list is shared, the screens are not here. */
   const WAVES_ONLY = [
+    'expense_group',
+    'settle_up',
+    'budget_set',
+    'receipt_scan',
+    'review_prompt_shown',
+    'review_prompt_yes',
+    'review_prompt_not_really',
+    'review_prompt_not_now',
     'expense_personal',
     'statement_import',
     'ask_question',
     'export',
     'watch_paired',
+    'widget_tap',
   ];
 
   it('every feature word has a site, and every site a word', () => {
-    expect([...Object.keys(SITES), ...Object.keys(OTHER_SITES), ...WAVES_ONLY].sort()).toEqual(
-      [...FEATURES].sort(),
-    );
-  });
-
-  it.each(Object.entries(OTHER_SITES))('%s is sent from its helper', (_what, [file, call]) => {
-    expect(readFileSync(join(SRC, file), 'utf8')).toContain(call);
+    expect([...Object.keys(SITES), ...WAVES_ONLY].sort()).toEqual([...FEATURES].sort());
   });
 
   it.each(Object.entries(SITES))(

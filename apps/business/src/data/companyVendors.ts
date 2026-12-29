@@ -20,14 +20,10 @@ import {
 } from '@waves/core';
 
 import { groupJoinLink } from '@/data/api';
-import {
-  attachCompanyPhoto,
-  useAddCompanyPhoto,
-  useCompanyEntries,
-  useRemoveCompanyPhoto,
-} from '@/data/companyEntries';
+import { attachCompanyPhoto, useCompanyEntries } from '@/data/companyEntries';
 import { backend } from '@/lib/backend';
 import type { PickedImage } from '@/lib/image';
+import { refusedVendor } from '@/lib/refusedChange';
 import { useSync } from '@/sync';
 
 export interface VendorsView {
@@ -80,6 +76,12 @@ export function useCompanyVendors(groupId: string): VendorsView {
       currency: view.currency,
     };
   }, [mirror, queue, groupId, myId, view.isOwner, view.isManager, view.isVendor, view.currency]);
+}
+
+/** What was typed for a vendor the server refused, so its form can open again. */
+export function useRefusedVendor(groupId: string, vendorId: string) {
+  const { queue } = useSync();
+  return refusedVendor(queue, groupId, vendorId);
 }
 
 /** Add a vendor (a fresh id) or edit one (its id). */
@@ -263,12 +265,4 @@ export function usePendingVendorBills(groupId: string): {
 /** Call after flushing the queued line; failed attaches free their uploaded bytes. */
 export function attachVendorPhoto(groupId: string, lineId: string, picked: PickedImage) {
   return attachCompanyPhoto(groupId, lineId, picked, 'vendor');
-}
-
-export function useAddVendorPhoto(groupId: string, lineId: string) {
-  return useAddCompanyPhoto(groupId, lineId, 'vendor');
-}
-
-export function useRemoveVendorPhoto(groupId: string) {
-  return useRemoveCompanyPhoto(groupId, 'vendor');
 }

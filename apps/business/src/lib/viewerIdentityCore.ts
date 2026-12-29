@@ -11,6 +11,8 @@
  * source rather than be handed on as a blank URL that resolves to nothing.
  */
 
+import { chosenName } from '@waves/core';
+
 export interface ViewerIdentity {
   /** Never blank: falls back to the same "You" the save path already uses. */
   name: string;
@@ -39,7 +41,7 @@ export function viewerIdentityFrom(
     null;
 
   return {
-    name: profile?.display_name?.trim() || fallbackName,
+    name: chosenName(profile?.display_name) || fallbackName,
     avatarUrl: profile?.avatar_url || oauthAvatar,
   };
 }

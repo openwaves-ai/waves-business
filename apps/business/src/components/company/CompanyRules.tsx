@@ -4,10 +4,17 @@
  * these rows are where it is changed later.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppState } from 'react-native';
 
-import { formatMinorInput, parseMinorInput, type CurrencyCode } from '@waves/core';
+import {
+  deviceTimeZone,
+  formatMinorInput,
+  parseMinorInput,
+  sameTimeZone,
+  type CurrencyCode,
+} from '@waves/core';
 import { Toggle, directionalIcon, iconSize, useTheme } from '@waves/ui';
 
 import { CompanyPolicyEditor } from '@/components/company/CompanyPolicyEditor';
@@ -22,7 +29,9 @@ import {
   type CompanyView,
 } from '@/data/companyEntries';
 import { useCalendarSettings, useSetCalendarSettings } from '@/data/companyCalendar';
-import { useStrings } from '@/i18n';
+import { useGroup, useUpdateGroup } from '@/data/hooks';
+import { fill, useStrings } from '@/i18n';
+import { useDialog } from '@/lib/dialog';
 import { distanceLabels } from '@/lib/distanceUnit';
 import { router } from '@/lib/navigation';
 
@@ -40,6 +49,25 @@ export function CompanyRules({
   const { t } = useStrings();
   const fmt = useMoney(view.currency);
   const settings = useSetCompanySettings(groupId);
+  const { confirm } = useDialog();
+  const updateGroup = useUpdateGroup(groupId);
+  const zone = useGroup(groupId).group.data?.time_zone;
+  const [deviceZone, setDeviceZone] = useState(deviceTimeZone);
+  useEffect(() => {
+    // Travelling changes it while this screen is open.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setDeviceZone(deviceTimeZone());
+    });
+    return () => sub.remove();
+  }, []);
+  const takeDeviceZone = async (): Promise<void> => {
+    const ok = await confirm({
+      title: fill(t.company.timeZoneAsk, { zone: deviceZone }),
+      body: fill(t.company.timeZoneAskBody, { zone: deviceZone }),
+      confirmLabel: t.company.timeZoneUse,
+    });
+    if (ok) updateGroup.mutate({ time_zone: deviceZone });
+  };
   const setKm = useSetMileageRate(groupId);
   const setUnit = useSetDistanceUnit(groupId);
   const unitText = distanceLabels(t, view.distanceUnit);
@@ -71,7 +99,7 @@ export function CompanyRules({
               leading={lead('shield-checkmark-outline')}
               title={t.company.approvalsTitle}
               subtitle={t.company.approvalsHint}
-              subtitleLines={3}
+              subtitleLines={0}
               trailing={
                 <Toggle
                   value={view.approvalsEnabled}
@@ -85,7 +113,7 @@ export function CompanyRules({
               leading={lead('sunny-outline')}
               title={t.calendar.paidHolidays}
               subtitle={t.calendar.paidHolidaysHint}
-              subtitleLines={2}
+              subtitleLines={0}
               trailing={
                 <Toggle
                   value={calendarSettings.paidHolidays}
@@ -104,7 +132,7 @@ export function CompanyRules({
               leading={lead('medical-outline')}
               title={t.calendar.paidLeave}
               subtitle={t.calendar.paidLeaveHint}
-              subtitleLines={2}
+              subtitleLines={0}
               trailing={
                 <Toggle
                   value={calendarSettings.paidLeave}
@@ -123,7 +151,7 @@ export function CompanyRules({
               leading={lead('albums-outline')}
               title={t.calendar.leavePolicy}
               subtitle={t.calendar.leavePolicyRow}
-              subtitleLines={2}
+              subtitleLines={0}
               trailing={
                 <Ionicons
                   name={directionalIcon('chevron-forward')}
@@ -142,7 +170,7 @@ export function CompanyRules({
                   leading={lead('people-outline')}
                   title={t.company.secondOwnerTitle}
                   subtitle={t.company.secondOwnerHint}
-                  subtitleLines={3}
+                  subtitleLines={0}
                   trailing={
                     <Toggle
                       value={secondOn}
@@ -162,7 +190,7 @@ export function CompanyRules({
                     leading={lead('trending-up-outline')}
                     title={t.company.secondOwnerFrom}
                     subtitle={t.company.secondOwnerFromHint}
-                    subtitleLines={2}
+                    subtitleLines={0}
                     amount={thresholdMinor !== null ? fmt(thresholdMinor) : t.company.rateNotSet}
                     onPress={() => setLimitOpen(true)}
                     divider
@@ -174,18 +202,30 @@ export function CompanyRules({
               leading={lead('calendar-outline')}
               title={t.company.dailyRate}
               subtitle={t.company.dailyRateHint}
-              subtitleLines={2}
+              subtitleLines={0}
               amount={
                 view.defaultRateMinor !== null ? fmt(view.defaultRateMinor) : t.company.rateNotSet
               }
               onPress={() => setRateOpen(true)}
               divider
             />
+            {/* No zone yet means the business has not reached this phone. */}
+            {zone ? (
+              <ListRow
+                leading={lead('globe-outline')}
+                title={t.company.timeZone}
+                subtitle={t.company.timeZoneHint}
+                subtitleLines={0}
+                amount={zone}
+                onPress={sameTimeZone(zone, deviceZone) ? undefined : () => void takeDeviceZone()}
+                divider
+              />
+            ) : null}
             <ListRow
               leading={lead('speedometer-outline')}
               title={t.company.distanceUnit}
               subtitle={t.company.distanceUnitHint}
-              subtitleLines={2}
+              subtitleLines={0}
               amount={
                 view.distanceUnit === 'mi' ? t.company.distanceUnitMi : t.company.distanceUnitKm
               }
@@ -196,7 +236,7 @@ export function CompanyRules({
               leading={lead('car-outline')}
               title={unitText.rateRow}
               subtitle={t.company.mileageRateHint}
-              subtitleLines={2}
+              subtitleLines={0}
               amount={
                 view.defaultMileageRateMinor !== null
                   ? fmt(view.defaultMileageRateMinor)

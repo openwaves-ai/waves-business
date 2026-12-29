@@ -1,13 +1,17 @@
 'use client';
 
+import { useStrings } from '@/i18n-context';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 
 import {
-  companyTagLabel,
+  deviceTimeZone,
+  presetTagLabel,
+  tagUnitLabel,
   formatMinorInput,
   materialiseCompanyProjects,
+  materialiseVendors,
   materialiseWageSplits,
   MutationKind,
   packTags,
@@ -20,9 +24,10 @@ import {
 
 import { CapitalCaps } from '@/components/company/CapitalCaps';
 import { groupDistanceUnit } from '@/lib/company/distanceUnit';
+import { categoryName } from '@/lib/company/labels';
 import { useCalendarStrings } from '@/lib/company/useCompanyStrings';
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
-import { fill } from '@/i18n';
+import { fill, plural } from '@/i18n';
 import {
   addDepartment,
   applyPack,
@@ -49,9 +54,9 @@ import { NO_QUEUE, useSync } from '@/lib/sync';
 import { needsTwoStep, type TwoStepStatus } from '@/lib/twoStep';
 import { putImage, removeImage } from '@/lib/upload';
 import { supabase, waves } from '@/lib/waves';
+import { formatDay, formatMoment } from '@/lib/company/dates';
 
 const INDUSTRIES: CompanyIndustry[] = ['construction', 'transport', 'field_sales'];
-const pretty = (s: string) => s.replace(/_/g, ' ').replace(/^./, (ch) => ch.toUpperCase());
 
 interface GroupExtra {
   company_default_daily_rate_minor?: string | null;
@@ -101,6 +106,13 @@ function Toggle({
       </span>
     </label>
   );
+}
+
+/** Every zone the browser knows, with the stored one: browsers differ on old and new names. */
+function timeZones(stored: string): string[] {
+  const known =
+    typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+  return [...new Set([...known, deviceTimeZone(), stored])].sort();
 }
 
 /** A label, the current text, and an inline editor: blank saves null where the setting allows it. */
@@ -192,6 +204,7 @@ function Section({ id, title, children }: { id?: string; title: string; children
 }
 
 export default function CompanySettingsPage() {
+  const { locale } = useStrings();
   const cal = useCalendarStrings();
   const { groupId } = useParams<{ groupId: string }>();
   const router = useRouter();
@@ -311,7 +324,14 @@ export default function CompanySettingsPage() {
     () => new Set(view.entries.flatMap((x) => (x.category ? [x.category] : []))),
     [view.entries],
   );
-  const tagLabel = (key: string) => (key === 'allowance' ? s.bata : companyTagLabel(key, tags));
+  const tagWords = t.company.docs.export.tagWords;
+  const industryName: Record<CompanyIndustry, string> = {
+    construction: s.industryConstruction,
+    transport: s.industryTransport,
+    field_sales: s.industryFieldSales,
+  };
+  const tagLabel = (key: string) =>
+    key === 'allowance' ? s.bata : categoryName(t.company, view, key);
   const [limitDraft, setLimitDraft] = useState({
     target: 'allowance',
     period: 'day' as 'day' | 'month',
@@ -338,7 +358,13 @@ export default function CompanySettingsPage() {
     [mirror, groupId],
   );
   const spend = useMemo(
-    () => projectSpend(view.entries, materialiseWageSplits(mirror, NO_QUEUE, { groupId })),
+    () =>
+      projectSpend(
+        view.entries,
+        materialiseWageSplits(mirror, NO_QUEUE, { groupId }),
+        // Every bill, also those of a vendor removed later: the goods were still used.
+        materialiseVendors(mirror, NO_QUEUE, { groupId, myMemberId: null, isVendor: false }).lines,
+      ),
     [view.entries, mirror, groupId],
   );
   const [siteName, setSiteName] = useState('');
@@ -423,18 +449,24 @@ export default function CompanySettingsPage() {
 
           <Section title={s.title}>
             <p>
-              <Link className="btn soft" href={`/c/${groupId}/import`}>
-                {s.import}
-              </Link>{' '}
+              {view.isAdmin ? (
+                <Link className="btn soft" href={`/c/${groupId}/import`}>
+                  {s.import}
+                </Link>
+              ) : null}{' '}
               <Link className="btn soft" href={`/c/${groupId}/export`}>
                 {s.export}
               </Link>{' '}
-              <Link className="btn soft" href={`/c/${groupId}/storage`}>
-                {s.storage}
-              </Link>{' '}
-              <Link className="btn soft" href={`/c/${groupId}/bills`}>
-                {docs.title}
-              </Link>
+              {view.isAdmin ? (
+                <Link className="btn soft" href={`/c/${groupId}/storage`}>
+                  {s.storage}
+                </Link>
+              ) : null}{' '}
+              {view.isAdmin ? (
+                <Link className="btn soft" href={`/c/${groupId}/bills`}>
+                  {docs.title}
+                </Link>
+              ) : null}
             </p>
           </Section>
 
@@ -531,6 +563,27 @@ export default function CompanySettingsPage() {
                       );
                   }}
                 />
+                {view.group?.time_zone ? (
+                  <label className="row-field" style={{ display: 'grid', gap: 4 }}>
+                    <span>
+                      <b>{s.timeZone}</b>
+                      <span className="faint"> · {s.timeZoneHint}</span>
+                    </span>
+                    <select
+                      value={view.group.time_zone}
+                      disabled={rowProps.disabled}
+                      onChange={(e) =>
+                        void send(MutationKind.GroupUpdate, { time_zone: e.target.value })
+                      }
+                    >
+                      {timeZones(view.group.time_zone).map((zone) => (
+                        <option key={zone} value={zone}>
+                          {zone}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
                 <label className="row-field" style={{ display: 'grid', gap: 4 }}>
                   <span>
                     <b>{s.distanceUnit}</b>
@@ -765,7 +818,7 @@ export default function CompanySettingsPage() {
                             ? fill(s.siteOver, { amount: fmt(spent - budget) })
                             : fill(s.siteLeft, { amount: fmt(budget - spent) })
                       }
-                      hint={s.siteBudget}
+                      hint={budget === null ? s.siteBudget : undefined}
                       initial={budget === null ? '' : formatMinorInput(budget, currency)}
                       {...rowProps}
                       onSave={(text) => {
@@ -848,7 +901,12 @@ export default function CompanySettingsPage() {
                   ) : (
                     <>
                       <span className={tag.hidden ? 'faint' : undefined}>
-                        {tag.unit ? `${tag.label} · ${tag.unit}` : tag.label}
+                        {[
+                          presetTagLabel(tagWords, tag),
+                          tag.unit && tagUnitLabel(tagWords, tag.unit),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </span>
                       {owner ? (
                         <span>
@@ -895,7 +953,13 @@ export default function CompanySettingsPage() {
                       disabled={busy || readOnly || !tagName.trim()}
                       onClick={() => {
                         const label = tagName.trim().slice(0, 40);
-                        if (tags.some((x) => x.label.toLowerCase() === label.toLowerCase()))
+                        if (
+                          tags.some((x) =>
+                            [x.label, presetTagLabel(tagWords, x)].some(
+                              (n) => n.toLowerCase() === label.toLowerCase(),
+                            ),
+                          )
+                        )
                           return setTagName('');
                         // The server owns key validity; this slug stays inside the key pattern.
                         let key =
@@ -930,8 +994,8 @@ export default function CompanySettingsPage() {
                           }}
                         >
                           {missing > 0
-                            ? `${pretty(id)} · ${fill(s.packAdd, { n: missing })}`
-                            : pretty(id)}
+                            ? `${industryName[id]} · ${plural(locale, missing, s.packAdd)}`
+                            : industryName[id]}
                         </button>
                       );
                     })}
@@ -943,7 +1007,7 @@ export default function CompanySettingsPage() {
 
           {owner ? <AgentAccess groupId={groupId} /> : null}
 
-          <Section title={s.leaveCompany}>
+          <Section title={owner ? s.deleteCompany : s.leaveCompany}>
             {!owner ? (
               <button
                 type="button"
@@ -983,6 +1047,7 @@ interface AgentWrite {
 }
 
 function AgentAccess({ groupId }: { groupId: string }) {
+  const { locale } = useStrings();
   const { t, err } = useCompanyText('INR');
   const s = t.company.settings;
   const [problem, setProblem] = useState('');
@@ -1061,7 +1126,7 @@ function AgentAccess({ groupId }: { groupId: string }) {
                 <br />
                 <span className="faint">
                   {l.lastUsedAt
-                    ? fill(s.agentsLastUsed, { when: new Date(l.lastUsedAt).toLocaleDateString() })
+                    ? fill(s.agentsLastUsed, { when: formatDay(l.lastUsedAt, locale) })
                     : s.agentsNeverUsed}
                 </span>
               </span>
@@ -1079,7 +1144,7 @@ function AgentAccess({ groupId }: { groupId: string }) {
             ) : (
               (writes ?? []).map((w) => (
                 <p key={w.id} className="faint">
-                  {new Date(w.created_at).toLocaleString()} · {w.person} · {w.action}
+                  {formatMoment(w.created_at, locale)} · {w.person} · {w.action}
                 </p>
               ))
             )

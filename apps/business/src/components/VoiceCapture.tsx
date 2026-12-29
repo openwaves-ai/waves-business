@@ -21,66 +21,25 @@ import { useSharedValue, withTiming, type SharedValue } from 'react-native-reani
 import { Text } from '@waves/ui';
 
 import { useStrings } from '@/i18n';
-import { readVoiceLanguages } from '@/lib/voiceLanguages';
-import { todayIso } from '@/lib/expenseForm';
 import { ensureMicPermission } from '@/lib/micPermission';
 import { dictationError, isPermissionError, languageRetry } from '@/lib/dictation';
 import { speechMic } from '@/lib/speechMic';
 import { androidSpeechService, listenLocale } from '@/lib/speechService';
 import { shouldRetryWithDefault } from '@/lib/speechServicePure';
 import { VoiceClip } from '@/lib/voiceTelemetry';
-import {
-  checkOnline,
-  getStreamSession,
-  attachStream,
-  batchTranscription,
-  micIsLive,
-  startCapture,
-  streamingAvailable,
-  type LiveTranscription,
-  type MicCapture,
-} from '@/lib/voiceStream';
-import { batchAfterAttachFailure, remainingFrom } from '@/lib/voiceStreamPure';
-import { pushToTalk } from '@/lib/pushToTalk';
-import { formatVoiceDiag, VOICE_DIAG_ENABLED, type VoiceDiag } from '@/lib/voiceDiagPure';
+import { checkOnline } from '@/lib/online';
 
-import {
-  CLOUD,
-  pauseAllowanceMs,
-  planMicStart,
-  resolveEngine,
-  STREAM_MAX_SESSION_MS,
-  type MicStartPlan,
-  type VoiceCloudConsent,
-  type VoiceEngineInfo,
-} from '@/lib/voiceEnginePure';
-import { planAgentWait } from '@/lib/voiceStartPure';
 import { VoiceErrorState } from '@/components/voice/VoiceErrorState';
 import type { MicMode } from '@/components/voice/FloatingMicrophone';
 import { VoiceSheetBody } from '@/components/voice/VoiceStage';
 import {
-  useVoiceSuggestions,
-  VoiceSuggestions,
-  type Suggestion,
-} from '@/components/voice/VoiceSuggestions';
-import {
   captureReducer,
   initialCapture,
   micButtonMode,
-  showSuggestions,
   voiceFlowState,
   voiceStatusKey,
   type VoiceStatusKey,
 } from '@/lib/voiceFlowPure';
-
-/**
- * The least a session timer is given once the stream attaches, however long the
- * token took: the buffered audio still has to reach Deepgram and come back.
- */
-const ATTACH_FLOOR_MS = 1500;
-
-/** How long Stop waits for the cloud's last words before ending without them. */
-const STOP_GRACE_MS = 2000;
 
 /**
  * Hypotheses to ask the recogniser for. iOS hands back its `transcriptions`;
@@ -145,19 +104,15 @@ const STALL_MS = 8000;
  * calm miss, never an endless spinner. Set a beat above STALL so the no-event
  * path reports first.
  *
- * Sized to the same 20 s as the server's streamed-audio cap
- * (STREAM_MAX_SESSION_MS), not the old 9.5 s: Android's intent allows a 6 s
+ * 20 s, not the old 9.5 s: Android's intent allows a 6 s
  * minimum plus 3.5 s of complete silence (EXTRA_SPEECH_INPUT_* below), and the
  * longer pause allowance lets a speaker resume after ~6 s, so a cap near 9.5 s
  * cut people off right after the pause. A dead recogniser still resolves within
- * 20 s, and nothing longer than that could be streamed anyway.
+ * 20 s.
  */
-const MAX_LISTEN_MS = STREAM_MAX_SESSION_MS;
+const MAX_LISTEN_MS = 20_000;
 
-/**
- * A streamed sentence ends the way the recogniser's own endpointing would: this
- * long after the last word, or — if nothing is said at all — after this long.
- */
+/** How long a stopped recogniser may hold on before it is aborted. */
 const HARD_STOP_MS = 1800;
 
 /** How soon after our own stop an audio error is taken as that stop's echo. */
@@ -177,8 +132,6 @@ const EARLY_RETRY_FALLBACK_MS = 1500;
 
 /** What the capture knows about a finished sentence besides its text. */
 export interface VoiceDoneInfo {
-  /** True when it came from the live Deepgram stream, not the on-device recogniser. */
-  readonly streamed: boolean;
   /** The engine's other hypotheses for it, best first (empty when it gave one). */
   readonly alternatives: readonly string[];
 }
@@ -199,57 +152,17 @@ export interface VoiceCaptureProps {
   /** Reports the mic's state to the screen's top area; null when this unmounts. */
   onStage?: (stage: CaptureStage | null) => void;
   /**
-   * Called with the final sentence once the speaker stops. `info.streamed` is
-   * true when it came from the live Deepgram stream (advanced voice) rather
-   * than the on-device recogniser; `info.alternatives` are the engine's other
-   * hypotheses for it (its n-best list without the top one, best first — empty
-   * when the engine gave only one).
+   * Called with the final sentence once the speaker stops. `info.alternatives`
+   * are the recogniser's other hypotheses for it (its n-best list without the
+   * top one, best first; empty when it gave only one).
    */
   onDone: (transcript: string, info: VoiceDoneInfo) => void;
   /**
-   * Stream the mic to Deepgram for the advanced voice agent (Pro). If the token
-   * or the stream cannot be had, the capture quietly uses the on-device
-   * recogniser, exactly as when this is off.
-   */
-  streamLive?: boolean;
-  /**
-   * When the stream will not attach, keep recording and have the server
-   * transcribe the whole clip on stop (Pro: it goes through the agent function)
-   * instead of switching to the phone recogniser and losing the first seconds.
-   */
-  batchFallback?: boolean;
-  /**
-   * Whether `streamLive` is settled. While the entitlement is still loading the
-   * mic waits briefly for it rather than starting on the on-device engine.
-   */
-  agentReady?: boolean;
-  /**
-   * The last answer this phone saw for "advanced voice is on", while
-   * `agentReady` is false: `false` opens the on-device recogniser at once
-   * instead of waiting for the live answer, `true` records from the press and
-   * waits as before, `null` (never seen) waits only briefly. See
-   * `planAgentWait`.
-   */
-  agentLastKnown?: boolean | null;
-  /**
-   * The person's consent to cloud voice, when advanced voice is on for them but
-   * they have not agreed (or switched it off): the mic then stays on-device and
-   * the badge says why. Omit when advanced voice is not on for them at all.
-   */
-  cloudConsent?: VoiceCloudConsent;
-  /** Told which engine is in use (and why, when it is the on-device one). */
-  onEngine?: (info: VoiceEngineInfo) => void;
-  /** The group the mic was opened from — a hint for the stream's name keyterms. */
-  groupId?: string | null;
-  /**
    * Words to bias the recogniser towards — the people the sentence may name.
    * Android passes them as EXTRA_BIASING_STRINGS (API 33+), iOS as the
-   * request's contextualStrings; the live stream sends them as keyterms.
+   * request's contextualStrings.
    */
   hints?: readonly string[];
-  /** The reader's own group names, for the "Try saying…" card's group example.
-   *  Separate from `hints`, which may carry any word worth biasing towards. */
-  groupNames?: readonly string[];
   /**
    * The last utterance was heard but carried no amount — the screen parsed it
    * and came back empty. The panel shows a calm "didn't catch an amount" recovery
@@ -290,10 +203,6 @@ export interface VoiceCaptureProps {
    * the miss can say what it heard instead of a bare "no amount".
    */
   heard?: string;
-  /** A suggestion row was tapped. Rows are tappable only when this is given
-   *  and `canPick` allows the row. */
-  onSuggestion?: (suggestion: Suggestion) => void;
-  canPick?: (suggestion: Suggestion) => boolean;
 }
 
 function recognitionAvailable(): boolean {
@@ -305,69 +214,24 @@ function recognitionAvailable(): boolean {
 }
 
 /**
- * The microphone and speech permissions, known granted for this foreground.
- *
- * `requestPermissionsAsync` was called on every start. The cheap
- * `getPermissionsAsync` is asked first now, the request only made when that
- * says no, and a grant is remembered until the app next leaves the foreground —
- * where Android's one-time permission can lapse and Settings can revoke it.
+ * Asked on every start: Android's one-time permission can lapse while the app is
+ * away, and Settings can revoke it. The system dialog only shows when needed.
  */
-let permissionGranted = false;
-
-async function ensurePermission(): Promise<{ granted: boolean; canAskAgain: boolean }> {
-  if (permissionGranted) return { granted: true, canAskAgain: true };
-  // Direct: the voice screen is already the explanation, so no second in-app
-  // prompt stacks under the system dialog.
-  const asked = await ensureMicPermission(ExpoSpeechRecognitionModule, true);
-  if (asked.granted) permissionGranted = true;
-  return asked;
-}
-
-/**
- * Get the slow parts of a start out of the way before anybody taps: the
- * permission read. Never prompts and never opens
- * the mic. Called after the app's first frame and again on each return to the
- * foreground (see `useVoiceWarmup`).
- */
-export function warmVoiceCapture(): void {
-  if (!recognitionAvailable()) return;
-  // Not while a session is live or tearing down: that is exactly when the
-  // locale probe answers a false "no", and the answer is now kept.
-  if (speechMic.state !== 'idle') return;
-  void ExpoSpeechRecognitionModule.getPermissionsAsync()
-    .then((current) => {
-      if (current.granted) permissionGranted = true;
-    })
-    .catch(() => {});
-}
-
-/**
- * The app went to the background: forget what may have changed while it was
- * away — the permission grant (it may be revoked, or lapse if it was one-time).
- */
-export function coolVoiceCapture(): void {
-  permissionGranted = false;
+function ensurePermission(): Promise<{ granted: boolean; canAskAgain: boolean }> {
+  // Our own explanation comes first, as everywhere: opening this screen starts the
+  // mic at once, and nothing on it says why the system is about to ask.
+  return ensureMicPermission(ExpoSpeechRecognitionModule);
 }
 
 export function VoiceCapture({
   onDone: onDoneProp,
   hints,
-  groupNames = [],
   missed,
   onListen,
   autoStart = true,
   endSignal = null,
   onEndConsumed,
-  streamLive = false,
-  batchFallback = false,
-  agentReady = true,
-  agentLastKnown = null,
-  cloudConsent = 'granted',
-  onEngine,
-  groupId = null,
   heard = '',
-  onSuggestion,
-  canPick,
   onStage,
 }: VoiceCaptureProps) {
   const { t, locale, language } = useStrings();
@@ -384,26 +248,6 @@ export function VoiceCapture({
     initialCapture,
   );
   const listening = micState.mic === 'listening';
-  // The latest entitlement, read when the mic actually opens: the auto-start on
-  // mount captured whatever the first render held, which is how a tap could open
-  // on the on-device engine before the flag had loaded.
-  const streamLiveRef = useRef(streamLive);
-  const batchFallbackRef = useRef(batchFallback);
-  // Preview/dev only: how this capture's engine got going.
-  const [diag, setDiag] = useState<VoiceDiag | null>(null);
-  const usedBatch = useRef(false);
-  const agentReadyRef = useRef(agentReady);
-  const agentLastKnownRef = useRef(agentLastKnown);
-  const cloudConsentRef = useRef(cloudConsent);
-  const onEngineRef = useRef(onEngine);
-  useEffect(() => {
-    streamLiveRef.current = streamLive;
-    batchFallbackRef.current = batchFallback;
-    agentReadyRef.current = agentReady;
-    agentLastKnownRef.current = agentLastKnown;
-    cloudConsentRef.current = cloudConsent;
-    onEngineRef.current = onEngine;
-  });
   // One telemetry clip per user-started capture, sent when its sentence is handed on.
   const clip = useRef<VoiceClip | null>(null);
   const usedPkg = useRef<string | undefined>(undefined);
@@ -418,14 +262,6 @@ export function VoiceCapture({
     },
     [onDoneProp],
   );
-  const reportEngine = useCallback((info: VoiceEngineInfo): void => {
-    onEngineRef.current?.(info);
-  }, []);
-  // How the live sentence ends, decided at the start (tap: silence; hold: release).
-  const endRules = useRef<Pick<MicStartPlan, 'silenceMs' | 'firstWordMs'>>({
-    silenceMs: null,
-    firstWordMs: null,
-  });
   // Live input loudness, 0…1, eased from the recogniser's volume events. The
   // waveform rides this so it answers the actual voice instead of looping on a
   // fixed clock; it stays 0 when the mic is shut.
@@ -442,20 +278,6 @@ export function VoiceCapture({
   const latest = useRef('');
   // The recogniser's other hypotheses for `latest`, best first.
   const latestAlternatives = useRef<string[]>([]);
-  // The live Deepgram stream, while one is open (advanced voice).
-  const stream = useRef<LiveTranscription | null>(null);
-  // The mic recording since the press, before the stream is attached (or the
-  // start falls back to on-device and discards it). See lib/voiceStream.
-  const capture = useRef<MicCapture | null>(null);
-  const dropCapture = useCallback(async (): Promise<void> => {
-    const held = capture.current;
-    capture.current = null;
-    await held?.discard();
-  }, []);
-  // The silence timer that ends a streamed sentence the way the recogniser's own
-  // endpointing ends an on-device one.
-  const streamSilence = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const streamMax = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mounted = useRef(true);
   // Guards the one auto-start so a re-render never reopens the mic.
   const started = useRef(false);
@@ -653,9 +475,8 @@ export function VoiceCapture({
     level.set(withTiming(0, { duration: 150 }));
     const said = latest.current.trim();
     if (said) {
-      setDiag((d) => (d ? { ...d, chars: said.length } : d));
       dispatch({ type: 'final', text: said });
-      onDone(said, { streamed: false, alternatives: latestAlternatives.current });
+      onDone(said, { alternatives: latestAlternatives.current });
     }
     // Heard nothing usable — surface the same calm recovery a parsed miss shows,
     // rather than silently dropping back to the opening prompt as if nothing had
@@ -666,174 +487,11 @@ export function VoiceCapture({
     }
   });
 
-  // ── Live streaming (advanced voice) ───────────────────────────────────────
-  const clearStreamTimers = useCallback((): void => {
-    if (streamSilence.current) clearTimeout(streamSilence.current);
-    if (streamMax.current) clearTimeout(streamMax.current);
-    streamSilence.current = null;
-    streamMax.current = null;
-  }, []);
-
-  // End the streamed sentence: stop the mic, let Deepgram flush, hand the whole
-  // transcript to the screen. Always gives the mic claim back.
-  const finishStream = useCallback(async (): Promise<void> => {
-    const live = stream.current;
-    if (!live) return;
-    stream.current = null;
-    starting.current = false;
-    clearStreamTimers();
-    // The mic is shut; the words heard so far stay on screen while the stream
-    // flushes, which reads as "understanding", never as a reset.
-    dispatch({ type: 'closed' });
-    level.set(withTiming(0, { duration: 150 }));
-    // Bounded: a socket that never answers the close must not hold the screen.
-    const said = (
-      await Promise.race([
-        live.stop(),
-        new Promise<string>((resolve) =>
-          setTimeout(() => {
-            live.cancel();
-            resolve(latest.current);
-          }, STOP_GRACE_MS),
-        ),
-      ])
-    ).trim();
-    if (!mounted.current) return;
-    speechMic.release(session);
-    if (said) {
-      latest.current = said;
-      setDiag((d) => (d ? { ...d, chars: said.length } : d));
-      dispatch({ type: 'final', text: said });
-      onDone(said, { streamed: true, alternatives: live.alternatives() });
-    } else dispatch({ type: 'noSpeech' });
-  }, [clearStreamTimers, level, onDone, session]);
-  const finishStreamRef = useRef(finishStream);
-  useEffect(() => {
-    finishStreamRef.current = finishStream;
-  }, [finishStream]);
-
-  /**
-   * Attach the stream to the capture already recording. Anything but
-   * 'streaming' means "use the on-device recogniser" (the caller discards the
-   * capture); 'quota' (the relay answered 402) also names why.
-   */
-  const beginStream = useCallback(
-    async (mic: MicCapture): Promise<'streaming' | 'quota' | 'failed'> => {
-      // Adopt a live (or batch) transcription as this capture's engine.
-      let adoptNow: (live: LiveTranscription, words: boolean) => void = () => {};
-      // The stream will not attach: keep recording and transcribe the clip on
-      // stop rather than lose the audio (Pro only; the phone recogniser otherwise).
-      const batch = (failure: 'quota' | 'error'): 'streaming' | null => {
-        if (
-          !batchFallbackRef.current ||
-          !mounted.current ||
-          pendingEnd.current === 'cancel' ||
-          !batchAfterAttachFailure(failure, micIsLive(mic))
-        ) {
-          return null;
-        }
-        usedBatch.current = true;
-        adoptNow(
-          batchTranscription(mic, {
-            groupId,
-            locale,
-            today: todayIso(),
-          }),
-          false,
-        );
-        return 'streaming';
-      };
-      const armSilence = (ms: number): void => {
-        if (streamSilence.current) clearTimeout(streamSilence.current);
-        streamSilence.current = setTimeout(() => void finishStreamRef.current(), ms);
-      };
-      adoptNow = (live, words) => {
-        // The stream owns the recorder now.
-        if (capture.current === mic) capture.current = null;
-        stream.current = live;
-        dispatch({ type: 'opened' });
-        // `starting` stays set while the stream is live: a second start (an
-        // auto-start racing the tap) must not open a second recording.
-        // The timers count from when the recorder started, not from the attach.
-        const now = Date.now();
-        // A batch has no words to time a pause by: it ends on stop or the cap.
-        if (words && endRules.current.firstWordMs !== null) {
-          armSilence(
-            remainingFrom(mic.startedAt, now, endRules.current.firstWordMs, ATTACH_FLOOR_MS),
-          );
-        }
-        streamMax.current = setTimeout(
-          () => void finishStreamRef.current(),
-          remainingFrom(mic.startedAt, now, STREAM_MAX_SESSION_MS, ATTACH_FLOOR_MS),
-        );
-        // The finger lifted while the stream was opening.
-        if (pendingEnd.current !== null) {
-          pendingEnd.current = null;
-          void finishStream();
-        }
-      };
-      const hear = (text: string): void => {
-        // Deepgram keeps sending the finished sentence while the room is quiet;
-        // only new words restart the silence clock, or it never runs out and
-        // every take lasts until the 20 s cap.
-        const changed = text.trim() !== latest.current.trim();
-        latest.current = text;
-        clip.current?.words(text);
-        dispatch({ type: 'partial', text });
-        const { silenceMs } = endRules.current;
-        if (changed && text.trim() && silenceMs !== null) {
-          armSilence(pauseAllowanceMs(text, silenceMs));
-        }
-      };
-      const got = await getStreamSession({
-        groupId,
-        locale,
-        languages: await readVoiceLanguages(),
-      });
-      if (!mounted.current) return 'failed';
-      if (got.kind !== 'ok') return batch(got.kind) ?? (got.kind === 'quota' ? 'quota' : 'failed');
-      // An ending that came while the session was being read is applied here.
-      if (pendingEnd.current === 'cancel') return 'failed';
-      const attached = await attachStream(mic, got.session, {
-        onInterim: hear,
-        onFinal: hear,
-        onError: () => {
-          // The stream died mid-sentence: keep what was heard, if anything.
-          const said = latest.current.trim();
-          const alternatives = stream.current?.alternatives() ?? [];
-          stream.current = null;
-          starting.current = false;
-          clearStreamTimers();
-          level.set(withTiming(0, { duration: 150 }));
-          speechMic.release(session);
-          if (said) {
-            dispatch({ type: 'final', text: said });
-            onDone(said, { streamed: true, alternatives });
-          } else dispatch({ type: 'error', message: t.misc.dictationFailed });
-        },
-      });
-      if (attached.kind !== 'ok') {
-        return batch(attached.kind) ?? (attached.kind === 'quota' ? 'quota' : 'failed');
-      }
-      const live = attached.live;
-      if (!mounted.current) {
-        live.cancel();
-        return 'failed';
-      }
-      adoptNow(live, true);
-      return 'streaming';
-    },
-    [clearStreamTimers, finishStream, groupId, level, locale, onDone, session, t],
-  );
-
   const openMic = useCallback(async (): Promise<void> => {
     // One start at a time from this panel, and one capture at a time in the app.
-    // A live stream is a capture in progress too.
-    if (starting.current || stream.current) return;
+    if (starting.current) return;
     starting.current = true;
     const mark = startTimer();
-    const pressedAt = Date.now();
-    usedBatch.current = false;
     // A fresh user-initiated start re-arms the one-time network fallback; a
     // fallback re-entry keeps it spent. Either way, drop the old attempt's
     // watchdogs before opening the next.
@@ -900,127 +558,7 @@ export function VoiceCapture({
       return give();
     }
 
-    // How long to wait for the entitlement, if at all. It used to be up to
-    // 1.5 s on every cold start, nearly always to learn "not Pro"; now the
-    // last answer this phone saw decides (see `planAgentWait`).
-    const wait = planAgentWait({
-      ready: agentReadyRef.current,
-      streamLive: streamLiveRef.current,
-      lastKnown: agentLastKnownRef.current,
-      streamAvailable: streamingAvailable(),
-    });
-    // The connection check only matters to a stream; asked alongside the
-    // recorder and the wait rather than after them.
-    const onlineCheck = wait.earlyCapture || streamLiveRef.current ? checkOnline() : null;
-
-    // Advanced voice records from the press: the mic starts here, before the
-    // flag wait, the online check and the token, and buffers until the stream
-    // attaches — otherwise the first words fell into those round trips. Only
-    // once the recorder has reported started does the panel say "Listening".
-    if (wait.earlyCapture) {
-      capture.current = await startCapture({ onLevel: sampleLevel });
-      mark('recorder started');
-      if (!mounted.current) {
-        await dropCapture();
-        return give();
-      }
-      // "Listening" only when this recording is the one that will be heard.
-      // While the entitlement is still unknown it may yet be dropped for the
-      // on-device recogniser, so the panel stays on "Starting…" until then.
-      if (capture.current && streamLiveRef.current) dispatch({ type: 'opened' });
-    }
-
-    // Advanced voice: stream to Deepgram via the relay. A refusal (offline, 503,
-    // 429) or a stream that will not open drops straight to the on-device
-    // recogniser below, unchanged.
-    // Tap, hold, retry and auto-start all come through here, so none of them
-    // can pick a different engine. The entitlement is read now, not from the
-    // render this start was created in; a flag still loading is waited for.
-    for (let waited = 0; !agentReadyRef.current && waited < wait.waitMs; waited += 50) {
-      await new Promise<void>((resolve) => setTimeout(resolve, 50));
-    }
-    if (wait.waitMs > 0) mark(agentReadyRef.current ? 'agent status in' : 'agent wait gave up');
-    if (!mounted.current) {
-      await dropCapture();
-      return give();
-    }
-    const online = streamLiveRef.current ? await (onlineCheck ?? checkOnline()) : true;
-    if (!mounted.current) {
-      await dropCapture();
-      return give();
-    }
-    const plan = planMicStart({
-      // Advanced voice is on for them when they could stream or only lack consent.
-      enabled: streamLiveRef.current || cloudConsentRef.current !== 'granted',
-      consent: cloudConsentRef.current,
-      online,
-      held: pushToTalk.getSnapshot().holding,
-      streamAvailable: streamingAvailable(),
-    });
-    endRules.current = plan;
-    const mic0 = capture.current;
-    const firstFrame = (): number | null => {
-      const at = mic0?.firstFrameAt() ?? null;
-      return at === null ? null : at - pressedAt;
-    };
-    if (plan.stream) {
-      const opened = capture.current ? await beginStream(capture.current) : 'failed';
-      mark(`stream ${opened}`);
-      if (VOICE_DIAG_ENABLED) {
-        setDiag({
-          engine:
-            opened !== 'streaming' ? 'phone' : usedBatch.current ? 'cloud-batch' : 'cloud-stream',
-          firstFrameMs: firstFrame(),
-          attachMs: opened === 'streaming' && !usedBatch.current ? Date.now() - pressedAt : null,
-          attachFailed:
-            opened === 'streaming' && !usedBatch.current
-              ? null
-              : opened === 'streaming'
-                ? 'no connection'
-                : opened,
-          chars: null,
-          service: androidSpeechService(),
-        });
-      }
-      if (opened === 'streaming') {
-        clip.current?.setEngine(usedBatch.current ? 'cloud-batch' : 'cloud-stream');
-        reportEngine(CLOUD);
-        return;
-      }
-      // The relay, the socket or the mic would not open: carry on locally.
-      // A 402 from the relay is the month's allowance, not the connection.
-      reportEngine(
-        resolveEngine({
-          enabled: true,
-          online: await checkOnline(),
-          quotaReached: opened === 'quota',
-          streamOk: false,
-          streamAvailable: streamingAvailable(),
-        }),
-      );
-    } else {
-      if (VOICE_DIAG_ENABLED) {
-        setDiag({
-          engine: 'phone',
-          firstFrameMs: null,
-          attachMs: null,
-          attachFailed: null,
-          chars: null,
-          service: androidSpeechService(),
-        });
-      }
-      if (plan.fallback) reportEngine(plan.fallback);
-    }
-    // On-device from here: the early recording is dropped (and the mic freed
-    // for the recogniser), and "Listening" waits for the recogniser itself.
-    if (capture.current) {
-      await dropCapture();
-      // Back to "getting ready" until the recogniser itself is open.
-      dispatch({ type: 'start' });
-      level.set(0);
-    }
-    if (!mounted.current) return give();
-    // A push-to-talk cancel that landed while the token was in flight.
+    // A push-to-talk cancel that landed while the mic was being asked for.
     const endedEarly = pendingEnd.current as 'send' | 'cancel' | null;
     if (endedEarly === 'cancel') {
       pendingEnd.current = null;
@@ -1124,7 +662,7 @@ export function VoiceCapture({
           const said = latest.current.trim();
           if (said) {
             dispatch({ type: 'final', text: said });
-            onDone(said, { streamed: false, alternatives: latestAlternatives.current });
+            onDone(said, { alternatives: latestAlternatives.current });
           } else dispatch({ type: 'noSpeech' });
           speechMic.release(session);
         }, HARD_STOP_MS);
@@ -1143,12 +681,8 @@ export function VoiceCapture({
     locale,
     onDone,
     onListen,
-    beginStream,
-    dropCapture,
-    sampleLevel,
     session,
     stopListening,
-    reportEngine,
     t,
   ]);
 
@@ -1156,7 +690,7 @@ export function VoiceCapture({
   // it is asked, and drops it once the mic is open (or has failed to open).
   const start = useCallback(async (): Promise<void> => {
     // A start already on its way owns the "Starting…" state; leave it be.
-    if (starting.current || stream.current) return;
+    if (starting.current) return;
     dispatch({ type: 'start' });
     try {
       await openMic();
@@ -1171,21 +705,11 @@ export function VoiceCapture({
   }, [start]);
 
   const stop = useCallback((): void => {
-    if (stream.current) {
-      void finishStream();
-      return;
-    }
-    // Recording, but the stream is not attached yet: the start applies the
-    // ending once it is (the buffered words are sent first), or on-device.
-    if (capture.current) {
-      pendingEnd.current = 'send';
-      return;
-    }
     // Ask the recogniser to finish, but keep the session: `stop()` (unlike
     // `abort()`) still delivers one last `result`, and giving the mic up here
     // would make the handler above drop the words spoken before the tap.
     stopListening();
-  }, [finishStream, stopListening]);
+  }, [stopListening]);
 
   /**
    * The one act this screen offers: open the mic, or close it.
@@ -1198,8 +722,7 @@ export function VoiceCapture({
    * and everything `stop` is careful about belong to both taps or to neither.
    */
   const toggle = useCallback((): void => {
-    // A live stream is always stoppable, whatever the screen thinks it shows.
-    if (listening || stream.current) stop();
+    if (listening) stop();
     else void start();
   }, [listening, start, stop]);
 
@@ -1214,16 +737,10 @@ export function VoiceCapture({
   // eye — the mic is simply given back, and the panel is gone a frame later.
   useEffect(() => {
     if (!endSignal) return;
-    // A live stream is past its start (its guard stays set only to refuse a
-    // second start), so an ending applies to it now, not later.
-    if ((starting.current && !stream.current) || !speechMic.owns(session)) {
+    if (starting.current || !speechMic.owns(session)) {
       pendingEnd.current = endSignal.mode;
     } else if (endSignal.mode === 'cancel') {
-      stream.current?.cancel();
-      stream.current = null;
-      void dropCapture();
       starting.current = false;
-      clearStreamTimers();
       clearStall();
       clearMaxListen();
       clearProgress();
@@ -1269,15 +786,9 @@ export function VoiceCapture({
       clearMaxListen();
       clearProgress();
       starting.current = false;
-      stream.current?.cancel();
-      stream.current = null;
-      void dropCapture();
-      clearStreamTimers();
       speechMic.release(session);
     };
-  }, [clearMaxListen, clearProgress, clearStall, clearStreamTimers, dropCapture, session]);
-
-  const suggestions = useVoiceSuggestions(groupNames);
+  }, [clearMaxListen, clearProgress, clearStall, session]);
 
   const flowInput = { phase: 'listening' as const, capture: micState, missed };
   const flow = voiceFlowState(flowInput);
@@ -1323,16 +834,6 @@ export function VoiceCapture({
           onRetry={() => void start()}
           onOpenSettings={() => void Linking.openSettings()}
         />
-      ) : null}
-
-      {VOICE_DIAG_ENABLED && diag ? (
-        <Text variant="micro" tone="muted" style={{ textAlign: 'center' }}>
-          {formatVoiceDiag(diag)}
-        </Text>
-      ) : null}
-
-      {showSuggestions(flow, shownTranscript) ? (
-        <VoiceSuggestions suggestions={suggestions} onPick={onSuggestion} canPick={canPick} />
       ) : null}
     </VoiceSheetBody>
   );

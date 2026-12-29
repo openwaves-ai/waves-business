@@ -17,12 +17,11 @@ import {
   buildReimbursementPreview,
   companyStatement,
   reimbursementOutcome,
-  format,
   formatCompanyStatement,
   formatParts,
-  money,
   type CompanyEntry,
   type CurrencyCode,
+  exportPersonName,
 } from '@waves/core';
 import { Button, Text, iconSize, useTheme } from '@waves/ui';
 
@@ -47,6 +46,7 @@ import { useCompanyTags } from '@/data/companyTags';
 import { friendlyError } from '@/lib/errors';
 import { dateFrom, isoDate, showDate } from '@/lib/expenseDay';
 import { router } from '@/lib/navigation';
+import { moneyText } from '@/lib/moneyText';
 
 export function kindLabel(
   t: UiStrings,
@@ -138,7 +138,7 @@ export function CompanyStatementView({
     return companyStatement(view.entries, { memberId: member.id, from, to });
   }, [view.entries, member.id, period]);
 
-  const fmt = (minor: bigint): string => format(money(minor, currency), { locale });
+  const fmt = (minor: bigint): string => moneyText(minor, currency, locale);
   const abs = statement.closing < 0n ? -statement.closing : statement.closing;
   const parts = formatParts({ minor: abs, currency }, { locale });
   const who = displayName(member, null, null, t.misc.someone);
@@ -160,7 +160,11 @@ export function CompanyStatementView({
     void Share.share({
       message: formatCompanyStatement(statement, {
         company: view.name,
-        employee: displayName(member, null, null, t.misc.someone),
+        employee: exportPersonName(member, {
+          company: view.name,
+          locale,
+          someone: t.misc.someone,
+        }),
         money: fmt,
       }),
     });
@@ -249,11 +253,9 @@ export function CompanyStatementView({
       .map((a) => {
         const payer = view.members.find((m) => m.id === a.by);
         const who = payer ? displayName(payer, null, null, t.misc.someone) : t.misc.someone;
-        return a.count === 1
-          ? fill(t.company.payAlreadyOne, { name: who })
-          : fill(t.company.payAlreadyMany, { count: a.count, name: who });
+        return fill(plural(locale, a.count, t.company.payAlready), { name: who });
       });
-  }, [lastPay, view.entries, view.members, t]);
+  }, [lastPay, view.entries, view.members, t, locale]);
 
   // A chat reads oldest first; unpaid / rejected claims sit in it with a "waiting" mark.
   // billDue scans every entry per call, so build the bubbles once per data change, not per render.
@@ -688,7 +690,7 @@ function Bubble({
           net: fmt(entry.amount),
         })
       : entry.calcMode === 'days_rate' && entry.days && entry.rateMinor !== null
-        ? fill(t.company.daysAt, { days: entry.days, rate: fmt(entry.rateMinor) })
+        ? fill(plural(locale, Number(entry.days), t.company.daysAt), { rate: fmt(entry.rateMinor) })
         : null;
   return (
     <Pressable

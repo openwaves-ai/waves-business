@@ -17,7 +17,7 @@ import { StandardCard } from '@/components/standard';
 import type { EscalationRow, Overview } from '@/data/companyOverview';
 import { useSetWorkTask } from '@/data/companyWorkday';
 import { displayName, isGhost } from '@/data/types';
-import { fill, useStrings } from '@/i18n';
+import { fill, useStrings, plural } from '@/i18n';
 import { router } from '@/lib/navigation';
 import { agoText, buildAttention, clockText, compactMoney, taskOverdue } from '@/lib/overviewMath';
 import { companyInk } from '@/components/company/ink';
@@ -191,7 +191,7 @@ export function AttentionList({ groupId, o }: { groupId: string; o: Overview }) 
                       </Text>
                     </View>
                     <Text variant="micro" tone="muted">
-                      {reason(r, t, amount)}
+                      {reason(r, t, locale, amount)}
                     </Text>
                     {r.kind === 'blocked' ? (
                       <Chip label={t.company.ovBlocked} ink={ci.textRed} />
@@ -253,6 +253,7 @@ export function AttentionList({ groupId, o }: { groupId: string; o: Overview }) 
 function reason(
   r: EscalationRow,
   t: ReturnType<typeof useStrings>['t'],
+  locale: string,
   amount: string | null,
 ): string {
   const base =
@@ -265,7 +266,7 @@ function reason(
           : r.kind === 'vendorBill'
             ? t.company.ovEscBill
             : r.kind === 'absent'
-              ? fill(t.company.ovEscAbsent, { n: r.days ?? 3 })
+              ? plural(locale, r.days ?? 3, t.company.ovEscAbsent)
               : fill(t.company.ovEscBlocked, { title: r.detail ?? '' });
   return amount ? `${base} ${amount}` : base;
 }

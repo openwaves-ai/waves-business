@@ -8,11 +8,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  groupDeleteWarning,
-  MAX_DELETE_DEBT_LINES,
-  orderDebtsForWarning,
-} from '../src/lib/groupDeleteWarning';
+import { groupDeleteWarning, MAX_DELETE_DEBT_LINES } from '../src/lib/groupDeleteWarning';
 import type { DialogRow } from '../src/lib/dialogQueue';
 import { Language, STRINGS_BY_LANGUAGE } from '@/i18n';
 
@@ -112,71 +108,5 @@ describe('groupDeleteWarning', () => {
     // phrase reading "و3 أخرى" is a sentence in two number systems.
     expect(moreWith(3)).toContain(new Intl.NumberFormat(locale).format(3));
     expect(moreWith(11)).toContain(new Intl.NumberFormat(locale).format(11));
-  });
-});
-
-describe('orderDebtsForWarning', () => {
-  const debt = (from: string, to: string, currency: string, amount: bigint) => ({
-    from,
-    to,
-    currency,
-    amount,
-  });
-
-  it("leads with the group's own currency, largest debt first", () => {
-    // As `transfers` arrives from the balance maths: alphabetical by currency,
-    // then by member id — so the biggest rupee debt is last of all.
-    const transfers = [
-      debt('asha', 'ravi', 'AED', 2500n),
-      debt('meera', 'ravi', 'INR', 12000n),
-      debt('zoya', 'asha', 'INR', 400000n),
-    ];
-
-    expect(orderDebtsForWarning(transfers, 'INR')).toEqual([
-      transfers[2],
-      transfers[1],
-      transfers[0],
-    ]);
-  });
-
-  it('does not compare amounts across currencies', () => {
-    // ¥5,000 is not 50× ₹100 and this screen has no rate to say what it is, so
-    // the currencies stay in blocks rather than interleaving by minor units.
-    const transfers = [
-      debt('asha', 'ravi', 'JPY', 5000n),
-      debt('meera', 'ravi', 'INR', 10000n),
-      debt('zoya', 'asha', 'JPY', 900n),
-    ];
-
-    expect(orderDebtsForWarning(transfers, 'INR').map((row) => row.currency)).toEqual([
-      'INR',
-      'JPY',
-      'JPY',
-    ]);
-  });
-
-  it('puts the group currency first even when it sorts later, and keeps equal debts stable', () => {
-    const transfers = [
-      debt('asha', 'ravi', 'USD', 500n),
-      debt('meera', 'ravi', 'AED', 700n),
-      debt('zoya', 'asha', 'USD', 500n),
-      debt('kiran', 'asha', 'EUR', 100n),
-    ];
-
-    expect(orderDebtsForWarning(transfers, 'USD')).toEqual([
-      transfers[0],
-      transfers[2],
-      transfers[1],
-      transfers[3],
-    ]);
-  });
-
-  it('leaves the caller its own array', () => {
-    const transfers = [debt('asha', 'ravi', 'INR', 100n), debt('meera', 'ravi', 'INR', 900n)];
-    const before = [...transfers];
-
-    orderDebtsForWarning(transfers, 'INR');
-
-    expect(transfers).toEqual(before);
   });
 });

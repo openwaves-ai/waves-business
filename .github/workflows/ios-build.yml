@@ -1,0 +1,234 @@
+name: iOS build
+
+# Build the Waves Business IPA on a GitHub-hosted macOS runner with Xcode, signed
+# with this app's own distribution certificate and provisioning profile.
+# EAS is not used and no Expo account is needed.
+#
+# MANUAL ONLY. Never add pull_request: the secrets must not be reachable from forks.
+# It uploads nothing by default; `upload_to_testflight` sends the build to App Store
+# Connect, where review is still started by hand.
+#
+# The job runs in the `release` environment. Give it a required reviewer.
+# Every secret, and how to make each one: docs/release.md.
+# Never put a Waves (app.waves.mobile) key, id or file here.
+# Every third-party `uses:` is pinned to a commit SHA.
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_to_testflight:
+        description: Also upload to App Store Connect / TestFlight (main branch only)
+        type: boolean
+        default: false
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  BUNDLE_ID: app.waves.business
+  # app.config.ts refuses a store build that carries an ad SDK.
+  WAVES_STORE_BUILD: '1'
+
+defaults:
+  run:
+    # `shell: bash` turns pipefail on, so a failed xcodebuild is not hidden by a pipe.
+    shell: bash
+
+jobs:
+  build:
+    name: build${{ inputs.upload_to_testflight && ' + TestFlight' || '' }}
+    # The macOS image with Xcode 27.x that Waves uses.
+    runs-on: xcode-27
+    environment: release
+    timeout-minutes: 120
+    steps:
+      # A missing value fails here, not after an hour of building.
+      - name: Check the setup
+        env:
+          HAS_BUSINESS_BUILD_ENV: ${{ secrets.BUSINESS_BUILD_ENV != '' }}
+          HAS_GOOGLE_SERVICE_INFO_PLIST_B64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 != '' }}
+          HAS_IOS_DIST_CERT_P12_B64: ${{ secrets.IOS_DIST_CERT_P12_B64 != '' }}
+          HAS_IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD != '' }}
+          HAS_IOS_PROVISIONING_PROFILE_B64: ${{ secrets.IOS_PROVISIONING_PROFILE_B64 != '' }}
+          # Only an upload needs the App Store Connect key.
+          HAS_ASC_API_KEY_P8_B64: ${{ !inputs.upload_to_testflight || secrets.ASC_API_KEY_P8_B64 != '' }}
+          HAS_ASC_API_KEY_ID: ${{ !inputs.upload_to_testflight || secrets.ASC_API_KEY_ID != '' }}
+          HAS_ASC_API_ISSUER_ID: ${{ !inputs.upload_to_testflight || secrets.ASC_API_ISSUER_ID != '' }}
+          UPLOAD: ${{ inputs.upload_to_testflight }}
+          REF: ${{ github.ref }}
+        run: |
+          missing=$(env | grep '^HAS_.*=false$' | sed 's/^HAS_//; s/=false$//' | sort | tr '\n' ' ' || true)
+          if [ -n "$missing" ]; then
+            echo "::error::Not set up yet: $missing(see docs/release.md)"; exit 1
+          fi
+          if [ "$UPLOAD" = "true" ] && [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::An upload runs from main only"; exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # The runner default can be older.
+      - name: Select Xcode 27.2
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Check the policy and deletion pages
+        run: node scripts/check-legal-pages.mjs
+      - name: Check that invite links open this app
+        run: node scripts/check-link-host.mjs
+
+      # pnpm 11 ignores .npmrc's node-linker; the native build needs the hoisted layout.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --config.node-linker=hoisted
+
+      - name: Cache CocoaPods downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pods-${{ runner.os }}-
+
+      # Files, not $GITHUB_ENV: a value put there is printed at the top of every later
+      # step, and GitHub hides only the whole secret or a whole line of it.
+      - name: Build environment files
+        env:
+          BUSINESS_BUILD_ENV: ${{ secrets.BUSINESS_BUILD_ENV }}
+          PLIST_B64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}
+        run: |
+          printf '%s' "$PLIST_B64" | base64 -d > apps/business/GoogleService-Info.plist
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print :BUNDLE_ID' apps/business/GoogleService-Info.plist)
+          if [ "$bundle" != "$BUNDLE_ID" ]; then
+            echo "::error::GoogleService-Info.plist is not for $BUNDLE_ID"; exit 1
+          fi
+          {
+            cat apps/business/public-build-values.txt
+            printf '%s\n' "$BUSINESS_BUILD_ENV" | tr -d '\r'
+          } > apps/business/.env
+
+      # The build number is <run number>.<attempt>: it always rises, and a re-run differs.
+      - name: Prebuild the iOS project
+        working-directory: apps/business
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+        run: |
+          pnpm exec expo prebuild --platform ios --clean --no-install
+          plist=$(ls -d ios/*/Info.plist | head -n1)
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$plist"
+          echo "version $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist"), build $BUILD_NUMBER"
+          cd ios && pod install
+
+      # A keychain of its own, removed at the end. Nothing here prints a value.
+      - name: Install the signing certificate and profile
+        env:
+          CERT_B64: ${{ secrets.IOS_DIST_CERT_P12_B64 }}
+          CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          PROFILE_B64: ${{ secrets.IOS_PROVISIONING_PROFILE_B64 }}
+        run: |
+          umask 077
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          keychain_password=$(openssl rand -hex 24)
+          echo "::add-mask::$keychain_password"
+          printf '%s' "$CERT_B64" | base64 -d > "$RUNNER_TEMP/dist.p12"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 7200 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$RUNNER_TEMP/dist.p12" -k "$keychain" -f pkcs12 -P "$CERT_PASSWORD" -T /usr/bin/codesign > /dev/null
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          rm -f "$RUNNER_TEMP/dist.p12"
+
+          printf '%s' "$PROFILE_B64" | base64 -d > "$RUNNER_TEMP/app.mobileprovision"
+          security cms -D -i "$RUNNER_TEMP/app.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          read_profile() { /usr/libexec/PlistBuddy -c "Print :$1" "$RUNNER_TEMP/profile.plist"; }
+          uuid=$(read_profile UUID); team=$(read_profile TeamIdentifier:0)
+          if [ "$(read_profile Entitlements:application-identifier)" != "$team.$BUNDLE_ID" ]; then
+            echo "::error::The provisioning profile is not for $BUNDLE_ID"; exit 1
+          fi
+          if read_profile ProvisionedDevices > /dev/null 2>&1; then
+            echo "::error::The provisioning profile is for test devices, not for the App Store"; exit 1
+          fi
+          # Xcode 16 and later look in the first folder, older tools in the second.
+          for dir in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" \
+                     "$HOME/Library/MobileDevice/Provisioning Profiles"; do
+            mkdir -p "$dir" && cp "$RUNNER_TEMP/app.mobileprovision" "$dir/$uuid.mobileprovision"
+          done
+          node scripts/ios-signing.mjs --team "$team" --profile "$(read_profile Name)" \
+            --bundle "$BUNDLE_ID" --options "$RUNNER_TEMP/ExportOptions.plist"
+
+      - name: Build and sign the IPA
+        working-directory: apps/business/ios
+        env:
+          # Source maps go to Sentry when SENTRY_AUTH_TOKEN is set; without it the build still succeeds.
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ALLOW_FAILURE: 'true'
+        run: |
+          workspace=$(ls -d *.xcworkspace | head -n1)
+          xcodebuild archive -workspace "$workspace" -scheme "${workspace%.xcworkspace}" \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/app.xcarchive" -quiet
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export"
+          mv "$RUNNER_TEMP"/export/*.ipa "$RUNNER_TEMP/waves-business.ipa"
+
+      # What Apple reads is the built app, not app.json: show both in the log.
+      - name: Inspect the IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa" && unzip -q "$RUNNER_TEMP/waves-business.ipa" -d "$RUNNER_TEMP/ipa"
+          app=$(find "$RUNNER_TEMP/ipa/Payload" -maxdepth 1 -name '*.app' | head -n1)
+          codesign --verify --deep --strict "$app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = "$BUNDLE_ID"
+          test -f "$app/PrivacyInfo.xcprivacy" || { echo "::error::no privacy manifest in the app"; exit 1; }
+          plutil -p "$app/PrivacyInfo.xcprivacy"
+          plutil -p "$app/Info.plist" | grep -E 'UsageDescription|NSBonjour|NSAllowsArbitraryLoads' || true
+          if plutil -p "$app/Info.plist" | grep -E 'GADApplicationIdentifier|SKAdNetwork|NSUserTracking'; then
+            echo "::error::ad or tracking entries are back in the app"; exit 1
+          fi
+          codesign -d --entitlements - --xml "$app" 2>/dev/null | plutil -convert xml1 -o "$RUNNER_TEMP/entitlements.plist" -
+          test "$(/usr/libexec/PlistBuddy -c 'Print :aps-environment' "$RUNNER_TEMP/entitlements.plist")" = production
+          if grep 'wavs\.co\.in' "$RUNNER_TEMP/entitlements.plist"; then
+            echo "::error::Waves Business must not claim the links of Waves"; exit 1
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-${{ github.run_number }}.${{ github.run_attempt }}
+          path: ${{ runner.temp }}/waves-business.ipa
+          retention-days: 7
+          if-no-files-found: error
+
+      # The same archive, exported again with "upload" as the destination.
+      - name: Upload to TestFlight
+        if: ${{ inputs.upload_to_testflight }}
+        env:
+          ASC_API_KEY_P8_B64: ${{ secrets.ASC_API_KEY_P8_B64 }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          umask 077
+          printf '%s' "$ASC_API_KEY_P8_B64" | base64 -d > "$RUNNER_TEMP/asc-key.p8"
+          /usr/libexec/PlistBuddy -c 'Set :destination upload' "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/upload" \
+            -authenticationKeyPath "$RUNNER_TEMP/asc-key.p8" \
+            -authenticationKeyID "$ASC_API_KEY_ID" -authenticationKeyIssuerID "$ASC_API_ISSUER_ID"
+
+      - name: Remove secrets from the runner
+        if: ${{ always() }}
+        run: |
+          security delete-keychain "$RUNNER_TEMP/release.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP"/{dist.p12,asc-key.p8,app.mobileprovision,profile.plist} \
+            apps/business/.env apps/business/GoogleService-Info.plist
+          rm -rf "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" \
+            "$HOME/Library/MobileDevice/Provisioning Profiles"

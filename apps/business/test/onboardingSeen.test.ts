@@ -1,13 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  forgetTours,
-  onboardingSeen,
-  rememberOnboardingSeen,
-  rememberTourSeen,
-  tourSeen,
-} from '@/lib/onboardingSeen';
+import { onboardingSeen, rememberTourSeen, tourSeen } from '@/lib/onboardingSeen';
 
 /** The device-wide keys that used to answer on everybody's behalf. */
 const OLD_INTRO_KEY = 'waves.onboarding_seen';
@@ -27,14 +21,6 @@ describe('the intro flag', () => {
     expect(await onboardingSeen(ALICE)).toBe(false);
   });
 
-  it('remembers per account, not per phone', async () => {
-    await rememberOnboardingSeen(ALICE);
-
-    expect(await onboardingSeen(ALICE)).toBe(true);
-    // The bug this replaces: Bob signing in on Alice's phone never met the tour.
-    expect(await onboardingSeen(BOB)).toBe(false);
-  });
-
   it('ignores the old device-wide answer, so an existing account is asked once more', async () => {
     // What a handset that ran the app before the intro moved behind sign-in
     // looks like: somebody swiped past the cards on the login screen, before
@@ -45,21 +31,6 @@ describe('the intro flag', () => {
     // And it is not quietly claimed on the way past, so the account after
     // Alice is asked for itself too.
     expect(await onboardingSeen(BOB)).toBe(false);
-  });
-
-  it('does not let the old key back in once an account has answered', async () => {
-    await AsyncStorage.setItem(OLD_INTRO_KEY, 'yes');
-    await rememberOnboardingSeen(ALICE);
-
-    expect(await onboardingSeen(ALICE)).toBe(true);
-    expect(await onboardingSeen(BOB)).toBe(false);
-  });
-
-  it('writes nowhere but its own account slot', async () => {
-    await rememberOnboardingSeen(ALICE);
-
-    expect(await AsyncStorage.getItem(`${OLD_INTRO_KEY}.${ALICE}`)).toBe('yes');
-    expect(await AsyncStorage.getItem(OLD_INTRO_KEY)).toBeNull();
   });
 });
 
@@ -82,13 +53,6 @@ describe('the coach-mark flag', () => {
   it('ignores the old device-wide answer', async () => {
     await AsyncStorage.setItem(OLD_TOUR_KEY, 'yes');
 
-    expect(await tourSeen(ALICE)).toBe(false);
-  });
-
-  it('is a separate answer from the intro', async () => {
-    await rememberOnboardingSeen(ALICE);
-
-    expect(await onboardingSeen(ALICE)).toBe(true);
     expect(await tourSeen(ALICE)).toBe(false);
   });
 });
@@ -123,30 +87,6 @@ describe('when storage will not answer', () => {
 
   it('holds the coach-marks back, because one that returns on every launch is the worse failure', async () => {
     expect(await tourSeen(ALICE)).toBe(true);
-  });
-
-  it('reports rather than throws, so a gate is never left waiting', async () => {
-    await expect(rememberOnboardingSeen(ALICE)).resolves.toBeUndefined();
-    await expect(rememberTourSeen(ALICE)).resolves.toBeUndefined();
-    await expect(forgetTours(ALICE)).resolves.toBeUndefined();
-  });
-});
-
-describe('forgetting a deleted account', () => {
-  beforeEach(async () => {
-    await AsyncStorage.clear();
-  });
-
-  it('drops both of its answers and nobody else’s', async () => {
-    await rememberOnboardingSeen(ALICE);
-    await rememberTourSeen(ALICE);
-    await rememberOnboardingSeen(BOB);
-
-    await forgetTours(ALICE);
-
-    expect(await onboardingSeen(ALICE)).toBe(false);
-    expect(await tourSeen(ALICE)).toBe(false);
-    expect(await onboardingSeen(BOB)).toBe(true);
   });
 });
 

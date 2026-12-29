@@ -62,9 +62,10 @@ interface Ctx {
 
 const esc = escapeHtml;
 
+// No tabular-nums: Android's PDF writer then loses digits from the text (see core's printHtml.ts).
 const BASE_CSS =
   '@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:-apple-system,Roboto,Arial,sans-serif;' +
-  'font-size:10pt;color:#111;background:#fff;font-variant-numeric:tabular-nums;margin:0}h1{font-size:20pt;margin:0}' +
+  'font-size:10pt;color:#111;background:#fff;margin:0}h1{font-size:20pt;margin:0}' +
   'table{width:100%;border-collapse:collapse}th,td{padding:7px 5px;border-bottom:1px solid #ccc;text-align:start;vertical-align:top}' +
   'thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.money{text-align:end;white-space:nowrap}' +
   '.total td{font-weight:600}.muted{color:#666}.label{color:#555}.logo{max-height:14mm;max-width:40mm;object-fit:contain}' +

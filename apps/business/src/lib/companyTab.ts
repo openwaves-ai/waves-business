@@ -32,33 +32,6 @@ export function viewerCompanyIds(
   ];
 }
 
-/** Highlights Company on its list and any of the viewer's company screens. */
-export function companyActiveKey(
-  segments: readonly string[],
-  groupId: string | null,
-  companyIds: readonly string[],
-): 'company' | '' {
-  return segments[0] === 'companies' ||
-    (segments[0] === 'group' && groupId !== null && companyIds.includes(groupId))
-    ? 'company'
-    : '';
-}
-
-/** Identifies the company list or the sole company's root screen. */
-export function isCompanyTabRoot(
-  segments: readonly string[],
-  groupId: string | null,
-  companyIds: readonly string[],
-): boolean {
-  return (
-    (segments.length === 1 && segments[0] === 'companies') ||
-    (companyIds.length === 1 &&
-      segments.length === 2 &&
-      segments[0] === 'group' &&
-      groupId === companyIds[0])
-  );
-}
-
 // ───────────────────────────────────────────── company mode (owner / manager) ──
 
 export type CompanyBarKey = 'home' | 'team' | 'payments' | 'vendors' | 'more';

@@ -17,6 +17,8 @@
  * all; it is only counted per day (`SyncStats`).
  */
 
+import { SERVER_FUNCTIONS } from '@waves/core';
+
 /** The labels a connection can be filed under; the screen translates each. */
 export type NetPurpose =
   | 'sync'
@@ -27,7 +29,6 @@ export type NetPurpose =
   | 'server-task'
   | 'purchases'
   | 'crash-reports'
-  | 'session-replay'
   | 'google'
   | 'maps'
   | 'other';
@@ -41,7 +42,6 @@ export const NET_PURPOSES: readonly NetPurpose[] = [
   'server-task',
   'purchases',
   'crash-reports',
-  'session-replay',
   'google',
   'maps',
   'other',
@@ -140,24 +140,17 @@ const SUPABASE_HOST = /(^|\.)supabase\.(co|in|net)$/;
 
 function functionPurpose(name: string): NetPurpose {
   switch (name) {
-    case 'fx-rate':
+    case SERVER_FUNCTIONS.fxRate:
       return 'exchange-rates';
-    case 'r2-sign':
+    case SERVER_FUNCTIONS.files:
+    case SERVER_FUNCTIONS.accountFiles:
       return 'files';
-    case 'sync':
-    case 'expense-write':
+    case SERVER_FUNCTIONS.sync:
       return 'sync';
     case 'otp-send':
-    case 'phone-verify':
+    case SERVER_FUNCTIONS.phoneVerify:
     case 'auth-email-send':
       return 'sign-in';
-    // Named so it is a decision, not an accident of the default: reading a
-    // statement or a screenshot is a server task (the pages go to the AI
-    // reader and nothing is kept), never "sync".
-    case 'parse-statement':
-    case 'import-screenshot':
-    case 'spending-ask':
-      return 'server-task';
     default:
       return 'server-task';
   }
@@ -184,7 +177,6 @@ export function purposeFor(
   if (isUnder(h, 'sentry.io') || h.startsWith('ingest.') || h.includes('.ingest.')) {
     return 'crash-reports';
   }
-  if (isUnder(h, 'clarity.ms')) return 'session-replay';
   if (isUnder(h, 'cloudflarestorage.com')) return 'files';
   if (
     isUnder(h, 'openstreetmap.org') ||
@@ -249,8 +241,6 @@ export function appendEntry(
 /** The calls Waves can name; the screen translates each. */
 export type CallKey =
   | 'exchangeRate'
-  | 'statement'
-  | 'screenshot'
   | 'receipt'
   | 'voice'
   | 'upload'
@@ -258,7 +248,6 @@ export type CallKey =
   | 'analytics'
   | 'purchases'
   | 'crashReport'
-  | 'sessionReplay'
   | 'mapTiles'
   | 'google'
   | 'appStore'
@@ -270,8 +259,6 @@ export type CallKey =
 
 export const CALL_KEYS: readonly CallKey[] = [
   'exchangeRate',
-  'statement',
-  'screenshot',
   'receipt',
   'voice',
   'upload',
@@ -279,7 +266,6 @@ export const CALL_KEYS: readonly CallKey[] = [
   'analytics',
   'purchases',
   'crashReport',
-  'sessionReplay',
   'mapTiles',
   'google',
   'appStore',
@@ -292,30 +278,25 @@ export const CALL_KEYS: readonly CallKey[] = [
 
 function functionCall(name: string): CallKey {
   switch (name) {
-    case 'fx-rate':
+    case SERVER_FUNCTIONS.fxRate:
       return 'exchangeRate';
-    case 'parse-statement':
-      return 'statement';
-    case 'import-screenshot':
-      return 'screenshot';
-    case 'receipt-parse':
+    case SERVER_FUNCTIONS.receiptParse:
       return 'receipt';
-    case 'voice-agent':
     case 'voice-stream':
     case 'voice-stream-token':
       return 'voice';
-    case 'r2-sign':
+    case SERVER_FUNCTIONS.files:
+    case SERVER_FUNCTIONS.accountFiles:
       return 'upload';
     case 'otp-send':
-    case 'phone-verify':
+    case SERVER_FUNCTIONS.phoneVerify:
     case 'auth-email-send':
       return 'signIn';
-    case 'account-delete':
+    case SERVER_FUNCTIONS.accountDelete:
       return 'accountDelete';
-    case 'export-data':
+    case SERVER_FUNCTIONS.exportData:
       return 'exportData';
-    case 'invite-accept':
-    case 'invite-mint':
+    case SERVER_FUNCTIONS.inviteAccept:
       return 'invite';
     default:
       return 'serverRequest';
@@ -348,8 +329,6 @@ export function callName(entry: Pick<NetLogEntry, 'u' | 'p'>): CallName {
       return { key: 'purchases' };
     case 'crash-reports':
       return { key: 'crashReport' };
-    case 'session-replay':
-      return { key: 'sessionReplay' };
     case 'maps':
       return { key: 'mapTiles' };
     case 'google':

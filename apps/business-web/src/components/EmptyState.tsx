@@ -20,12 +20,15 @@ export function EmptyState({
   title,
   body,
   action,
+  secondary,
 }: {
   Icon: LucideIcon;
   title: string;
   body?: string;
   /** The one step worth offering here, if there is one. */
   action?: { label: string; href: string };
+  /** A second way on, under the first. */
+  secondary?: { label: string; href: string };
 }) {
   return (
     <div className="empty">
@@ -37,6 +40,11 @@ export function EmptyState({
       {action ? (
         <Link className="btn" href={action.href} style={{ marginTop: 6 }}>
           {action.label}
+        </Link>
+      ) : null}
+      {secondary ? (
+        <Link className="btn ghost" href={secondary.href} style={{ marginTop: 6 }}>
+          {secondary.label}
         </Link>
       ) : null}
     </div>

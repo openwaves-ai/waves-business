@@ -25,7 +25,14 @@ vi.mock('@/lib/storage', () => ({
 }));
 vi.mock('@/lib/backend', () => ({
   backendConfigured: true,
-  backend: { rpc: h.rpc, from: h.from, functions: { invoke: h.invoke } },
+  backend: {
+    schema() {
+      return this;
+    },
+    rpc: h.rpc,
+    from: h.from,
+    functions: { invoke: h.invoke },
+  },
 }));
 
 const api = await import('@/data/api');
@@ -35,27 +42,12 @@ beforeEach(() => vi.clearAllMocks());
 
 describe('demo ids never reach the server', () => {
   it('answers every group- and expense-keyed read locally', async () => {
-    expect(await api.fetchOpenReceipts(DEMO_GROUP_ID)).toEqual([]);
-    expect(await api.fetchMembers(DEMO_GROUP_ID)).toEqual([]);
-    expect(await api.fetchBalances(DEMO_GROUP_ID)).toEqual([]);
     expect(await api.fetchMemberClaims(DEMO_GROUP_ID)).toEqual([]);
-    expect(await api.fetchExpenseVersions(DEMO_EXPENSE_FLIGHTS_ID)).toEqual([]);
-    expect(await api.canAddReceipt(DEMO_GROUP_ID)).toBe(true);
-    expect(await api.canAddExpenseAttachment(DEMO_EXPENSE_FLIGHTS_ID)).toBe(true);
     expect(await api.canUploadGroupPhoto(DEMO_GROUP_ID)).toBe(false);
-    expect(await api.expenseReceiptUrl(DEMO_GROUP_ID, DEMO_EXPENSE_FLIGHTS_ID)).toBeNull();
 
     expect(h.rpc).not.toHaveBeenCalled();
     expect(h.from).not.toHaveBeenCalled();
     expect(h.imageUrl).not.toHaveBeenCalled();
-  });
-
-  it('still asks the server about a real group', async () => {
-    h.rpc.mockResolvedValue({ data: [], error: null });
-    await api.fetchOpenReceipts('d668ae61-0000-4000-8000-000000000000');
-    expect(h.rpc).toHaveBeenCalledWith('waves_open_receipts', {
-      p_group_id: 'd668ae61-0000-4000-8000-000000000000',
-    });
   });
 
   it('recognises demo ids and nothing else', () => {

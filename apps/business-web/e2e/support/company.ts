@@ -87,6 +87,8 @@ export interface BackendOptions {
   rest?: Record<string, unknown[]>;
   /** Called per mutation; the changes it returns arrive in that same answer. */
   onMutation?: (m: SentMutation) => Change[] | void;
+  /** 'rejected': the server refuses this mutation. 'lost': it gets there, but the answer never comes back. */
+  fail?: (m: SentMutation) => 'rejected' | 'lost' | undefined;
 }
 
 /** Intercepts auth, `functions/v1/sync` and `rest/v1`; returns what the page sent. */
@@ -107,7 +109,7 @@ export async function mockBackend(page: Page, options: BackendOptions): Promise<
     const url = new URL(req.url());
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     if (url.pathname.startsWith('/auth/v1')) return json(route, {});
-    if (url.pathname === '/functions/v1/sync') {
+    if (url.pathname === '/functions/v1/business-sync') {
       const body = req.postDataJSON() as { mutations?: SentMutation[] };
       const mutations = body.mutations ?? [];
       const extra: Change[] = [];
@@ -115,6 +117,7 @@ export async function mockBackend(page: Page, options: BackendOptions): Promise<
         backend.mutations.push(m);
         extra.push(...(options.onMutation?.(m) ?? []));
       }
+      if (mutations.some((m) => options.fail?.(m) === 'lost')) return route.abort();
       const changes = [...pending, ...extra];
       pending = [];
       const cursors: Record<string, number> = {};
@@ -122,7 +125,7 @@ export async function mockBackend(page: Page, options: BackendOptions): Promise<
       return json(route, {
         outcomes: mutations.map((m) => ({
           clientMutationId: m.clientMutationId,
-          status: 'applied',
+          status: options.fail?.(m) ?? 'applied',
         })),
         changes,
         cursors,

@@ -11,9 +11,7 @@ import { randomUUID } from 'expo-crypto';
 import { Pressable } from 'react-native';
 
 import {
-  format,
   formatMinorInput,
-  money,
   parseMinorInput,
   type CompanyPolicyRule,
   type CurrencyCode,
@@ -29,6 +27,7 @@ import { fill, useStrings } from '@/i18n';
 import { useDialog } from '@/lib/dialog';
 import { useCompanyTags } from '@/data/companyTags';
 import { friendlyError } from '@/lib/errors';
+import { moneyText } from '@/lib/moneyText';
 
 type Draft = { kind: 'receipt' } | { kind: 'limit'; target: string; period: 'day' | 'month' };
 
@@ -41,7 +40,7 @@ export function CompanyPolicyEditor({ groupId, view }: { groupId: string; view: 
   const [error, setError] = useState<string | null>(null);
   const [capOpen, setCapOpen] = useState(false);
   const currency = view.currency as CurrencyCode;
-  const fmt = (minor: bigint): string => format(money(minor, currency), { locale });
+  const fmt = (minor: bigint): string => moneyText(minor, currency, locale);
   const tags = useCompanyTags(groupId, view);
   const tagLabel = tags.label;
   const targetLabel = (target: string): string =>
@@ -62,7 +61,7 @@ export function CompanyPolicyEditor({ groupId, view }: { groupId: string; view: 
       title: t.company.formCategory,
       options: [
         { id: 'allowance', label: t.company.bata },
-        ...tags.ranked.map((tag) => ({ id: tag.key, label: tag.label })),
+        ...tags.ranked.map((tag) => ({ id: tag.key, label: tags.show(tag) })),
       ],
     });
     if (!target) return;
@@ -91,7 +90,7 @@ export function CompanyPolicyEditor({ groupId, view }: { groupId: string; view: 
                   : rule.type === 'company_cap'
                     ? fill(t.company.capRule, {
                         amount: fmt(BigInt(rule.limitMinor)),
-                        period: capPeriodWord(t, rule.period, rule.days ?? 1, 'rule'),
+                        period: capPeriodWord(t, locale, rule.period, rule.days ?? 1, 'rule'),
                       })
                     : fill(t.company.policyLimit, {
                         what: targetLabel(rule.target),

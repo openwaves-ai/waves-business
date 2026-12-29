@@ -42,20 +42,3 @@ export function activityTime(iso: string | null | undefined): number {
   const ms = Date.parse(iso);
   return Number.isNaN(ms) ? 0 : ms;
 }
-
-/**
- * Most recently active first.
- *
- * Decorated before sorting so `activityOf` is asked once per item rather than
- * once per comparison, and so the sort itself only ever compares numbers.
- * Ties keep the order they arrived in — `Array.prototype.sort` has been
- * stable since ES2019 — which is what stops two groups that were touched in
- * the same millisecond, or two that have never been touched at all, from
- * swapping places on every render.
- */
-export function orderByActivity<T>(items: readonly T[], activityOf: (item: T) => number): T[] {
-  return items
-    .map((item, index) => ({ item, index, at: activityOf(item) }))
-    .sort((a, b) => (a.at === b.at ? a.index - b.index : b.at - a.at))
-    .map((entry) => entry.item);
-}

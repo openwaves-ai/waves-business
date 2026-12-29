@@ -32,6 +32,9 @@ vi.mock('@tanstack/react-query', () => ({
 }));
 vi.mock('@/lib/backend', () => ({
   backend: {
+    schema() {
+      return this;
+    },
     from: (table: string) => ({
       select: async (columns: string) => {
         if (table === 'feature_flag_allowlist') return env.allow;

@@ -2,11 +2,10 @@ import { useCompanyEntries, useCompanySuspended } from '@/data/companyEntries';
 import { useEffect, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker, { DateTimePickerAndroid } from '@/components/standard/DatePicker';
-import { useLocalSearchParams } from 'expo-router';
-import * as FileSystem from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { Linking, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import {
+  ltrText,
   billDueMinor,
   billReminderText,
   billUpiLink,
@@ -14,11 +13,9 @@ import {
   docNumberLabel,
   docTaxLabel,
   docTitle,
-  format,
   formatQty,
   isOverdueBill,
   lineAmount,
-  money,
   validatePayment,
   type CurrencyCode,
   type MirrorCompanyDoc,
@@ -31,7 +28,14 @@ import { useGroupPhotoUrl } from '@/components/GroupPhoto';
 import { OverflowMenu, type OverflowMenuItem } from '@/components/OverflowMenu';
 import { useOverflowAnchor } from '@/lib/useOverflowAnchor';
 import { PersonAvatar } from '@/components/PersonAvatar';
-import { ListRow, PlainHeader, StandardCard } from '@/components/standard';
+import {
+  FitButtons,
+  FitRow,
+  ListRow,
+  PlainHeader,
+  StandardCard,
+  useFitButton,
+} from '@/components/standard';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import { stageChange, useCompanyClients, useSetClient } from '@/data/companyClients';
 import {
@@ -54,34 +58,22 @@ import { useBottomClearance } from '@/lib/clearance';
 import { renderCompanyDocHtml, type CompanyDocPdfOptions } from '@/lib/companyDocPdf';
 import { useDialog } from '@/lib/dialog';
 import { closingStamp, docTimeline } from '@/lib/docTimeline';
-import { dateFrom, isoDate, showDate, showTime } from '@/lib/expenseDay';
+import { dateFrom, isoDate, printDate, showDate, showTime } from '@/lib/expenseDay';
 import { router, useGoBack } from '@/lib/navigation';
-import { printAvailable, printHtml, printHtmlToFile } from '@/lib/print';
+import { printAvailable, printHtml } from '@/lib/print';
+import { shareHtmlAsPdf } from '@/lib/vendorPdf';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
+import { textRoom } from '@/lib/textRoom';
+import { moneyText } from '@/lib/moneyText';
 
 export async function shareCompanyDocPdf(
   doc: MirrorCompanyDoc,
   options: CompanyDocPdfOptions,
 ): Promise<boolean> {
-  if (!printAvailable()) return false;
-  const uri = await printHtmlToFile(renderCompanyDocHtml(doc, options));
-  if (!uri) return false;
-  const file = new FileSystem.File(uri);
-  try {
-    if (!(await Sharing.isAvailableAsync())) return false;
-    await Sharing.shareAsync(uri, {
-      mimeType: 'application/pdf',
-      UTI: 'com.adobe.pdf',
-      dialogTitle: docNumberLabel(doc.docType, doc.number),
-    });
-    return true;
-  } finally {
-    try {
-      if (file.exists) file.delete();
-    } catch {
-      /* Best-effort privacy cleanup. */
-    }
-  }
+  const typeName = doc.docType === 'estimate' ? options.labels.estimate : options.labels.bill;
+  const title = docTitle(typeName, doc.docType, doc.number);
+  // The client receives this name: "Bill BILL-0001 Lead Builders.pdf".
+  return shareHtmlAsPdf(renderCompanyDocHtml(doc, options), `${title} ${options.companyName}`);
 }
 
 export default function CompanyBillScreen() {
@@ -139,7 +131,7 @@ export default function CompanyBillScreen() {
     remove.isPending ||
     sharing ||
     suspended; // read-only while suspended
-  const fmt = (v: bigint) => format(money(v, view.currency as CurrencyCode), { locale });
+  const fmt = (v: bigint) => moneyText(v, view.currency, locale);
   const run = async (work: () => Promise<unknown>) => {
     setError('');
     try {
@@ -154,7 +146,8 @@ export default function CompanyBillScreen() {
     taxNumber: card?.values.gstin,
     labels: c,
     formatMoney: fmt,
-    formatDate: (d) => showDate(d, locale),
+    formatDate: (d) => printDate(d, locale),
+    locale,
   };
   // The PDF carries the same QR as the screen: read it back off the mounted code.
   const pdfWithUpi = async (): Promise<CompanyDocPdfOptions> => {
@@ -170,7 +163,7 @@ export default function CompanyBillScreen() {
           upi: {
             id: vpa,
             qrDataUrl: `data:image/png;base64,${b64}`,
-            scanLabel: fill(c.upiScan, { amount: fmt(due) }),
+            scanLabel: fill(c.upiScan, { amount: ltrText(fmt(due)) }),
           },
         }
       : pdfOptions;
@@ -223,13 +216,19 @@ export default function CompanyBillScreen() {
       });
     else setPicking(!picking);
   };
+  // An employee (or a stale link) has no bills: their own home, not an empty screen.
+  if (view.ready && !view.canUse) return <Redirect href={`/group/${id}`} />;
   if (!view.canUse) return null;
   if (!doc)
     return (
       <Screen edges={[]}>
         <PlainHeader title={c.title} />
         {/* The delete removes the doc from the mirror at once; go back rather than flash "not found". */}
-        {view.ready && !remove.isPending && !remove.isSuccess ? <Text>{c.notFound}</Text> : null}
+        {view.ready && !remove.isPending && !remove.isSuccess ? (
+          <Text style={{ paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.md }}>
+            {c.notFound}
+          </Text>
+        ) : null}
       </Screen>
     );
   const due = billDueMinor(doc.totalMinor, doc.paidMinor);
@@ -279,7 +278,7 @@ export default function CompanyBillScreen() {
   const stamp = (at: string, dayOnly?: boolean) =>
     dayOnly
       ? showDate(at, locale)
-      : `${dateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(dateFrom(at.slice(0, 10)))} · ${showTime(Date.parse(at), locale)}`;
+      : `${dateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(at))} · ${showTime(Date.parse(at), locale)}`;
   const editHref = `/group/${id}/company-bill-form?docId=${doc.id}` as const;
   const tone = pillTone(theme, doc.status);
   const closed = closingStamp(doc);
@@ -375,41 +374,51 @@ export default function CompanyBillScreen() {
         <StandardCard>
           <View style={{ flexDirection: 'row', gap: theme.spacing.md, alignItems: 'flex-start' }}>
             <Tile icon="storefront-outline" />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text variant="heading" numberOfLines={2}>
-                {doc.customerName}
-              </Text>
-              {doc.customerPhone ? (
-                <Pressable
-                  accessibilityRole="link"
-                  onPress={() => void Linking.openURL(`tel:${doc.customerPhone}`).catch(() => {})}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}
+            <FitRow
+              style={{ flex: 1 }}
+              align="flex-start"
+              room={Math.max(
+                textRoom([doc.customerName], 20),
+                // The icon and its gap stand before both.
+                textRoom([doc.customerPhone, showDate(doc.docDate, locale)]) + 22,
+              )}
+              side={
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 4,
+                    paddingHorizontal: theme.spacing.md,
+                    height: 32,
+                    borderRadius: theme.radius.sm,
+                    backgroundColor: tone.bg,
+                  }}
                 >
-                  <Ionicons name="call-outline" size={16} color={theme.color.textMuted} />
-                  <Text tone="muted">{doc.customerPhone}</Text>
-                </Pressable>
-              ) : null}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Ionicons name="calendar-outline" size={16} color={theme.color.textMuted} />
-                <Text tone="muted">{showDate(doc.docDate, locale)}</Text>
-              </View>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 4,
-                paddingHorizontal: theme.spacing.md,
-                height: 32,
-                borderRadius: theme.radius.sm,
-                backgroundColor: tone.bg,
-              }}
+                  <Ionicons name={tone.icon} size={16} color={tone.ink} />
+                  <Text variant="caption" style={{ color: tone.ink, fontWeight: '700' }}>
+                    {doc.number === null ? c.syncing : c[doc.status]}
+                  </Text>
+                </View>
+              }
             >
-              <Ionicons name={tone.icon} size={16} color={tone.ink} />
-              <Text variant="caption" style={{ color: tone.ink, fontWeight: '700' }}>
-                {doc.number === null ? c.syncing : c[doc.status]}
-              </Text>
-            </View>
+              <View style={{ gap: 2 }}>
+                <Text variant="heading">{doc.customerName}</Text>
+                {doc.customerPhone ? (
+                  <Pressable
+                    accessibilityRole="link"
+                    onPress={() => void Linking.openURL(`tel:${doc.customerPhone}`).catch(() => {})}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}
+                  >
+                    <Ionicons name="call-outline" size={16} color={theme.color.textMuted} />
+                    <Text tone="muted">{doc.customerPhone}</Text>
+                  </Pressable>
+                ) : null}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Ionicons name="calendar-outline" size={16} color={theme.color.textMuted} />
+                  <Text tone="muted">{showDate(doc.docDate, locale)}</Text>
+                </View>
+              </View>
+            </FitRow>
           </View>
           {doc.createdAt || closed ? (
             <View
@@ -576,13 +585,7 @@ export default function CompanyBillScreen() {
                 <Ionicons name="flash-outline" size={20} color={theme.color.brand} />
                 <Text variant="heading">{c.nextAction}</Text>
               </View>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  gap: theme.spacing.sm,
-                }}
-              >
+              <FitButtons gap={theme.spacing.sm}>
                 {estimateActions.map((s) => (
                   <ActionButton
                     key={s}
@@ -658,7 +661,7 @@ export default function CompanyBillScreen() {
                     onPress={() => router.push(`/group/${id}/company-bill?docId=${linked}`)}
                   />
                 ) : null}
-              </View>
+              </FitButtons>
             </View>
           </StandardCard>
         ) : null}
@@ -991,16 +994,16 @@ function ActionButton({
   onPress: () => void;
 }) {
   const theme = useTheme();
+  // Beside the label: the padding, the icon, the gap and the border.
+  const { width, onLabelLayout } = useFitButton(label, 2 * theme.spacing.sm + 18 + 6 + 2);
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
       style={{
-        flexGrow: 1,
-        flexBasis: 0,
-        minWidth: 100,
-        height: 44,
+        width,
+        minHeight: 44,
         borderRadius: theme.radius.md,
         flexDirection: 'row',
         alignItems: 'center',
@@ -1014,7 +1017,12 @@ function ActionButton({
       }}
     >
       <Ionicons name={icon} size={18} color={ink} />
-      <Text variant="caption" numberOfLines={1} style={{ color: ink, fontWeight: '700' }}>
+      <Text
+        variant="caption"
+        numberOfLines={1}
+        onLayout={onLabelLayout}
+        style={{ color: ink, fontWeight: '700' }}
+      >
         {label}
       </Text>
     </Pressable>

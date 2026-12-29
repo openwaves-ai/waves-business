@@ -1,7 +1,4 @@
 import { describe, expect, it } from 'vitest';
-
-import { AdGateCancelledError } from '@/lib/adGateBridge';
-import { STRINGS_BY_LANGUAGE } from '@/i18n';
 import { parseVoiceExpenses } from '@/lib/voiceExpense';
 
 const create = (say: string) => {
@@ -39,14 +36,5 @@ describe('create a group with people', () => {
   });
   it('no "with": unchanged', () => {
     expect(create('create group Goa Trip')).toEqual({ name: 'Goa Trip', members: [] });
-  });
-});
-
-describe('a skipped group-create ad', () => {
-  it('is its own error type, with a message in every language', () => {
-    expect(new AdGateCancelledError()).toBeInstanceOf(Error);
-    for (const strings of Object.values(STRINGS_BY_LANGUAGE)) {
-      expect(strings.voiceScreen.adToCreateGroup.length).toBeGreaterThan(10);
-    }
   });
 });

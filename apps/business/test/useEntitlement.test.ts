@@ -38,7 +38,10 @@ vi.mock('@tanstack/react-query', () => ({
   },
 }));
 vi.mock('@/lib/auth', () => ({ useViewerId: () => state.viewerId }));
-vi.mock('@/lib/backend', () => ({ backend: { rpc: state.rpc }, authedRpc: state.rpc }));
+vi.mock('@/lib/backend', () => ({
+  backend: { rpc: state.rpc },
+  authedAccountRpc: state.rpc,
+}));
 vi.mock('@/lib/purchases', () => ({
   useCustomerTier: () => state.store,
   purchasesAvailable: () => state.available,

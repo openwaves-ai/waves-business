@@ -1,10 +1,9 @@
 /**
- * Legacy name, kept on purpose. Two edges of the local store that hold somebody's unsent work.
+ * Two edges of the local store that hold somebody's unsent work.
  *
- * 1. The `baaki.db` → `waves.db` rename. expo-sqlite names a database after the
- *    string it is opened with, so the rename would have opened an empty file
- *    beside the real one. The file moves first, with its SQLite sidecars, and
- *    only into an empty slot.
+ * 1. The database file. Business data has its own schema, so the mirror starts in
+ *    a file no earlier build has used, and the files that mirrored the tables
+ *    shared with personal Waves are deleted.
  * 2. The web store's retained-work stamp: the owner a held queue belongs to,
  *    which is what stops a shared browser draining one person's queue into
  *    another person's account.
@@ -16,8 +15,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const fs = vi.hoisted(() => ({
   dirExists: true,
   files: new Map<string, boolean>(),
-  moves: [] as [string, string][],
-  failMove: new Set<string>(),
+  deleted: [] as string[],
+  failDelete: new Set<string>(),
   throwOnImport: false,
 }));
 
@@ -40,83 +39,75 @@ vi.mock('expo-file-system', () => {
     get exists(): boolean {
       return fs.files.get(this.name) ?? false;
     }
-    move(to: File): void {
-      if (fs.failMove.has(this.name)) throw new Error('EBUSY');
-      fs.moves.push([this.name, to.name]);
-      fs.files.set(to.name, true);
-      fs.files.set(this.name, false);
+    delete(): void {
+      if (fs.failDelete.has(this.name)) throw new Error('EBUSY');
+      fs.deleted.push(this.name);
+      fs.files.delete(this.name);
     }
   }
   return { Directory, File, Paths: { document: 'doc' } };
 });
 
-async function freshMigrate() {
+async function freshRemove() {
   vi.resetModules();
-  return (await import('@/sync/legacyDatabase')).migrateLegacyDatabaseFile;
+  return (await import('@/sync/databaseFile')).removeOldDatabaseFiles;
 }
 
 beforeEach(() => {
   fs.dirExists = true;
   fs.files.clear();
-  fs.moves.length = 0;
-  fs.failMove.clear();
+  fs.deleted.length = 0;
+  fs.failDelete.clear();
   fs.throwOnImport = false;
 });
 
-describe('migrateLegacyDatabaseFile', () => {
-  it('moves the database and every sidecar it finds to the new name', async () => {
-    fs.files.set('baaki.db', true);
-    fs.files.set('baaki.db-wal', true);
-    fs.files.set('baaki.db-shm', true);
-    const migrate = await freshMigrate();
-    await migrate();
-    expect(fs.moves).toEqual([
-      ['baaki.db', 'waves.db'],
-      ['baaki.db-wal', 'waves.db-wal'],
-      ['baaki.db-shm', 'waves.db-shm'],
-    ]);
+describe('removeOldDatabaseFiles', () => {
+  it('opens a file no earlier build has used', async () => {
+    expect(await import('@/sync/databaseFile')).toHaveProperty(
+      'DATABASE_NAME',
+      'waves-business.db',
+    );
   });
 
-  it('never moves onto a file that is already there', async () => {
-    fs.files.set('baaki.db', true);
-    fs.files.set('waves.db', true);
-    const migrate = await freshMigrate();
-    await migrate();
-    expect(fs.moves).toEqual([]);
+  it('deletes the shared-table databases with their sidecars, and leaves the new one', async () => {
+    for (const name of ['baaki.db', 'waves.db', 'waves.db-wal', 'waves-business.db'])
+      fs.files.set(name, true);
+    await (
+      await freshRemove()
+    )();
+    expect(fs.deleted.sort()).toEqual(['baaki.db', 'waves.db', 'waves.db-wal']);
+    expect(fs.files.get('waves-business.db')).toBe(true);
   });
 
   it('runs once per launch however often it is asked', async () => {
-    fs.files.set('baaki.db', true);
-    const migrate = await freshMigrate();
-    const first = migrate();
-    expect(migrate()).toBe(first);
-    await first;
-    fs.files.set('baaki.db-journal', true);
-    await migrate();
-    expect(fs.moves).toEqual([['baaki.db', 'waves.db']]);
+    const remove = await freshRemove();
+    expect(remove()).toBe(remove());
+    await remove();
   });
 
-  it('keeps moving the rest when one sidecar refuses', async () => {
-    fs.files.set('baaki.db', true);
-    fs.files.set('baaki.db-wal', true);
-    fs.failMove.add('baaki.db');
-    const migrate = await freshMigrate();
-    await migrate();
-    expect(fs.moves).toEqual([['baaki.db-wal', 'waves.db-wal']]);
+  it('keeps deleting the rest when one file refuses', async () => {
+    fs.files.set('waves.db', true);
+    fs.files.set('waves.db-wal', true);
+    fs.failDelete.add('waves.db');
+    await (
+      await freshRemove()
+    )();
+    expect(fs.deleted).toEqual(['waves.db-wal']);
   });
 
   it('does nothing when there is no SQLite directory yet', async () => {
     fs.dirExists = false;
-    fs.files.set('baaki.db', true);
-    const migrate = await freshMigrate();
-    await migrate();
-    expect(fs.moves).toEqual([]);
+    fs.files.set('waves.db', true);
+    await (
+      await freshRemove()
+    )();
+    expect(fs.deleted).toEqual([]);
   });
 
   it('never rejects when the filesystem module cannot load', async () => {
     fs.throwOnImport = true;
-    const migrate = await freshMigrate();
-    await expect(migrate()).resolves.toBeUndefined();
+    const remove = await freshRemove();
+    await expect(remove()).resolves.toBeUndefined();
   });
 });
 
@@ -154,9 +145,9 @@ describe('web store — retained work', () => {
 
   it('reads a stamp that is not a stamp as nothing held', async () => {
     const s = await store();
-    await AsyncStorage.setItem('waves:retained', JSON.stringify({ ownerId: 42 }));
+    await AsyncStorage.setItem('waves-business:retained', JSON.stringify({ ownerId: 42 }));
     expect(await s.readRetained()).toBeNull();
-    await AsyncStorage.setItem('waves:retained', '{not json');
+    await AsyncStorage.setItem('waves-business:retained', '{not json');
     expect(await s.readRetained()).toBeNull();
   });
 

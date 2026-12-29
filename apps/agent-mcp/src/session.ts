@@ -4,14 +4,15 @@
  * flag live in Postgres so they hold across serverless instances and cannot be set by the assistant itself.
  */
 
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { BusinessClient } from './client';
+import { accountDb } from '@waves/core';
 
 export type AgentSession =
   | { ok: true; readOnly: boolean }
   | { ok: false; status: 429 | 503; retryAfter: number; message: string };
 
-export async function checkAgentSession(supabase: SupabaseClient): Promise<AgentSession> {
-  const { data, error } = await supabase.rpc('waves_agent_session');
+export async function checkAgentSession(supabase: BusinessClient): Promise<AgentSession> {
+  const { data, error } = await accountDb(supabase).rpc('waves_agent_session');
   const d = data as { allowed?: boolean; readOnly?: boolean; retryAfter?: number } | null;
   // Fail closed: a limit and a view-only switch that silently stop working are worse than a brief refusal.
   if (error || !d) {

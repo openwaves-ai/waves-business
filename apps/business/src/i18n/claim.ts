@@ -21,28 +21,20 @@ export interface ClaimStrings {
   makePdf: string;
   name: string;
   namePlaceholder: string;
-  periodPick: string;
   from: string;
   to: string;
-  template: string;
   templateClassic: string;
   templateCompact: string;
   templateModern: string;
-  logo: string;
   addLogo: string;
   removeLogo: string;
   companyTemplate: string;
   companyTemplateHint: string;
-  companyDefault: string;
-  /** {name} */
-  alsoIn: string;
   fileName: string;
   print: string;
   addPlace: string;
-  placeFor: string;
   noBill: string;
   failed: string;
-  claimant: string;
   /** PDF words. */
   pdf: {
     title: string;
@@ -76,20 +68,15 @@ export interface ClaimStrings {
 export const claimEn: ClaimStrings = {
   name: 'Claim name (optional)',
   namePlaceholder: 'e.g. Chennai trip',
-  periodPick: 'Pick dates',
   from: 'From',
   to: 'To',
-  template: 'Layout',
   templateClassic: 'Classic',
   templateCompact: 'Compact',
   templateModern: 'Modern',
-  logo: 'Logo',
   addLogo: 'Add logo',
   removeLogo: 'Remove logo',
   companyTemplate: 'Claim PDF layout',
   companyTemplateHint: 'Every claim made in this company uses this layout and your logo.',
-  companyDefault: 'Set by your company',
-  alsoIn: 'Also in: {name}',
   fileName: 'Expense claim',
   title: 'Work claims',
   hint: 'Pick dates or tap the expenses to claim, then make one PDF with the bills.',
@@ -108,10 +95,8 @@ export const claimEn: ClaimStrings = {
   makePdf: 'Make claim',
   print: 'Print',
   addPlace: 'Add place',
-  placeFor: 'Place',
   noBill: 'No bill',
   failed: 'Could not make the PDF. Try again.',
-  claimant: 'Name on the claim',
   pdf: {
     title: 'Expense claim',
     claimant: 'Claimant',
@@ -135,7 +120,7 @@ export const claimEn: ClaimStrings = {
     employeeSignature: 'Employee',
     approvedBy: 'Approved by',
     signedOn: 'Date',
-    generatedWith: 'Generated with Waves',
+    generatedWith: 'Generated with Waves Business',
     photoCount: { one: '{n} photo', other: '{n} photos' },
   },
 };
@@ -143,21 +128,16 @@ export const claimEn: ClaimStrings = {
 export const claimTa: ClaimStrings = {
   name: 'கோரிக்கை பெயர் (விருப்பம்)',
   namePlaceholder: 'எ.கா. சென்னை பயணம்',
-  periodPick: 'தேதிகளைத் தேர்ந்தெடு',
   from: 'முதல்',
   to: 'வரை',
-  template: 'அமைப்பு',
   templateClassic: 'கிளாசிக்',
   templateCompact: 'சுருக்கம்',
   templateModern: 'நவீனம்',
-  logo: 'லோகோ',
   addLogo: 'லோகோ சேர்',
   removeLogo: 'லோகோவை நீக்கு',
   companyTemplate: 'கோரிக்கை PDF அமைப்பு',
   companyTemplateHint:
     'இந்த நிறுவனத்தில் உருவாக்கும் ஒவ்வொரு கோரிக்கையும் இந்த அமைப்பையும் லோகோவையும் பயன்படுத்தும்.',
-  companyDefault: 'உங்கள் நிறுவனம் அமைத்தது',
-  alsoIn: 'இதிலும்: {name}',
   fileName: 'செலவு கோரிக்கை',
   title: 'பணி கோரிக்கைகள்',
   hint: 'கோர வேண்டிய செலவுகளைத் தேர்ந்தெடுத்து, பில்களுடன் ஒரு PDF உருவாக்குங்கள்.',
@@ -176,10 +156,8 @@ export const claimTa: ClaimStrings = {
   makePdf: 'கோரிக்கை உருவாக்கு',
   print: 'அச்சிடு',
   addPlace: 'இடம் சேர்',
-  placeFor: 'இடம்',
   noBill: 'பில் இல்லை',
   failed: 'PDF உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
-  claimant: 'கோரிக்கையில் பெயர்',
   pdf: {
     title: 'செலவு கோரிக்கை',
     claimant: 'கோருபவர்',
@@ -203,7 +181,7 @@ export const claimTa: ClaimStrings = {
     employeeSignature: 'ஊழியர்',
     approvedBy: 'அங்கீகரித்தவர்',
     signedOn: 'தேதி',
-    generatedWith: 'Waves மூலம் உருவாக்கப்பட்டது',
+    generatedWith: 'Waves Business மூலம் உருவாக்கப்பட்டது',
     photoCount: { other: '{n} படங்கள்' },
   },
 };
@@ -211,20 +189,15 @@ export const claimTa: ClaimStrings = {
 export const claimHi: ClaimStrings = {
   name: 'क्लेम का नाम (वैकल्पिक)',
   namePlaceholder: 'जैसे चेन्नई यात्रा',
-  periodPick: 'तारीख़ें चुनें',
   from: 'से',
   to: 'तक',
-  template: 'लेआउट',
   templateClassic: 'क्लासिक',
   templateCompact: 'कॉम्पैक्ट',
   templateModern: 'मॉडर्न',
-  logo: 'लोगो',
   addLogo: 'लोगो जोड़ें',
   removeLogo: 'लोगो हटाएँ',
   companyTemplate: 'क्लेम PDF लेआउट',
   companyTemplateHint: 'इस कंपनी में बना हर क्लेम यही लेआउट और आपका लोगो इस्तेमाल करेगा।',
-  companyDefault: 'आपकी कंपनी ने तय किया',
-  alsoIn: 'इसमें भी: {name}',
   fileName: 'खर्च क्लेम',
   title: 'काम के क्लेम',
   hint: 'क्लेम करने वाले खर्च चुनें, फिर बिलों के साथ एक PDF बनाएँ।',
@@ -243,10 +216,8 @@ export const claimHi: ClaimStrings = {
   makePdf: 'क्लेम बनाएँ',
   print: 'प्रिंट',
   addPlace: 'जगह जोड़ें',
-  placeFor: 'जगह',
   noBill: 'बिल नहीं',
   failed: 'PDF नहीं बन सका। फिर कोशिश करें।',
-  claimant: 'क्लेम पर नाम',
   pdf: {
     title: 'खर्च क्लेम',
     claimant: 'क्लेम करने वाला',
@@ -270,7 +241,7 @@ export const claimHi: ClaimStrings = {
     employeeSignature: 'कर्मचारी',
     approvedBy: 'स्वीकृत करने वाला',
     signedOn: 'तारीख़',
-    generatedWith: 'Waves से बनाया गया',
+    generatedWith: 'Waves Business से बनाया गया',
     photoCount: { other: '{n} फ़ोटो' },
   },
 };
@@ -278,20 +249,15 @@ export const claimHi: ClaimStrings = {
 export const claimAr: ClaimStrings = {
   name: 'اسم المطالبة (اختياري)',
   namePlaceholder: 'مثل: رحلة تشيناي',
-  periodPick: 'اختر التواريخ',
   from: 'من',
   to: 'إلى',
-  template: 'التصميم',
   templateClassic: 'كلاسيكي',
   templateCompact: 'مضغوط',
   templateModern: 'عصري',
-  logo: 'الشعار',
   addLogo: 'إضافة شعار',
   removeLogo: 'إزالة الشعار',
   companyTemplate: 'تصميم ملف المطالبة',
   companyTemplateHint: 'كل مطالبة في هذه الشركة تستخدم هذا التصميم وشعارك.',
-  companyDefault: 'حددته شركتك',
-  alsoIn: 'أيضًا في: {name}',
   fileName: 'مطالبة بمصروفات',
   title: 'مطالبات العمل',
   hint: 'اختر المصروفات المراد المطالبة بها، ثم أنشئ ملف PDF واحدًا مع الفواتير.',
@@ -301,7 +267,13 @@ export const claimAr: ClaimStrings = {
   periodAll: 'الكل',
   workOnly: 'مصروفات العمل فقط',
   expenses: 'المصروفات',
-  selected: { other: 'تم اختيار {n}' },
+  selected: {
+    one: 'تم اختيار {n}',
+    two: 'تم اختيار {n}',
+    few: 'تم اختيار {n}',
+    many: 'تم اختيار {n}',
+    other: 'تم اختيار {n}',
+  },
   emptyTitle: 'لا توجد مصروفات هنا',
   emptyBody: 'فعّل «مصروف عمل» عند إضافة مصروف وسيظهر هنا.',
   employer: 'جهة العمل (اختياري)',
@@ -310,10 +282,8 @@ export const claimAr: ClaimStrings = {
   makePdf: 'إنشاء مطالبة',
   print: 'طباعة',
   addPlace: 'إضافة مكان',
-  placeFor: 'المكان',
   noBill: 'بلا فاتورة',
   failed: 'تعذّر إنشاء الملف. حاول مرة أخرى.',
-  claimant: 'الاسم في المطالبة',
   pdf: {
     title: 'مطالبة بمصروفات',
     claimant: 'مقدّم المطالبة',
@@ -337,7 +307,13 @@ export const claimAr: ClaimStrings = {
     employeeSignature: 'الموظف',
     approvedBy: 'اعتمدها',
     signedOn: 'التاريخ',
-    generatedWith: 'أُنشئ بواسطة Waves',
-    photoCount: { other: '{n} صور' },
+    generatedWith: 'أُنشئ بواسطة Waves Business',
+    photoCount: {
+      one: 'صورة واحدة',
+      two: 'صورتان',
+      few: '{n} صور',
+      many: '{n} صورة',
+      other: '{n} صورة',
+    },
   },
 };

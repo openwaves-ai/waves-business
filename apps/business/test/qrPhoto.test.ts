@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { outcomeFromCodes, readInviteFromPhoto } from '../src/lib/qrPhoto';
+import { INVITE_HOST } from '@/lib/webUrl';
 
-const link = 'https://app.wavs.co.in/join#photo-token';
+const link = `https://${INVITE_HOST}/join#photo-token`;
 
 describe('outcomeFromCodes', () => {
   it('reports no QR for an empty decode', () => {

@@ -1,14 +1,7 @@
-import { AdSlot } from '@/components/AdSlot';
 import { PlainHeader } from '@/components/standard/PlainHeader';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
-import { useAdPlan } from '@/lib/useAdPlan';
-import { useQuery } from '@tanstack/react-query';
-import { queryCredits } from '@/lib/adCredits';
-import { showCreditsRow } from '@/lib/adCreditsPure';
-import { useEntitlement } from '@/lib/useEntitlement';
 import { useEffect, useState } from 'react';
-import { useLocalSearchParams } from 'expo-router';
-import { AppState, Linking, ScrollView, View } from 'react-native';
+import { AppState, Linking, ScrollView, View, Platform } from 'react-native';
 
 import {
   Badge,
@@ -24,7 +17,7 @@ import {
 import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { useViewerIdentity } from '@/lib/viewerIdentity';
 import { SettingsSection } from '@/components/SettingsSection';
-import { DOLLAR_ASK } from '@waves/core';
+import { chosenName, DOLLAR_ASK } from '@waves/core';
 import { useDollarMeans } from '@/lib/dollarMeansStore';
 import { SignOutSheet } from '@/components/SignOutSheet';
 import { SkeletonList } from '@/components/Skeletons';
@@ -38,8 +31,6 @@ import { useAvatarEditor } from '@/lib/avatarEditor';
 import { profileCompletion, type ProfileItem } from '@/lib/profileCompletion';
 import { buildStamp } from '@/lib/buildIdentity';
 import { loadUpdates } from '@/lib/restart';
-import { useReferralsLive } from '@/lib/useReferralsLive';
-import { r2Enabled } from '@/lib/storage';
 import { describeGrace, useLock } from '@/lib/lock';
 import { SyncNetworkPreference, useSyncNetwork } from '@/lib/syncNetwork';
 import { THEME_HIDDEN, useThemePreference } from '@/lib/theme';
@@ -118,19 +109,10 @@ export default function ProfileScreen() {
 
 function ProfileForm() {
   const theme = useTheme();
-  const settingsAds = useAdPlan('settings');
   const clearance = useTabBarClearance();
   const [collapseRef, collapse] = useCollapsingTitle();
   const { t, locale } = useStrings();
-  const referralsLive = useReferralsLive();
   const { profile, isGuest, signOut, session } = useAuth();
-  const { isPaid } = useEntitlement();
-  const credits = useQuery({
-    queryKey: ['credits', profile?.id],
-    queryFn: queryCredits,
-    enabled: !!profile?.id,
-  });
-  const showVoiceRecorder = __DEV__;
   // Same face everyone else sees (profiles.avatar_url), provider photo only as fallback.
   const { avatarUrl: shownAvatar } = useViewerIdentity();
 
@@ -210,13 +192,12 @@ function ProfileForm() {
   const lockSummary = !lockReady
     ? undefined
     : !lockSupported
-      ? t.account.lockNoBiometrics
+      ? Platform.OS === 'ios'
+        ? t.lock.unsupported
+        : t.lock.unsupportedAndroid
       : lockEnabled
         ? t.account.lockOn.replace('{when}', describeGrace(graceSeconds, t, locale).toLowerCase())
         : t.account.lockOff;
-
-  // Opened from Personal: the Personal settings sit on top, in this one Settings screen.
-  const personal = useLocalSearchParams<{ space?: string }>().space === 'personal';
 
   const signOutHint = isGuest ? t.account.signOutGuestHint : t.account.signOutHint;
 
@@ -286,7 +267,7 @@ function ProfileForm() {
             are the page's title, and a title does not sit in a box. */}
         <View style={{ alignItems: 'center', gap: theme.spacing.md }}>
           <ProfileAvatar
-            name={profile?.display_name ?? t.account.you}
+            name={chosenName(profile?.display_name) || t.account.you}
             avatarUrl={shownAvatar}
             size={72}
             onPress={profile ? photo.open : undefined}
@@ -295,12 +276,12 @@ function ProfileForm() {
           <View style={{ alignItems: 'center', gap: theme.spacing.sm }}>
             <Row style={{ gap: theme.spacing.sm }}>
               <Text variant="title" accessibilityRole="header">
-                {profile?.display_name ?? t.account.you}
+                {chosenName(profile?.display_name) || t.account.you}
               </Text>
               {/* The badge says the account has no email or phone on it. When
                   somebody has not renamed themselves it repeats the name they
                   were given, which reads as a bug rather than a fact. */}
-              {isGuest && profile?.display_name !== 'Guest' ? (
+              {isGuest && chosenName(profile?.display_name) ? (
                 <Badge label={t.common.guest} />
               ) : null}
             </Row>
@@ -338,15 +319,6 @@ function ProfileForm() {
               hint: t.account.yourAccountHint,
               route: '/settings/account',
             },
-            // \"Plan\", not \"Upgrade\": the row opened a page that sells nothing, so
-            // its old name promised a purchase the app doesn't have. The honest
-            // label states what it is; the hint says the plan is free.
-            {
-              icon: 'rocket-outline',
-              label: t.account.planRow,
-              hint: isPaid ? t.account.proHint : t.account.upgradeHint,
-              route: '/settings/upgrade',
-            },
             // The first company is free; the create flow shows the paywall for an extra one.
             ...(COMPANIES_ENABLED && profile?.id && !isGuest
               ? [
@@ -369,38 +341,12 @@ function ProfileForm() {
                   },
                 ]
               : []),
-            // Invite-and-earn only where Pro can be bought (the upgrade
-            // screen's `plansLive`): the reward is days of a plan.
-            ...(referralsLive && !isGuest
-              ? [
-                  {
-                    icon: 'gift-outline' as const,
-                    label: t.referral.row,
-                    hint: t.referral.rowHint,
-                    route: '/settings/invite' as const,
-                  },
-                ]
-              : []),
-            // Only once storage is on R2 is there a per-user byte tally to meter;
-            // before that the row would open a screen with nothing to show.
-            ...(r2Enabled()
-              ? [
-                  {
-                    icon: 'folder-open-outline' as const,
-                    label: t.storage.row,
-                    route: '/settings/storage',
-                  },
-                ]
-              : []),
+            {
+              icon: 'folder-open-outline' as const,
+              label: t.storage.row,
+              route: '/settings/storage',
+            },
           ]}
-        />
-
-        {/* One inline banner after the first group, clear of the Plan and Credits rows. */}
-        <AdSlot
-          handle={settingsAds}
-          format="inline_banner"
-          slot={0}
-          style={{ marginVertical: theme.spacing.lg }}
         />
 
         {/* Preferences: how the app looks and speaks to you. Language leads — it
@@ -417,15 +363,6 @@ function ProfileForm() {
               hint: languageSummary,
               route: '/settings/language',
             },
-            ...(showCreditsRow(isPaid, credits.data)
-              ? [
-                  {
-                    icon: 'wallet-outline' as const,
-                    label: t.credits.title,
-                    route: '/settings/credits' as const,
-                  },
-                ]
-              : []),
             // Hidden with THEME_HIDDEN — see lib/theme.
             ...(THEME_HIDDEN
               ? []
@@ -449,17 +386,6 @@ function ProfileForm() {
               hint: notificationsRowStatus(osPush, t.notifications),
               route: '/settings/notifications',
             },
-            // Testers only: the server flag for advanced voice, or a dev build.
-            ...(showVoiceRecorder
-              ? [
-                  {
-                    icon: 'recording-outline' as const,
-                    label: t.voiceRecorder.row,
-                    hint: t.voiceRecorder.rowHint,
-                    route: '/settings/voice-recorder' as const,
-                  },
-                ]
-              : []),
           ]}
         />
 
@@ -474,17 +400,12 @@ function ProfileForm() {
         <SettingsSection
           title={t.account.sectionData}
           rows={[
-            // The Personal space already lists Lock and Categories above.
-            ...(personal
-              ? []
-              : [
-                  {
-                    icon: 'finger-print-outline' as const,
-                    label: t.lock.title,
-                    hint: lockSummary,
-                    route: '/settings/lock' as const,
-                  },
-                ]),
+            {
+              icon: 'finger-print-outline',
+              label: t.lock.title,
+              hint: lockSummary,
+              route: '/settings/lock',
+            },
             {
               icon: 'shield-checkmark-outline',
               label: t.privacy.row,
@@ -496,15 +417,6 @@ function ProfileForm() {
         <SettingsSection
           title={t.account.sectionBackup}
           rows={[
-            ...(personal
-              ? []
-              : [
-                  {
-                    icon: 'pricetags-outline' as const,
-                    label: t.tags.settingsRow,
-                    route: '/settings/categories' as const,
-                  },
-                ]),
             {
               icon: 'server-outline',
               label: t.yourData.title,
@@ -548,12 +460,17 @@ function ProfileForm() {
               label: t.privacy.licensesRow,
               route: '/settings/licenses',
             },
-            {
-              icon: 'cloud-download-outline',
-              label: t.otaUpdates.row,
-              value: updateSource(t.otaUpdates),
-              route: '/settings/app-updates',
-            },
+            // Nothing to see there while over-the-air updates are off.
+            ...(loadUpdates()?.isEnabled
+              ? [
+                  {
+                    icon: 'cloud-download-outline' as const,
+                    label: t.otaUpdates.row,
+                    value: updateSource(t.otaUpdates),
+                    route: '/settings/app-updates' as const,
+                  },
+                ]
+              : []),
           ]}
         />
 

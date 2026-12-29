@@ -1,6 +1,7 @@
 'use client';
 
 /** Leave balances of one person, one block per leave type: days left, share of the year taken, Earned / Taken / Requested. */
+import { leaveTypeLabel } from '@waves/core';
 import { useCalendarStrings } from '@/lib/company/useCompanyStrings';
 import { daysText, useLeaveBalances } from '@/lib/company/leave';
 
@@ -26,7 +27,7 @@ export function LeaveBalanceCard({
           return (
             <li key={type.id} className="bar-row">
               <span className="bar-head">
-                <b className="bar-label">{type.name}</b>
+                <b className="bar-label">{leaveTypeLabel(type.name, s.leaveTypeNames)}</b>
                 <span className="bar-value" style={{ color, fontSize: 18 }}>
                   {s.leaveDaysAvailable.replace('{n}', daysText(balance.balance))}
                 </span>

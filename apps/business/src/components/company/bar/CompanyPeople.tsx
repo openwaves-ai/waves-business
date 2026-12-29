@@ -14,7 +14,7 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { Text, directionalIcon, iconSize, useTheme } from '@waves/ui';
 
-import { EmptyCard, ListCard } from '@/components/standard';
+import { EmptyCard, FitRow, ListCard } from '@/components/standard';
 
 import { RolePill } from '@/components/company/dashboard/parts';
 import { PersonAvatar } from '@/components/PersonAvatar';
@@ -23,7 +23,7 @@ import { PersonCard, type PersonStatus } from '@/components/company/bar/PersonCa
 import { OverflowMenu } from '@/components/OverflowMenu';
 import { TwoStepPeople } from '@/components/company/twoStep/TwoStepPeople';
 import type { MenuAnchor } from '@/components/SortMenu';
-import { useCompanyEntries } from '@/data/companyEntries';
+import { useCompanyEntries, usePoolVendorLines } from '@/data/companyEntries';
 import { useActiveToday } from '@/data/companyOverview';
 import {
   DEFAULT_PEOPLE_VIEW,
@@ -43,11 +43,12 @@ import { useCalendar } from '@/data/companyCalendar';
 import { useAttendance, useWorkTasks } from '@/data/companyWorkday';
 import { employmentPeople, isNotEmployed } from '@/data/companyEmployment';
 import { todayIso } from '@/data/personal';
-import { displayName, isGhost, type MemberRow } from '@/data/types';
+import { displayName, isAwaited, type MemberRow } from '@/data/types';
 import { fill, plural, useStrings } from '@/i18n';
 import { showDate } from '@/lib/expenseDay';
 import { useBottomClearance } from '@/lib/clearance';
 import { router } from '@/lib/navigation';
+import { COMFORT, textRoom } from '@/lib/textRoom';
 
 const SETTLED: Balance = { kind: 'settled', amount: 0n };
 
@@ -132,14 +133,16 @@ export function CompanyPeople({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- members change identity every render; ids are what matter
     [view.entries, view.members, today],
   );
+  const vendorLines = usePoolVendorLines(groupId);
   const poolBalances = useMemo(
     () =>
       managerBalances(
         view.entries,
         [...managers, ...employeeRows].filter((m) => m.role === 'manager').map((m) => m.id),
+        vendorLines,
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- ids are what matter
-    [view.entries, view.members],
+    [view.entries, view.members, vendorLines],
   );
   const tasks = useMemo(() => openTasksToday(allTasks, today), [allTasks, today]);
 
@@ -312,6 +315,7 @@ export function CompanyPeople({
         <View>
           {parents.length > 0 ? (
             <Pressable
+              hitSlop={10}
               accessibilityRole="button"
               onPress={() =>
                 setCollapsed(
@@ -337,6 +341,7 @@ export function CompanyPeople({
                     : null;
               return (
                 <Pressable
+                  hitSlop={10}
                   key={m.id}
                   accessibilityRole="button"
                   accessibilityLabel={pill ? `${name}, ${pill}` : name}
@@ -352,8 +357,14 @@ export function CompanyPeople({
                     borderStartColor: theme.color.border,
                   }}
                 >
-                  <PersonAvatar member={m} name={name} ghost={isGhost(m)} size={36} />
-                  <View style={{ flexShrink: 1 }}>
+                  <PersonAvatar member={m} name={name} ghost={isAwaited(m)} size={36} />
+                  <FitRow
+                    grow={false}
+                    stackGap={2}
+                    style={{ flex: 1 }}
+                    room={Math.min(COMFORT, textRoom([name]))}
+                    side={pill ? <RolePill label={pill} /> : null}
+                  >
                     <Text numberOfLines={1} style={{ fontWeight: '600' }}>
                       {name}
                     </Text>
@@ -362,8 +373,7 @@ export function CompanyPeople({
                         {plural(locale, reports, t.company.employeeCount)}
                       </Text>
                     ) : null}
-                  </View>
-                  {pill ? <RolePill label={pill} /> : null}
+                  </FitRow>
                   {expandable ? (
                     <Pressable
                       accessibilityRole="button"
@@ -406,7 +416,7 @@ export function CompanyPeople({
                 key={r.id}
                 member={m}
                 name={r.name}
-                ghost={isGhost(m)}
+                ghost={isAwaited(m)}
                 role={r.role}
                 employeeId={m.employee_id}
                 note={

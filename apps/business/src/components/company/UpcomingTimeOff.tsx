@@ -6,10 +6,10 @@
 
 import { Pressable, View } from 'react-native';
 
-import { leaveDays } from '@waves/core';
+import { leaveTypeLabel, leaveDays } from '@waves/core';
 import { Text, useTheme } from '@waves/ui';
 
-import { StandardCard } from '@/components/standard';
+import { FitRow, StandardCard } from '@/components/standard';
 import { Pill } from '@/components/company/vendors/parts';
 import { useCalendar } from '@/data/companyCalendar';
 import { useLeaveTypes } from '@/data/companyLeave';
@@ -20,6 +20,7 @@ import { plural, useStrings } from '@/i18n';
 import { router } from '@/lib/navigation';
 import { upcomingLeave } from '@/lib/leaveRange';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
+import { COMFORT } from '@/lib/textRoom';
 
 export function UpcomingTimeOff({
   groupId,
@@ -57,6 +58,7 @@ export function UpcomingTimeOff({
           {t.calendar.upcomingTimeOff}
         </Text>
         <Pressable
+          hitSlop={14}
           accessibilityRole="button"
           onPress={() => router.push(`/group/${groupId}/company-calendar`)}
         >
@@ -69,40 +71,45 @@ export function UpcomingTimeOff({
         const type = types.find((x) => x.id === l.leaveTypeId)?.name;
         const who = company ? members.find((m) => m.id === l.memberId) : null;
         const name =
-          type ??
-          (l.kind === 'casual'
-            ? t.calendar.leaveCasual
-            : l.kind === 'sick'
-              ? t.calendar.leaveSick
-              : t.calendar.leaveOther);
+          type !== undefined
+            ? leaveTypeLabel(type, t.calendar.leaveTypeNames)
+            : l.kind === 'casual'
+              ? t.calendar.leaveCasual
+              : l.kind === 'sick'
+                ? t.calendar.leaveSick
+                : t.calendar.leaveOther;
         const range =
           l.startDay === l.endDay ? date(l.startDay) : `${date(l.startDay)} – ${date(l.endDay)}`;
         return (
-          <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontWeight: '600' }} numberOfLines={1}>
-                {who ? `${displayName(who)} · ${name}` : name}
+          <FitRow
+            key={l.id}
+            gap={8}
+            room={COMFORT}
+            side={
+              <Pill
+                label={
+                  l.status === 'approved'
+                    ? t.calendar.statusApproved
+                    : l.status === 'rejected'
+                      ? t.calendar.statusRejected
+                      : t.calendar.statusPending
+                }
+                tone={l.status === 'approved' ? 'good' : l.status === 'rejected' ? 'bad' : 'warn'}
+              />
+            }
+          >
+            <Text style={{ fontWeight: '600' }} numberOfLines={1}>
+              {who ? `${displayName(who)} · ${name}` : name}
+            </Text>
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {`${range} · ${plural(locale, Math.round(leaveDays(l) * 100) / 100, t.calendar.leaveDayCount)}`}
+            </Text>
+            {l.status === 'rejected' && l.decisionNote ? (
+              <Text variant="caption" tone="muted" numberOfLines={3}>
+                {`“${l.decisionNote}”`}
               </Text>
-              <Text variant="caption" tone="muted" numberOfLines={1}>
-                {`${range} · ${plural(locale, Math.round(leaveDays(l) * 100) / 100, t.calendar.leaveDayCount)}`}
-              </Text>
-              {l.status === 'rejected' && l.decisionNote ? (
-                <Text variant="caption" tone="muted" numberOfLines={3}>
-                  {`“${l.decisionNote}”`}
-                </Text>
-              ) : null}
-            </View>
-            <Pill
-              label={
-                l.status === 'approved'
-                  ? t.calendar.statusApproved
-                  : l.status === 'rejected'
-                    ? t.calendar.statusRejected
-                    : t.calendar.statusPending
-              }
-              tone={l.status === 'approved' ? 'good' : l.status === 'rejected' ? 'bad' : 'warn'}
-            />
-          </View>
+            ) : null}
+          </FitRow>
         );
       })}
     </StandardCard>

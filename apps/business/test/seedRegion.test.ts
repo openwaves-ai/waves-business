@@ -2,17 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { currencyForCountry, dialingCodeForCountry } from '@waves/core';
 
-import { sampleDinnerAmount } from '@/lib/firstRunFlow';
-import { accountDefaultCurrency, isIndiaRegion, regionSeed } from '@/lib/seedRegionPure';
-
-describe('isIndiaRegion', () => {
-  it('profile country wins, else device, unknown is no', () => {
-    expect(isIndiaRegion('IN', 'US')).toBe(true);
-    expect(isIndiaRegion(null, 'in')).toBe(true);
-    expect(isIndiaRegion('US', 'IN')).toBe(false);
-    expect(isIndiaRegion(null, null)).toBe(false);
-  });
-});
+import { accountDefaultCurrency, regionSeed } from '@/lib/seedRegionPure';
 
 const now = Date.parse('2026-11-30T12:00:00Z');
 const base = {
@@ -21,7 +11,6 @@ const base = {
   accountCreatedAt: '2026-11-30T10:00:00Z',
   now,
   groupCount: 0,
-  personalCount: 0,
   deviceCountry: 'US',
   deviceCurrency: 'USD',
 };
@@ -39,9 +28,6 @@ describe('regionSeed', () => {
   });
   it('existing data in INR keeps INR', () => {
     expect(regionSeed({ ...base, groupCount: 2 })).toEqual({ country_code: 'US' });
-  });
-  it('existing personal records keep INR', () => {
-    expect(regionSeed({ ...base, personalCount: 1 })).toEqual({ country_code: 'US' });
   });
   it('never overwrites a country or touches an old account', () => {
     expect(regionSeed({ ...base, countryCode: 'IN' })).toBeNull();
@@ -89,10 +75,5 @@ describe('per-market locale defaults', () => {
     ['IN', '+91'],
   ])('%s dials %s', (country, code) => {
     expect(dialingCodeForCountry(country)).toBe(code);
-  });
-  it('the sample dinner is sized to the currency, never a foreign amount', () => {
-    expect(sampleDinnerAmount('INR')).toBe(1200);
-    expect(sampleDinnerAmount('AED')).toBe(150);
-    for (const c of ['USD', 'GBP', 'AUD']) expect(sampleDinnerAmount(c)).toBe(48);
   });
 });

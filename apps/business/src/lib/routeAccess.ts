@@ -25,14 +25,13 @@ export const AUTH_ROUTES = ['welcome', 'sign-in', 'sign-up', 'phone', 'verify-em
 /**
  * Reachable either way, so they belong to neither guard.
  *
- * `join` carries an invite that may arrive before anybody has an account, and
- * `r` is a friend's referral link, which does too.
+ * `join` carries an invite that may arrive before anybody has an account.
  * `language` is offered on the welcome screen. The privacy screen is opened
  * from the Terms & Privacy line on the doorways, and its open-source licenses
  * and network activity screens from rows inside it — a signed-out reader tapping either must not be
  * thrown back to `/welcome`.
  */
-const OPEN_ROUTES = ['join', 'language', 'r'] as const;
+const OPEN_ROUTES = ['join', 'language'] as const;
 
 /** Sub-routes of `settings` that a signed-out person may open. */
 const OPEN_SETTINGS = ['privacy', 'licenses', 'network-activity'] as const;
@@ -46,17 +45,6 @@ export function isAuthRoute(segments: readonly string[]): boolean {
 function isDevOnlyRoute(segments: readonly string[]): boolean {
   const [first, second] = segments;
   return first === 'dev' && second === 'local-privacy';
-}
-
-/** True while the route is behind a remotely-controlled feature flag. */
-function isFlaggedRoute(segments: readonly string[], flags: RouteAccessFlags): boolean {
-  const [first] = segments;
-  return first === 'paywall' && !flags.paywall;
-}
-
-/** Runtime switches that decide whether optional route files are reachable. */
-export interface RouteAccessFlags {
-  readonly paywall: boolean;
 }
 
 /**
@@ -82,16 +70,14 @@ export function isPublicRoute(segments: readonly string[], dev: boolean): boolea
  *
  * This is the redirect-side mirror of the Stack groups in the root layout. It
  * covers the files expo-router can auto-include even when no `Stack.Screen` is
- * rendered for them, such as production dev tools and disabled feature routes.
+ * rendered for them, such as production dev tools.
  */
 export function isRouteAllowed(
   segments: readonly string[],
   signedIn: boolean,
   dev: boolean,
-  flags: RouteAccessFlags,
 ): boolean {
   if (!dev && isDevOnlyRoute(segments)) return false;
-  if (isFlaggedRoute(segments, flags)) return false;
   if (signedIn) return !isAuthRoute(segments);
   return isPublicRoute(segments, dev);
 }

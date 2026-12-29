@@ -75,8 +75,6 @@ export function StaticMapSurface({
   );
 }
 
-export type GoogleMapHandle = Pick<MapView, 'animateToRegion'>;
-
 export function GoogleMapSurface({
   mapRef,
   initialRegion,

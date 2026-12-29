@@ -18,6 +18,7 @@ import { money } from '@/lib/money';
 import { clientKinds, inquiryRejectPayload } from '@/lib/company/clients';
 import { CompanyPage, InquiryForm } from '@/lib/company/ClientParts';
 import { useClientDocs, useCompanyClients, useCompanyWrite } from '@/lib/company/useClients';
+import { formatDay } from '@/lib/company/dates';
 
 export default function InquiryPage() {
   const { groupId, inquiryId } = useParams<{ groupId: string; inquiryId: string }>();
@@ -161,8 +162,8 @@ export default function InquiryPage() {
           ) : (
             docs.map((d) => (
               <p key={d.id}>
-                {docNumberLabel(d.docType, d.number)} · {d.status} · {d.docDate} ·{' '}
-                {fmt(d.totalMinor)}
+                {docNumberLabel(d.docType, d.number)} · {t.company.docs[d.status]} ·{' '}
+                {formatDay(d.docDate, locale)} · {fmt(d.totalMinor)}
               </p>
             ))
           )}

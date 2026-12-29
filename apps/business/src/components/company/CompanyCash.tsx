@@ -9,14 +9,20 @@ import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 
 import { AmountField, Button, ChipRow, Row, Sheet, Text, useTheme } from '@waves/ui';
-import { format, money, poolBalance, validPoolReason, type CurrencyCode } from '@waves/core';
+import { cashManagers, poolBalance, validPoolReason, type CurrencyCode } from '@waves/core';
 
 import { PersonAvatar } from '@/components/PersonAvatar';
 import { ListRow, SectionHeader, StandardCard } from '@/components/standard';
-import { usePoolBalance, usePostPool, type CompanyView } from '@/data/companyEntries';
+import {
+  usePoolBalance,
+  usePoolVendorLines,
+  usePostPool,
+  type CompanyView,
+} from '@/data/companyEntries';
 import { todayIso } from '@/data/personal';
-import { displayName, isGhost, type MemberRow } from '@/data/types';
+import { displayName, isAwaited, type MemberRow } from '@/data/types';
 import { useStrings } from '@/i18n';
+import { moneyText } from '@/lib/moneyText';
 
 type Action = 'allocation' | 'pool_return' | 'pool_adjustment';
 
@@ -40,7 +46,7 @@ function ManagerRow({
         <PersonAvatar
           member={manager}
           name={displayName(manager)}
-          ghost={isGhost(manager)}
+          ghost={isAwaited(manager)}
           size={36}
         />
       }
@@ -49,13 +55,11 @@ function ManagerRow({
         manager.employee_id,
         spent === 0n
           ? t.company.cashLeft
-          : `${t.company.cashLeft} · ${t.company.companyPayer}: ${format(money(spent, view.currency as CurrencyCode), { locale })}`,
+          : `${t.company.cashLeft} · ${t.company.companyPayer}: ${moneyText(spent, view.currency, locale)}`,
       ]
         .filter(Boolean)
         .join(' · ')}
-      amount={
-        balance === null ? '' : format(money(balance, view.currency as CurrencyCode), { locale })
-      }
+      amount={balance === null ? '' : moneyText(balance, view.currency, locale)}
       onPress={onPress}
       divider
     />
@@ -66,7 +70,8 @@ function ManagerRow({
 export function OwnerCashList({ groupId, view }: { groupId: string; view: CompanyView }) {
   const { t } = useStrings();
   const [picked, setPicked] = useState<MemberRow | null>(null);
-  const managers = view.members.filter((m) => m.role === 'manager' && !m.left_at);
+  const vendorLines = usePoolVendorLines(groupId);
+  const managers = cashManagers(view.members, view.entries, vendorLines);
   if (!view.isOwner || managers.length === 0) return null;
   return (
     <>
@@ -101,7 +106,10 @@ function CashSheet({
   const theme = useTheme();
   const { t } = useStrings();
   const post = usePostPool(groupId);
-  const [action, setAction] = useState<Action>('allocation');
+  const [chosen, setAction] = useState<Action>('allocation');
+  // The server refuses new cash for somebody who left; what they hold can come back or be corrected.
+  const left = !!manager?.left_at;
+  const action: Action = left && chosen === 'allocation' ? 'pool_return' : chosen;
   const [amount, setAmount] = useState(0n);
   const [minus, setMinus] = useState(false);
   const [reason, setReason] = useState('');
@@ -141,7 +149,7 @@ function CashSheet({
         <ChipRow
           wrap
           options={[
-            { value: 'allocation' as Action, label: t.company.giveCash },
+            ...(left ? [] : [{ value: 'allocation' as Action, label: t.company.giveCash }]),
             { value: 'pool_return' as Action, label: t.company.takeBack },
             { value: 'pool_adjustment' as Action, label: t.company.correctCash },
           ]}

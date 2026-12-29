@@ -18,7 +18,7 @@ import {
 
 import { CompanyFrame } from '@/components/CompanyFrame';
 import { useStrings } from '@/i18n-context';
-import { fill } from '@/i18n';
+import { plural } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
 import { useAction, useVendorsData } from '@/lib/company/useVendors';
 import { orderSetPayload, trimQty } from '@/lib/company/vendorOrders';
@@ -46,14 +46,19 @@ export default function NewOrderPage() {
   return (
     <CompanyFrame groupId={groupId}>
       <Suspense fallback={null}>
-        <Inner groupId={groupId} vendorId={vendorId} />
+        <WhenReady groupId={groupId} vendorId={vendorId} />
       </Suspense>
     </CompanyFrame>
   );
 }
 
+/** The form copies the order into its fields once, so it waits for the order to be there (a reload). */
+function WhenReady(props: { groupId: string; vendorId: string }) {
+  return useVendorsData(props.groupId).company.ready ? <Inner {...props} /> : null;
+}
+
 function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const s = t.company.vendors;
   const router = useRouter();
   const orderId = useSearchParams().get('orderId');
@@ -115,6 +120,15 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
       });
   };
 
+  // No vendor, no form: nothing typed here could be saved.
+  if (!vendor)
+    return (
+      <Page title={s.orderTitle}>
+        <BackLink href={`/c/${groupId}/vendors`}>{s.title}</BackLink>
+        {d.company.ready ? <p className="faint">{s.notFound}</p> : null}
+      </Page>
+    );
+
   return (
     <Page title={existing ? s.editOrder : s.orderTitle}>
       <BackLink href={back}>{vendor?.name ?? s.vendorTitle}</BackLink>
@@ -174,7 +188,8 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
       ) : null}
       <div className="panel">
         <Field
-          label={`${s.expectedDelivery} (${s.dateHint})`}
+          type="date"
+          label={s.expectedDelivery}
           value={expectedOn}
           onChange={setExpectedOn}
           maxLength={10}
@@ -183,7 +198,7 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
       </div>
       <div className="panel">
         <p>
-          {fill(s.orderTotalItems, { n: String(rows.length) })}{' '}
+          {plural(locale, rows.length, s.orderTotalItems)}{' '}
           <strong>{f.money(orderTotal(items))}</strong>
         </p>
         <p className="faint">{s.orderNotBill}</p>

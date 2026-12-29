@@ -114,8 +114,8 @@ describe('purposeFor', () => {
     ['abc.supabase.co', '/auth/v1/otp', 'sign-in'],
     ['abc.supabase.co', '/storage/v1/object/x', 'files'],
     ['abc.supabase.co', '/functions/v1/fx-rate', 'exchange-rates'],
-    ['abc.supabase.co', '/functions/v1/r2-sign', 'files'],
-    ['abc.supabase.co', '/functions/v1/sync', 'sync'],
+    ['abc.supabase.co', '/functions/v1/business-r2-sign', 'files'],
+    ['abc.supabase.co', '/functions/v1/business-sync', 'sync'],
     ['abc.supabase.co', '/functions/v1/phone-verify', 'sign-in'],
     ['abc.supabase.co', '/functions/v1/receipt-parse', 'server-task'],
     ['abc.supabase.co', '/functions/v1/parse-statement', 'server-task'],
@@ -124,7 +124,6 @@ describe('purposeFor', () => {
     ['api.revenuecat.com', '/v1/subscribers/…', 'purchases'],
     ['o123.ingest.sentry.io', '/api/1/envelope/', 'crash-reports'],
     ['sentry.io', '/api/1/store/', 'crash-reports'],
-    ['www.clarity.ms', '/collect', 'session-replay'],
     ['identitytoolkit.googleapis.com', '/v1/accounts:sendVerificationCode', 'google'],
     ['firebaseappcheck.googleapis.com', '/v1/projects', 'google'],
     ['www.googleapis.com', '/drive/v3/files', 'google'],
@@ -334,15 +333,14 @@ describe('call names', () => {
   const en = STRINGS_BY_LANGUAGE.en.netlog.calls;
   const cases: [string, string, NetLogEntry['p'], string][] = [
     ['abc.supabase.co', '/functions/v1/fx-rate', 'exchange-rates', 'Exchange rate'],
-    ['abc.supabase.co', '/functions/v1/parse-statement', 'server-task', 'Read a statement'],
-    ['abc.supabase.co', '/functions/v1/receipt-parse', 'server-task', 'Read a receipt'],
+    ['abc.supabase.co', '/functions/v1/business-receipt-parse', 'server-task', 'Read a receipt'],
     ['abc.supabase.co', '/functions/v1/voice-stream-token', 'server-task', 'Voice'],
-    ['abc.supabase.co', '/functions/v1/r2-sign', 'files', 'Upload a file'],
+    ['abc.supabase.co', '/functions/v1/business-r2-sign', 'files', 'Upload a file'],
     ['abc.supabase.co', '/functions/v1/phone-verify', 'sign-in', 'Sign in'],
     ['abc.supabase.co', '/auth/v1/token', 'sign-in', 'Sign in'],
     ['abc.supabase.co', '/auth/v1/user/oauth/grants', 'sign-in', 'Connected apps'],
     ['abc.supabase.co', '/storage/v1/object/x', 'files', 'Upload a file'],
-    ['abc.supabase.co', '/functions/v1/brand-new', 'server-task', 'Waves server'],
+    ['abc.supabase.co', '/functions/v1/brand-new', 'server-task', 'Waves Business server'],
     ['abc.supabase.co', '/rest/v1/rpc/waves_track_event', 'analytics', 'Usage event'],
     ['api.revenuecat.com', '/v1/subscribers/…', 'purchases', 'Purchases'],
     ['o1.ingest.sentry.io', '/api/1/envelope/', 'crash-reports', 'Crash report'],
@@ -432,7 +430,7 @@ describe('sync counting', () => {
       durationMs: 1,
       status: 200,
     });
-    expect(toEntry(call('https://a.supabase.co/functions/v1/sync'))?.p).toBe('sync');
+    expect(toEntry(call('https://a.supabase.co/functions/v1/business-sync'))?.p).toBe('sync');
     expect(toEntry(call('https://a.supabase.co/rest/v1/groups'))?.p).toBe('sync');
   });
 });

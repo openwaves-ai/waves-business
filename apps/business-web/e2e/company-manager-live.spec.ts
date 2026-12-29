@@ -7,6 +7,8 @@ import {
   type Page,
 } from '@playwright/test';
 
+import { removeTestData } from './support/cleanup';
+
 // `next dev` compiles each route on first visit, which can take well over the default 5 s.
 const expect = baseExpect.configure({ timeout: 30_000 });
 
@@ -37,6 +39,9 @@ test.skip(
   !live,
   'needs a running Supabase stack: set E2E_SUPABASE_URL, E2E_SUPABASE_ANON_KEY and E2E_SUPABASE_SERVICE_KEY',
 );
+
+// A new business takes the visitor's own currency, and the amounts below are in rupees.
+test.use({ locale: 'en-IN' });
 
 const PASSWORD = 'correct-horse-battery-1';
 const stamp = Date.now();
@@ -80,7 +85,11 @@ async function makePerson(label: string, name: string): Promise<Person> {
   });
   if (error || !data.user) throw error ?? new Error('no user');
   // The profile row is made by the auth trigger; the name is what the app shows.
-  const named = await admin.from('profiles').update({ display_name: name }).eq('id', data.user.id);
+  const named = await admin
+    .schema('public')
+    .from('profiles')
+    .update({ display_name: name })
+    .eq('id', data.user.id);
   if (named.error) throw named.error;
   return { id: data.user.id, email, name };
 }
@@ -98,7 +107,10 @@ async function signInForm(browser: Browser, who: Person): Promise<BrowserContext
 }
 
 async function apiFor(who: Person): Promise<SupabaseClient> {
-  const api = createClient(url!, anonKey!, { auth: { persistSession: false } });
+  const api = createClient(url!, anonKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
   const signed = await api.auth.signInWithPassword({ email: who.email, password: PASSWORD });
   expect(signed.error).toBeNull();
   return api;
@@ -166,7 +178,10 @@ const taskArgs = (memberId: string, title: string) => ({
 
 test.describe.serial('company manager, one browser per person', () => {
   test.beforeAll(async ({ browser }) => {
-    admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
+    admin = createClient(url!, serviceKey!, {
+      db: { schema: 'business' },
+      auth: { persistSession: false },
+    });
     owner = await makePerson('owner', 'Olivia Owner');
     manager = await makePerson('mgr', 'Manoj Manager');
     employee = await makePerson('emp', 'Ravi Managed');
@@ -200,8 +215,7 @@ test.describe.serial('company manager, one browser per person', () => {
       empCtx?.close(),
       otherCtx?.close(),
     ]);
-    // No data cleanup: activity_log is append-only, so a company can't be deleted, even by the
-    // service role. Each run uses unique emails (as join-live.spec.ts does); run against staging only.
+    await removeTestData(admin, `-${stamp}@example.com`);
   });
 
   test('manager adds a task for their own employee, and can only pick that employee', async () => {

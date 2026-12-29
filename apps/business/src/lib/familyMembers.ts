@@ -8,9 +8,7 @@
  * changing a number.
  */
 
-import { familyRefusalKind, readFamilyPhone, type FamilyPhoneRead } from '@waves/core';
-
-import { regionDialCode } from '@/lib/phone';
+import { familyRefusalKind } from '@waves/core';
 
 export {
   familyRefusalKind,
@@ -24,17 +22,6 @@ export {
   type FamilyRefusalKind,
   type PhoneHolder,
 } from '@waves/core';
-
-/**
- * The typed number as E.164 (`+919876543210`), read in the account's region
- * (or the device's) when it has no country code, or the reason it cannot be.
- */
-export function normaliseFamilyPhone(
-  raw: string | null | undefined,
-  accountCountry?: string | null,
-): FamilyPhoneRead {
-  return readFamilyPhone(raw, regionDialCode(accountCountry));
-}
 
 /** The sentence for a family refusal, or null when the error is something else. */
 export function familyRefusalText(

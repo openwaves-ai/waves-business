@@ -1,7 +1,6 @@
 /**
  * Team › Tasks › ⋮ › Export: a period, one of four reports and PDF or Excel, shared from the device.
  * Same pipeline as the company export (print, workbook, ad gate for Free). While the
- * `task_reports_pro` flag is on, reports 2-4 are Pro and send Free users to the plans.
  */
 import { useState, type ComponentProps } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -31,12 +30,8 @@ import type { MirrorWorkTask } from '@/data/companyWorkday';
 import { workbookToBase64 } from '@/data/groupExportXlsx';
 import { useStrings } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
-import { useFlagEnabled } from '@/lib/flags';
-import { router } from '@/lib/navigation';
 import { renamePrintedPdf } from '@/lib/namedPdf';
 import { printAvailable, printHtmlToFile } from '@/lib/print';
-import { useAdGate } from '@/lib/useAdGate';
-import { useEntitlement } from '@/lib/useEntitlement';
 import { companyInk } from '@/components/company/ink';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -78,9 +73,6 @@ export function WorkExportSheet({
   const { height } = useWindowDimensions();
   const { t, locale } = useStrings();
   const c = t.company;
-  const adGate = useAdGate();
-  const { isPaid } = useEntitlement();
-  const proReports = useFlagEnabled('task_reports_pro');
   const [preset, setPreset] = useState<Preset>('week');
   const [custom, setCustom] = useState({ from: today, to: today });
   const [picking, setPicking] = useState<'from' | 'to' | null>(null);
@@ -101,7 +93,6 @@ export function WorkExportSheet({
     site: c.workRepSiteSub,
     overdue: c.workRepOverdueSub,
   };
-  const locked = (r: WorkReport) => proReports && r !== 'list' && !isPaid;
   const picked = preset === 'custom' ? custom : workRange(preset, today);
   // A reversed custom range reads as the same days the other way round.
   const range = picked.from <= picked.to ? picked : { from: picked.to, to: picked.from };
@@ -122,19 +113,13 @@ export function WorkExportSheet({
     noSite: c.workNoSite,
     statuses: { todo: c.workTodo, doing: c.workDoing, done: c.workDone, blocked: c.workBlocked },
   };
-  const upgrade = () => {
-    onClose();
-    router.push('/settings/upgrade');
-  };
 
   const run = async (): Promise<void> => {
     if (busy) return;
-    if (locked(report)) return upgrade();
     setError(null);
     if (format === 'pdf' && !printAvailable()) return setError(t.groupExport.updateNeeded);
     setBusy(true);
     try {
-      if (!(await adGate.requireAd('export_rewarded'))) return;
       const model = buildWorkReport({
         report,
         tasks,
@@ -336,7 +321,7 @@ export function WorkExportSheet({
                   key={r}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: report === r }}
-                  onPress={() => (locked(r) ? upgrade() : setReport(r))}
+                  onPress={() => setReport(r)}
                   style={[
                     selectable(report === r, theme.radius.md),
                     { width: '49%', flexGrow: 1, padding: theme.spacing.sm, gap: 2 },
@@ -349,13 +334,7 @@ export function WorkExportSheet({
                       color={theme.color.brand}
                     />
                     <View style={{ flex: 1 }} />
-                    {locked(r) ? (
-                      <Text variant="micro" tone="brand" style={{ fontWeight: '700' }}>
-                        {c.workProBadge}
-                      </Text>
-                    ) : report === r ? (
-                      check
-                    ) : null}
+                    {report === r ? check : null}
                   </View>
                   <Text variant="caption" style={{ fontWeight: '700' }}>
                     {names[r]}
@@ -404,7 +383,6 @@ export function WorkExportSheet({
           </ScrollView>
         )}
       </Sheet>
-      {adGate.sheet}
     </>
   );
 }

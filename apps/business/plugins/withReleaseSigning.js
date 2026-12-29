@@ -20,10 +20,14 @@
  * `~/.gradle/gradle.properties` (or passed with `-P`), never from this
  * repository:
  *
- *     WAVES_UPLOAD_STORE_FILE=C:/keys/waves-upload.jks
- *     WAVES_UPLOAD_STORE_PASSWORD=…
- *     WAVES_UPLOAD_KEY_ALIAS=upload
- *     WAVES_UPLOAD_KEY_PASSWORD=…
+ *     WAVES_BUSINESS_UPLOAD_STORE_FILE=C:/keys/waves-business-upload.jks
+ *     WAVES_BUSINESS_UPLOAD_STORE_PASSWORD=…
+ *     WAVES_BUSINESS_UPLOAD_KEY_ALIAS=upload
+ *     WAVES_BUSINESS_UPLOAD_KEY_PASSWORD=…
+ *
+ * The names say BUSINESS because Waves reads `WAVES_UPLOAD_*` from the same file:
+ * with shared names a laptop set up for Waves would sign this app with the Waves
+ * key, and Play would then tie this listing to it for good.
  *
  * A path outside the project on purpose. A keystore inside the working tree is
  * one `git add -A` away from being published, and a signing key in a public
@@ -63,7 +67,7 @@ const PROJECT_PROPERTIES = `// ${MARKER} — see apps/business/plugins/withRelea
 // build falls back to debug signing: sideloadable, and refused by Play.
 // On the project rather than in a closure: the guard at the foot of this file
 // reads them too.
-ext.wavesUploadStore = findProperty('WAVES_UPLOAD_STORE_FILE')
+ext.wavesUploadStore = findProperty('WAVES_BUSINESS_UPLOAD_STORE_FILE')
 ext.wavesHasUploadKey = ext.wavesUploadStore != null && file(ext.wavesUploadStore).exists()
 
 android {`;
@@ -95,9 +99,9 @@ const UPLOAD_SIGNING_BLOCK = `        // ${MARKER}
         release {
             if (wavesHasUploadKey) {
                 storeFile file(project.wavesUploadStore)
-                storePassword findProperty('WAVES_UPLOAD_STORE_PASSWORD')
-                keyAlias findProperty('WAVES_UPLOAD_KEY_ALIAS')
-                keyPassword findProperty('WAVES_UPLOAD_KEY_PASSWORD')
+                storePassword findProperty('WAVES_BUSINESS_UPLOAD_STORE_PASSWORD')
+                keyAlias findProperty('WAVES_BUSINESS_UPLOAD_KEY_ALIAS')
+                keyPassword findProperty('WAVES_BUSINESS_UPLOAD_KEY_PASSWORD')
             }
         }
 `;
@@ -118,9 +122,9 @@ const BUNDLE_GUARD = `
 gradle.taskGraph.whenReady { graph ->
     if (!wavesHasUploadKey && graph.allTasks.any { it.name == 'bundleRelease' }) {
         throw new GradleException(
-            'No upload key: set WAVES_UPLOAD_STORE_FILE, WAVES_UPLOAD_STORE_PASSWORD, ' +
-            'WAVES_UPLOAD_KEY_ALIAS and WAVES_UPLOAD_KEY_PASSWORD in ~/.gradle/gradle.properties. ' +
-            'See docs/play-release.md. (assembleRelease still works, debug-signed, for sideloading.)'
+            'No upload key: set WAVES_BUSINESS_UPLOAD_STORE_FILE, WAVES_BUSINESS_UPLOAD_STORE_PASSWORD, ' +
+            'WAVES_BUSINESS_UPLOAD_KEY_ALIAS and WAVES_BUSINESS_UPLOAD_KEY_PASSWORD in ~/.gradle/gradle.properties. ' +
+            'See docs/release.md. (assembleRelease still works, debug-signed, for sideloading.)'
         )
     }
     if (!wavesHasUploadKey && graph.allTasks.any { it.name == 'assembleRelease' }) {
@@ -182,7 +186,7 @@ module.exports = function withReleaseSigning(config) {
   // EAS holds the keystore, hands it to the builder, and patches the stock
   // `signingConfigs.release` to point at it. Ours is the block it would be
   // patching — wrapped in `if (wavesHasUploadKey)`, which is false there
-  // because the key never arrives as `WAVES_UPLOAD_STORE_FILE` in
+  // because the key never arrives as `WAVES_BUSINESS_UPLOAD_STORE_FILE` in
   // `~/.gradle/gradle.properties`. The guard then reads that same false and
   // stops `bundleRelease` with a message about properties nobody can set on a
   // hosted builder. That is what failed build 2362155a.

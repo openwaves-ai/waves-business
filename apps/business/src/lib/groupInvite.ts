@@ -21,26 +21,6 @@ export function splitAsks(rows: readonly MemberLinkForMe[]): {
   };
 }
 
-/** "Trip", "Home", … in the reader's language; empty when the type is unknown. */
-export function groupTypeLabel(type: string | null | undefined, t: UiStrings): string {
-  switch (type) {
-    case 'trip':
-      return t.extras.typeTrip;
-    case 'home':
-      return t.extras.typeHome;
-    case 'event':
-      return t.extras.typeEvent;
-    case 'friends':
-      return t.extras.typeFriends;
-    case 'company':
-      return t.extras.typeCompany;
-    case 'other':
-      return t.extras.typeOther;
-    default:
-      return '';
-  }
-}
-
 /** The member-list label for a placeholder: Invited · waiting, Declined, or null when it has no invite. */
 export function inviteLabel(
   status: GroupInviteState['status'] | undefined,

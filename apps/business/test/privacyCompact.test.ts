@@ -44,11 +44,7 @@ describe('privacy screen', () => {
     ]) {
       expect(SCREEN).toContain(`'${route}'`);
     }
-    expect(SCREEN).toContain('openAdPrivacyOptions');
-    expect(SCREEN).toContain('{adChoices ? (');
-    expect(SCREEN).toContain('{clarityConfigured ? (');
-    expect(SCREEN).toContain('<Toggle');
-    expect(SCREEN).toContain('setSessionReplayConsent');
+    expect(SCREEN).not.toMatch(/adChoices|openAdPrivacy/);
     expect(SCREEN).toContain('t.privacy.blockedNone');
     expect(SCREEN).toContain('{session ? (');
   });
@@ -78,6 +74,30 @@ describe('privacy screen', () => {
       SCREEN.indexOf('</StandardCard>', SCREEN.indexOf('{sections.map')),
     );
     expect(list).not.toContain('subtitle=');
+  });
+
+  it('has the usage switch for a signed-in person, and the published policy for everyone', () => {
+    expect(SCREEN).toContain("value={usage === 'on'}");
+    expect(SCREEN).toContain('setUsageChoice(session.user.id, on)');
+    expect(SCREEN).toContain("openLegal('privacy', language)");
+  });
+
+  it('says the same in every language: consent, crash reports, claims, what outlives deletion', () => {
+    for (const language of ['en', 'ta', 'hi', 'ar'] as const) {
+      const p = STRINGS_BY_LANGUAGE[language].privacy;
+      expect(p.analyticsBody.split('\n\n')).toHaveLength(4);
+      expect(p.analyticsBody).toContain('Sentry');
+      expect(p.retentionBody).toContain('12');
+      expect(p.deleteStaysBody).toContain('12');
+      expect(p.deleteShared).toContain('Waves');
+      // The question names the app; one text left in English would name nothing else.
+      expect(p.usageAskBody).toContain('Waves Business');
+      if (language !== 'en') expect(p.usageAskBody).not.toMatch(/screens|account/);
+    }
+    const en = STRINGS_BY_LANGUAGE.en.privacy;
+    expect(en.storeBody).toContain('expense claim');
+    expect(en.storeBody).not.toContain('automatically');
+    expect(en.analyticsBody).toContain('Nothing is counted before you agree');
   });
 
   it('has the new section title in every language', () => {

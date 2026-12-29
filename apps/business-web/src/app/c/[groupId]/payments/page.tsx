@@ -4,10 +4,17 @@ import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 
-import { buildReimbursementPreview, MutationKind, paidToVendors } from '@waves/core';
+import { buildReimbursementPreview, MutationKind, paidToVendors, RequestIds } from '@waves/core';
 
 import { CompanyFrame } from '@/components/CompanyFrame';
-import { EntryRow, ErrorLine, Page, useAction, useMoney } from '@/components/company/Bits';
+import {
+  AdminsOnly,
+  EntryRow,
+  ErrorLine,
+  Page,
+  useAction,
+  useMoney,
+} from '@/components/company/Bits';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { fill } from '@/i18n';
 import { useStrings } from '@/i18n-context';
@@ -35,12 +42,19 @@ function Payments({ groupId }: { groupId: string }) {
   const fmt = useMoney(view.currency);
   const { mutate } = useSync();
   const action = useAction('web.company.reimburse');
+  // A retry after a lost answer must not record the money twice.
+  const [ids] = useState(() => new RequestIds(() => crypto.randomUUID()));
   const [all, setAll] = useState(false);
   const [tab, setTab] = useState<'tx' | 'exp'>('tx');
   const s = useLocalized(b58);
   const { vendors } = useVendorsData(groupId);
 
-  if (!view.isAdmin) return <Page title={p.title}>{null}</Page>;
+  if (!view.isAdmin)
+    return (
+      <Page title={p.title}>
+        <AdminsOnly ready={view.ready} />
+      </Page>
+    );
 
   const teamIds = new Set(view.members.filter((m) => m.id !== view.me?.id).map((m) => m.id));
   const payments = view.entries.filter(
@@ -78,8 +92,7 @@ function Payments({ groupId }: { groupId: string }) {
       if (preview.claims.length === 0 || preview.payoutMinor < 0n) return;
       const versioned = (rows: readonly { id: string; version: number }[]) =>
         rows.map((e) => ({ entryId: e.id, expectedVersion: e.version }));
-      await mutate(MutationKind.CompanyReimburse, groupId, {
-        reimbursementId: crypto.randomUUID(),
+      const body = {
         memberId,
         claims: versioned(preview.claims),
         adjustments: versioned(preview.adjustments),
@@ -87,7 +100,12 @@ function Payments({ groupId }: { groupId: string }) {
         paidOn: todayIso(),
         expectedAmountMinor: preview.payoutMinor.toString(),
         note: null,
+      };
+      await mutate(MutationKind.CompanyReimburse, groupId, {
+        reimbursementId: ids.for(body),
+        ...body,
       });
+      ids.done();
     });
 
   const shown = all ? payments : payments.slice(0, 5);
@@ -99,7 +117,7 @@ function Payments({ groupId }: { groupId: string }) {
           <strong style={{ fontSize: 'var(--w-font-title, 1.5rem)' }}>{fmt(hero.pending)}</strong>
         </p>
         <p className="faint">
-          {s.paidThisMonth}: {fmt(hero.paid + paidVendors)}
+          {view.isOwner ? s.paidThisMonth : s.paidStaffMonth}: {fmt(hero.paid + paidVendors)}
         </p>
         <Link className="btn soft" href={`/c/${groupId}/upcoming`}>
           {s.viewPending}

@@ -41,7 +41,7 @@ import Link from 'next/link';
 import { Check, KeyRound, Mail } from 'lucide-react';
 
 import type { ProfileRow } from '@waves/api-client';
-import { COUNTRIES, countryFlag, currencyForCountry } from '@waves/core';
+import { chosenName, COUNTRIES, countryFlag, currencyForCountry } from '@waves/core';
 
 import { AppFrame } from '@/components/AppFrame';
 import { Section } from '@/components/Shell';
@@ -86,7 +86,7 @@ function Account() {
     const row = await waves.myProfile();
     if (!row) return;
     setProfile(row);
-    setName(row.display_name ?? '');
+    setName(chosenName(row.display_name));
     setCountry(row.country_code ?? '');
     setCurrency(row.default_currency ?? 'INR');
     setAddress(row.address ?? '');
@@ -328,6 +328,17 @@ function Account() {
             and it answers `linkIdentity` for anybody already signed in. */}
         {linkError ? <p className="error">{linkError}</p> : null}
         <p className="faint">{t.account.signInFootnote}</p>
+      </section>
+
+      <section className="panel">
+        <div className="list">
+          <Link className="item" href="/settings/delete-account">
+            <span className="grow">
+              <span className="title">{t.privacy.deleteRow}</span>
+              <span className="meta">{t.privacy.deleteRowHint}</span>
+            </span>
+          </Link>
+        </div>
       </section>
 
       <p className="faint">

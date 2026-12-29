@@ -26,7 +26,7 @@ const labels: ClaimLabels = {
   employeeSignature: 'Employee',
   approvedBy: 'Approved by',
   date2: 'Date',
-  generatedWith: 'Generated with Waves',
+  generatedWith: 'Generated with Waves Business',
   photoCount: (n) => `${n} photo(s)`,
 };
 
@@ -96,7 +96,7 @@ describe('claimToHtml', () => {
     expect(html).not.toContain('<span class="label">Employer</span>');
     expect(html).toContain('Employee');
     expect(html).toContain('Approved by');
-    expect(html).toContain('Generated with Waves');
+    expect(html).toContain('Generated with Waves Business');
     expect(html).toContain('USD (1)');
     expect(html).toContain('EUR (1)');
   });
@@ -128,7 +128,7 @@ describe('claimToHtml', () => {
       for (const html of [plain, branded]) {
         expect(html).toContain('Expense claim · Chennai trip');
         expect(html).toContain('Hotel');
-        expect(html).toContain('Generated with Waves');
+        expect(html).toContain('Generated with Waves Business');
       }
     }
   });
@@ -141,5 +141,7 @@ describe('claimToHtml', () => {
     expect(make('compact')).not.toContain('class="bill-page"');
     expect(make('classic')).toContain('class="bill-page"');
     expect(make('modern')).toContain('class="bill-page"');
+    for (const template of ['classic', 'compact', 'modern'] as const)
+      expect(make(template)).not.toMatch(/font-variant|font-feature|tabular-nums/);
   });
 });

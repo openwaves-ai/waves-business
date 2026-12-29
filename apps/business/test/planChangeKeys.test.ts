@@ -4,8 +4,6 @@ import { PLAN_CHANGE_QUERY_KEYS } from '../src/lib/planChangeKeys';
 
 describe('plan change query keys', () => {
   it.each([
-    'adsStatus',
-    'bannerGate',
     'credits',
     'voiceAgentEnabled',
     'voiceAccess',
@@ -13,7 +11,6 @@ describe('plan change query keys', () => {
     'myPlan',
     'myPlanVoiceRouting',
     'myProTrial',
-    'adChoicesVisible',
     'attachmentCap',
     'photoGate',
     'is-paid-storage',

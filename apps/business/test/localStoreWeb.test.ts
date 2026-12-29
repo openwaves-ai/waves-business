@@ -97,10 +97,10 @@ describe('web local store', () => {
   });
 
   it('treats corrupt or empty JSON as an empty store so the next sync can rebuild it', async () => {
-    await AsyncStorage.setItem('waves:mirror', '{not-json');
-    await AsyncStorage.setItem('waves:cursors', '{not-json');
-    await AsyncStorage.setItem('waves:queue', '{not-json');
-    await AsyncStorage.setItem('waves:drafts', '{not-json');
+    await AsyncStorage.setItem('waves-business:mirror', '{not-json');
+    await AsyncStorage.setItem('waves-business:cursors', '{not-json');
+    await AsyncStorage.setItem('waves-business:queue', '{not-json');
+    await AsyncStorage.setItem('waves-business:drafts', '{not-json');
 
     const store = createLocalStore();
 
@@ -110,7 +110,7 @@ describe('web local store', () => {
     expect(await store.readDraft('missing')).toBeNull();
     expect(await store.listDrafts()).toEqual([]);
 
-    await AsyncStorage.setItem('waves:mirror', '');
+    await AsyncStorage.setItem('waves-business:mirror', '');
     expect(await store.readRows()).toEqual([]);
   });
 });

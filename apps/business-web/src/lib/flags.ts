@@ -9,7 +9,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { isEnabled, type FeatureFlag } from '@waves/core';
+import { accountDb, isEnabled, type FeatureFlag } from '@waves/core';
 
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/waves';
@@ -18,7 +18,7 @@ let cached: Promise<FeatureFlag[]> | null = null;
 
 function loadFlags(): Promise<FeatureFlag[]> {
   cached ??= (async () => {
-    const { data, error } = await supabase
+    const { data, error } = await accountDb(supabase)
       .from('feature_flags')
       .select('key, enabled, rollout_percent, variants');
     if (error || !data) return [];

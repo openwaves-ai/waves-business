@@ -2,6 +2,8 @@ import 'react-native-url-polyfill/auto';
 
 import { createClient, type Session } from '@supabase/supabase-js';
 
+import { BUSINESS_SCHEMA } from '@waves/core';
+
 import { fetchWithTimeout } from '@/lib/fetchWithTimeout';
 import { AppState, Platform } from 'react-native';
 
@@ -25,12 +27,6 @@ const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
  */
 export const supabaseConfigured = Boolean(url && anonKey);
 
-/**
- * The edge functions' base URL (`…/functions/v1`), for the one call that cannot
- * go through `functions.invoke`: the `voice-stream` WebSocket. Empty when the
- * build has no backend config.
- */
-export const functionsBaseUrl = url ? `${url.replace(/\/+$/, '')}/functions/v1` : '';
 if (!supabaseConfigured) {
   console.error(
     'Waves is misconfigured: EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_ANON_KEY are not set in this build.',
@@ -54,6 +50,8 @@ export const supabase = createClient(
   url ?? 'https://placeholder.supabase.co',
   anonKey ?? 'placeholder-anon-key',
   {
+    // Business data only. The shared account is reached with accountDb(backend).
+    db: { schema: BUSINESS_SCHEMA },
     auth: {
       // Native keeps the session (incl. the long-lived refresh token) in the OS
       // keystore, not plaintext AsyncStorage; web falls back inside the adapter.

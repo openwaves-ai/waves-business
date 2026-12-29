@@ -16,18 +16,6 @@ import { GroupType } from '@/data/types';
 
 import { useGroup } from '@/data/hooks';
 
-/** A screen that is always scenic (Home, Friends, person pages). */
-export function withScenic<P extends object>(Screen: ComponentType<P>): ComponentType<P> {
-  function Scenic(props: P) {
-    return (
-      <ScenicTheme>
-        <Screen {...props} />
-      </ScenicTheme>
-    );
-  }
-  return Scenic;
-}
-
 /** A /group/[id]/... screen: scenic for trips and friends, calm for a company's and a household's (Personal's own look). */
 export function withScenicGroup<P extends object>(Screen: ComponentType<P>): ComponentType<P> {
   function ScenicGroup(props: P) {

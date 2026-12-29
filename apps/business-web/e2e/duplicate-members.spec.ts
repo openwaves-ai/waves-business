@@ -41,7 +41,7 @@ function newServer() {
 type Server = ReturnType<typeof newServer>;
 
 async function serve(context: BrowserContext, server: Server) {
-  await context.route('**/functions/v1/invite-accept', async (route) => {
+  await context.route('**/functions/v1/business-invite-accept', async (route) => {
     const request = route.request();
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     const body = request.postDataJSON() as { mode?: string; claimMemberId?: string | null };

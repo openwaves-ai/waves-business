@@ -4,8 +4,6 @@ import { useRef, useState } from 'react';
 import {
   EMPLOYEE_ID_MAX,
   normaliseEmployeeId,
-  format,
-  money,
   type CurrencyCode,
   formatMinorInput,
   parseMinorInput,
@@ -61,7 +59,7 @@ import { useAttendance, useWorkdayAccess, useWorkTasks } from '@/data/companyWor
 import { employeeDue, hasHistory } from '@/data/employeeDetail';
 import { useRemoveMember } from '@/data/hooks';
 import { todayIso } from '@/data/personal';
-import { displayName, isGhost } from '@/data/types';
+import { displayName, isAwaited } from '@/data/types';
 import { fill, useStrings } from '@/i18n';
 import { useBottomClearance } from '@/lib/clearance';
 import { useDialog } from '@/lib/dialog';
@@ -71,6 +69,7 @@ import { showDate } from '@/lib/expenseDay';
 import { measureAnchor } from '@/lib/measureAnchor';
 import { router, useGoBack } from '@/lib/navigation';
 import type { CompanyPeriod } from '@/lib/companyPeriod';
+import { moneyText } from '@/lib/moneyText';
 import { StatusScrollView } from '@/components/standard/StatusScrollView';
 
 export default function CompanyStatementScreen() {
@@ -149,9 +148,7 @@ export default function CompanyStatementScreen() {
     (member && departmentName(departments, member.department_id)) ?? t.company.departmentNone;
   const rate = (minor: string | null | undefined, fallback: bigint | null): string => {
     const value = minor ? BigInt(minor) : fallback;
-    return value === null
-      ? notSet
-      : format(money(value, view.currency as CurrencyCode), { locale });
+    return value === null ? notSet : moneyText(value, view.currency, locale);
   };
   const manager = member?.manager_id
     ? view.members.find((m) => m.id === member.manager_id)
@@ -527,7 +524,7 @@ export default function CompanyStatementScreen() {
                                 <PersonAvatar
                                   member={manager}
                                   name={displayName(manager, null, null, t.misc.someone)}
-                                  ghost={isGhost(manager)}
+                                  ghost={isAwaited(manager)}
                                   size={28}
                                 />
                                 <Text
@@ -557,6 +554,14 @@ export default function CompanyStatementScreen() {
                         icon="mail-outline"
                         label={t.company.detailEmail}
                         value={member.invite_email}
+                      />
+                    ) : null}
+                    {view.isOwner && !view.suspended && isAwaited(member) ? (
+                      <DetailRow
+                        icon="person-add-outline"
+                        label={t.people.sendInviteLink}
+                        value={t.notJoinedYet}
+                        onPress={() => router.push(`/group/${groupId}/invite`)}
                       />
                     ) : null}
                     <DetailRow

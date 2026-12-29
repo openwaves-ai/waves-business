@@ -5,8 +5,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DetailEnter, PressableScale, Stagger, TRANSITION_MS } from '../src/lib/anim';
-import { staggerDelay } from '../src/lib/motionMath';
+import { PressableScale } from '../src/lib/anim';
 import { renderHook, type FakeElement } from './support/fakeReact';
 
 vi.mock('react', async () => (await import('./support/fakeReact')).reactModule());
@@ -52,29 +51,6 @@ beforeEach(() => {
   env.reduce = false;
 });
 
-describe('Stagger', () => {
-  it('fades each row up a capped beat after the one above', () => {
-    const el = renderHook(() => Stagger({ index: 3, children: 'row' })).result
-      .current as FakeElement;
-    expect(el.type).toBe('Animated.View');
-    expect((el.props.entering as { value: unknown }).value).toEqual({
-      duration: 260,
-      delay: staggerDelay(3),
-    });
-    expect(el.props.children).toBe('row');
-  });
-
-  it('defaults to the first row, and does not animate under reduced motion', () => {
-    expect(
-      (renderHook(() => Stagger({ children: null })).result.current as FakeElement).props.entering,
-    ).toMatchObject({ value: { delay: staggerDelay(0) } });
-    env.reduce = true;
-    expect(
-      (renderHook(() => Stagger({ children: null })).result.current as FakeElement).props.entering,
-    ).toBeUndefined();
-  });
-});
-
 describe('PressableScale', () => {
   it('dips under the finger and springs back, passing the events on', () => {
     const onPressIn = vi.fn();
@@ -104,32 +80,4 @@ describe('PressableScale', () => {
     (el.props.onPressOut as (e: unknown) => void)('out');
     expect(animated.animated()).toEqual({ transform: [{ scale: 1 }] });
   });
-});
-
-describe('DetailEnter', () => {
-  it('springs the screen up from just under full size while it fades in', () => {
-    const el = renderHook(() => DetailEnter({ children: 'screen', style: { padding: 2 } })).result
-      .current as FakeElement;
-    expect(el.props.style).toEqual([{ flex: 1 }, { padding: 2 }]);
-    const entering = el.props.entering as () => {
-      initialValues: unknown;
-      animations: { opacity: unknown; transform: unknown };
-    };
-    const frame = entering();
-    expect(frame.initialValues).toEqual({ opacity: 0, transform: [{ scale: 0.97 }] });
-    expect(frame.animations.opacity).toEqual({ timing: 1, config: { duration: 220 } });
-    expect(frame.animations.transform).toEqual([
-      { scale: { spring: 1, config: { damping: 20, stiffness: 200 } } },
-    ]);
-  });
-
-  it('just appears under reduced motion', () => {
-    env.reduce = true;
-    const el = renderHook(() => DetailEnter({ children: null })).result.current as FakeElement;
-    expect(el.props.entering).toBeUndefined();
-  });
-});
-
-it('keeps screen transitions short', () => {
-  expect(TRANSITION_MS).toBeLessThan(400);
 });

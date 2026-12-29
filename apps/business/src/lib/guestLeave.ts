@@ -5,30 +5,16 @@ import { backend } from '@/lib/backend';
 import { reportHandled } from '@/lib/observability';
 
 /**
- * Whether a membership has anything attached: an expense it created, a share,
- * a payment or a settlement. A failed read counts as "yes", so a guest only
- * ever leaves a group it demonstrably never touched.
+ * Whether a membership has anything attached: an entry it made or that is about
+ * it. A failed read counts as "yes", so a guest only ever leaves a business it
+ * demonstrably never touched.
  */
 async function memberHasHistory(memberId: string): Promise<boolean> {
-  const counts = await Promise.all([
-    backend
-      .from('expenses')
-      .select('id', { count: 'exact', head: true })
-      .eq('created_by', memberId),
-    backend
-      .from('expense_shares')
-      .select('member_id', { count: 'exact', head: true })
-      .eq('member_id', memberId),
-    backend
-      .from('expense_payers')
-      .select('member_id', { count: 'exact', head: true })
-      .eq('member_id', memberId),
-    backend
-      .from('settlements')
-      .select('id', { count: 'exact', head: true })
-      .or(`from_member_id.eq.${memberId},to_member_id.eq.${memberId}`),
-  ]);
-  return counts.some(({ count, error }) => Boolean(error) || count === null || count > 0);
+  const { count, error } = await backend
+    .from('company_entries')
+    .select('id', { count: 'exact', head: true })
+    .or(`created_by.eq.${memberId},member_id.eq.${memberId}`);
+  return Boolean(error) || count === null || count > 0;
 }
 
 /**

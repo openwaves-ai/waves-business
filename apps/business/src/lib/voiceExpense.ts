@@ -21,14 +21,12 @@ import {
   guessCategory,
   marketForCurrency,
   isCurrencyCode,
-  isVoiceAmountClear,
   majorToMinor,
   bindGroupNameNumbers,
   maskNonMoneyNumbers,
   maskRestatedShares,
   minorToDecimal,
   minorUnitScale,
-  namesSoundAlike,
   normaliseDigits,
   normaliseSpokenAmounts,
   parseVoiceIntent,
@@ -108,10 +106,6 @@ export function stripSelfOnlyPhrase(text: string): string {
     .trim();
 }
 
-export function isSafeVoiceAmount(amountMajor: number): boolean {
-  return Number.isFinite(amountMajor) && amountMajor > 0 && amountMajor <= MAX_VOICE_AMOUNT_MAJOR;
-}
-
 /** The minimum a group needs to be matched by name. */
 export interface VoiceGroupRef {
   id: string;
@@ -165,51 +159,6 @@ export interface ParsedVoiceExpense {
   /** Why the sentence is not booked as the speaker's own expense, if it is not. */
   refused?: 'unsupported' | 'third-party-payer';
 }
-
-/**
- * Currency signals — a spoken word, an ISO code, or a symbol — to an ISO-4217
- * code. Indian-first, then the corridors this app's people actually use, then
- * the common cross-border ones. Order matters: a qualified name ("canadian
- * dollars", "sri lankan rupees") and every symbol must come before the bare
- * word it contains ("dollars", "rupees"), because {@link detectCurrency} takes
- * the first that fits.
- *
- * Deliberately left out: bare "lira"/"try" (TRY) — "try" is an ordinary English
- * verb and would mint a false currency on "I'll try the …". A code is only read
- * when it stands as its own word.
- */
-export const VOICE_SUPPORTED_CURRENCY_CODES = new Set([
-  'AED',
-  'AUD',
-  'BDT',
-  'BRL',
-  'CAD',
-  'CHF',
-  'CNY',
-  'EUR',
-  'GBP',
-  'HKD',
-  'IDR',
-  'INR',
-  'JPY',
-  'KRW',
-  'LKR',
-  'MXN',
-  'MYR',
-  'NGN',
-  'NPR',
-  'NZD',
-  'PHP',
-  'PKR',
-  'RUB',
-  'SAR',
-  'SGD',
-  'THB',
-  'TRY',
-  'USD',
-  'VND',
-  'ZAR',
-]);
 
 const CURRENCY_SIGNALS: readonly (readonly [RegExp, string])[] = [
   // Symbols — unambiguous, so they lead.
@@ -703,10 +652,6 @@ const SPLIT_WITH_CLAUSE = new RegExp(
   'iu',
 );
 
-function splitParticipantClause(text: string | null): string | null {
-  return text?.match(SPLIT_WITH_CLAUSE)?.[1]?.trim() || null;
-}
-
 function buildNote(transcript: string, matchedGroupName: string | null): string {
   const nameTokens = new Set(matchedGroupName ? tokenize(matchedGroupName) : []);
   const currencyWord = new RegExp(`\\b(?:${CURRENCY_WORD_ALT})\\b`, 'gi');
@@ -853,91 +798,6 @@ export function parseVoiceExpense(
     splitCount,
     amount,
   };
-}
-
-/**
- * The members a sentence names, by id.
- *
- * Each member's display name is matched word-for-word against the sentence, so
- * "split with Ravi and Priya" picks Ravi and Priya out of the group. This is the
- * precise half of splitting by voice — a bare "3 people" names nobody, but named
- * people map straight to rows. Runs where the members are known (the add-expense
- * form), not in the parser, which only sees group names.
- *
- * Two-letter-plus name words only, and the split/filler words are ignored, so a
- * member called "A" or the word "with" never matches by accident.
- */
-export function matchMemberNames(
-  text: string,
-  members: readonly { id: string; name: string }[],
-): string[] {
-  const heardTokens = tokenize(text);
-  const heard = new Set(heardTokens);
-  const memberTokens = members.map((member) => ({
-    id: member.id,
-    tokens: tokenize(member.name).filter((token) => token.length >= 2 && !STOPWORDS.has(token)),
-  }));
-  const ids = new Set<string>();
-  for (const member of memberTokens) {
-    if (member.tokens.some((token) => heard.has(token))) ids.add(member.id);
-  }
-
-  // Speech recognisers spell names the way they sound — "Pria" for Priya,
-  // "Arrun" for Arun. A word that matched nobody exactly may still be a
-  // near-miss of exactly one member's name; it counts only when it is
-  // unambiguous, so a near-miss of two people never picks one for you.
-  const exactNames = new Set(memberTokens.flatMap((member) => member.tokens));
-  for (const word of heardTokens) {
-    if (word.length < 3 || exactNames.has(word) || STOPWORDS.has(word) || /^\d/.test(word))
-      continue;
-    const candidates = memberTokens.filter((member) =>
-      member.tokens.some((token) => namesSoundAlike(word, token)),
-    );
-    if (candidates.length === 1) ids.add(candidates[0].id);
-  }
-  return [...ids];
-}
-
-/**
- * The note with any member's name taken out.
- *
- * A spoken name is split information, not a description — "dinner with Ravi"
- * describes dinner, and Ravi becomes a row, not a word in the note. Removes
- * every member name word (two letters or more) so the description that reaches
- * the form is just what was spent on. Taking a name out can strand the "and"
- * that led to it ("dinner and Ravi"), so the leftovers are tidied afterwards.
- */
-export function stripMemberNames(
-  note: string,
-  members: readonly { id: string; name: string }[],
-): string {
-  const nameTokens = new Set(
-    members.flatMap((member) => tokenize(member.name)).filter((token) => token.length >= 2),
-  );
-  const words = note
-    .split(/\s+/)
-    .filter((word) => {
-      const token = word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-      return token !== '' && !nameTokens.has(token);
-    })
-    .join(' ');
-
-  return tidyNoteConjunctions(words);
-}
-
-export function resolveVoiceParticipants(params: {
-  all: readonly string[];
-  payer: string;
-  members: readonly { id: string; name: string }[];
-  peopleText: string | null;
-  splitCount: number | null;
-}): string[] {
-  const clause = splitParticipantClause(params.peopleText);
-  const named = clause ? matchMemberNames(clause, params.members) : [];
-  if (named.length === 0) return [...params.all];
-  const chosen = named.includes(params.payer) ? [...named] : [...named, params.payer];
-  if (params.splitCount !== null && params.splitCount !== chosen.length) return [...params.all];
-  return chosen;
 }
 
 function localIsoDate(date: Date): string {
@@ -1169,264 +1029,9 @@ export interface VoiceParseResult {
 }
 
 /**
- * True when the spoken amount needs no question: one expense, one reading of
- * it, one currency. The fast path may only skip the review when this holds.
- */
-export function amountIsUnambiguous(result: VoiceParseResult): boolean {
-  return result.items.length === 1 && isVoiceAmountClear(result.amount);
-}
-
-/**
- * When a spoken sentence is clear enough to act on at once — add now, undo
- * after — the action to take; otherwise null and the screen shows the review.
- *
- * Two cases act directly:
- *  - `create-group`: a bare "make a group called Goa" with no expense in it.
- *  - `commit-expense`: exactly one expense with a clear amount and a resolved
- *    destination: a group that exists (named, or the one the mic was opened in),
- *    or just the speaker (`groupId: null`). The group's currency and an equal
- *    split are the defaults the review would have applied anyway. A spoken date
- *    or category is carried by the save, so it does not hold the add back.
- *
- * Everything else — several expenses in a breath, a group to *create* alongside
- * an expense, an unresolved or unnamed destination, or a sentence naming a
- * payer, people or a split (they must be matched to members first) — returns
- * null so the reader sees the review.
- */
-export type VoiceAutoAction =
-  | { kind: 'create-group'; name: string; members?: string[] }
-  | { kind: 'commit-expense'; groupId: string | null };
-
-/** Where the mic was opened from: the destination a sentence naming none falls to. */
-export interface VoiceAutoContext {
-  launchGroupId?: string | null;
-  launchPersonal?: boolean;
-  /** Several clear expenses in one sentence ("lunch 200, taxi 300") may all be
-   *  added at once — the hold-to-talk pill, which has no review to show them in. */
-  allowMany?: boolean;
-}
-
-export function voiceAutoAction(
-  result: VoiceParseResult,
-  _context: VoiceAutoContext = {},
-): VoiceAutoAction | null {
-  if (
-    result.group?.kind === 'create' &&
-    result.items.length === 0 &&
-    result.group.name.trim().length > 0
-  ) {
-    return {
-      kind: 'create-group',
-      name: result.group.name,
-      ...(result.group.members ? { members: result.group.members } : {}),
-    };
-  }
-
-  // Expenses always require the editable review card. The old clean-expense
-  // fast path could write a misheard amount, payer, split, or destination unseen.
-  return null;
-}
-
-/**
- * A spoken money-movement command that is not an expense: settling a debt or
- * reminding someone to pay. The verb and the person's name are pulled out here;
- * the screen resolves the name against the reader's people and reads the amount
- * and direction from the balance (see voice.tsx). `amount` is a spoken partial
- * for a settle ("settle 200 with Ravi"); null means settle the whole balance.
- *
- * Only explicit settle/remind verbs fire this — bare "pay"/"paid" stay expenses,
- * so "I paid 500 for dinner" is untouched. A verb with no name returns null so
- * the sentence falls through to the ordinary expense parse.
- */
-export type VoiceMoneyIntent =
-  { kind: 'settle'; who: string; amount: number | null } | { kind: 'remind'; who: string };
-
-const REMIND_VERB = /\b(?:remind|nudge|send\s+(?:a\s+)?(?:payment\s+)?reminder\s+to)\b\s*/i;
-const SETTLE_VERB =
-  /\b(?:settle\s*up|settle|pay\s*back|pay\s*off|clear\s*up|clear\s+(?:the\s+)?(?:balance|dues?))\b\s*/i;
-const MARK_SETTLED = /\bmark\s+(.+?)\s+as\s+settled\b/iu;
-const NON_PERSON_REMINDER = /^\s*(?:me|myself|us|ourselves)\b/iu;
-const NON_PERSON_SETTLEMENT = /\b(?:bill|receipt|expense|hotel|restaurant|tab)\b/iu;
-const GENERIC_PERSON_TARGET = /^(?:everyone|everybody|all|all friends|friends|group|the group)$/iu;
-const NON_MEMBER_DESTINATION =
-  /\b(?:grocery|shopping|packing|todo|to-do|checklist|list|plan|itinerary|agenda)\b/iu;
-
-function isGenericPersonTarget(text: string): boolean {
-  return GENERIC_PERSON_TARGET.test(text.trim());
-}
-
-/** The person's name out of a settle/remind clause — the words a name is made
- *  of, once the amount, currency and command filler are taken away. Prefers an
- *  explicit "with X" tail; the screen's name matcher does the rest. */
-function cleanWho(text: string): string {
-  const withClause = text.match(/\bwith\s+(.+)$/iu);
-  return (withClause ? withClause[1] : text)
-    .replace(/\d[\d.,]*/g, ' ')
-    .replace(
-      /\b(?:up|to|for|my|me|the|a|an|friend|friends|back|off|pay|paid|paying|settle|settled|remind|nudge|now|please|today|tomorrow|tonight|later|rupees?|rupee|dollars?|dollar|euros?|euro|about|it|money|balance|dues?|owed?|owes)\b/giu,
-      ' ',
-    )
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function cleanInviteName(name: string): string {
-  return name
-    .replace(/^\s*and\s+/iu, '')
-    .replace(/^\s*(?:(?:the|a|an|my|all)\s+)?(?:friend|friends|person|people)\s+/iu, '')
-    .trim();
-}
-
-export function detectMoneyIntent(transcript: string): VoiceMoneyIntent | null {
-  const norm = normalizeTranscript(transcript);
-
-  const remind = norm.match(REMIND_VERB);
-  if (remind && remind.index !== undefined) {
-    const rest = norm.slice(remind.index + remind[0].length);
-    if (NON_PERSON_REMINDER.test(rest)) return null;
-    const who = cleanWho(rest);
-    if (who && !isGenericPersonTarget(who)) return { kind: 'remind', who };
-  }
-
-  const markedSettled = norm.match(MARK_SETTLED);
-  if (markedSettled) {
-    const who = cleanWho(markedSettled[1]);
-    if (who && !isGenericPersonTarget(who)) return { kind: 'settle', who, amount: null };
-  }
-
-  const settle = norm.match(SETTLE_VERB);
-  if (settle && settle.index !== undefined) {
-    const rest = norm.slice(settle.index + settle[0].length);
-    if (!/\bwith\b/iu.test(rest) && NON_PERSON_SETTLEMENT.test(rest)) return null;
-    const who = cleanWho(rest);
-    if (who && !isGenericPersonTarget(who))
-      return { kind: 'settle', who, amount: extractAmount(rest) };
-  }
-
-  return null;
-}
-
-/**
- * A spoken "add someone to a group" — "add Ravi to the latest group", "include
- * Priya and Sam in Goa". One or more names between the verb and the "to/into/in
- * <group>" tail. The screen resolves the group (a named or relative one, via the
- * ordinary parse) and adds a ghost per name.
- *
- * Guarded against the expense it looks like: a sentence with an amount is "add
- * 500 to Goa", not a member add, so any number here returns null and the
- * sentence stays an expense. A verb with no name, a non-group destination such
- * as a shopping list, or no "to/into/in" tail returns null too. The group is NOT
- * resolved here — the caller does that and falls back to the expense parse when
- * nothing resolves.
- */
-export function detectAddMember(transcript: string): { names: string[]; noGroup?: true } | null {
-  const norm = normalizeTranscript(transcript);
-  if (extractAmount(norm) !== null) return null;
-
-  const match = norm.match(/\b(?:add|include|put|invite)\s+(.+?)\s+(?:to|into|in)\b\s+(.+)$/iu);
-  if (match && NON_MEMBER_DESTINATION.test(match[2])) return null;
-  // "add employee Ravi", "new staff Priya", "add Ravi as an employee": no group
-  // named, so the caller adds to the space the mic was opened from.
-  const bare = match
-    ? null
-    : (norm.match(new RegExp(`^\\s*(?:add|new)\\s+(?:an?\\s+|new\\s+)?${STAFF}\\s+(.+)$`, 'iu')) ??
-      norm.match(new RegExp(`^\\s*add\\s+(.+?)\\s+as\\s+(?:an?\\s+|my\\s+)?${STAFF}\\s*$`, 'iu')));
-  const who = match?.[1] ?? bare?.[1];
-  if (!who) return null;
-
-  const names = who
-    .replace(/^\s*(?:the|a|an|my)\s+/iu, '')
-    .replace(new RegExp(`^(?:new\\s+)?${STAFF}\\s+`, 'iu'), '')
-    .split(/\s*,\s*|\s+and\s+|\s*&\s*/iu)
-    .map(cleanInviteName)
-    .filter((name) => name && !isGenericPersonTarget(name));
-  if (names.length === 0) return null;
-  return bare ? { names, noGroup: true } : { names };
-}
-
-const STAFF = '(?:employee|staff|worker|member)s?';
-
-/**
- * A spoken read-only question about balances — "how much does Ravi owe me",
- * "what's my balance in Goa", "am I settled with Priya". Nothing is written; the
- * screen looks the number up and shows it. `person` carries the name to resolve;
- * `balance` is a group/overall question the screen answers by resolving the
- * group named (and shows nothing when none resolves — it is not a command).
- *
- * A person frame ("does X owe", "I owe X", "settled with X") wins; failing that,
- * a first-person balance question with no name is a `balance`. Anything without
- * a balance word, or without a question framing, returns null so an ordinary
- * expense is never mistaken for a question.
- */
-export type VoiceBalanceQuery = { kind: 'person'; who: string } | { kind: 'balance' };
-
-// Frames that name a specific person. The "I owe X" ones lead so "how much do I
-// owe Priya" reads Priya, not "I"; the third-person one then excludes "i" as the
-// subject so it only catches "how much does Ravi owe".
-const QUERY_PERSON_FRAMES: readonly RegExp[] = [
-  /\b(?:how much do i owe|what do i owe|do i owe)\s+(.+)$/iu,
-  /\bhow much (?:does|do)\s+(?!i\b)(.+?)\s+owe\b/iu,
-  /\bdoes\s+(.+?)\s+owe\s+me\b/iu,
-  /\b(?:balance|settled(?:\s+up)?)\s+with\s+(.+)$/iu,
-];
-
-// Words a person is not — "how much do I owe overall" is a balance question,
-// not a debt to someone named "overall". Stripped from a captured name; when
-// nothing is left, the frame did not really name a person.
-const QUERY_NON_PERSON = /\b(?:overall|in total|total|everyone|everybody|anyone|anybody|all)\b/giu;
-
-/** Only overall directional questions; named people/groups stay in the existing flow. */
-export function detectOwedDirection(transcript: string): 'owed' | 'owe' | null {
-  const norm = normalizeTranscript(transcript)
-    .trim()
-    .replace(/[?!.]+$/u, '')
-    .trim();
-  const suffix =
-    '(?: money)?(?: the most| most)?(?: overall| in total| across (?:all )?(?:my )?groups)?';
-  if (
-    new RegExp(
-      '^(?:who (?:owes|owe|was|owns|knows) me|what am i owed|how much am i owed)' + suffix + '$',
-      'iu',
-    ).test(norm)
-  )
-    return 'owed';
-  if (
-    new RegExp(
-      '^(?:who do i (?:owe|own|o)|what do i owe|how much do i owe)' + suffix + '$',
-      'iu',
-    ).test(norm)
-  )
-    return 'owe';
-  return null;
-}
-
-export function detectBalanceQuery(transcript: string): VoiceBalanceQuery | null {
-  const norm = normalizeTranscript(transcript);
-
-  for (const frame of QUERY_PERSON_FRAMES) {
-    const match = norm.match(frame);
-    if (match) {
-      const who = cleanWho(match[1]).replace(QUERY_NON_PERSON, ' ').replace(/\s+/g, ' ').trim();
-      if (who) return { kind: 'person', who };
-    }
-  }
-
-  if (detectOwedDirection(norm)) return { kind: 'balance' };
-
-  const framed = /\b(?:how much|what(?:'s| is)?|do i|am i|are we)\b/iu.test(norm);
-  const aboutBalance = /\b(?:balance|owe|owed|owes|settled)\b/iu.test(norm);
-  if (framed && aboutBalance) return { kind: 'balance' };
-
-  return null;
-}
-
-/**
  * Native numerals to ASCII, so "५०० रुपये" and "௫" and "٥" all read as numbers.
  *
- * The table moved to `@waves/core` when the SMS parser needed the same one: the
- * bank messages this app reads are written in the same scripts its users speak
- * in, and two copies of a numeral table is two places for a script to go
- * missing. Re-exported under the name this module has always used so nothing
+ * The table lives in `@waves/core`, so there is one copy of it. Re-exported under the name this module has always used so nothing
  * that imports it from here has to move.
  */
 export const normalizeDigits = normaliseDigits;

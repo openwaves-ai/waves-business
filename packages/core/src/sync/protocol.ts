@@ -984,6 +984,8 @@ export interface CompanyDocStatusPayload {
 export interface CompanyDocConvertPayload {
   readonly docId: string;
   readonly billId: string;
+  /** The person's calendar day when they tapped, YYYY-MM-DD: the bill's date. Set once, so a resend keeps it. */
+  readonly localDay?: string;
 }
 export interface CompanyDocPaymentPayload {
   readonly docId: string;

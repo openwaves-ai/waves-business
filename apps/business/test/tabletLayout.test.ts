@@ -12,7 +12,6 @@ describe('tablet layout', () => {
 
   it('holds pages to a column, except the ones that draw edge to edge', () => {
     expect(pageMaxWidth(1280, 800, ['group', '[id]', 'company-wages'])).toBe(PAGE_MAX_WIDTH);
-    expect(pageMaxWidth(1280, 800, ['group', '[id]', 'photo-viewer'])).toBeUndefined();
     expect(pageMaxWidth(1280, 800, ['welcome'])).toBeUndefined();
     expect(pageMaxWidth(412, 915, ['group', '[id]', 'company-wages'])).toBeUndefined();
   });

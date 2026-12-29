@@ -14,27 +14,14 @@ import { computeShares, serialisePayers, type SplitParams } from '@waves/core';
 import type { ExpenseVersionRow } from '@/data/types';
 import {
   canEditInline,
-  editBlocker,
   editStateFromVersion,
   expenseWritePayload,
-  lineAmountFor,
-  payerIssueFor,
   previewShares,
-  splitIssueFor,
-  amountEditsInline,
   type ExpenseEditState,
 } from '@/lib/expenseEdit';
 import { entryValues, exactValues, SplitKind } from '@/lib/split';
 
 const EXPENSE = 'exp-7f3a';
-const STRINGS = {
-  paidLeftToAssign: '{amount} left to assign',
-  paidOverAssigned: '{amount} too much',
-  chooseWhoPaid: 'Choose who paid',
-  saveNeedsAmount: 'Enter an amount to save',
-  saveNeedsWho: 'Pick who’s splitting',
-  sharesDecimalPlaces: 'Shares can have at most two decimal places.',
-};
 
 function version(overrides: Partial<ExpenseVersionRow> = {}): ExpenseVersionRow {
   return {
@@ -472,56 +459,6 @@ describe('expenseWritePayload', () => {
   });
 });
 
-describe('the checks that gate Save', () => {
-  it('an untouched bill can be saved', () => {
-    expect(editBlocker(editStateFromVersion(version(), null), STRINGS, 'en')).toBeNull();
-  });
-
-  it('an exact split that does not add up says by how much', () => {
-    const state: ExpenseEditState = {
-      ...editStateFromVersion(version(), null),
-      splitKind: SplitKind.Exact,
-      exacts: { 'm-a': '500', 'm-b': '300', 'm-c': '100' },
-    };
-    const issue = splitIssueFor(state, STRINGS, 'en');
-    expect(issue).toMatch(/left to assign$/);
-    expect(issue).toContain('100');
-    expect(editBlocker(state, STRINGS, 'en')).toBe(issue);
-  });
-
-  it('percentages short of 100 are refused', () => {
-    const state: ExpenseEditState = {
-      ...editStateFromVersion(version(), null),
-      splitKind: SplitKind.Percent,
-      percents: { 'm-a': '50', 'm-b': '20', 'm-c': '20' },
-    };
-    expect(splitIssueFor(state, STRINGS, 'en')).toMatch(/10% left/);
-  });
-
-  it('a new total with several recorded payers no longer adds up', () => {
-    const state: ExpenseEditState = {
-      ...editStateFromVersion(
-        version({
-          payers: [
-            { member_id: 'm-a', amount: '60000' },
-            { member_id: 'm-b', amount: '40000' },
-          ],
-        }),
-        null,
-      ),
-      amount: 120000n,
-    };
-    expect(payerIssueFor(state, STRINGS, 'en')).toMatch(/left to assign$/);
-    expect(editBlocker(state, STRINGS, 'en')).not.toBeNull();
-  });
-
-  it('nobody in the split, or no amount, blocks Save', () => {
-    const base = editStateFromVersion(version(), null);
-    expect(editBlocker({ ...base, participants: [] }, STRINGS, 'en')).toBe(STRINGS.saveNeedsWho);
-    expect(editBlocker({ ...base, amount: 0n }, STRINGS, 'en')).toBe(STRINGS.saveNeedsAmount);
-  });
-});
-
 describe('previews', () => {
   it('previewShares is null until there is something to split', () => {
     const params: SplitParams = { kind: 'equal' };
@@ -531,16 +468,6 @@ describe('previews', () => {
     expect(
       previewShares({ amount: 100n, currency: 'INR', params, participants: [], seed: EXPENSE }),
     ).toBeNull();
-  });
-
-  it('a short percent line still shows its own share of the total', () => {
-    const state = {
-      splitKind: SplitKind.Percent,
-      percents: { 'm-a': '20' },
-      amount: 30000n,
-    };
-    expect(lineAmountFor('m-a', null, state)).toBe(6000n);
-    expect(lineAmountFor('m-a', new Map([['m-a', 123n]]), state)).toBe(123n);
   });
 });
 
@@ -555,28 +482,5 @@ describe('canEditInline', () => {
   it('keeps itemized and adjusted bills read-only, so a pop-up cannot re-split them', () => {
     expect(canEditInline('itemized')).toBe(false);
     expect(canEditInline('adjustment')).toBe(false);
-  });
-});
-
-describe('amountEditsInline', () => {
-  it('a one-payer bill on an equal, shares or percent split takes a new total in place', () => {
-    expect(amountEditsInline(version())).toBe(true);
-    expect(amountEditsInline(version({ split_type: 'shares' }))).toBe(true);
-    expect(amountEditsInline(version({ split_type: 'percent' }))).toBe(true);
-  });
-
-  it('an exact split or several payers go to the full editor instead of a dead end', () => {
-    expect(amountEditsInline(version({ split_type: 'exact' }))).toBe(false);
-    expect(
-      amountEditsInline(
-        version({
-          payers: [
-            { member_id: 'm-a', amount: '60000' },
-            { member_id: 'm-b', amount: '40000' },
-          ],
-        }),
-      ),
-    ).toBe(false);
-    expect(amountEditsInline(version({ split_type: 'itemized' }))).toBe(false);
   });
 });

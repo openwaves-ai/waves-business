@@ -1,28 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ScrollView, View } from 'react-native';
 
 import { iconSize, Sheet, Text, Toggle, useTabBarClearance, useTheme } from '@waves/ui';
 
-import { VoiceConsentSheet } from '@/components/VoiceConsentSheet';
 import { PlainHeader } from '@/components/standard/PlainHeader';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import { RowTile } from '@/components/standard/RowTile';
 import { ListRow, SectionHeader, StandardCard } from '@/components/standard/parts';
 import { useBlockedUsers } from '@/data/blocked';
-import { useVoiceAgentEnabled } from '@/data/hooks';
 import { useStrings } from '@/i18n';
-import { useAskLogSetting } from '@/lib/askLog/setting';
 import { useAuth } from '@/lib/auth';
-import { useVoiceConsent } from '@/lib/voiceConsentStore';
-import { useVoiceLanguages } from '@/lib/voiceLanguages';
-import { SPOKEN_LANGUAGES } from '@/lib/voiceStreamPure';
-import { clarityConfigured } from '@/lib/clarity';
-import { openAdPrivacyOptions } from '@/lib/adsSdk';
+import { trackInstallOnce, usageCountsSupported } from '@/lib/events';
+import { openLegal } from '@/lib/legal';
 import { router } from '@/lib/navigation';
-import { sessionReplayConsent, setSessionReplayConsent } from '@/lib/sessionReplay';
-import { useAdChoicesVisible } from '@/lib/useAdChoicesVisible';
 import { useToast } from '@/lib/toast';
+import { setUsageChoice, useUsageChoice } from '@/lib/usageConsent';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
 
 /**
@@ -59,7 +52,7 @@ import { dateTimeFormat } from '@/lib/dateTimeFormat';
  *   policy below still says plainly that both are yours to use.
  *
  * What is left is the shape a real privacy screen has: who can find you, who
- * may no longer reach you, what of your use is recorded, and the disclosure
+ * may no longer reach you, and the disclosure
  * itself. Every claim in that disclosure is one this codebase can be checked
  * against — row-level security on every table (ADR-013), receipts in a private
  * bucket behind signed links, the offline mirror sealed at rest
@@ -75,54 +68,27 @@ import { dateTimeFormat } from '@/lib/dateTimeFormat';
  * one row each; the full text opens in a sheet instead of a page of its own.
  */
 
-/** Each language in its own script, the same whatever the app language. */
-const SPOKEN_NAMES: Readonly<Record<string, string>> = {
-  en: 'English',
-  ta: 'தமிழ்',
-  hi: 'हिन्दी',
-  ar: 'العربية',
-};
-
 /** When the policy text below last changed. Shown, because an undated policy is not one. */
-const POLICY_UPDATED = '2026-11-29';
+const POLICY_UPDATED = '2026-12-29';
 
 export default function PrivacyScreen() {
   const theme = useTheme();
   const clearance = useTabBarClearance();
   const [collapseRef, collapse] = useCollapsingTitle();
-  const { t, locale } = useStrings();
+  const { t, locale, language } = useStrings();
   const toast = useToast();
-  const adChoices = useAdChoicesVisible();
   // The controls act on an account a signed-out reader does not have yet, so
   // they are shown only once there is a session (a guest counts — they have
   // data to manage).
   const { session } = useAuth();
   const { blocked } = useBlockedUsers();
-  const voiceAgentOn = useVoiceAgentEnabled();
-  const voiceConsent = useVoiceConsent(session?.user?.id);
-  const askLog = useAskLogSetting();
-  const [consentSheet, setConsentSheet] = useState(false);
-  const [languagesSheet, setLanguagesSheet] = useState(false);
-  const spoken = useVoiceLanguages();
-
-  // The session-replay opt-in, mirrored from storage. Only meaningful when a
-  // Clarity project is configured; on a build without one the switch is hidden
-  // rather than shown doing nothing.
-  const [replay, setReplay] = useState(false);
-  useEffect(() => {
-    void sessionReplayConsent().then(setReplay);
-  }, []);
-
-  // Optimistic, then honest: if the consent does not persist, the switch goes
-  // back to what is actually stored rather than showing a choice that will not
-  // survive the next launch. This one is a consent to be recorded, so a switch
-  // that lies about it is the worst kind.
-  const onReplayChange = (value: boolean): void => {
-    setReplay(value);
-    void setSessionReplayConsent(value).catch(() => {
-      setReplay(!value);
-      toast.show(t.privacy.couldNotSave, 'negative');
+  const usage = useUsageChoice();
+  const setUsage = (on: boolean): void => {
+    if (!session) return;
+    void setUsageChoice(session.user.id, on).then((stored) => {
+      if (!stored) toast.show(t.privacy.couldNotSave, 'negative');
     });
+    if (on) trackInstallOnce();
   };
 
   const sections = [
@@ -209,8 +175,7 @@ export default function PrivacyScreen() {
         <LargeTitle collapse={collapse} title={t.privacy.title} padded />
         <View style={{ paddingHorizontal: theme.spacing.lg, gap: theme.spacing.lg }}>
           {/* Signed in, the controls over other people's view of you: who may
-              find you, who may no longer reach you, and — on a build with a
-              Clarity project — whether your use is recorded. */}
+              find you, and who may no longer reach you. */}
           {session ? (
             <View style={{ gap: theme.spacing.md }}>
               <SectionHeader title={t.privacy.controlsSection} />
@@ -226,7 +191,6 @@ export default function PrivacyScreen() {
                   leading={tile('person-remove-outline')}
                   title={t.blocked.row}
                   subtitle={t.blocked.rowHint}
-                  divider
                   trailing={
                     <Text variant="caption" tone="muted">
                       {blocked.length > 0
@@ -234,89 +198,22 @@ export default function PrivacyScreen() {
                         : t.privacy.blockedNone}
                     </Text>
                   }
+                  divider={usageCountsSupported}
                   onPress={() => router.push('/settings/blocked')}
                 />
-                {/* Ask Waves questions, masked on the phone (amounts and names hidden)
-                    before they are kept; stored on this phone, on by default. */}
-                <ListRow
-                  leading={tile('chatbubbles-outline')}
-                  title={t.askChat.improveRow}
-                  subtitle={t.askChat.improveHint}
-                  divider={adChoices || clarityConfigured || voiceAgentOn}
-                  trailing={
-                    <Toggle
-                      value={askLog.enabled}
-                      disabled={!askLog.ready}
-                      onValueChange={askLog.setEnabled}
-                      accessibilityLabel={t.askChat.improveRow}
-                    />
-                  }
-                />
-                {/* Google's consent form for reward ads (EEA, UK, Switzerland). Only for
-                    people who can be offered an ad; the SDK loads when it is tapped. */}
-                {adChoices ? (
+                {usageCountsSupported ? (
                   <ListRow
-                    leading={tile('options-outline')}
-                    title={t.rewardedAds.adChoicesRow}
-                    subtitle={t.rewardedAds.adChoicesHint}
-                    divider={clarityConfigured || voiceAgentOn}
-                    onPress={() => {
-                      void openAdPrivacyOptions().then((result) => {
-                        if (result === 'none') toast.show(t.rewardedAds.adChoicesNone, 'info');
-                      });
-                    }}
-                  />
-                ) : null}
-                {/* Recording can catch names and amounts, so it is a control in
-                    the open, not a footnote. Hidden with no Clarity project,
-                    where it would toggle nothing. */}
-                {clarityConfigured ? (
-                  <ListRow
-                    leading={tile('videocam-outline')}
-                    title={t.privacy.sessionReplayRow}
-                    subtitle={t.privacy.sessionReplayHint}
-                    divider={voiceAgentOn}
+                    leading={tile('stats-chart-outline')}
+                    title={t.privacy.usageToggle}
+                    subtitle={t.privacy.usageToggleHint}
                     trailing={
                       <Toggle
-                        value={replay}
-                        onValueChange={onReplayChange}
-                        accessibilityLabel={t.privacy.sessionReplayRow}
+                        value={usage === 'on'}
+                        disabled={usage === 'loading'}
+                        onValueChange={setUsage}
+                        accessibilityLabel={t.privacy.usageToggle}
                       />
                     }
-                  />
-                ) : null}
-                {/* Advanced voice (Pro): revoke or re-grant consent to send voice to
-                    cloud providers. Visible only when the agent is enabled. */}
-                {voiceAgentOn ? (
-                  <ListRow
-                    leading={tile('cloud-outline')}
-                    title={t.voiceConsent.row}
-                    subtitle={t.voiceConsent.toggle}
-                    divider
-                    trailing={
-                      <Toggle
-                        value={voiceConsent.state === 'granted'}
-                        disabled={!voiceConsent.ready}
-                        onValueChange={(on: boolean) => {
-                          if (on) setConsentSheet(true);
-                          else voiceConsent.revoke();
-                        }}
-                        accessibilityLabel={t.voiceConsent.row}
-                      />
-                    }
-                  />
-                ) : null}
-                {/* Pro listening in more than one language at once; off until two are picked. */}
-                {voiceAgentOn ? (
-                  <ListRow
-                    leading={tile('language-outline')}
-                    title={t.voiceConsent.languagesRow}
-                    subtitle={
-                      spoken.languages.length > 1
-                        ? spoken.languages.map((code) => SPOKEN_NAMES[code]).join(' · ')
-                        : t.voiceConsent.languagesHint
-                    }
-                    onPress={() => setLanguagesSheet(true)}
                   />
                 ) : null}
               </StandardCard>
@@ -360,6 +257,13 @@ export default function PrivacyScreen() {
                   onPress={() => setDetail(section.id)}
                 />
               ))}
+              {/* The published policy, which is the document the stores ask the app to link to. */}
+              <ListRow
+                leading={tile('document-text-outline')}
+                title={t.privacy.policyWebRow}
+                divider
+                onPress={() => openLegal('privacy', language)}
+              />
               {/* One row closes the card, and which one depends on who is reading:
                   signed in, who to write to (a policy has to say it); signed out,
                   the open-source attributions, since this is the whole of the
@@ -400,41 +304,6 @@ export default function PrivacyScreen() {
           </ScrollView>
         ) : null}
       </Sheet>
-      <Sheet
-        visible={languagesSheet}
-        onClose={() => setLanguagesSheet(false)}
-        title={t.voiceConsent.languagesRow}
-        closeLabel={t.common.close}
-      >
-        <StandardCard style={{ paddingVertical: theme.spacing.xs }}>
-          {SPOKEN_LANGUAGES.map((code, index) => (
-            <ListRow
-              key={code}
-              title={SPOKEN_NAMES[code]}
-              divider={index < SPOKEN_LANGUAGES.length - 1}
-              trailing={
-                <Toggle
-                  value={spoken.languages.includes(code)}
-                  disabled={!spoken.ready}
-                  onValueChange={() => spoken.toggle(code)}
-                  accessibilityLabel={SPOKEN_NAMES[code]}
-                />
-              }
-            />
-          ))}
-        </StandardCard>
-        <Text variant="micro" tone="muted" style={{ paddingVertical: theme.spacing.md }}>
-          {t.voiceConsent.languagesHint}
-        </Text>
-      </Sheet>
-      <VoiceConsentSheet
-        visible={consentSheet}
-        onAllow={() => {
-          voiceConsent.allow();
-          setConsentSheet(false);
-        }}
-        onNotNow={() => setConsentSheet(false)}
-      />
     </View>
   );
 }

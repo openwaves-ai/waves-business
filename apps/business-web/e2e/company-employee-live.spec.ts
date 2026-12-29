@@ -7,6 +7,9 @@ import {
   type Page,
 } from '@playwright/test';
 
+import { removeTestData } from './support/cleanup';
+import { sendToStandIn } from './support/storage';
+
 // `next dev` compiles each route on first visit, which can take well over the default 5 s.
 const expect = baseExpect.configure({ timeout: 30_000 });
 
@@ -41,6 +44,9 @@ test.skip(
   'needs a running Supabase stack: set E2E_SUPABASE_URL, E2E_SUPABASE_ANON_KEY and E2E_SUPABASE_SERVICE_KEY',
 );
 
+// A new business takes the visitor's own currency, and the amounts below are in rupees.
+test.use({ locale: 'en-IN' });
+
 const PASSWORD = 'correct-horse-battery-1';
 const stamp = Date.now();
 const COMPANY = `E2E Employee Co ${stamp}`;
@@ -54,6 +60,8 @@ const inr = (n: number) => new RegExp(`₹\\s?${n.toLocaleString('en-IN')}(\\.00
 
 // Photo storage (R2) is configured on production only; set E2E_PHOTOS=1 when the target has it.
 const photos = process.env.E2E_PHOTOS === '1';
+// A local stack has none: E2E_R2_SIGN_URL may name the stand-in (support/r2-standin.mjs).
+const signer = process.env.E2E_R2_SIGN_URL;
 
 // A 1x1 transparent PNG.
 const PNG = Buffer.from(
@@ -86,13 +94,18 @@ async function makePerson(label: string, name: string): Promise<Person> {
     email_confirm: true,
   });
   if (error || !data.user) throw error ?? new Error('no user');
-  const named = await admin.from('profiles').update({ display_name: name }).eq('id', data.user.id);
+  const named = await admin
+    .schema('public')
+    .from('profiles')
+    .update({ display_name: name })
+    .eq('id', data.user.id);
   if (named.error) throw named.error;
   return { id: data.user.id, email, name };
 }
 
 async function signInForm(browser: Browser, who: Person): Promise<BrowserContext> {
   const context = await browser.newContext();
+  if (photos && signer) await sendToStandIn(context, signer);
   const page = await context.newPage();
   await page.goto('/');
   await page.getByPlaceholder('you@email.com').fill(who.email);
@@ -104,7 +117,10 @@ async function signInForm(browser: Browser, who: Person): Promise<BrowserContext
 }
 
 async function apiAs(who: Person): Promise<SupabaseClient> {
-  const api = createClient(url!, anonKey!, { auth: { persistSession: false } });
+  const api = createClient(url!, anonKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
   const signed = await api.auth.signInWithPassword({ email: who.email, password: PASSWORD });
   expect(signed.error).toBeNull();
   return api;
@@ -172,7 +188,10 @@ async function openStatus(page: Page, title: string) {
 
 test.describe.serial('company as an employee, one browser per person', () => {
   test.beforeAll(async ({ browser }) => {
-    admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
+    admin = createClient(url!, serviceKey!, {
+      db: { schema: 'business' },
+      auth: { persistSession: false },
+    });
     owner = await makePerson('owner', 'Olivia Owner');
     empA = await makePerson('a', 'Ravi Employee');
     empB = await makePerson('b', 'Bala Control');
@@ -205,8 +224,7 @@ test.describe.serial('company as an employee, one browser per person', () => {
 
   test.afterAll(async () => {
     await Promise.allSettled([ownerCtx?.close(), aCtx?.close(), bCtx?.close()]);
-    // No data cleanup: activity_log is append-only, so a company can't be deleted. Unique emails per
-    // run, as company-money-live.spec.ts does; run against staging only.
+    await removeTestData(admin, `-${stamp}@example.com`);
   });
 
   test('owner assigns A a task with a photo, and B a different task', async () => {
@@ -467,11 +485,12 @@ test.describe.serial('company as an employee, one browser per person', () => {
     });
     await expect
       .poll(async () => {
-        const { data } = await admin
-          .from('company_task_photos')
+        const { data, error } = await admin
+          .from('company_work_task_attachments')
           .select('id')
-          .eq('task_id', (await taskRow(TASK_A))[0]!.id)
+          .eq('entry_id', (await taskRow(TASK_A))[0]!.id)
           .eq('uploader_member_id', memberA);
+        expect(error).toBeNull();
         return data?.length ?? 0;
       })
       .toBeGreaterThan(0);

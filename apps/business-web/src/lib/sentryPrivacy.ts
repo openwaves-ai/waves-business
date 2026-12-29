@@ -16,9 +16,11 @@
  */
 import type * as Sentry from '@sentry/nextjs';
 
-type DataCollection = NonNullable<Parameters<typeof Sentry.init>[0]>['dataCollection'];
+import { redactText, scrub, scrubSpan } from '@waves/core';
 
-export const SENTRY_DATA_COLLECTION: DataCollection = {
+type Options = NonNullable<Parameters<typeof Sentry.init>[0]>;
+
+const SENTRY_DATA_COLLECTION: Options['dataCollection'] = {
   userInfo: false,
   cookies: false,
   httpHeaders: false,
@@ -29,4 +31,40 @@ export const SENTRY_DATA_COLLECTION: DataCollection = {
   databaseQueryData: false,
   queues: false,
   stackFrameVariables: false,
+};
+
+const UNREPORTED = '/unsubscribe';
+
+/** A page whose address holds somebody's email address: no crash reports and no timings from it. */
+export const isUnreportedPath = (pathname: string): boolean => pathname.startsWith(UNREPORTED);
+
+/** The same for the server, where the path can sit in any field of an event. */
+export const isUnreported = (event: unknown): boolean => JSON.stringify(event).includes(UNREPORTED);
+
+/**
+ * The one set of rules for everything that leaves, in all three runtimes.
+ *
+ * Timings need their own hook: Sentry 11 streams them and calls neither
+ * `beforeSend` nor `beforeSendTransaction` for them.
+ */
+export const SENTRY_PRIVACY: Pick<
+  Options,
+  'dataCollection' | 'beforeSend' | 'beforeSendSpan' | 'beforeBreadcrumb' | 'integrations'
+> = {
+  dataCollection: SENTRY_DATA_COLLECTION,
+  beforeSend: (event) => (isUnreported(event) ? null : scrub(event)),
+  beforeSendSpan: (span) => scrubSpan(span),
+  beforeBreadcrumb: (breadcrumb) => (breadcrumb.category === 'console' ? null : scrub(breadcrumb)),
+  // Added to the default ones. Every envelope, and the trace header on a request,
+  // repeats the name of the timing it belongs to, and no hook above sees that.
+  integrations: [
+    {
+      name: 'RouteOnlyTraceHeader',
+      setup: (client) => {
+        client.on('createDsc', (header) => {
+          if (header.transaction) header.transaction = redactText(header.transaction);
+        });
+      },
+    },
+  ],
 };

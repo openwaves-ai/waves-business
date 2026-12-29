@@ -43,12 +43,13 @@ import { friendlyError } from '@/lib/errors';
 import { useGroup } from '@/data/hooks';
 import { router } from '@/lib/navigation';
 import { useSync } from '@/sync';
+import { exportPersonName } from '@waves/core';
 import { displayName, groupLabel, isGhost, isViewer } from '@/data/types';
 import { useAuth } from '@/lib/auth';
 import { fill, plural, useStrings } from '@/i18n';
 import { PlainHeader, RowTile, StandardCard } from '@/components/standard';
 import { InviteQr } from '@/components/invite/InviteQr';
-import { inviteTypeWordKey, TYPE_ICON } from '@/components/invite/inviteCardModel';
+import { TYPE_ICON } from '@/components/invite/inviteCardModel';
 import {
   SHARED_CARD_HEIGHT,
   SHARED_CARD_WIDTH,
@@ -175,18 +176,9 @@ function InviteScreenInner() {
   };
 
   const label = groupLabel(group.data, members.data ?? [], profile?.id);
-  const isCompany = group.data?.type === 'company';
-  const message = (isCompany ? t.people.companyShareMessage : t.people.shareMessage)
+  const message = t.people.companyShareMessage
     .replace('{group}', label)
     .replace('{link}', link ?? '');
-
-  // Who is already here, for the row of faces on the card. Ghosts are people
-  // somebody typed in rather than people who arrived, so they are counted —
-  // they are in the group — but the `ghost` styling says which is which.
-  // "Scan this QR code to join the trip". Only types that read naturally after
-  // "the" get their own word; couple/other fall back to the plain "group".
-  const typeKey = group.data?.type;
-  const typeWord = t.groupExport.types[inviteTypeWordKey(typeKey)].toLowerCase();
 
   const present = (members.data ?? []).filter((member) => !member.left_at);
   const faces = present.slice(0, 4);
@@ -275,10 +267,7 @@ function InviteScreenInner() {
 
   return (
     <Screen edges={[]}>
-      <PlainHeader
-        title={t.people.inviteTitle}
-        subtitle={isCompany ? t.people.companyInviteSubtitle : t.people.inviteSubtitle}
-      />
+      <PlainHeader title={t.people.inviteTitle} subtitle={t.people.companyInviteSubtitle} />
 
       <ScrollView
         style={{ flex: 1 }}
@@ -293,7 +282,7 @@ function InviteScreenInner() {
         }}
         showsVerticalScrollIndicator={false}
       >
-        {isCompany ? <RestoreEmployees groupId={groupId} /> : null}
+        <RestoreEmployees groupId={groupId} />
         {link ? (
           <>
             {/* Friends above the card, cropped from the top so it is faces that
@@ -385,9 +374,7 @@ function InviteScreenInner() {
                 <InviteQr link={link} size={QR_SIZE} />
 
                 <Text variant="caption" align="center">
-                  {isCompany
-                    ? t.people.companyScanToJoin
-                    : fill(t.people.scanToJoinType, { type: typeWord })}
+                  {t.people.companyScanToJoin}
                 </Text>
               </View>
 
@@ -559,9 +546,7 @@ function InviteScreenInner() {
                 path that sends the code as a picture. */}
             {offerNewInviteLink(everyone.data ?? [], iAmAdmin) ? (
               // Said up front: the old link is refused on purpose for someone who was removed.
-              <Callout tone="info">
-                {isCompany ? t.people.companyRemovedHint : t.people.removedHint}
-              </Callout>
+              <Callout tone="info">{t.people.companyRemovedHint}</Callout>
             ) : null}
 
             {/* Said once, at the bottom, naming the group it lets people into —
@@ -640,15 +625,15 @@ function InviteScreenInner() {
             }
             faces={faces.map((member) => ({
               id: member.id,
-              name: displayName(member, profile?.id, null, t.misc.someone),
+              name: exportPersonName(member, {
+                company: group.data?.name,
+                locale,
+                someone: t.misc.someone,
+              }),
               ghost: isGhost(member),
             }))}
             link={link}
-            subtitle={
-              isCompany
-                ? t.people.companyCardScanSubtitle
-                : fill(t.people.cardScanSubtitle, { type: typeWord })
-            }
+            subtitle={t.people.companyCardScanSubtitle}
             strings={{
               scanTitle: t.people.cardScanTitle,
               or: t.people.cardOr,
@@ -656,7 +641,7 @@ function InviteScreenInner() {
               copy: t.people.cardCopy,
               noApp: t.people.cardNoApp,
               joinFast: t.people.cardJoinFast,
-              startSplitting: isCompany ? t.people.companyCardStart : t.people.cardStartSplitting,
+              startSplitting: t.people.companyCardStart,
             }}
           />
         </View>

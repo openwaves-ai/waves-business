@@ -7,19 +7,22 @@
  * is true: the entry is saved, it just hasn't left the phone yet.
  */
 
-import { useEffect, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Animated, Easing, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import {
   companyError,
   companyErrorText,
+  format as formatMoney,
+  money,
+  MutationKind,
   pendingMutations,
   RefusalReason,
   refusalReason,
   SyncTable,
+  type CurrencyCode,
 } from '@waves/core';
-import { Card, iconSize, Row, Sheet, Text, useTheme } from '@waves/ui';
+import { Card, iconSize, Row, Text, useTheme } from '@waves/ui';
 
 import { fill, plural, useStrings, withDialCode } from '@/i18n';
 
@@ -27,163 +30,9 @@ import { useDialog } from '@/lib/dialog';
 import { router } from '@/lib/navigation';
 
 import { isPhoneCountryError } from '@/lib/phone';
-import { useReducedMotion } from '@/lib/reducedMotion';
+import { refusedChange } from '@/lib/refusedChange';
 import { SyncNetworkPreference, useSyncNetwork } from '@/lib/syncNetwork';
-import { SyncStatus, useSync } from '@/sync';
-
-/**
- * The sync state as a single header glyph, next to the camera on the dashboard.
- *
- * The full banner (below) is right on a screen that is about one group's ledger;
- * on the dashboard it was a wide card carrying a sentence for a state that is
- * normal and usually momentary. This says the same thing in the corner: a
- * refused change is a red alert that needs a look, an unsent queue or a dropped
- * connection is a quiet cloud, an in-flight sync is a turning arrow. When there
- * is nothing to report — online, idle, nothing queued — it renders nothing, so
- * the header is not carrying a permanent "all good" badge nobody asked for.
- */
-export function SyncStatusIcon({
-  onBrand = false,
-  groupId,
-  ink,
-}: {
-  onBrand?: boolean;
-  groupId?: string;
-  /** Overrides the neutral glyph colour. */ ink?: string;
-} = {}) {
-  const theme = useTheme();
-  const reduceMotion = useReducedMotion();
-  const { t, locale } = useStrings();
-  const { status, queue, rejected } = useSync();
-
-  // On a group screen, scope the queued/refused counts to this group — the same
-  // predicate the inline SyncBanner uses — so the header glyph reflects THIS
-  // group's state, not another group's refused change. Omitted (the dashboard)
-  // keeps the whole-account view. Connection status (offline/syncing) stays
-  // global, since the network is not per-group.
-  const refused = groupId ? rejected.filter((item) => item.groupId === groupId) : rejected;
-  // Refusals stay in the queue now (they are what keeps their row on screen),
-  // so "pending" has to mean the ones still on their way — otherwise a refused
-  // change would be counted twice: once as red, once as "sending…".
-  const unsent = pendingMutations(queue);
-  const pending = groupId ? unsent.filter((item) => item.groupId === groupId) : unsent;
-  // Transport failures retry forever (#1880), so the only change that has
-  // stopped is one the server refused — and that is the red.
-  const stopped = refused.length;
-
-  const [detailOpen, setDetailOpen] = useState(false);
-  const spin = useState(() => new Animated.Value(0))[0];
-  const spinning = status === SyncStatus.Syncing && !reduceMotion;
-  useEffect(() => {
-    if (!spinning) return;
-    const loop = Animated.loop(
-      Animated.timing(spin, {
-        toValue: 1,
-        duration: 1000,
-        easing: Easing.linear,
-        useNativeDriver: true,
-      }),
-    );
-    loop.start();
-    return () => {
-      loop.stop();
-      spin.setValue(0);
-    };
-  }, [spinning, spin]);
-
-  // One neutral colour for every ordinary sync state — offline, waiting, in
-  // flight — so the glyph reads as one header control, the same weight as the
-  // camera beside it, not a different-coloured badge each time the network
-  // shifts. Red is reserved for the one state that needs a decision: a change
-  // the server refused (ADR-005 treats plain offline as normal, not an error).
-  // On the green hero the glyph rides white ink (onBrand); everywhere else the
-  // neutral header ink. Red still wins for a refused change — it needs to read
-  // as an alert whatever it sits on.
-  const neutral = ink ?? (onBrand ? theme.color.onBrand : theme.color.text);
-  const state =
-    stopped > 0
-      ? {
-          icon: 'alert-circle' as const,
-          color: theme.color.negative,
-          label: t.extras.oneChangeFailed,
-        }
-      : status === SyncStatus.Offline
-        ? { icon: 'cloud-offline-outline' as const, color: neutral, label: t.misc.offlineSaved }
-        : status === SyncStatus.Error
-          ? {
-              icon: 'cloud-offline-outline' as const,
-              color: neutral,
-              label: t.misc.cantReachServerIdle,
-            }
-          : status === SyncStatus.Metered
-            ? { icon: 'cloud-offline-outline' as const, color: neutral, label: t.sync.waitingWifi }
-            : status === SyncStatus.Syncing || pending.length > 0
-              ? {
-                  icon: 'sync-outline' as const,
-                  color: neutral,
-                  label: plural(locale, pending.length, t.misc.syncingCount),
-                }
-              : null;
-
-  // Online, idle, nothing queued — say nothing.
-  if (!state) return null;
-
-  const glyph = <Ionicons name={state.icon} size={iconSize.xl} color={state.color} />;
-  const body = spinning ? (
-    <Animated.View
-      style={{
-        transform: [
-          { rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) },
-        ],
-      }}
-    >
-      {glyph}
-    </Animated.View>
-  ) : (
-    glyph
-  );
-
-  // Offline, queued, in flight: nothing to decide, so the glyph stays a plain
-  // mark. Red is different — it means a change needs a person, and the red mark
-  // used to be the whole of what they got. The inline banner that carries retry
-  // and discard renders on one screen, `group/[id]`, scoped to that group; a
-  // capture or a personal record has no such screen (both ride a scope keyed on
-  // the owner's user id), so a refusal there blocked its scope with no way
-  // anywhere to clear it. Opening the account-wide banner from the mark itself
-  // makes the thing that reports the problem the thing that fixes it, for every
-  // scope at once.
-  if (stopped === 0) {
-    return (
-      <View
-        accessibilityRole="image"
-        accessibilityLabel={state.label}
-        style={{ padding: theme.spacing.xs }}
-      >
-        {body}
-      </View>
-    );
-  }
-
-  return (
-    <>
-      <Pressable
-        onPress={() => setDetailOpen(true)}
-        accessibilityRole="button"
-        accessibilityLabel={state.label}
-        accessibilityHint={t.sync.openDetail}
-        hitSlop={8}
-        style={({ pressed }) => ({ padding: theme.spacing.xs, opacity: pressed ? 0.6 : 1 })}
-      >
-        {body}
-      </Pressable>
-      <Sheet visible={detailOpen} onClose={() => setDetailOpen(false)} closeLabel={t.common.close}>
-        {/* Account-wide on purpose, even on a group screen: what is blocking
-            you may be a capture, which belongs to no group. */}
-        <SyncBanner />
-      </Sheet>
-    </>
-  );
-}
+import { useSync } from '@/sync';
 
 /**
  * The group's banner, only when one of its changes needs a person: refused or
@@ -191,14 +40,21 @@ export function SyncStatusIcon({
  * (`stalledHere` in group/[id]/index.tsx), for screens without that ledger: a
  * company, whose own create could be refused with nothing on screen saying so.
  */
-export function StalledSyncBanner({ groupId }: { groupId: string }) {
+export function StalledSyncBanner({
+  groupId,
+  aboutId,
+}: {
+  groupId: string;
+  /** The vendor or line this screen is about: its own refusal is shown before any other. */
+  aboutId?: string;
+}) {
   const { rejected, twoStepRequired } = useSync();
   const stalled =
     twoStepRequired.includes(groupId) || rejected.some((item) => item.groupId === groupId);
-  return stalled ? <SyncBanner groupId={groupId} /> : null;
+  return stalled ? <SyncBanner groupId={groupId} aboutId={aboutId} /> : null;
 }
 
-export function SyncBanner({ groupId }: { groupId?: string }) {
+export function SyncBanner({ groupId, aboutId }: { groupId?: string; aboutId?: string }) {
   const theme = useTheme();
   const { t, locale, language } = useStrings();
   const { status, queue, rejected, retry, discard, mirror, twoStepRequired } = useSync();
@@ -242,7 +98,12 @@ export function SyncBanner({ groupId }: { groupId?: string }) {
 
   // A refused change gets one compact row: what happened, why, Try again, and
   // ✕ to let it go.
-  const stopped = refused[0];
+  const queuedFor = (id: string) => queue.find((item) => item.clientMutationId === id);
+  const isAbout = (id: string) => {
+    const p = queuedFor(id)?.payload as { vendorId?: unknown; entryId?: unknown } | undefined;
+    return !!aboutId && (p?.vendorId === aboutId || p?.entryId === aboutId);
+  };
+  const stopped = refused.find((item) => isAbout(item.clientMutationId)) ?? refused[0];
   if (stopped) {
     // Trying again only helps when the cause can pass; for the rest the one
     // honest action is to let the change go.
@@ -263,6 +124,25 @@ export function SyncBanner({ groupId }: { groupId?: string }) {
     const detail = isPhoneCountryError(stopped)
       ? withDialCode(t.people.phoneNeedsCountryCode)
       : (companyWords ?? t.sync.refusal[reason]);
+    // Say which change it was: it is off the screens, so the banner is the only place naming it.
+    const change = queuedFor(stopped.clientMutationId);
+    const what = change ? refusedChange(change, mirror, queue) : null;
+    const currency = mirror.tables[SyncTable.Groups]?.[stopped.groupId]?.default_currency;
+    const about = what
+      ? [
+          what.name,
+          what.amountMinor !== null && typeof currency === 'string'
+            ? formatMoney(money(what.amountMinor, currency as CurrencyCode), { locale })
+            : null,
+        ].filter(Boolean)
+      : [];
+    const title = what?.thing
+      ? [t.sync.changed[what.thing], about.join(' · ')].filter(Boolean).join(': ')
+      : t.extras.oneChangeFailed;
+    const vendorId =
+      change?.kind === MutationKind.CompanyVendorSet
+        ? (change.payload as { vendorId?: string }).vendorId
+        : undefined;
     const letGo = async () => {
       // ✕ reads as "dismiss", but it drops data only this phone has, so ask once.
       const ok = await confirm({
@@ -288,18 +168,24 @@ export function SyncBanner({ groupId }: { groupId?: string }) {
       >
         <Ionicons name="alert-circle" size={26} color={theme.color.negative} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text variant="body" tone="negative" numberOfLines={1} style={{ fontWeight: '700' }}>
-            {t.extras.oneChangeFailed}
+          <Text variant="body" tone="negative" numberOfLines={2} style={{ fontWeight: '700' }}>
+            {title}
           </Text>
-          <Text variant="caption" tone="muted" numberOfLines={2}>
-            {detail}
+          <Text variant="caption" tone="muted" numberOfLines={5}>
+            {what?.thing ? `${t.sync.notSaved} ${detail}` : detail}
           </Text>
         </View>
-        {canRetry ? (
+        {canRetry || vendorId ? (
           <Pressable
-            onPress={() => void retry(stopped.clientMutationId)}
+            onPress={() =>
+              vendorId
+                ? router.push(
+                    `/group/${stopped.groupId}/company-vendor-add?vendorId=${encodeURIComponent(vendorId)}`,
+                  )
+                : void retry(stopped.clientMutationId)
+            }
             accessibilityRole="button"
-            accessibilityLabel={t.extras.tryAgain}
+            accessibilityLabel={vendorId ? t.sync.openAgain : t.extras.tryAgain}
             hitSlop={6}
             style={({ pressed }) => ({
               paddingHorizontal: 12,
@@ -311,7 +197,7 @@ export function SyncBanner({ groupId }: { groupId?: string }) {
             })}
           >
             <Text variant="caption" tone="brand" style={{ fontWeight: '700' }}>
-              {t.extras.tryAgain}
+              {vendorId ? t.sync.openAgain : t.extras.tryAgain}
             </Text>
           </Pressable>
         ) : null}

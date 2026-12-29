@@ -15,7 +15,6 @@ vi.mock('@/lib/backend', () => ({
 }));
 
 const { putImage } = await import('../src/lib/storage');
-const { requestJson, requestRaw } = await import('../src/lib/cloud/http');
 
 /** A fetch that never answers and rejects with an AbortError when its signal fires. */
 function stalledFetch() {
@@ -37,7 +36,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
-  delete process.env.EXPO_PUBLIC_R2_ENABLED;
 });
 
 describe('presigned PUT timeout (120 s)', () => {
@@ -49,7 +47,6 @@ describe('presigned PUT timeout (120 s)', () => {
   } as const;
 
   beforeEach(() => {
-    process.env.EXPO_PUBLIC_R2_ENABLED = 'true';
     h.invoke.mockImplementation(async (_name: string, { body }: { body: { action: string } }) => ({
       data: body.action === 'put' ? { url: 'https://r2.example/put', headers: {} } : {},
       error: null,
@@ -82,34 +79,4 @@ describe('presigned PUT timeout (120 s)', () => {
     await putImage(input);
     expect(vi.getTimerCount()).toBe(0);
   });
-});
-
-describe('Drive request timeout (60 s)', () => {
-  for (const [name, call] of [
-    ['requestJson', () => requestJson('https://drive.example/files')],
-    ['requestRaw', () => requestRaw('https://drive.example/up', { method: 'PUT', headers: {} })],
-  ] as const) {
-    it(`${name} aborts a stalled exchange at the cap with the fetch's own error`, async () => {
-      const fetchMock = stalledFetch();
-      vi.stubGlobal('fetch', fetchMock);
-
-      const result = call().catch((e: Error) => e);
-      await vi.advanceTimersByTimeAsync(59_999);
-      expect(fetchMock.mock.calls[0]![1]!.signal!.aborted).toBe(false);
-
-      await vi.advanceTimersByTimeAsync(1);
-      expect(fetchMock.mock.calls[0]![1]!.signal!.aborted).toBe(true);
-      expect(await result).toMatchObject({ name: 'AbortError' });
-    });
-
-    it(`${name} clears its timer when the request completes`, async () => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(async () => ({ ok: true, status: 200, text: async () => '{"id":"1"}' }) as Response),
-      );
-
-      await expect(call()).resolves.toEqual({ id: '1' });
-      expect(vi.getTimerCount()).toBe(0);
-    });
-  }
 });

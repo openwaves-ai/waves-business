@@ -12,7 +12,7 @@ import { useMoneyDates } from '@/data/companyMoneyDates';
 import { useCompanyEntries } from '@/data/companyEntries';
 import { displayName } from '@/data/types';
 import { todayIso } from '@/data/personal';
-import { useStrings } from '@/i18n';
+import { useStrings, plural } from '@/i18n';
 
 export type CalendarKind = 'leave' | 'money' | 'work' | 'birthday';
 export interface CalendarItem {
@@ -62,6 +62,7 @@ function buildCalendarItems(
   money: readonly MoneyDate[],
   members: Members,
   t: Strings,
+  locale: string,
   year: number,
   month: number,
 ): CalendarItem[] {
@@ -191,7 +192,7 @@ function buildCalendarItems(
             day: anniversary,
             kind: 'birthday',
             subKind: 'anniversary',
-            title: t.calendar.anniversaryOf.replace('{name}', name).replace('{n}', String(years)),
+            title: plural(locale, years, t.calendar.anniversaryOf).replace('{name}', name),
             memberId,
             time: null,
             ref: null,
@@ -213,10 +214,10 @@ export function useCalendarItems(
   const tasks = useWorkTasks(groupId);
   const money = useMoneyDates(groupId);
   const { members } = useCompanyEntries(groupId);
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   return useMemo(
-    () => buildCalendarItems(cal, tasks, money, members, t, year, month),
-    [cal, tasks, money, members, t, year, month],
+    () => buildCalendarItems(cal, tasks, money, members, t, locale, year, month),
+    [cal, tasks, money, members, t, locale, year, month],
   );
 }
 
@@ -226,7 +227,7 @@ export function useUpcomingItems(groupId: string, limit: number): readonly Calen
   const tasks = useWorkTasks(groupId);
   const money = useMoneyDates(groupId);
   const { members } = useCompanyEntries(groupId);
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   return useMemo(() => {
     const month0 = new Date(`${today}T00:00:00Z`);
     month0.setUTCDate(1);
@@ -241,6 +242,7 @@ export function useUpcomingItems(groupId: string, limit: number): readonly Calen
           money,
           members,
           t,
+          locale,
           m.getUTCFullYear(),
           m.getUTCMonth() + 1,
         ),
@@ -250,5 +252,5 @@ export function useUpcomingItems(groupId: string, limit: number): readonly Calen
       .filter((item) => item.day >= today)
       .sort((a, b) => a.day.localeCompare(b.day))
       .slice(0, limit);
-  }, [cal, tasks, money, members, t, today, limit]);
+  }, [cal, tasks, money, members, t, locale, today, limit]);
 }

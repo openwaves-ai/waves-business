@@ -10,10 +10,11 @@ import { daysAgo } from '@/lib/company/clientRows';
 import type { FollowUpScope } from '@/lib/company/clients';
 import { CompanyPage, DoneFollowUp, whatsappUrl } from '@/lib/company/ClientParts';
 import { useCompanyClients, useFollowUps } from '@/lib/company/useClients';
+import { formatDay } from '@/lib/company/dates';
 
 export default function FollowUpsPage() {
   const { groupId } = useParams<{ groupId: string }>();
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const s = t.company.clients;
   const clients = useCompanyClients(groupId);
   const [scope, setScope] = useState<FollowUpScope>('all');
@@ -55,7 +56,7 @@ export default function FollowUpsPage() {
                   const client = byId.get(task.clientId ?? '')!;
                   return (
                     <div key={task.id}>
-                      <div className="item">
+                      <div className="item wraps">
                         <Link className="grow" href={`/c/${groupId}/clients/${client.id}`}>
                           <strong>{client.name}</strong>
                           <br />
@@ -64,7 +65,7 @@ export default function FollowUpsPage() {
                         <span>
                           {g.key === 'overdue'
                             ? fill(s.fuOverdueDays, { n: daysAgo(task.day, today) })
-                            : `${task.day}${task.dueTime ? ` ${task.dueTime}` : ''}`}
+                            : `${formatDay(task.day, locale)}${task.dueTime ? ` ${task.dueTime}` : ''}`}
                         </span>{' '}
                         {client.phone ? <a href={`tel:${client.phone}`}>{s.call}</a> : null}{' '}
                         {client.phone ? (

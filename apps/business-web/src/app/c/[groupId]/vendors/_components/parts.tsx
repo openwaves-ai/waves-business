@@ -19,6 +19,7 @@ import {
 import { useSync } from '@/lib/sync';
 import { money } from '@/lib/money';
 import { waves } from '@/lib/waves';
+import { formatDay } from '@/lib/company/dates';
 
 /** The flat string labels of company.vendors (the print renderers take a plain map). */
 export const labelsOf = (s: object): Record<string, string> =>
@@ -32,8 +33,9 @@ export function useVendorFormat(currency: string) {
   const s = t.company.vendors;
   return {
     s,
+    locale,
     money: (minor: bigint) => money(minor, currency, locale),
-    date: (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale),
+    date: (iso: string) => formatDay(iso, locale),
     methods: { upi: s.mUpi, bank: s.mBank, cash: s.mCash, other: s.mOther } as Record<
       string,
       string
@@ -91,7 +93,9 @@ export function OrderStatusChip({ order }: { order: Pick<VendorOrder, 'status' |
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <p>
-      <Link href={href}>{children}</Link>
+      <Link className="back-link" href={href}>
+        {children}
+      </Link>
     </p>
   );
 }
@@ -116,6 +120,7 @@ export function Field({
   maxLength = 120,
   type = 'text',
   inputMode,
+  error,
 }: {
   label: string;
   value: string;
@@ -123,6 +128,7 @@ export function Field({
   maxLength?: number;
   type?: string;
   inputMode?: 'decimal' | 'numeric' | 'tel' | 'email';
+  error?: string | null;
 }) {
   return (
     <label className="field">
@@ -132,8 +138,10 @@ export function Field({
         inputMode={inputMode}
         value={value}
         maxLength={maxLength}
+        aria-invalid={error ? true : undefined}
         onChange={(e) => onChange(e.target.value)}
       />
+      {error ? <span role="alert">{error}</span> : null}
     </label>
   );
 }

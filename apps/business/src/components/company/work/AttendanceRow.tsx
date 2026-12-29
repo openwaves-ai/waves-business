@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   interpolateColor,
   ReduceMotion,
@@ -11,10 +11,13 @@ import Animated, {
 import { hapticLight, iconSize, Text, useTheme } from '@waves/ui';
 import { PersonAvatar, type PersonAvatarProps } from '@/components/PersonAvatar';
 import { companyInk } from '@/components/company/ink';
+import { FitRow } from '@/components/standard';
 import { withAlpha } from '@/components/company/dashboard/overviewKit';
 import type { AttendanceStatus } from '@/data/companyWorkday';
 import { EASE_OUT } from '@/lib/anim';
 import { useReducedMotion } from '@/lib/reducedMotion';
+import { textRoom } from '@/lib/textRoom';
+import { thumbOffset } from '@/lib/thumbOffset';
 
 /** One compact row: avatar, name + ID (+ leave / half-day chip) and the Present | Absent control. */
 export function AttendanceRow({
@@ -35,7 +38,7 @@ export function AttendanceRow({
   member: PersonAvatarProps['member'];
   name: string;
   ghost?: boolean;
-  /** The employee ID. */
+  /** The employee ID and the sites the person is on. */
   subtitle: string;
   status: AttendanceStatus | undefined;
   /** Approved leave locks the control; applied (pending) leave only adds a chip. */
@@ -65,23 +68,25 @@ export function AttendanceRow({
   const thumbW = useSharedValue(0);
   const thumbShown = useSharedValue(0);
   const thumbRed = useSharedValue(0);
-  const target = status === 'present' || status === 'absent' ? box[status] : null;
+  const on = status === 'present' || status === 'absent' ? box[status] : null;
+  const other = status === 'present' ? box.absent : box.present;
+  const targetW = on && other ? on.w : 0;
+  const targetX = on && other ? thumbOffset(on, other, I18nManager.isRTL) : 0;
   useEffect(() => {
     const config = {
       duration: 180,
       easing: EASE_OUT,
       reduceMotion: reduceMotion ? ReduceMotion.Always : ReduceMotion.System,
     };
-    if (target) {
+    if (targetW) {
       // First placement jumps; after that it slides.
       const jump = thumbW.get() === 0;
-      const x = target.x - 1; // the track's 1dp border sits outside the absolute box
-      thumbX.set(jump ? x : withTiming(x, config));
-      thumbW.set(target.w);
+      thumbX.set(jump ? targetX : withTiming(targetX, config));
+      thumbW.set(targetW);
     }
-    thumbShown.set(withTiming(target ? 1 : 0, config));
+    thumbShown.set(withTiming(targetW ? 1 : 0, config));
     thumbRed.set(withTiming(status === 'absent' ? 1 : 0, config));
-  }, [target, status, reduceMotion, thumbX, thumbW, thumbShown, thumbRed]);
+  }, [targetW, targetX, status, reduceMotion, thumbX, thumbW, thumbShown, thumbRed]);
   // Computed here: withAlpha is plain JS and cannot run on the UI thread.
   const absentTint = withAlpha(ci.red, 0.08);
   const thumbStyle = useAnimatedStyle(() => ({
@@ -133,7 +138,14 @@ export function AttendanceRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={name}
+      accessibilityLabel={[
+        name,
+        subtitle,
+        chipText,
+        status === 'present' ? labels.present : status === 'absent' ? labels.absent : null,
+      ]
+        .filter(Boolean)
+        .join(', ')}
       onPress={onOpen}
       onLongPress={onOpen}
       style={{
@@ -147,84 +159,95 @@ export function AttendanceRow({
       }}
     >
       <PersonAvatar member={member} name={name} ghost={ghost} size={36} />
-      <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Text numberOfLines={1} style={{ fontWeight: '700', flexShrink: 1 }}>
-            {name}
-          </Text>
-          {hasNote ? (
-            <Ionicons name="chatbox-ellipses" size={iconSize.sm} color={theme.color.textMuted} />
+      {/* The name in full, never broken inside a word: a wide control goes under it. */}
+      <FitRow
+        style={{ flex: 1 }}
+        room={textRoom([name], 16) + (hasNote ? 24 : 0)}
+        sideAlign="flex-end"
+        side={
+          leave === 'approved' ? (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 4,
+                height: 32,
+                paddingHorizontal: 12,
+                borderRadius: theme.radius.lg,
+                backgroundColor: theme.color.surfaceMuted,
+              }}
+            >
+              <Ionicons name="lock-closed" size={iconSize.sm} color={theme.color.textMuted} />
+              <Text variant="caption" tone="muted" style={{ fontWeight: '700' }}>
+                {labels.leave}
+              </Text>
+            </View>
+          ) : (
+            <View
+              style={{
+                flexDirection: 'row',
+                borderRadius: theme.radius.lg,
+                padding: 2,
+                borderWidth: 1,
+                borderColor: theme.color.border,
+                backgroundColor: theme.color.surfaceMuted,
+              }}
+            >
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  {
+                    position: 'absolute',
+                    start: 0,
+                    top: 2,
+                    height: 32,
+                    borderRadius: theme.radius.lg,
+                    borderColor: ci.red,
+                  },
+                  thumbStyle,
+                ]}
+              />
+              {seg('present')}
+              {seg('absent')}
+            </View>
+          )
+        }
+      >
+        <View style={{ gap: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            {/* In full: two people can share a first name, and the mark decides somebody's wages. */}
+            <Text style={{ fontWeight: '700', flexShrink: 1 }}>{name}</Text>
+            {hasNote ? (
+              <Ionicons name="chatbox-ellipses" size={iconSize.sm} color={theme.color.textMuted} />
+            ) : null}
+          </View>
+          {subtitle ? (
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {subtitle}
+            </Text>
+          ) : null}
+          {chipText ? (
+            <View
+              style={{
+                alignSelf: 'flex-start',
+                marginTop: 2,
+                paddingHorizontal: 8,
+                paddingVertical: 1,
+                borderRadius: theme.radius.sm,
+                backgroundColor: `${chipColor}1A`,
+              }}
+            >
+              <Text
+                variant="micro"
+                numberOfLines={1}
+                style={{ color: chipColor, fontWeight: '700' }}
+              >
+                {chipText}
+              </Text>
+            </View>
           ) : null}
         </View>
-        {subtitle ? (
-          <Text variant="caption" tone="muted" numberOfLines={1}>
-            {subtitle}
-          </Text>
-        ) : null}
-        {chipText ? (
-          <View
-            style={{
-              alignSelf: 'flex-start',
-              marginTop: 2,
-              paddingHorizontal: 8,
-              paddingVertical: 1,
-              borderRadius: theme.radius.sm,
-              backgroundColor: `${chipColor}1A`,
-            }}
-          >
-            <Text variant="micro" numberOfLines={1} style={{ color: chipColor, fontWeight: '700' }}>
-              {chipText}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-      {leave === 'approved' ? (
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 4,
-            height: 32,
-            paddingHorizontal: 12,
-            borderRadius: theme.radius.lg,
-            backgroundColor: theme.color.surfaceMuted,
-          }}
-        >
-          <Ionicons name="lock-closed" size={iconSize.sm} color={theme.color.textMuted} />
-          <Text variant="caption" tone="muted" style={{ fontWeight: '700' }}>
-            {labels.leave}
-          </Text>
-        </View>
-      ) : (
-        <View
-          style={{
-            flexDirection: 'row',
-            borderRadius: theme.radius.lg,
-            padding: 2,
-            borderWidth: 1,
-            borderColor: theme.color.border,
-            backgroundColor: theme.color.surfaceMuted,
-          }}
-        >
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              // left: 0 pins the origin to the physical left in RTL too, where the segment x is measured from.
-              {
-                position: 'absolute',
-                left: 0,
-                top: 2,
-                height: 32,
-                borderRadius: theme.radius.lg,
-                borderColor: ci.red,
-              },
-              thumbStyle,
-            ]}
-          />
-          {seg('present')}
-          {seg('absent')}
-        </View>
-      )}
+      </FitRow>
     </Pressable>
   );
 }

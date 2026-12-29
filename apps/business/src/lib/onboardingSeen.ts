@@ -35,16 +35,18 @@
  * migration can touch one, and awaiting would hold the gate's spinner behind a
  * dozen storage reads to answer a question that does not depend on them. The
  * sweep still runs at boot, and not merely because some provider happens to
- * mount: the root layout calls `applyStoredSessionReplayConsent()` at module
- * scope, and `lib/sessionReplay` imports `legacyKeys`, so importing the layout
- * starts the migration. (Half a dozen other modules import it too, but that one
- * is the guarantee — it is the one a refactor would have to break on purpose.)
+ * mount: the root layout imports `lib/legacyKeys` for its effect, so importing
+ * the layout starts the migration. (Half a dozen other modules import it too,
+ * but that one is the guarantee — it is the one a refactor would have to break
+ * on purpose.)
  *
  * Nothing in here rejects. Storage refusing to answer must not decide anything
  * dramatic, so each reader states its own safe direction below.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import { forgetUsageChoice } from '@/lib/usageConsent';
 
 /**
  * One slot per account, per flag. The suffix is the account id; the stems are
@@ -96,12 +98,6 @@ const introAnswers = new Map<string, boolean>();
 export const knownOnboardingSeen = (ownerId: string): boolean | undefined =>
   introAnswers.get(ownerId);
 
-/** Remember that this account is done with the intro. Never rejects. */
-export const rememberOnboardingSeen = (ownerId: string): Promise<void> => {
-  introAnswers.set(ownerId, true);
-  return writeFlag(introSlot(ownerId));
-};
-
 /**
  * Has this account already had the Home coach-marks? Never rejects.
  *
@@ -112,31 +108,6 @@ export const tourSeen = (ownerId: string): Promise<boolean> => readFlag(tourSlot
 
 /** Remember that this account is done with the coach-marks. Never rejects. */
 export const rememberTourSeen = (ownerId: string): Promise<void> => writeFlag(tourSlot(ownerId));
-
-/**
- * Has this account already been shown the Personal tab's intro? Never rejects.
- *
- * Unreadable storage reports "seen": the intro is a full-screen layer over the
- * tab, and a phone that cannot answer must not trap somebody behind it.
- */
-export const personalIntroSeen = (ownerId: string): Promise<boolean> =>
-  readFlag(personalIntroSlot(ownerId), true);
-
-/** Remember that this account is done with the Personal intro. Never rejects. */
-export const rememberPersonalIntroSeen = (ownerId: string): Promise<void> =>
-  writeFlag(personalIntroSlot(ownerId));
-
-/** Listeners told when the Personal intro stops being wanted (setup started). */
-const introDismissers = new Set<() => void>();
-export function onPersonalIntroDismissed(listener: () => void): () => void {
-  introDismissers.add(listener);
-  return () => introDismissers.delete(listener);
-}
-/** Setup is the deeper version of the intro: starting it closes and retires the tour. */
-export function dismissPersonalIntro(ownerId: string): void {
-  if (ownerId) void rememberPersonalIntroSeen(ownerId);
-  for (const listener of introDismissers) listener();
-}
 
 /**
  * Drop both answers for an account that no longer exists. Never rejects.
@@ -150,6 +121,7 @@ export function dismissPersonalIntro(ownerId: string): void {
  */
 export async function forgetTours(ownerId: string): Promise<void> {
   introAnswers.delete(ownerId);
+  await forgetUsageChoice(ownerId);
   try {
     await AsyncStorage.removeItem(introSlot(ownerId));
     await AsyncStorage.removeItem(tourSlot(ownerId));

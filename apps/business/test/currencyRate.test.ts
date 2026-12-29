@@ -12,8 +12,6 @@
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { money, rateFromAmounts, rateToDecimal } from '@waves/core';
-
 import { currencyMark, currencyName } from '../src/lib/tripRates';
 
 // The component module pulls React Native, the UI kit and the network in at
@@ -32,8 +30,6 @@ vi.mock('@waves/ui', () => ({
 vi.mock('@/i18n', () => ({ useStrings: () => ({ t: {} }) }));
 vi.mock('@/lib/errors', () => ({ friendlyError: (error: unknown) => String(error) }));
 vi.mock('@/data/api', () => ({ fetchFxRate: vi.fn() }));
-
-const { parseMinor } = await import('../src/components/CurrencyRate');
 
 describe('currencyMark', () => {
   it('gives a currency’s own symbol', () => {
@@ -73,47 +69,5 @@ describe('currencyName', () => {
     } finally {
       (Intl as { DisplayNames?: unknown }).DisplayNames = original;
     }
-  });
-});
-
-describe('parseMinor (the charged amount)', () => {
-  it('reads decimal text as exact minor units', () => {
-    expect(parseMinor('4562.50', 'INR')).toBe(456_250n);
-    expect(parseMinor('4562.5', 'INR')).toBe(456_250n);
-    expect(parseMinor('4562', 'INR')).toBe(456_200n);
-    expect(parseMinor('  0.07 ', 'INR')).toBe(7n);
-  });
-
-  it('ignores thousands separators', () => {
-    expect(parseMinor('1,23,456.78', 'INR')).toBe(12_345_678n);
-  });
-
-  it('uses the currency’s own exponent', () => {
-    expect(parseMinor('1500', 'JPY')).toBe(1_500n);
-    expect(parseMinor('1.234', 'KWD')).toBe(1_234n);
-  });
-
-  // A rate built from "10.999" read as ₹10.99 would be for a figure nobody typed.
-  it('refuses a charged amount with more decimals than the currency has', () => {
-    expect(() => parseMinor('10.999', 'INR')).toThrow('not an amount');
-    expect(() => parseMinor('1500.9', 'JPY')).toThrow('not an amount');
-    // Trailing zeros past the currency's decimals change nothing.
-    expect(parseMinor('1500.00', 'JPY')).toBe(1500n);
-    expect(parseMinor('10.990', 'INR')).toBe(1099n);
-  });
-
-  it('refuses anything that is not plainly an amount', () => {
-    for (const text of ['', '   ', 'abc', '-5', '1e3', '.5', '5.', '12.3.4', '₹100']) {
-      expect(() => parseMinor(text, 'INR'), text).toThrow('not an amount');
-    }
-  });
-
-  it('implies the rate the card stores from what the bank charged', () => {
-    // $50.00 charged as ₹4,150.00 → 83 rupees to the dollar.
-    const rate = rateFromAmounts(
-      money(5_000n, 'USD' as never),
-      money(parseMinor('4,150.00', 'INR'), 'INR' as never),
-    );
-    expect(Number(rateToDecimal(rate))).toBe(83);
   });
 });

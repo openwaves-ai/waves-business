@@ -21,6 +21,7 @@ import {
 } from 'react-native';
 
 import {
+  isolateIn,
   companyFileType,
   filterCompanyFiles,
   normaliseLinkUrl,
@@ -54,7 +55,7 @@ import {
   type CompanyFile,
   type CompanyFolder,
 } from '@/data/companyFiles';
-import { fill, useStrings } from '@/i18n';
+import { fill, useStrings, plural } from '@/i18n';
 import { formatBytes } from '@/lib/bytes';
 import { useDialog } from '@/lib/dialog';
 import { router } from '@/lib/navigation';
@@ -215,8 +216,8 @@ export default function CompanyFilesScreen() {
   const meta = (file: CompanyFile) => {
     const base =
       file.kind === 'link'
-        ? `${file.url?.replace(/^https?:\/\//i, '').split('/')[0] ?? ''} · ${date(file.createdAt)}`
-        : `${formatBytes(file.sizeBytes, locale)} · ${date(file.createdAt)}`;
+        ? `${file.url?.replace(/^https?:\/\//i, '').split('/')[0] ?? ''} · ${isolateIn(locale, date(file.createdAt))}`
+        : `${isolateIn(locale, formatBytes(file.sizeBytes, locale))} · ${isolateIn(locale, date(file.createdAt))}`;
     // Say who can see it when it is not everyone.
     if (file.visibility === 'managers') return `${base} · ${s.visManagers}`;
     if (file.visibility === 'owners') return `${base} · ${s.visOwners}`;
@@ -351,7 +352,7 @@ export default function CompanyFilesScreen() {
         'folder',
         ci.amber,
         f.name,
-        fill(s.folderItems, { n: itemCount(f.id) }),
+        plural(locale, itemCount(f.id), s.folderItems),
         () => setFolderId(f.id),
         folderMenu(f),
         i === shownFolders.length - 1 && shownFiles.length === 0,

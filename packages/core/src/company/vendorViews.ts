@@ -8,6 +8,7 @@ import {
   sortVendorLines,
   vendorBalance,
   vendorLineCounts,
+  vendorMoneyOut,
   type Vendor,
   type VendorLine,
   type VendorPayMethod,
@@ -82,7 +83,7 @@ export function vendorStatus(balance: bigint, overdue: bigint, toReview: number)
   return balance > 0n ? 'toPay' : 'settled';
 }
 
-/** Money recorded as paid to vendors this month and last, so "paid" totals can count it beside wages. */
+/** Money handed to vendors this month and last, advances included, so "paid" totals can count it beside staff. */
 export function paidToVendors(
   lines: readonly VendorLine[],
   today: string,
@@ -92,7 +93,7 @@ export function paidToVendors(
   let thisMonth = 0n;
   let lastMonth = 0n;
   for (const l of lines) {
-    if (l.deleted || l.kind !== 'payment' || !vendorLineCounts(l)) continue;
+    if (!vendorMoneyOut(l)) continue;
     if (l.occurredOn.startsWith(month)) thisMonth += l.amount;
     else if (l.occurredOn.startsWith(before)) lastMonth += l.amount;
   }
@@ -127,8 +128,7 @@ export function vendorDashboard(
     const ownReceipts = vendorReceiptCount(own, period, today);
     receipts += ownReceipts;
     for (const l of own)
-      if (vendorLineCounts(l) && l.kind === 'payment' && l.occurredOn.startsWith(month))
-        paidThisMonth += l.amount;
+      if (vendorMoneyOut(l) && l.occurredOn.startsWith(month)) paidThisMonth += l.amount;
     rows.push({
       vendor,
       balance,
@@ -167,9 +167,12 @@ export function filterVendorRows(
   });
 }
 
-/** Latest live payment (by date, then creation) for "Last payment". */
-export function lastVendorPayment(lines: readonly VendorLine[]): VendorLine | null {
-  return sortVendorLines(lines.filter((l) => !l.deleted && l.kind === 'payment'))[0] ?? null;
+/** Latest live payment (by date, then creation) for "Last payment", with all that was handed over, as on its receipt. */
+export function lastVendorPayment(
+  lines: readonly VendorLine[],
+): { readonly line: VendorLine; readonly total: bigint } | null {
+  const [line] = sortVendorLines(lines.filter((l) => !l.deleted && l.kind === 'payment'));
+  return line ? { line, total: line.amount + (advanceWith(line, lines)?.amount ?? 0n) } : null;
 }
 
 /** Remaining balance after paying `amount` now, and any part that becomes an advance. */
@@ -198,13 +201,37 @@ export function splitVendorPayment(
 
 // ---- receipt ----
 
+/**
+ * The id of the advance saved together with a payment, when more was handed over than was owed: the payment's
+ * id with its last bit flipped. The two rows have no other link (the server knows them as separate lines), and
+ * the receipt must show both. Null for an id that is not a UUID.
+ */
+export function pairedAdvanceId(paymentId: string): string | null {
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(paymentId)) return null;
+  return paymentId.slice(0, -1) + (parseInt(paymentId.slice(-1), 16) ^ 1).toString(16);
+}
+
+/** The advance handed over together with this payment, if there was one. */
+function advanceWith(payment: VendorLine, lines: readonly VendorLine[]): VendorLine | undefined {
+  const id = pairedAdvanceId(payment.id);
+  return lines.find(
+    (l) =>
+      l.id === id && l.kind === 'advance' && l.vendorId === payment.vendorId && vendorLineCounts(l),
+  );
+}
+
 export const receiptLabel = (no: number | null | undefined): string => (no ? `#R-${no}` : '');
 
 export interface VendorReceipt {
   readonly receiptNo: number | null;
   readonly vendorName: string;
   readonly date: string;
+  /** The part that paid what was owed. */
   readonly amount: bigint;
+  /** What was handed over beyond that, kept as an advance (0 when nothing was). */
+  readonly advance: bigint;
+  /** Everything handed over: `amount` plus `advance`. */
+  readonly total: bigint;
   readonly method: VendorPayMethod | null;
   readonly reference: string | null;
   readonly note: string | null;
@@ -218,23 +245,42 @@ export interface VendorReceipt {
   readonly pending: boolean;
 }
 
-/** A payment's receipt: the balance is what remained once every line up to and including it counted. */
+/**
+ * Did `line` count before `payment` was recorded? Dates do not say: a payment can be dated before an entry that
+ * was already there. The server stamps each entry as it saves it, in the order this phone queued them, and what
+ * is still queued comes after what is saved: a phone clock is never compared with the server's. At equal times a
+ * bill or an advance counts, and payments go by receipt number.
+ */
+function countedBefore(line: VendorLine, payment: VendorLine): boolean {
+  if (line.queuedSeq !== undefined || payment.queuedSeq !== undefined)
+    return (line.queuedSeq ?? -1) < (payment.queuedSeq ?? -1);
+  // Compared as plain text: localeCompare puts "23+00:00" after "23.1+00:00".
+  const at = line.reviewedAt ?? line.createdAt;
+  if (at !== payment.createdAt) return at < payment.createdAt;
+  return line.kind !== 'payment' || (line.receiptNo ?? 0) < (payment.receiptNo ?? 0);
+}
+
+/**
+ * A payment's receipt. The balance is what was owed when the payment was recorded, less the payment and the
+ * advance handed over with it, so it agrees with how the amount was split, and an entry added later with an
+ * earlier date does not change a receipt already handed over.
+ */
 export function buildReceipt(
   line: VendorLine,
   vendor: Pick<Vendor, 'name'>,
   lines: readonly VendorLine[],
 ): VendorReceipt {
+  const extra = advanceWith(line, lines);
   const upTo = lines.filter(
-    (l) =>
-      l.id === line.id ||
-      l.occurredOn < line.occurredOn ||
-      (l.occurredOn === line.occurredOn && l.createdAt <= line.createdAt),
+    (l) => l.id === line.id || l.id === extra?.id || countedBefore(l, line),
   );
   return {
     receiptNo: line.receiptNo ?? null,
     vendorName: vendor.name,
     date: line.occurredOn,
     amount: line.amount,
+    advance: extra?.amount ?? 0n,
+    total: line.amount + (extra?.amount ?? 0n),
     method: line.method ?? null,
     reference: line.reference ?? null,
     note: line.note,
@@ -242,7 +288,7 @@ export function buildReceipt(
     received: !!line.receivedAt,
     disputed: !!line.disputedAt,
     disputeNote: line.disputedAt ? (line.disputeNote ?? null) : null,
-    pending: !!line.pending,
+    pending: !!line.pending || !!extra?.pending,
   };
 }
 
@@ -267,7 +313,10 @@ export interface VendorStatementRow {
   readonly balance: bigint;
 }
 
-/** Oldest first, counting lines only, with the running balance after each. */
+/**
+ * Oldest first by date, counting lines only, with the running balance after each. This is the account by date:
+ * for a backdated entry it differs from the receipt, which is the balance when the payment was recorded.
+ */
 export function buildVendorStatement(lines: readonly VendorLine[]): {
   rows: VendorStatementRow[];
   balance: bigint;

@@ -35,6 +35,7 @@ import { requireOptionalNativeModule } from 'expo';
 import { AppState, Linking, Platform } from 'react-native';
 
 import { deviceCountry } from '@/i18n';
+import { APP_STORE_URL } from '@/lib/storeIds';
 import {
   isPutOff,
   newerStoreVersion,
@@ -58,10 +59,7 @@ const native =
     ? requireOptionalNativeModule<NativeStoreUpdate>('WavesStoreUpdate')
     : null;
 
-/** The app's App Store record (`ascAppId` in eas.json). */
-const APP_STORE_ID = '6813446645';
 const IOS_BUNDLE_ID = 'app.waves.business';
-const APP_STORE_URL = `itms-apps://apps.apple.com/app/id${APP_STORE_ID}`;
 
 const DISMISSED_KEY = 'waves.storeUpdate.dismissed';
 
@@ -88,6 +86,8 @@ export function useStoreUpdate(): StoreUpdateValue {
 }
 
 async function checkAppStore(): Promise<UpdatePhase> {
+  // No store page to open yet: offer no update.
+  if (!APP_STORE_URL) return NO_UPDATE;
   try {
     const country = (deviceCountry() ?? 'US').toLowerCase();
     const response = await fetch(
@@ -154,7 +154,7 @@ export function StoreUpdateProvider({ children }: { children: ReactNode }) {
 
   const update = useCallback(() => {
     if (Platform.OS === 'ios') {
-      void Linking.openURL(APP_STORE_URL).catch(() => undefined);
+      if (APP_STORE_URL) void Linking.openURL(APP_STORE_URL).catch(() => undefined);
       return;
     }
     void native

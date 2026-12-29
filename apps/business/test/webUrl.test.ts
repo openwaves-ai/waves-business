@@ -6,17 +6,22 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import linkHost from '../link-host.json';
+
 const ENV_KEY = 'EXPO_PUBLIC_WEB_URL';
 
-async function loadWith(value: string | undefined) {
+/** The module as built with this setting; most tests here read it as it is before the switch. */
+async function loadWith(value: string | undefined, current = 'app.wavs.co.in') {
   if (value === undefined) delete process.env[ENV_KEY];
   else process.env[ENV_KEY] = value;
   vi.resetModules();
+  vi.doMock('../link-host.json', () => ({ default: { ...linkHost, current } }));
   return import('@/lib/webUrl');
 }
 
 afterEach(() => {
   delete process.env[ENV_KEY];
+  vi.doUnmock('../link-host.json');
   vi.resetModules();
 });
 
@@ -66,5 +71,34 @@ describe('incoming hosts', () => {
     expect(mod.INVITE_HOSTS.has('app.example.org')).toBe(true);
     expect(mod.INVITE_HOSTS.has('app.wavs.co.in')).toBe(true);
     expect(mod.INVITE_HOSTS.has('evil.example')).toBe(false);
+  });
+
+  // The scanner and "paste a link" both read a link with `tokenFromScan`.
+  const read = async (current: string) => {
+    const mod = await loadWith(undefined, current);
+    const { tokenFromScan } = await import('@/lib/inviteLink');
+    return {
+      own: tokenFromScan(mod.groupJoinLink('t')),
+      waves: ['app.wavs.co.in', 'wavs.co.in', 'www.wavs.co.in'].map((host) =>
+        tokenFromScan(`https://${host}/join#t`),
+      ),
+      intended: tokenFromScan(`https://${linkHost.intended}/join#t`),
+    };
+  };
+
+  it('reads the Waves hosts while the link host has not been switched', async () => {
+    expect(await read('app.wavs.co.in')).toEqual({
+      own: 't',
+      waves: ['t', 't', 't'],
+      intended: null,
+    });
+  });
+
+  it('stops reading them by itself once `current` is switched', async () => {
+    expect(await read(linkHost.intended)).toEqual({
+      own: 't',
+      waves: [null, null, null],
+      intended: 't',
+    });
   });
 });

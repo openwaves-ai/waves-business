@@ -1,15 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveFab } from '../src/lib/tabBar';
 import {
-  companyActiveKey,
   companyOverviewRoute,
   companyBackRoute,
   companyBarActiveKey,
   companyBarRoute,
   isCompanyMode,
   viewerRoleIn,
-  isCompanyTabRoot,
   viewerCompanyIds,
 } from '../src/lib/companyTab';
 
@@ -57,38 +54,6 @@ describe('viewerCompanyIds', () => {
         'viewer',
       ),
     ).toEqual(['first']);
-  });
-});
-
-describe('companyActiveKey', () => {
-  it('highlights the companies list and company subroutes', () => {
-    expect(companyActiveKey(['companies'], null, [])).toBe('company');
-    expect(companyActiveKey(['companies', 'details'], null, [])).toBe('company');
-    expect(companyActiveKey(['group', '[id]'], 'a', ['a', 'b'])).toBe('company');
-    expect(companyActiveKey(['group', '[id]', 'members'], 'a', ['a'])).toBe('company');
-  });
-
-  it('leaves unrelated routes, groups and null group ids inactive', () => {
-    expect(companyActiveKey([], null, ['a'])).toBe('');
-    expect(companyActiveKey(['captures'], 'a', ['a'])).toBe('');
-    expect(companyActiveKey(['group', '[id]'], 'b', ['a'])).toBe('');
-    expect(companyActiveKey(['group', '[id]'], null, ['a'])).toBe('');
-  });
-});
-
-describe('isCompanyTabRoot', () => {
-  it('recognizes only the list root or the sole company root', () => {
-    expect(isCompanyTabRoot(['companies'], null, [])).toBe(true);
-    expect(isCompanyTabRoot(['group', '[id]'], 'a', ['a'])).toBe(true);
-    expect(isCompanyTabRoot(['companies', 'details'], null, ['a'])).toBe(false);
-    expect(isCompanyTabRoot(['group', '[id]', 'members'], 'a', ['a'])).toBe(false);
-    expect(isCompanyTabRoot(['group', '[id]'], 'a', ['a', 'b'])).toBe(false);
-    expect(isCompanyTabRoot(['group', '[id]'], 'b', ['a'])).toBe(false);
-    expect(isCompanyTabRoot(['group', '[id]'], null, ['a'])).toBe(false);
-    expect(isCompanyTabRoot(['group', '[id]'], 'a', [])).toBe(false);
-    expect(isCompanyTabRoot(['group'], 'a', ['a'])).toBe(false);
-    expect(isCompanyTabRoot(['captures', '[id]'], 'a', ['a'])).toBe(false);
-    expect(isCompanyTabRoot([], null, [])).toBe(false);
   });
 });
 
@@ -160,17 +125,5 @@ describe('company bar navigation', () => {
   it('marks Overview arrivals as tab or back so only forward pushes slide in', () => {
     expect(companyOverviewRoute('a', 'tab')).toBe('/group/a?nav=tab');
     expect(companyOverviewRoute('a', 'back')).toBe('/group/a?nav=back');
-  });
-  it('hides the add button on entry, wages, invite and export', () => {
-    for (const s of [
-      'company-entry',
-      'company-wages',
-      'company-calendar',
-      'company-bills',
-      'invite',
-      'export',
-    ])
-      expect(resolveFab(['group', '[id]', s])).toBe(false);
-    expect(resolveFab(['group', '[id]', 'company-people'])).toBe(true);
   });
 });

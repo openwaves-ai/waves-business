@@ -6,12 +6,12 @@
 import {
   overdueBills,
   unpaidBills,
-  unpaidBillsTotal,
   type CompanyDocSavePayload,
   type CompanyDocType,
   type DocItemInput,
   type DocTax,
   type MirrorCompanyDoc,
+  localDay,
 } from '@waves/core';
 
 export interface DocFormValues {
@@ -58,7 +58,11 @@ export function docSavePayload(docId: string, v: DocFormValues): CompanyDocSaveP
 }
 
 export const docStatusPayload = (docId: string, status: EstimateStatus) => ({ docId, status });
-export const docConvertPayload = (docId: string, billId: string) => ({ docId, billId });
+export const docConvertPayload = (docId: string, billId: string) => ({
+  docId,
+  billId,
+  localDay: localDay(),
+});
 export const docVoidPayload = (docId: string) => ({ docId });
 export const docPaymentPayload = (
   docId: string,
@@ -86,20 +90,6 @@ export function filterDocs(
         ? unpaidBills(live)
         : live.filter((d) => filter === 'all' || d.docType === filter)
   ).filter((d) => !q || `${label(d)} ${d.customerName}`.toLowerCase().includes(q));
-}
-
-export function docStats(docs: readonly MirrorCompanyDoc[]) {
-  const live = docs.filter((d) => !d.deleted);
-  const bills = live.filter((d) => d.docType === 'bill');
-  const unpaid = unpaidBills(live);
-  return {
-    total: live.reduce((a, d) => a + d.totalMinor, 0n),
-    count: live.length,
-    unpaidMinor: unpaidBillsTotal(live),
-    unpaidCount: unpaid.length,
-    paidMinor: bills.reduce((a, d) => a + d.paidMinor, 0n),
-    paidCount: bills.filter((d) => d.paidMinor > 0n).length,
-  };
 }
 
 /** The estimate's next status buttons. */

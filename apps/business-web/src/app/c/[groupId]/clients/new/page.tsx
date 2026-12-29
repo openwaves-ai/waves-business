@@ -5,6 +5,8 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 
 import {
   CLIENT_SOURCES,
+  contactPhoneError,
+  newClientPlan,
   formatMinorInput,
   type ClientPriority,
   type ClientSource,
@@ -22,6 +24,7 @@ import { CompanyPage, minorFrom, useSourceLabel } from '@/lib/company/ClientPart
 import { useCompanyClients, useCompanyWrite } from '@/lib/company/useClients';
 import { addDays } from '@waves/core';
 import { fill } from '@/i18n';
+import { errorLanguage } from '@/lib/errorLanguage';
 import { todayIso } from '@/lib/company/view';
 import { b56, CLIENT_CATEGORIES, categoryLabel } from '@/lib/company/b56Strings';
 import { matchClients } from '@/lib/company/clientMatch';
@@ -55,7 +58,9 @@ function Form() {
   const [need, setNeed] = useState('');
   const [source, setSource] = useState<ClientSource>('walk_in');
   const [owner, setOwner] = useState<string | null | undefined>(undefined);
-  const [follow, setFollow] = useState<Follow>('today');
+  // Null until somebody picks: an inquiry is followed up today, a client saved on their own is not.
+  const [followPick, setFollow] = useState<Follow | null>(null);
+  const [tried, setTried] = useState(false);
   const [pickedDay, setPickedDay] = useState(today);
   const [value, setValue] = useState('');
   const [address, setAddress] = useState('');
@@ -103,6 +108,16 @@ function Form() {
   const assignable = view.owners.filter(
     (m) => co.isOwner || m.id === view.myMemberId || co.manageableIds.has(m.id),
   );
+  const { withInquiry, ready, stage } = newClientPlan({
+    editing: existing !== undefined,
+    attached: attached !== null,
+    name,
+    need,
+    hasValue: minorFrom(value, co.currency) > 0n,
+    canManage: view.canManage,
+  });
+  const follow: Follow = followPick ?? (withInquiry ? 'today' : 'none');
+  const phoneError = attached ? null : contactPhoneError(phone, existing?.phone, errorLanguage());
   const day = {
     today,
     tomorrow: addDays(today, 1),
@@ -112,7 +127,8 @@ function Form() {
   }[follow];
 
   const submit = async () => {
-    if (busy || !name.trim() || emailBad) return;
+    if (busy || !ready || emailBad) return;
+    if (phoneError) return setTried(true);
     const minor = minorFrom(value, co.currency);
     const valueMinor = minor > 0n ? minor.toString() : null;
     const saved = attached
@@ -131,25 +147,26 @@ function Form() {
             priority,
             expectedValueMinor: valueMinor,
             ownerMemberId: ownerId,
-            stage: existing?.stage ?? 'inquiry',
+            stage: existing?.stage ?? stage,
             lostReason: existing?.lostReason ?? null,
           },
           ids.client,
         );
     if (saved.payload && !(await run(clientKinds.set, saved.payload))) return;
     if (!existing) {
-      // A new client starts with its first inquiry, carrying what they need and the expected value.
-      const inq = inquirySetPayload(
-        {
-          clientId: saved.clientId,
-          title: need.trim() || name.trim(),
-          details: need.trim().length > 120 ? need.trim() : null,
-          expectedValueMinor: valueMinor,
-          inquiryDate: today,
-        },
-        ids.inquiry,
-      );
-      if (!(await run(clientKinds.inquirySet, inq.payload))) return;
+      if (withInquiry) {
+        const inq = inquirySetPayload(
+          {
+            clientId: saved.clientId,
+            title: need.trim() || name.trim(),
+            details: need.trim().length > 120 ? need.trim() : null,
+            expectedValueMinor: valueMinor,
+            inquiryDate: today,
+          },
+          ids.inquiry,
+        );
+        if (!(await run(clientKinds.inquirySet, inq.payload))) return;
+      }
       if (notes.trim()) {
         const n = clientNotePayload({ clientId: saved.clientId, body: notes });
         if (!(await run(clientKinds.note, n))) return;
@@ -174,7 +191,7 @@ function Form() {
   return (
     <CompanyPage
       groupId={groupId}
-      title={existing ? s.editClient : s.newInquiry}
+      title={existing ? s.editClient : attached ? s.newInquiry : s.addClient}
       back={{ href: `/c/${groupId}/clients`, label: t.company.common.back }}
     >
       {blocked ? (
@@ -198,11 +215,13 @@ function Form() {
               type="tel"
               value={phone}
               maxLength={32}
+              aria-invalid={tried && phoneError !== null}
               onChange={(e) => {
                 setPhone(e.target.value);
                 setAttached(null);
               }}
             />
+            {tried && phoneError ? <span role="alert">{phoneError}</span> : null}
           </label>
           {shown.length > 0 ? (
             <div className="card" role="group" aria-label={x.existing}>
@@ -234,7 +253,7 @@ function Form() {
             </div>
           ) : null}
           <label className="field">
-            <span className="field-label">{s.needPh}</span>
+            <span className="field-label">{attached ? `${s.needPh} *` : s.needPh}</span>
             <input value={need} maxLength={500} onChange={(e) => setNeed(e.target.value)} />
           </label>
           <label className="field">
@@ -347,10 +366,10 @@ function Form() {
           {error ? <p role="alert">{error || s.saveFailed}</p> : null}
           <button
             className="btn brand"
-            disabled={busy || !name.trim() || emailBad}
+            disabled={busy || !ready || emailBad}
             onClick={() => void submit()}
           >
-            {existing ? s.save : s.saveInquiry}
+            {withInquiry ? s.saveInquiry : s.save}
           </button>
         </div>
       )}

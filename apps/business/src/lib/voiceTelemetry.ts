@@ -61,12 +61,3 @@ export class VoiceClip {
     }
   }
 }
-
-/** The person fixed what the mic heard: the `name` or the `amount` of the saved expense. */
-export function trackVoiceFix(field: 'name' | 'amount'): void {
-  try {
-    track('voice_fix', { field });
-  } catch {
-    // Never reaches the caller.
-  }
-}

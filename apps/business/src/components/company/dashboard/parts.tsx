@@ -7,17 +7,10 @@
 
 import { useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useLocalSearchParams } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  format,
-  money,
-  type CompanyEntry,
-  type CurrencyCode,
-  type DashboardStats,
-} from '@waves/core';
+import { isolateIn, type CompanyEntry, type DashboardStats } from '@waves/core';
 import { Text, directionalIcon, iconSize, useTheme, type TintName } from '@waves/ui';
 
 import { CompanyStorageBanner } from '@/components/company/CompanyStorageBanner';
@@ -33,22 +26,20 @@ import { useHeroStatusBar } from '@/components/ScreenHero';
 import { kindLabel } from '@/components/company/CompanyStatementView';
 import { useCompanyTags } from '@/data/companyTags';
 import { useGroup } from '@/data/hooks';
-import { useCompanyProjects, useCompanySuspended, type CompanyView } from '@/data/companyEntries';
+import { useCompanyProjects, type CompanyView } from '@/data/companyEntries';
 import { companyCountsLine } from '@/lib/companyCounts';
 import { displayName, type MemberRow } from '@/data/types';
 import { fill, plural, useStrings } from '@/i18n';
 import { useCompanyActivityUnread } from '@/data/companyActivity';
 import { showDate } from '@/lib/expenseDay';
 import { router } from '@/lib/navigation';
+import { moneyText } from '@/lib/moneyText';
 import { companyInk } from '@/components/company/ink';
 
 export function useMoney(currency: string): (minor: bigint) => string {
   const { locale } = useStrings();
   // Stable per (locale, currency) so memoised rows that take it as a prop keep their bail-out.
-  return useMemo(
-    () => (minor: bigint) => format(money(minor, currency as CurrencyCode), { locale }),
-    [locale, currency],
-  );
+  return useMemo(() => (minor: bigint) => moneyText(minor, currency, locale), [locale, currency]);
 }
 
 export function RolePill({ label }: { label: string }) {
@@ -467,7 +458,7 @@ function Stat({
       >
         <Ionicons name={icon} size={iconSize.base} color={ink} />
       </View>
-      <Text variant="caption" style={[SMALL, { minHeight: 30 }]} numberOfLines={2}>
+      <Text variant="caption" style={[SMALL, { minHeight: 30 }]} numberOfLines={4}>
         {label}
       </Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -523,7 +514,7 @@ export function StatTriple({
           ink={theme.color.brand}
           label={t.company.statOwes}
           value={stats.owes === 0n ? t.company.overviewNoOwes : fmt(stats.owes)}
-          caption={fill(t.company.statPending, { n: String(stats.pendingPayments) })}
+          caption={plural(locale, stats.pendingPayments, t.company.statPending)}
           trailing={
             onOwes ? (
               <Ionicons
@@ -586,47 +577,6 @@ export function StatTriple({
   );
 }
 
-/** The company screens live under /group/[id]: is that company suspended? */
-function useRouteCompanySuspended(): boolean {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  return useCompanySuspended(id ?? '');
-}
-
-export function QuickActions({
-  actions,
-}: {
-  actions: readonly { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }[];
-}) {
-  const theme = useTheme();
-  const ci = companyInk(theme);
-  const suspended = useRouteCompanySuspended();
-  const tones = [
-    [theme.color.brandSoft, theme.color.brand],
-    [ci.blueSoft, ci.blue],
-    [ci.greenSoft, ci.green],
-    [ci.amberSoft, ci.amber],
-  ] as const;
-  if (suspended) return null;
-  return (
-    <StandardCard style={{ flexDirection: 'row', paddingHorizontal: 6, paddingVertical: 12 }}>
-      {actions.map((a, i) => (
-        <Pressable
-          key={a.label}
-          accessibilityRole="button"
-          accessibilityLabel={a.label}
-          onPress={a.onPress}
-          style={{ flex: 1, alignItems: 'center', gap: 6 }}
-        >
-          <Ionicons name={a.icon} size={iconSize.lg} color={tones[i % tones.length]![1]} />
-          <Text variant="caption" align="center" numberOfLines={2} style={{ fontSize: 12 }}>
-            {a.label}
-          </Text>
-        </Pressable>
-      ))}
-    </StandardCard>
-  );
-}
-
 /** A card with an icon, a title and "View all" on top, then its rows. */
 export function SectionCard({
   icon,
@@ -678,7 +628,7 @@ export function TitleRow({ title, onViewAll }: { title: string; onViewAll?: () =
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <Text variant="title">{title}</Text>
       {onViewAll ? (
-        <Pressable accessibilityRole="button" onPress={onViewAll}>
+        <Pressable hitSlop={14} accessibilityRole="button" onPress={onViewAll}>
           <Text variant="caption" style={{ color: theme.color.brand }}>
             {t.company.viewAll}
           </Text>
@@ -856,7 +806,7 @@ export function RecentActivity({
           e.paidByCompany ? null : owner?.employee_id,
           label,
           projects.find((p) => p.id === e.projectId)?.name,
-          showDate(e.occurredOn, locale),
+          isolateIn(locale, showDate(e.occurredOn, locale)),
         ]
           .filter(Boolean)
           .join(' · ')}

@@ -17,11 +17,13 @@ import {
   parseMinorInput,
   parseQtyMilli,
   parseTaxBp,
+  contactPhoneError,
   validateDoc,
   type CurrencyCode,
 } from '@waves/core';
 
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
+import { errorLanguage } from '@/lib/errorLanguage';
 import { decideBillPayment, type BillPayChoice } from '@/lib/company/billPayment';
 import { percentToMinor } from '@/lib/company/discount';
 import {
@@ -36,6 +38,7 @@ import { printHtml } from '@/lib/company/print';
 import { useCompanyDocs } from '@/lib/company/useCompanyDocs';
 import { NO_QUEUE, useSync } from '@/lib/sync';
 import { todayIso } from '@/lib/company/view';
+import { formatDay } from '@/lib/company/dates';
 
 interface Line {
   key: number;
@@ -203,12 +206,16 @@ function Form({
     ...(doc || !inquiryId || linkedClient !== clientId ? {} : { inquiryId }),
   });
 
+  // One id per form: saving again after a failure updates the same document, never a second one.
+  const [newId] = useState(() => crypto.randomUUID());
   const submit = async () => {
     if (busy) return;
     const v = values();
     if (lines.some((l) => unreadable(l.rate))) return setError(c.itemError);
     if (!pctMode && unreadable(discountText)) return setError(c.discountError);
     if (docType === 'bill' && dueOn && dueOn < date) return setError(c.dueDate);
+    const badPhone = contactPhoneError(phone, doc?.customerPhone, errorLanguage());
+    if (badPhone) return setError(badPhone);
     const code = validateDoc(v, doc?.paidMinor ?? 0n);
     if (code) return setError(c[`${code}Error` as keyof typeof c] as string);
     const owed =
@@ -219,7 +226,7 @@ function Form({
     setError('');
     setBusy(true);
     try {
-      const id = doc?.id ?? crypto.randomUUID();
+      const id = doc?.id ?? newId;
       await mutate(MutationKind.CompanyDocSave, groupId, { ...docSavePayload(id, v) });
       if (doc && docType === 'estimate' && status !== doc.status)
         await mutate(MutationKind.CompanyDocStatus, groupId, { ...docStatusPayload(id, status) });
@@ -265,7 +272,8 @@ function Form({
           })?.values?.gstin,
           labels: c,
           formatMoney: fmt,
-          formatDate: (d) => new Date(`${d}T00:00:00`).toLocaleDateString(locale),
+          formatDate: (d) => formatDay(d, locale),
+          locale,
         },
       ),
     );
@@ -339,7 +347,7 @@ function Form({
           />
         </label>
         <label className="field">
-          <span className="field-label">{c.billDate}</span>
+          <span className="field-label">{docType === 'bill' ? c.billDate : c.estimateDate}</span>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </label>
         {docType === 'bill' ? (
@@ -486,7 +494,7 @@ function Form({
           {c.subtotal}: {fmt(subtotal)}
         </p>
         <p>
-          {c.discount}: {fmt(discount)}
+          {c.discountLine}: {fmt(discount)}
         </p>
         {tax && tax.bp > 0 ? (
           <p>

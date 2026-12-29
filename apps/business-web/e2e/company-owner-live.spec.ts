@@ -7,6 +7,8 @@ import {
   type Page,
 } from '@playwright/test';
 
+import { removeTestData } from './support/cleanup';
+
 // `next dev` compiles each route on first visit, which can take well over the default 5 s.
 const expect = baseExpect.configure({ timeout: 30_000 });
 
@@ -39,6 +41,9 @@ test.skip(
   'needs a running Supabase stack: set E2E_SUPABASE_URL, E2E_SUPABASE_ANON_KEY and E2E_SUPABASE_SERVICE_KEY',
 );
 
+// A new business takes the visitor's own currency, and the amounts below are in rupees.
+test.use({ locale: 'en-IN' });
+
 const PASSWORD = 'correct-horse-battery-1';
 const stamp = Date.now();
 const COMPANY = `E2E Owner Co ${stamp}`;
@@ -55,6 +60,14 @@ const localIso = (offsetDays = 0) => {
 };
 const today = localIso();
 const yesterday = localIso(-1);
+/** A day as the pages write it in English: the month in words, never a bare 2026-12-03. */
+const inWords = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 interface Person {
   id: string;
@@ -84,7 +97,11 @@ async function makePerson(label: string, name: string): Promise<Person> {
     email_confirm: true,
   });
   if (error || !data.user) throw error ?? new Error('no user');
-  const named = await admin.from('profiles').update({ display_name: name }).eq('id', data.user.id);
+  const named = await admin
+    .schema('public')
+    .from('profiles')
+    .update({ display_name: name })
+    .eq('id', data.user.id);
   if (named.error) throw named.error;
   return { id: data.user.id, email, name };
 }
@@ -114,7 +131,10 @@ async function addMember(who: Person, role: 'manager' | 'member', managerId: str
 
 /** A user-scoped API client, so Row Level Security applies as it does in the app. */
 async function apiAs(who: Person): Promise<SupabaseClient> {
-  const api = createClient(url!, anonKey!, { auth: { persistSession: false } });
+  const api = createClient(url!, anonKey!, {
+    db: { schema: 'business' },
+    auth: { persistSession: false },
+  });
   expect(
     (await api.auth.signInWithPassword({ email: who.email, password: PASSWORD })).error,
   ).toBeNull();
@@ -175,14 +195,18 @@ async function addTask(page: Page, title: string, assignees: string[]) {
   await expect(page.getByLabel('Task description')).toHaveCount(0);
 }
 
-const taskRow = (page: Page, title: string) => page.locator('.card.row', { hasText: title });
+const taskRow = (page: Page, title: string) =>
+  page.locator('.card:has(> input[type=checkbox])', { hasText: title });
 const attendanceRow = (page: Page, name: string) =>
   page.locator('.card > div').filter({ hasText: name });
 const statementRows = (page: Page) => page.locator('li:has(a[href*="/entry/"])');
 
 test.describe.serial('company owner, one browser per person', () => {
   test.beforeAll(async ({ browser }) => {
-    admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
+    admin = createClient(url!, serviceKey!, {
+      db: { schema: 'business' },
+      auth: { persistSession: false },
+    });
     owner = await makePerson('owner', 'Olivia Owner');
     manager = await makePerson('mgr', 'Mira Manager');
     ravi = await makePerson('ravi', 'Ravi Employee');
@@ -219,8 +243,7 @@ test.describe.serial('company owner, one browser per person', () => {
 
   test.afterAll(async () => {
     await Promise.allSettled([ownerCtx?.close(), raviCtx?.close(), eshaCtx?.close()]);
-    // No data cleanup: activity_log is append-only, so a company can't be deleted, even by the
-    // service role. Each run uses unique emails; run against staging only.
+    await removeTestData(admin, `-${stamp}@example.com`);
   });
 
   test('owner assigns tasks directly to employees, one and many at once', async () => {
@@ -337,7 +360,7 @@ test.describe.serial('company owner, one browser per person', () => {
     const o = await ownerCtx.newPage();
     await o.goto(`/c/${groupId}/team?seg=work`);
     await expect(o.getByRole('heading', { name: 'Overdue · 1' })).toBeVisible();
-    await expect(taskRow(o, 'Check the pump')).toContainText(`Late · ${yesterday}`);
+    await expect(taskRow(o, 'Check the pump')).toContainText(`Late · ${inWords(yesterday)}`);
     await o.close();
 
     const r = await raviCtx.newPage();

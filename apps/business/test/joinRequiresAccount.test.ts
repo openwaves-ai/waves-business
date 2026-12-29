@@ -155,21 +155,13 @@ describe('removed from the group', () => {
     ).toBe(false);
   });
 
-  it('has the message in all four languages', async () => {
+  it('has the business wording in all four languages', async () => {
     vi.doMock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
     const { STRINGS_BY_LANGUAGE } = await import('../src/i18n');
-    expect(STRINGS_BY_LANGUAGE.en.misc.joinRemoved).toBe(
-      'You were removed from this group. Ask an admin for a new invite.',
-    );
-    const texts = (['en', 'ta', 'hi', 'ar'] as const).map(
-      (language) => STRINGS_BY_LANGUAGE[language].misc.joinRemoved,
-    );
-    expect(texts.every(Boolean)).toBe(true);
-    expect(new Set(texts).size).toBe(4);
-    const left = (['en', 'ta', 'hi', 'ar'] as const).map(
-      (language) => STRINGS_BY_LANGUAGE[language].misc.joinLeft,
-    );
-    expect(left.every(Boolean)).toBe(true);
-    expect(new Set(left).size).toBe(4);
+    for (const key of ['joinRemovedCompany', 'joinLeftCompany'] as const) {
+      const texts = Object.values(STRINGS_BY_LANGUAGE).map((strings) => strings.misc[key]);
+      expect(texts.every(Boolean)).toBe(true);
+      expect(new Set(texts).size).toBe(4);
+    }
   });
 });

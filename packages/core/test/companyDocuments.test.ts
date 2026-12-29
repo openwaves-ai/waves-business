@@ -11,7 +11,9 @@ import {
   parseTaxBp,
   docNumberLabel,
   docTitle,
+  docTotals,
   formatQty,
+  localDay,
   materialiseCompanyDocs,
   parseQtyMilli,
   unpaidBills,
@@ -132,6 +134,22 @@ describe('bills', () => {
     expect(docs.find((d) => d.id === 'd1')!.status).toBe('accepted');
     expect(unpaidBills(docs).map((d) => d.id)).toEqual(['b1']);
     expect(unpaidBillsTotal(docs)).toBe(533n);
+  });
+  it('a converted bill is dated the day of the tap, not the UTC day of the queue stamp', () => {
+    const converted = (payload: object) =>
+      materialiseCompanyDocs(
+        state([row()]),
+        [
+          {
+            ...q(1, 'company_doc.convert', { docId: 'd1', billId: 'b1', ...payload }),
+            clientCreatedAt: '2026-12-28T22:30:00.000Z',
+          },
+        ],
+        opts,
+      ).find((d) => d.id === 'b1')!.docDate;
+    expect(converted({ localDay: '2026-12-29' })).toBe('2026-12-29');
+    // Queued by an older build, without the day.
+    expect(converted({})).toBe(localDay(new Date('2026-12-28T22:30:00.000Z')));
   });
   it('a new offline document has no number and is computed locally', () => {
     const docs = materialiseCompanyDocs(
@@ -266,5 +284,40 @@ describe('tax line', () => {
       opts,
     ).find((d) => d.id === 'b1');
     expect(converted).toMatchObject({ tax: GST, taxMinor: 1n });
+  });
+});
+
+describe('docTotals', () => {
+  const doc = (o: object) => ({
+    docType: 'bill' as const,
+    status: 'unpaid' as const,
+    totalMinor: 0n,
+    paidMinor: 0n,
+    deleted: false,
+    convertedTo: null as string | null,
+    ...o,
+  });
+  const estimate = (o: object) => doc({ docType: 'estimate', status: 'sent', ...o });
+
+  it('never adds an estimate to the bills, also not the one a bill was made from', () => {
+    const t = docTotals([
+      estimate({ totalMinor: 500n, status: 'accepted', convertedTo: 'b1' }),
+      doc({ totalMinor: 500n, paidMinor: 200n }),
+      estimate({ totalMinor: 70n }),
+    ]);
+    expect(t.total).toEqual({ amount: 500n, count: 1 });
+    expect(t.unpaid).toEqual({ amount: 300n, count: 1 });
+    expect(t.paid).toEqual({ amount: 200n, count: 1 });
+    expect(t.estimates).toEqual({ amount: 70n, count: 1 });
+  });
+
+  it('counts a removed bill, a removed estimate and a declined estimate nowhere', () => {
+    const t = docTotals([
+      doc({ totalMinor: 500n, paidMinor: 100n, deleted: true }),
+      estimate({ totalMinor: 70n, deleted: true }),
+      estimate({ totalMinor: 80n, status: 'declined' }),
+    ]);
+    const none = { amount: 0n, count: 0 };
+    expect(t).toEqual({ total: none, unpaid: none, paid: none, estimates: none });
   });
 });

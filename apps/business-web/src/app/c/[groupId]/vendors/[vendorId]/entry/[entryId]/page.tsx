@@ -111,7 +111,7 @@ function Inner({
       <div className="panel">
         <p className="faint">{vendor.name}</p>
         <p
-          style={{ fontSize: 28, fontWeight: 800 }}
+          style={{ fontSize: 28, lineHeight: 1.3, fontWeight: 800 }}
         >{`${line.kind === 'bill' ? '+' : '−'}${f.money(line.amount)}`}</p>
         <Pill
           tone={

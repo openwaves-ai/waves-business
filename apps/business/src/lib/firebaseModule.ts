@@ -80,6 +80,22 @@ export function loadFirebaseAuth(): FirebaseAuth | null {
 }
 
 /**
+ * Whether this binary was built with a Firebase config, so that a default app started
+ * with it. Android has no push token to give without one. Asked of the native side, not
+ * of the Expo config: an update replaces that config, and is built on a machine that has
+ * no Firebase file. Never throws.
+ */
+export function firebaseStarted(): boolean {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const app = require('@react-native-firebase/app') as { getApps?: () => unknown[] };
+    return typeof app.getApps === 'function' && app.getApps().length > 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * What App Check needs from the two modules that set it up.
  *
  * Typed structurally rather than imported, for the same reason as everything

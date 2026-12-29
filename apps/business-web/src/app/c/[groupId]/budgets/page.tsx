@@ -3,7 +3,14 @@
 import { useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 
-import { materialiseCompanyProjects, MutationKind, validPoolReason } from '@waves/core';
+import {
+  cashManagers,
+  materialiseCompanyProjects,
+  materialiseVendors,
+  MutationKind,
+  validPoolReason,
+  RequestIds,
+} from '@waves/core';
 
 import { CompanyFrame } from '@/components/CompanyFrame';
 import { ErrorLine, Page, toMinor, useAction, useMoney } from '@/components/company/Bits';
@@ -51,25 +58,33 @@ function ManagerRow({
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
-  const [kind, setKind] = useState<'allocation' | 'pool_return' | 'pool_adjustment'>('allocation');
+  const [chosen, setKind] = useState<'allocation' | 'pool_return' | 'pool_adjustment'>(
+    'allocation',
+  );
+  // The server refuses new cash for somebody who left; what they hold can come back or be corrected.
+  const left = !!manager.left_at;
+  const kind = left && chosen === 'allocation' ? 'pool_return' : chosen;
   const [minus, setMinus] = useState(false);
   const s = useLocalized(b58);
   const needsReason = kind !== 'allocation';
 
+  // A retry after a lost answer must not record the money twice.
+  const [ids] = useState(() => new RequestIds(() => crypto.randomUUID()));
   const give = (): Promise<boolean> =>
     action.run(async () => {
       const minor = toMinor(amount, view.currency);
       if (minor <= 0n) throw new Error('amount');
       if (needsReason && !validPoolReason(note)) throw new Error('reason');
-      await mutate(MutationKind.CompanyPoolPost, groupId, {
-        entryId: crypto.randomUUID(),
+      const body = {
         managerId: manager.id,
         kind,
         amountMinor: (kind === 'pool_adjustment' && minus ? -minor : minor).toString(),
         projectId: null,
         occurredOn: todayIso(),
         reason: note.trim() || null,
-      });
+      };
+      await mutate(MutationKind.CompanyPoolPost, groupId, { entryId: ids.for(body), ...body });
+      ids.done();
       setAmount('');
       setNote('');
       setKind('allocation');
@@ -89,7 +104,7 @@ function ManagerRow({
         </span>
         {view.suspended ? null : (
           <button type="button" className="btn soft" onClick={() => setOpen((o) => !o)}>
-            {b.give}
+            {left ? s.takeBack : b.give}
           </button>
         )}
       </div>
@@ -105,7 +120,7 @@ function ManagerRow({
             aria-label={s.cashAction}
             onChange={(event) => setKind(event.target.value as typeof kind)}
           >
-            <option value="allocation">{b.give}</option>
+            {left ? null : <option value="allocation">{b.give}</option>}
             <option value="pool_return">{s.takeBack}</option>
             <option value="pool_adjustment">{s.correctCash}</option>
           </select>{' '}
@@ -168,6 +183,12 @@ function Budgets({ groupId }: { groupId: string }) {
     [mirror, groupId],
   );
 
+  const vendorLines = useMemo(
+    () =>
+      materialiseVendors(mirror, NO_QUEUE, { groupId, myMemberId: null, isVendor: false }).lines,
+    [mirror, groupId],
+  );
+
   if (!view.isOwner)
     return (
       <Page title={b.title}>
@@ -175,8 +196,7 @@ function Budgets({ groupId }: { groupId: string }) {
       </Page>
     );
 
-  const live = view.members.filter((m) => !m.left_at);
-  const managers = live.filter((m) => m.role === 'manager');
+  const managers = cashManagers(view.members, view.entries, vendorLines);
   const requests = view.entries
     .filter((e) => e.kind === 'pool_request' && !e.deleted)
     .sort((a, c) => c.occurredOn.localeCompare(a.occurredOn));
@@ -289,7 +309,7 @@ function Budgets({ groupId }: { groupId: string }) {
               <span className="grow">
                 <span className="title">
                   {memberName(
-                    live.find((m) => m.id === r.memberId),
+                    view.members.find((m) => m.id === r.memberId),
                     t.company.common.someone,
                   )}
                 </span>

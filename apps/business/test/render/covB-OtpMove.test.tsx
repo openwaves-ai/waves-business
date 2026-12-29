@@ -13,7 +13,6 @@ const env = vi.hoisted(() => ({
   groups: [] as { id: string; name: string; type?: string }[],
   members: [] as unknown[],
   can: true,
-  plan: { payerId: 'p', participantIds: ['p'] } as unknown,
   runFails: false,
   runs: [] as unknown[],
   toasts: [] as string[],
@@ -38,7 +37,6 @@ vi.mock('@/lib/voiceSpaceStore', () => ({ useVoiceAdded: () => ({ forget: env.fo
 vi.mock('@/lib/voiceSpace', () => ({
   moveTargets: (gs: { id: string }[], from: string) => gs.filter((g) => g.id !== from),
   canMoveInto: (g: { id: string }) => env.can && g.id !== 'blocked',
-  planMove: (_p: unknown, g: { id: string }) => (g.id === 'noplan' ? null : env.plan),
 }));
 
 const en = STRINGS_BY_LANGUAGE.en;
@@ -97,7 +95,6 @@ describe('OtpInput', () => {
 const move = {
   from: { id: 'e1', groupId: 'g0' },
   currency: 'INR',
-  parties: { payerProfileIds: ['me'], participantProfileIds: ['me'] },
 } as never;
 
 beforeEach(() => {
@@ -106,7 +103,6 @@ beforeEach(() => {
     { id: 'g1', name: 'Trip' },
     { id: 'c1', name: 'Firm', type: 'company' },
     { id: 'blocked', name: 'Nope' },
-    { id: 'noplan', name: 'Nobody' },
   ];
   env.runFails = false;
   env.runs = [];
@@ -124,7 +120,6 @@ describe('MoveToSheet', () => {
     expect(m.text()).toContain('Trip');
     expect(m.text()).toContain('Firm');
     expect(m.text()).not.toContain('Nope');
-    expect(m.text()).not.toContain('Nobody');
     await m.pressText('Trip');
     expect(env.runs[0]).toMatchObject({ to: { id: 'g1' }, newId: expect.any(String) });
     expect(env.forget).toHaveBeenCalledWith('e1');

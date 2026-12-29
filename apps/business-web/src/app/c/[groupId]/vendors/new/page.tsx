@@ -4,11 +4,12 @@
 import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 
-import { vendorNameTaken } from '@waves/core';
+import { contactPhoneError, vendorNameTaken } from '@waves/core';
 
 import { CompanyFrame } from '@/components/CompanyFrame';
 import { categoryLabels, categoryToKey } from '@/lib/company/vendorCategories';
 import { useStrings } from '@/i18n-context';
+import { errorLanguage } from '@/lib/errorLanguage';
 import { friendlyError } from '@/lib/errors';
 import { channelFor } from '@/lib/lookup';
 import { useAction, useVendorsData } from '@/lib/company/useVendors';
@@ -33,12 +34,15 @@ function Inner({ groupId }: { groupId: string }) {
   const router = useRouter();
   const d = useVendorsData(groupId);
   const save = useAction();
+  // One id per form: a retry after a lost answer is the same vendor, not a second one.
+  const [vendorId] = useState(() => crypto.randomUUID());
   const [mode, setMode] = useState<Mode>('link');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [tried, setTried] = useState(false);
   const [category, setCategory] = useState('');
   const categories = [
     s.catSupplier,
@@ -51,7 +55,7 @@ function Inner({ groupId }: { groupId: string }) {
 
   if (!d.canManage)
     return (
-      <Page title={s.addVendor}>
+      <Page title={s.addVendor.replace(/^\+\s*/, '')}>
         <p className="faint">{s.notFound}</p>
       </Page>
     );
@@ -81,8 +85,9 @@ function Inner({ groupId }: { groupId: string }) {
     }
   };
   const valid = name.trim().length > 0 && !save.busy;
+  const phoneError = contactPhoneError(phone, null, errorLanguage());
   const submit = () => {
-    const vendorId = crypto.randomUUID();
+    if (phoneError) return setTried(true);
     const m = vendorSetMutation({
       vendorId,
       name,
@@ -98,7 +103,7 @@ function Inner({ groupId }: { groupId: string }) {
   };
 
   return (
-    <Page title={s.addVendor}>
+    <Page title={s.addVendor.replace(/^\+\s*/, '')}>
       <p className="sub">{s.addSubtitle}</p>
       <div className="panel">
         <div className="row-field">
@@ -155,6 +160,7 @@ function Inner({ groupId }: { groupId: string }) {
           maxLength={20}
           type="tel"
           inputMode="tel"
+          error={tried ? phoneError : null}
         />
         <label className="field">
           <span className="field-label">{s.categoryOptional}</span>

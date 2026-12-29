@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   os: 'android' as string,
   isDevice: true,
   extra: { eas: { projectId: 'proj-1' } } as unknown,
+  firebase: true,
   getPermissionsAsync: vi.fn(),
   requestPermissionsAsync: vi.fn(),
   setNotificationChannelAsync: vi.fn(),
@@ -24,6 +25,7 @@ const h = vi.hoisted(() => ({
   from: vi.fn(),
 }));
 
+vi.mock('../src/lib/firebaseModule', () => ({ firebaseStarted: () => h.firebase }));
 vi.mock('expo-secure-store', () => ({
   getItemAsync: h.secureGet,
   setItemAsync: h.secureSet,
@@ -60,7 +62,14 @@ vi.mock('expo-notifications', () => ({
   getExpoPushTokenAsync: h.getExpoPushTokenAsync,
 }));
 vi.mock('../src/lib/backend', () => ({
-  backend: { auth: { getSession: h.getSession }, from: h.from, rpc: h.rpc },
+  backend: {
+    schema() {
+      return this;
+    },
+    auth: { getSession: h.getSession },
+    from: h.from,
+    rpc: h.rpc,
+  },
 }));
 
 type Push = typeof import('../src/lib/push');
@@ -75,6 +84,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   h.isDevice = true;
+  h.firebase = true;
   h.extra = { eas: { projectId: 'proj-1' } };
   h.getPermissionsAsync.mockResolvedValue({ status: 'granted' });
   h.requestPermissionsAsync.mockResolvedValue({ status: 'granted' });
@@ -114,7 +124,7 @@ describe('the Android channel', () => {
     await (await load('android')).ensureAndroidChannel();
     expect(h.setNotificationChannelAsync).toHaveBeenCalledWith(
       'default',
-      expect.objectContaining({ name: 'Waves', importance: 3 }),
+      expect.objectContaining({ name: 'Waves Business', importance: 3 }),
     );
     h.setNotificationChannelAsync.mockClear();
     await (await load('ios')).ensureAndroidChannel();
@@ -241,6 +251,17 @@ describe('refreshPushToken', () => {
     await expect(push.refreshPushToken()).resolves.toEqual({ ok: false, why: 'not_signed_in' });
   });
 
+  it('says to try again when there is no connection', async () => {
+    const push = await load();
+    h.getExpoPushTokenAsync.mockRejectedValueOnce(
+      Object.assign(new Error('offline'), { code: 'ERR_NOTIFICATIONS_NETWORK_ERROR' }),
+    );
+    await expect(push.refreshPushToken()).resolves.toEqual({
+      ok: false,
+      why: push.PushFailure.SaveFailed,
+    });
+  });
+
   it('turns a token request that rejects into not_configured instead of throwing', async () => {
     const push = await load();
     h.getExpoPushTokenAsync.mockRejectedValueOnce(
@@ -286,10 +307,10 @@ describe('routeForNotification', () => {
   it('turns the waves:// link into an in-app path', async () => {
     const push = await load();
     expect(push.routeForNotification(response({ url: 'waves://group/g1' }))).toBe('/group/g1');
-    expect(push.routeForNotification(response({ url: 'waves://group/g1/expense/e1' }))).toBe(
-      '/group/g1/expense/e1',
-    );
-    expect(push.routeForNotification(response({ url: 'waves://activity' }))).toBe('/activity');
+    // Pages only personal Waves has.
+    for (const url of ['waves://group/g1/expense/e1', 'waves://activity', '/captures']) {
+      expect(push.routeForNotification(response({ url }))).toBeNull();
+    }
   });
 
   it('opens the join-request and placeholder pages the server links to', async () => {
@@ -306,6 +327,14 @@ describe('routeForNotification', () => {
     for (const url of ['/group/g1/member/m1?link=1&x=/join', '/group/g1/member/m1/../../join']) {
       expect(push.routeForNotification(response({ url }))).toBeNull();
     }
+  });
+
+  it('opens two-step sign-in, where a new-device push points', async () => {
+    const push = await load();
+    expect(push.routeForNotification(response({ url: 'waves://settings/two-step' }))).toBe(
+      '/settings/two-step',
+    );
+    expect(push.routeForNotification(response({ url: '/settings/two-step/x' }))).toBeNull();
   });
 
   it('opens the vendor bill, payment or order a push is about, and nothing looser', async () => {
@@ -384,5 +413,34 @@ describe('the install secret', () => {
     h.secureGet.mockRejectedValue(new Error('keystore locked'));
     await expect(push.refreshPushToken()).resolves.toEqual({ ok: true });
     expect(h.rpc.mock.calls[0]![1]).toMatchObject({ p_install_secret: null });
+  });
+});
+
+describe('pushConfigured', () => {
+  it('is false in a build with no Expo project id, and on the web', async () => {
+    const extra = h.extra;
+    try {
+      expect((await load()).pushConfigured()).toBe(true);
+      expect((await load('web')).pushConfigured()).toBe(false);
+      h.extra = {};
+      expect((await load()).pushConfigured()).toBe(false);
+    } finally {
+      h.extra = extra;
+    }
+  });
+
+  it('is false on Android without a Firebase config, and asks for no token there', async () => {
+    h.firebase = false;
+    const push = await load();
+    expect(push.pushConfigured()).toBe(false);
+    await expect(push.refreshPushToken()).resolves.toEqual({
+      ok: false,
+      why: push.PushFailure.NotConfigured,
+    });
+    await push.revokePushToken();
+    expect(h.getExpoPushTokenAsync).not.toHaveBeenCalled();
+    expect(console.warn).not.toHaveBeenCalled();
+    // Apple's service needs no Firebase.
+    expect((await load('ios')).pushConfigured()).toBe(true);
   });
 });

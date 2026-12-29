@@ -58,10 +58,10 @@ function Feed({ groupId }: { groupId: string }) {
         filterActivity(
           current === 'all' ? events : events.filter((e) => e.group === current),
           { query, from, to },
-          (e) => activityText(a, e),
+          (e) => activityText(a, e, locale),
         ),
       ),
-    [events, current, query, from, to, a],
+    [events, current, query, from, to, a, locale],
   );
   const today = todayIso();
   const yesterday = localDay(new Date(`${today}T12:00:00`).getTime() - 24 * 60 * 60 * 1000);

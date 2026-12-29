@@ -62,40 +62,21 @@ const BUSY_ROUTES: readonly string[] = [
   '/auth/*',
   '/oauth',
   '/oauth/*',
-  // One-time links: invites, referrals.
+  // One-time links: invites.
   '/join',
-  '/r/*',
-  // Capturing an expense.
+  // Speaking or scanning.
   '/voice',
   '/scan',
-  '/capture',
-  '/captures/statement',
   '/contact-picker',
   // Choosing a language raises its own restart question.
   '/language',
   '/settings/language',
   '/country',
   // Paying.
-  '/paywall',
-  '/settle-up',
-  '/friends/settle-pick',
-  '/friends/person/*/settle',
-  '/group/*/settle',
   // Forms and editors.
-  '/new-group',
   '/new-company',
-  '/clone-group',
-  '/add-from-another-group',
   '/profile',
-  '/friends/add-person',
-  '/friends/merge',
-  '/group/*/add-expense',
-  '/group/*/add-bills',
-  '/group/*/itemize',
-  '/group/*/import',
   '/group/*/invite',
-  '/group/*/income-edit',
-  '/group/*/recurring-edit',
   '/group/*/company-bill-form',
   '/group/*/company-entry',
   '/group/*/company-client-add',
@@ -107,25 +88,11 @@ const BUSY_ROUTES: readonly string[] = [
   '/group/*/company-vendor-receipt',
   '/group/*/company-inquiry',
   '/group/*/company-import',
-  '/personal/entry',
-  '/personal/setup',
-  '/personal/ask',
-  '/investments/add',
-  '/rentals/add',
-  '/rentals/tenant',
-  '/vehicles/add',
-  '/vehicles/licence',
-  '/dates/edit',
   // Account and security steps.
   '/settings/delete-account',
   '/settings/two-step',
-  '/settings/redeem',
   '/settings/feedback',
   '/settings/lock',
-  '/settings/phones',
-  '/settings/import',
-  '/personal/import-money-manager',
-  '/personal/import-spreadsheet',
   '/dev/*',
 ];
 
@@ -275,7 +242,7 @@ export function resumeHref(record: unknown, now: number): string | null {
 }
 
 /** The tab roots: reopened by switching to them, not by pushing a copy. */
-const TAB_ROOTS: ReadonlySet<string> = new Set(['/', '/me', '/friends', '/captures']);
+const TAB_ROOTS: ReadonlySet<string> = new Set(['/']);
 
 export function isTabRoot(href: string): boolean {
   return TAB_ROOTS.has(pathOnly(href));

@@ -18,7 +18,9 @@ import { fill } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
 import { useAction, useVendorsData } from '@/lib/company/useVendors';
 import { orderStatusPayload, trimQty } from '@/lib/company/vendorOrders';
-import { printHtml, renderOrderHtml } from '@/lib/company/vendorPrint';
+import { printHtml } from '@/lib/company/print';
+import { renderOrderHtml } from '@/lib/company/vendorPrint';
+import { formatMoment } from '@/lib/company/dates';
 import {
   BackLink,
   labelsOf,
@@ -97,7 +99,7 @@ function Inner({
         {order.items.map((i) => (
           <p key={i.position}>
             {i.name}{' '}
-            <span className="faint">{`${trimQty(i.qty)} ${f.units[i.unit]} × ${f.money(i.unitPrice)}`}</span>{' '}
+            <span className="faint">{`${trimQty(i.qty)} ${f.units[i.unit] ?? i.unit} × ${f.money(i.unitPrice)}`}</span>{' '}
             <strong>{f.money(orderLineTotal(i.qty, i.unitPrice))}</strong>
           </p>
         ))}
@@ -112,7 +114,7 @@ function Inner({
           <p
             key={index}
             className="faint"
-          >{`${f.orderStatus[e.status]} · ${new Date(e.at).toLocaleDateString(locale)}`}</p>
+          >{`${f.orderStatus[e.status]} · ${formatMoment(e.at, locale)}`}</p>
         ))}
       </div>
       {action.error ? <p className="error">{action.error}</p> : null}

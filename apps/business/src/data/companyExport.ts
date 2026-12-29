@@ -13,37 +13,31 @@ import * as XLSX from 'xlsx';
 import {
   companyStatement,
   companySummary,
+  entryPayer,
   format,
+  ledgerSections,
+  ledgerTotals,
+  ledgerWords,
+  ltrText,
+  paidOutTotal,
+  sheetNames,
   toMajorString,
+  statementSideText,
+  withoutIsolates,
+  type CompanyCell,
   type CompanyEntry,
+  type CompanyExportModel,
   type CompanyStatementTotals,
   type CurrencyCode,
+  type ExportMoneyRow,
 } from '@waves/core';
 
-import { escapeHtml } from './groupExportHtml';
-import { isRtlLocale } from './groupExport';
-
-/** A table cell: the text to print, and the number a spreadsheet should sum. */
-export interface CompanyCell {
-  readonly text: string;
-  readonly value?: number;
-}
-
-export interface CompanyExportSection {
-  readonly heading: string;
-  readonly columns: readonly string[];
-  readonly rows: readonly (readonly CompanyCell[])[];
-}
-
-export interface CompanyExportModel {
-  readonly title: string;
-  readonly subtitle: string;
-  readonly generatedOn: string;
-  readonly headline: readonly (readonly [string, string])[];
-  readonly sections: readonly CompanyExportSection[];
-  readonly isRtl: boolean;
-  readonly footer: string;
-}
+export {
+  renderCompanyExportHtml,
+  type CompanyCell,
+  type CompanyExportModel,
+  type CompanyExportSection,
+} from '@waves/core';
 
 export interface CompanyExportLabels {
   readonly statement: string;
@@ -52,8 +46,6 @@ export interface CompanyExportLabels {
   readonly balance: string;
   readonly companyOwesAll: string;
   readonly employeesOweAll: (amount: string) => string;
-  readonly companyOwesYou: string;
-  readonly youOweCompany: string;
   readonly settled: string;
   readonly totals: string;
   readonly byCategory: string;
@@ -83,7 +75,7 @@ export interface CompanyExportLabels {
   /** Entry kind (and expense category) as printed. */
   readonly kind: (entry: CompanyEntry) => string;
   readonly category: (key: string) => string;
-  readonly status: (entry: CompanyEntry) => string;
+  readonly status: (entry: Pick<CompanyEntry, 'status'>) => string;
   /** Totals rows in print order. */
   readonly totalRows: (totals: CompanyStatementTotals) => readonly (readonly [string, bigint])[];
   /** Sentence for a closing balance (employee statement). */
@@ -99,6 +91,8 @@ export type CompanyExportInput =
       readonly scope: 'admin';
       readonly names: ReadonlyMap<string, string>;
       readonly employeeIds?: ReadonlyMap<string, string | null | undefined>;
+      /** Vendor and client money in the period (`ledgerRows`), already limited to what the viewer may see. */
+      readonly ledger: readonly ExportMoneyRow[];
     };
 
 export function buildCompanyExport(
@@ -155,9 +149,7 @@ export function buildCompanyExport(
     const side =
       statement.side === 'settled'
         ? labels.settled
-        : statement.side === 'company_owes'
-          ? labels.companyOwesYou
-          : labels.youOweCompany;
+        : statementSideText(statement.side, input.employeeName, locale);
     return {
       title: `${labels.statement} · ${input.employeeName}`,
       subtitle: `${input.company} · ${input.periodLabel}`,
@@ -165,10 +157,10 @@ export function buildCompanyExport(
       headline: [
         [
           labels.balance,
-          `${format({ minor: abs(statement.closing), currency: code }, { locale })} · ${side}`,
+          `${ltrText(format({ minor: abs(statement.closing), currency: code }, { locale }))} · ${side}`,
         ],
       ],
-      isRtl: isRtlLocale(locale),
+      locale,
       footer: labels.footer,
       sections: [
         {
@@ -222,7 +214,9 @@ export function buildCompanyExport(
     };
   }
 
+  const words = ledgerWords(locale);
   const summary = companySummary(input.entries, { from: input.from, to: input.to });
+  const paid = paidOutTotal(input.entries, input.ledger, input);
   const name = (id: string): string => input.names.get(id) ?? '';
   const live = input.entries
     .filter(
@@ -247,22 +241,28 @@ export function buildCompanyExport(
     subtitle: input.periodLabel,
     generatedOn: input.generatedOn,
     headline: [
-      [labels.companyOwesAll, format({ minor: summary.companyOwes, currency: code }, { locale })],
       [
-        labels.employeesOweAll(format({ minor: summary.employeesOwe, currency: code }, { locale })),
+        labels.companyOwesAll,
+        ltrText(format({ minor: summary.companyOwes, currency: code }, { locale })),
+      ],
+      [
+        labels.employeesOweAll(
+          ltrText(format({ minor: summary.employeesOwe, currency: code }, { locale })),
+        ),
         '',
       ],
     ],
-    isRtl: isRtlLocale(locale),
+    locale,
     footer: labels.footer,
     sections: [
       {
         heading: labels.totals,
         columns: ['', labels.colAmount],
-        rows: labels
-          .totalRows(totals)
-          .filter(([, value]) => value !== 0n)
-          .map(([label, value]) => [text(label), cell(value)]),
+        rows: [
+          ...labels.totalRows(totals).filter(([, value]) => value !== 0n),
+          ...ledgerTotals(input.ledger, words),
+          ...(paid > 0n ? [[words.paidOut, paid] as const] : []),
+        ].map(([label, value]) => [text(label), cell(value)]),
       },
       {
         heading: labels.byCategory,
@@ -297,7 +297,11 @@ export function buildCompanyExport(
         rows: live.map((entry) => [
           text(entry.occurredOn),
           text(entry.paidByCompany ? '' : name(entry.memberId)),
-          text(entry.paidByCompany ? labels.companyPayer : name(entry.memberId)),
+          text(
+            { business: labels.companyPayer, member: name(entry.memberId), none: '' }[
+              entryPayer(entry) ?? 'none'
+            ],
+          ),
           text(labels.kind(entry)),
           text(labels.status(entry)),
           cell(entry.amount),
@@ -306,74 +310,34 @@ export function buildCompanyExport(
           text(entry.paidByCompany ? '' : input.employeeIds?.get(entry.memberId)),
         ]),
       },
+      ...ledgerSections(
+        input.ledger,
+        words,
+        {
+          date: labels.colDate,
+          vendor: labels.colVendor,
+          type: labels.colType,
+          status: labels.colStatus,
+          number: labels.colInvoice,
+          amount: labels.colAmount,
+          statusOf: (status) =>
+            labels.status({ status: status === 'pending' ? 'submitted' : status }),
+        },
+        cell,
+      ),
     ],
   };
 }
 
-const STYLE = `body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#1c1b29;margin:28px}
-h1{font-size:20px;margin:0}h2{font-size:14px;margin:22px 0 6px;color:#4a43c9}
-.sub{color:#6b6a7a;font-size:12px;margin-top:4px}.head{margin:14px 0}.head b{font-size:18px}
-table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:5px 6px;border-bottom:1px solid #e6e5ee;vertical-align:top}
-th{color:#6b6a7a;font-weight:600}.num{white-space:nowrap}.empty{color:#9b9aa8}footer{margin-top:24px;color:#9b9aa8;font-size:10px}`;
-
-export function renderCompanyExportHtml(model: CompanyExportModel, noneLabel: string): string {
-  const dir = model.isRtl ? 'rtl' : 'ltr';
-  const moneyAlign = model.isRtl ? 'left' : 'right';
-  const startAlign = model.isRtl ? 'right' : 'left';
-  const body = model.sections
-    .map((section) => {
-      const head = section.columns
-        .map(
-          (c, i) =>
-            `<th style="text-align:${i === 0 || !isMoneyColumn(section, i) ? startAlign : moneyAlign}">${escapeHtml(c)}</th>`,
-        )
-        .join('');
-      const rows = section.rows.length
-        ? section.rows
-            .map(
-              (r) =>
-                `<tr>${r
-                  .map((c) =>
-                    c.value !== undefined
-                      ? `<td class="num" style="text-align:${moneyAlign}">${escapeHtml(c.text)}</td>`
-                      : `<td style="text-align:${startAlign}">${escapeHtml(c.text)}</td>`,
-                  )
-                  .join('')}</tr>`,
-            )
-            .join('')
-        : `<tr><td class="empty" colspan="${section.columns.length}">${escapeHtml(noneLabel)}</td></tr>`;
-      return `<h2>${escapeHtml(section.heading)}</h2><table><tr>${head}</tr>${rows}</table>`;
-    })
-    .join('');
-  const headline = model.headline
-    .map(
-      ([label, value]) =>
-        `<div class="head">${escapeHtml(label)}<br><b>${escapeHtml(value)}</b></div>`,
-    )
-    .join('');
-  return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${STYLE}</style></head><body><h1>${escapeHtml(model.title)}</h1><div class="sub">${escapeHtml(model.subtitle)} · ${escapeHtml(model.generatedOn)}</div>${headline}${body}<footer>${escapeHtml(model.footer)}</footer></body></html>`;
-}
-
-/** A column is numeric when every row's cell there carries a number. */
-function isMoneyColumn(section: CompanyExportSection, index: number): boolean {
-  return section.rows.length > 0 && section.rows.every((r) => r[index]?.value !== undefined);
-}
-
 /** A text cell that a spreadsheet would run as a formula is stored as text instead. */
 export function safeCellText(value: string): string {
-  return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  const text = withoutIsolates(value);
+  return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
 }
 
 export function buildCompanyExportWorkbook(model: CompanyExportModel): XLSX.WorkBook {
   const workbook = XLSX.utils.book_new();
-  const names = new Set<string>();
-  const sheetName = (heading: string): string => {
-    let base = heading.replace(/[\\/?*[\]:]/g, ' ').slice(0, 28) || 'Sheet';
-    let n = 2;
-    while (names.has(base.toLowerCase())) base = `${base.slice(0, 25)} ${n++}`;
-    names.add(base.toLowerCase());
-    return base;
-  };
+  const names = sheetNames([model.title, ...model.sections.map((x) => x.heading)]);
   const summary: (string | number)[][] = [
     [safeCellText(model.title)],
     [safeCellText(model.subtitle)],
@@ -381,19 +345,15 @@ export function buildCompanyExportWorkbook(model: CompanyExportModel): XLSX.Work
     [],
     ...model.headline.map(([label, value]) => [safeCellText(label), safeCellText(value)]),
   ];
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(summary), sheetName(model.title));
-  for (const section of model.sections) {
+  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(summary), names[0]);
+  for (const [i, section] of model.sections.entries()) {
     const rows: (string | number)[][] = [
       section.columns.map(safeCellText),
       ...section.rows.map((r) =>
         r.map((c) => (c.value !== undefined ? c.value : safeCellText(c.text))),
       ),
     ];
-    XLSX.utils.book_append_sheet(
-      workbook,
-      XLSX.utils.aoa_to_sheet(rows),
-      sheetName(section.heading),
-    );
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), names[i + 1]);
   }
   return workbook;
 }

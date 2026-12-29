@@ -7,10 +7,11 @@
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { groupDistanceUnit } from '@/lib/company/distanceUnit';
+import { categoryName } from '@/lib/company/labels';
 import {
+  tagUnitLabel,
   allowanceAmount,
   BUILTIN_COMPANY_TAGS,
-  companyTagLabel,
   evaluateCompanyPolicies,
   findDuplicateEntry,
   formatMinorInput,
@@ -32,12 +33,14 @@ import {
   type CompanyEntryKind,
   type CurrencyCode,
   type PolicyFlag,
+  RequestIds,
 } from '@waves/core';
 
 import { fill } from '@/i18n';
 import { b58 } from './b58Strings';
 import { useLocalized } from './localized';
 import { useSync, NO_QUEUE } from '@/lib/sync';
+import { useStrings } from '@/i18n-context';
 import { money } from '@/lib/money';
 import { memberName, todayIso, useCompanyView } from './view';
 import { useEntryActions } from './entryActions';
@@ -64,6 +67,7 @@ type WagesMode = 'typed' | 'fixed_weekly' | 'fixed_monthly' | 'days_rate';
 
 export function CompanyEntryForm({ groupId, entry }: { groupId: string; entry?: CompanyEntry }) {
   const s = useEntryStrings();
+  const { t, locale } = useStrings();
   const router = useRouter();
   const params = useSearchParams();
   const { mirror, mutate } = useSync();
@@ -72,7 +76,7 @@ export function CompanyEntryForm({ groupId, entry }: { groupId: string; entry?: 
   const actions = useEntryActions(groupId);
   const currency = view.currency as CurrencyCode;
   const editing = !!entry;
-  const fmt = (minor: bigint): string => money(minor, currency);
+  const fmt = (minor: bigint): string => money(minor, currency, locale);
 
   const projects = materialiseCompanyProjects(mirror, NO_QUEUE, { groupId }).filter(
     (p) => !p.deleted_at && !p.archived_at,
@@ -123,7 +127,7 @@ export function CompanyEntryForm({ groupId, entry }: { groupId: string; entry?: 
       ];
   const tagKeys = [...base, ...(pickedTag && !base.includes(pickedTag) ? [pickedTag] : [])];
   const tagUnit = paidByCompany ? null : (sharedTags.find((t) => t.key === category)?.unit ?? null);
-  const tagLabel = (k: string) => companyTagLabel(k, sharedTags);
+  const tagLabel = (k: string) => categoryName(t.company, view, k);
   const [qty, setQty] = useState('');
   const [newTag, setNewTag] = useState('');
   const addTag = async (): Promise<void> => {
@@ -177,6 +181,8 @@ export function CompanyEntryForm({ groupId, entry }: { groupId: string; entry?: 
   );
   const [photos, setPhotos] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // A retry after a lost answer must not record the money twice.
+  const [ids] = useState(() => new RequestIds(() => crypto.randomUUID()));
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
@@ -367,13 +373,14 @@ export function CompanyEntryForm({ groupId, entry }: { groupId: string; entry?: 
         router.push(`/c/${groupId}/entry/${entry.id}`);
         return;
       }
-      const entryId = crypto.randomUUID();
-      await actions.add({
-        entryId,
+      const body = {
         memberId: paidByCompany ? null : employee!.id,
         entryKind: kind as SaveKind,
         data,
-      });
+      };
+      const entryId = ids.for(body);
+      await actions.add({ entryId, ...body });
+      ids.done();
       let photoFailed = false;
       for (const file of photos) {
         try {
@@ -514,7 +521,7 @@ export function CompanyEntryForm({ groupId, entry }: { groupId: string; entry?: 
           ) : null}
           {tagUnit && !byKm && !entry ? (
             <label>
-              {fill(B.quantity, { unit: tagUnit })}
+              {fill(B.quantity, { unit: tagUnitLabel(t.company.docs.export.tagWords, tagUnit) })}
               <input inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} />
             </label>
           ) : null}

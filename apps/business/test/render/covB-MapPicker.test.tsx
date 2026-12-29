@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STRINGS_BY_LANGUAGE } from '@/i18n';
 import { LocationPickerSheet } from '@/components/LocationPickerSheet';
-import { MapPreview } from '@/components/MapPreview';
 import { mount, tick } from './covB-dom';
 
 const env = vi.hoisted(() => ({
@@ -114,20 +113,5 @@ describe('LocationPickerSheet (native map)', () => {
     await m.press(en.location.usePlace);
     expect(onConfirm).toHaveBeenCalledWith({ lat: 12, lng: 77, name: null });
     await m.unmount();
-  });
-});
-
-describe('MapPreview', () => {
-  it('a pressable preview, on tiles and on the native static map', async () => {
-    const onPress = vi.fn();
-    const a = await mount(
-      <MapPreview location={{ lat: 1, lng: 1 }} onPress={onPress} accessibilityLabel="Open map" />,
-    );
-    await a.press('Open map');
-    expect(onPress).toHaveBeenCalled();
-    env.native = await nativeStub();
-    const b = await mount(<MapPreview location={{ lat: 1, lng: 1 }} height={60} />);
-    expect(b.html()).toBeTruthy();
-    await b.unmount();
   });
 });

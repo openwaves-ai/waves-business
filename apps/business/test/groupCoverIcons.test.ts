@@ -23,9 +23,6 @@ vi.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }]
 vi.mock('react-native-svg', () => ({ default: {}, Circle: {}, Ellipse: {}, Path: {}, Rect: {} }));
 vi.mock('@waves/ui', () => ({ Text: {}, useTheme: () => lightTheme }));
 
-const { GROUP_MARK_IDS, EMOJI_FOR_MARK, markForEmoji } =
-  await import('../src/components/GroupMark');
-
 const all = GROUP_ICON_CATEGORY_IDS.flatMap((id) => GROUP_ICON_CATALOG[id]);
 
 describe('the icon catalog', () => {
@@ -38,18 +35,6 @@ describe('the icon catalog', () => {
     expect(all.length).toBeGreaterThanOrEqual(120);
   });
 
-  it('lists no emoji twice, and no two entries that draw as the same mark', () => {
-    const emoji = all.map((entry) => entry.emoji);
-    expect(new Set(emoji).size).toBe(emoji.length);
-    const marks = all.map((entry) => markForEmoji(entry.emoji)).filter(Boolean);
-    expect(new Set(marks).size).toBe(marks.length);
-  });
-
-  it('keeps every drawn mark reachable, under its canonical emoji', () => {
-    const listed = new Set(all.map((entry) => entry.emoji));
-    for (const id of GROUP_MARK_IDS) expect(listed.has(EMOJI_FOR_MARK[id])).toBe(true);
-  });
-
   it('gives every category a label in every language', () => {
     for (const lang of Object.values(STRINGS_BY_LANGUAGE)) {
       for (const id of GROUP_ICON_CATEGORY_IDS) {
@@ -58,7 +43,6 @@ describe('the icon catalog', () => {
       for (const key of GROUP_COVER_COLORS) {
         expect(lang.groupIconPicker.colours[key]).toBeTruthy();
       }
-      expect(lang.groupIconPicker.colour).toBeTruthy();
       expect(lang.groupIconPicker.searchPlaceholder).toBeTruthy();
     }
   });

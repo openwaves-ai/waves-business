@@ -23,7 +23,7 @@
 
 import { Linking, Platform } from 'react-native';
 
-import { ensurePermission, type PermissionState } from '@/lib/permissionFlow';
+import { ensurePermission } from '@/lib/permissionFlow';
 import { markPermissionUse } from '@/lib/permissionUse';
 
 import type { ExpenseLocation } from '@waves/core';
@@ -81,17 +81,6 @@ function locationModuleLinked(): boolean {
   return host?.modules?.ExpoLocation != null;
 }
 
-/**
- * Whether a location can actually be read on this device right now: a native
- * platform *and* the `ExpoLocation` module linked into this binary. The UI gates
- * on this (not `locationSupported`) so a stale build shows no add-location
- * button rather than one that taps to nothing — `captureLocation` would return
- * `Unsupported`, which the field deliberately swallows.
- */
-export function locationAvailable(): boolean {
-  return locationSupported && locationModuleLinked();
-}
-
 function loadLocation(): ExpoLocation | null {
   if (!locationSupported || !locationModuleLinked()) return null;
   try {
@@ -100,57 +89,6 @@ function loadLocation(): ExpoLocation | null {
     return require('expo-location') as ExpoLocation;
   } catch {
     return null;
-  }
-}
-
-export enum LocationPermission {
-  Granted = 'granted',
-  Denied = 'denied',
-  Undetermined = 'undetermined',
-}
-
-/** The current permission, without asking. `Denied` also covers "no module". */
-export async function locationPermission(): Promise<LocationPermission> {
-  const Location = loadLocation();
-  if (!Location) return LocationPermission.Denied;
-  try {
-    const { status } = await Location.getForegroundPermissionsAsync();
-    return status === 'granted'
-      ? LocationPermission.Granted
-      : status === 'undetermined'
-        ? LocationPermission.Undetermined
-        : LocationPermission.Denied;
-  } catch {
-    return LocationPermission.Denied;
-  }
-}
-
-/**
- * The permission with whether the system will still show its dialog, without
- * asking. `null` when there is no location to read here at all.
- */
-export async function locationPermissionDetail(): Promise<PermissionState | null> {
-  const Location = loadLocation();
-  if (!Location) return null;
-  try {
-    const r = await Location.getForegroundPermissionsAsync();
-    return { granted: r.status === 'granted', canAskAgain: r.canAskAgain !== false };
-  } catch {
-    return null;
-  }
-}
-
-/**
- * The system dialog, straight away: for a caller that already is the
- * explanation (Home's reminder row). Never throws.
- */
-export async function requestLocationPermission(): Promise<boolean> {
-  const Location = loadLocation();
-  if (!Location) return false;
-  try {
-    return (await Location.requestForegroundPermissionsAsync()).status === 'granted';
-  } catch {
-    return false;
   }
 }
 
@@ -346,77 +284,7 @@ export async function reverseGeocode(lat: number, lng: number): Promise<string |
   }
 }
 
-/**
- * Pure: whether `current` is still the same point that a background
- * {@link reverseGeocode} resolved a name for.
- *
- * Every caller that patches a name in after the fact — the voice review, the
- * add-expense form, the shared location field — reads a fix fast, shows it
- * with no name, and only later (never awaited, never blocking Save) finds out
- * what it is called. By the time that name arrives the reader may have moved
- * the pin, cleared it, or picked a different spot by hand; patching in a name
- * for a point that is no longer pinned would silently relabel whatever is
- * there now. `current` is `null` (cleared) or at a different lat/lng: not the
- * same point, so the name is dropped.
- */
-export function locationUnchanged(
-  current: ExpenseLocation | null,
-  lat: number,
-  lng: number,
-): current is ExpenseLocation {
-  return current !== null && current.lat === lat && current.lng === lng;
-}
-
-/**
- * A deep link that opens the point in Google Maps — the Google Maps app when it
- * is installed (this universal `/maps/search/` URL hands off to it on both iOS
- * and Android), else Google Maps in the browser. One provider on every platform,
- * rather than Apple Maps on iOS, so "open the map" is always the same place.
- */
-export function mapsUrl(location: ExpenseLocation): string {
-  const query = `${location.lat},${location.lng}`;
-  return `https://www.google.com/maps/search/?api=1&query=${query}`;
-}
-
 /** What to show for a location that has no name: a trimmed coordinate pair. */
 export function coordLabel(location: ExpenseLocation): string {
   return `${location.lat.toFixed(4)}, ${location.lng.toFixed(4)}`;
-}
-
-/** Where the phone is now: a coordinate, a short name, and the country. */
-export interface CurrentPlace {
-  readonly lat: number;
-  readonly lng: number;
-  readonly name: string | null;
-  /** ISO 3166-1 alpha-2, when the lookup gave one. */
-  readonly countryCode: string | null;
-}
-
-/**
- * The current place, only if location permission was *already* granted — it
- * never prompts. Used by the follow-up questions ("Where was this — Phoenix
- * Mall?") and nothing else; null on any failure, no permission, or no module.
- * The reverse geocode is raced against a short timeout so a question is never
- * held up by an offline lookup.
- */
-export async function currentPlaceIfGranted(timeoutMs = 1500): Promise<CurrentPlace | null> {
-  const fix = await captureLocationIfGranted();
-  if (!fix) return null;
-  const Location = loadLocation();
-  if (!Location) return { lat: fix.lat, lng: fix.lng, name: null, countryCode: null };
-  try {
-    const addresses = await Promise.race([
-      Location.reverseGeocodeAsync({ latitude: fix.lat, longitude: fix.lng }),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
-    ]);
-    const first = addresses?.[0];
-    return {
-      lat: fix.lat,
-      lng: fix.lng,
-      name: placeName(first),
-      countryCode: first?.isoCountryCode?.trim().toUpperCase() || null,
-    };
-  } catch {
-    return { lat: fix.lat, lng: fix.lng, name: null, countryCode: null };
-  }
 }

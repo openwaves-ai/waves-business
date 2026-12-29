@@ -8,6 +8,7 @@ export interface B58 {
   totalPending: string;
   viewPending: string;
   paidThisMonth: string;
+  paidStaffMonth: string;
   expensesNone: string;
   upcomingTitle: string;
   filterAll: string;
@@ -51,7 +52,8 @@ export const b58: Localized<B58> = {
     tabsLabel: 'Payments views',
     totalPending: 'Total pending',
     viewPending: 'See what is due',
-    paidThisMonth: 'Paid this month',
+    paidThisMonth: 'Paid to staff and vendors this month',
+    paidStaffMonth: 'Paid to staff this month',
     expensesNone: 'No expenses yet',
     upcomingTitle: 'Upcoming',
     filterAll: 'All',
@@ -93,7 +95,8 @@ export const b58: Localized<B58> = {
     tabsLabel: 'கட்டணக் காட்சிகள்',
     totalPending: 'மொத்த நிலுவை',
     viewPending: 'என்ன நிலுவை என்று பார்',
-    paidThisMonth: 'இந்த மாதம் செலுத்தியது',
+    paidThisMonth: 'இந்த மாதம் ஊழியர்கள், விற்பனையாளர்களுக்குச் செலுத்தியது',
+    paidStaffMonth: 'இந்த மாதம் ஊழியர்களுக்குச் செலுத்தியது',
     expensesNone: 'இன்னும் செலவுகள் இல்லை',
     upcomingTitle: 'வரவிருப்பவை',
     filterAll: 'அனைத்தும்',
@@ -135,7 +138,8 @@ export const b58: Localized<B58> = {
     tabsLabel: 'भुगतान के दृश्य',
     totalPending: 'कुल बाकी',
     viewPending: 'देखें क्या देना है',
-    paidThisMonth: 'इस महीने चुकाया',
+    paidThisMonth: 'इस महीने कर्मचारियों और विक्रेताओं को दिया',
+    paidStaffMonth: 'इस महीने कर्मचारियों को दिया',
     expensesNone: 'अभी कोई खर्चा नहीं',
     upcomingTitle: 'आने वाले',
     filterAll: 'सब',
@@ -177,7 +181,8 @@ export const b58: Localized<B58> = {
     tabsLabel: 'عروض المدفوعات',
     totalPending: 'إجمالي المعلّق',
     viewPending: 'عرض المستحق',
-    paidThisMonth: 'المدفوع هذا الشهر',
+    paidThisMonth: 'المدفوع للموظفين والمورّدين هذا الشهر',
+    paidStaffMonth: 'المدفوع للموظفين هذا الشهر',
     expensesNone: 'لا مصروفات بعد',
     upcomingTitle: 'القادم',
     filterAll: 'الكل',

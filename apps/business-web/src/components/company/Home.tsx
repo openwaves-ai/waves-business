@@ -5,7 +5,14 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 
-import { companyStatement, dashboardStats, MutationKind, poolBalance } from '@waves/core';
+import {
+  companyStatement,
+  dashboardStats,
+  managerBudget,
+  MutationKind,
+  poolBalance,
+  RequestIds,
+} from '@waves/core';
 
 import { ActivityRows } from '@/components/company/Activity';
 import { LeaveBalanceCard } from '@/components/company/LeaveBalances';
@@ -103,26 +110,28 @@ function AdminHome({ groupId, manager = false }: { groupId: string; manager?: bo
     () => (manager && me ? poolBalance(view.entries, me.id) : null),
     [manager, view.entries, me],
   );
-  const given = pool ? pool.advances + pool.reimbursed + pool.wages + pool.companySpend : 0n;
-  const budget = pool ? pool.allocated + pool.adjusted - pool.returned : 0n;
+  const { budget, given } = pool ? managerBudget(pool, left) : { budget: 0n, given: 0n };
   const awaiting = awaitingApprovals(view);
   // Nobody added and nothing recorded: every figure would be a zero.
   const fresh = !manager && team.length === 0 && view.entries.length === 0;
 
+  // A retry after a lost answer must not record the money twice.
+  const [ids] = useState(() => new RequestIds(() => crypto.randomUUID()));
   const sendAsk = (): Promise<boolean> =>
     ask.run(async () => {
       if (!me) return;
       const minor = toMinor(amount, view.currency);
       if (minor <= 0n) throw new Error('amount');
-      await mutate(MutationKind.CompanyPoolPost, groupId, {
-        entryId: crypto.randomUUID(),
+      const body = {
         managerId: me.id,
         kind: 'pool_request',
         amountMinor: minor.toString(),
         projectId: null,
         occurredOn: todayIso(),
         reason: null,
-      });
+      };
+      await mutate(MutationKind.CompanyPoolPost, groupId, { entryId: ids.for(body), ...body });
+      ids.done();
       setAmount('');
       setAsking(false);
       setVersion((n) => n + 1);

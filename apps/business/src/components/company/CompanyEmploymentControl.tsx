@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { Button, Sheet, Text, useTheme } from '@waves/ui';
-import { format, leavingSettlement, money, type CurrencyCode } from '@waves/core';
+import { leavingSettlement } from '@waves/core';
 
 import { EditTextSheet } from '@/components/EditTextSheet';
 import { useCompanyEntries, useEmployeeIdTaken } from '@/data/companyEntries';
@@ -22,6 +22,7 @@ import { todayIso } from '@/data/personal';
 import { FieldLabel } from '@/components/company/EntryForm';
 import { DateField } from '@/components/goals/DateField';
 import { showDate } from '@/lib/expenseDay';
+import { moneyText } from '@/lib/moneyText';
 
 export function CompanyEmploymentControl({
   groupId,
@@ -41,8 +42,7 @@ export function CompanyEmploymentControl({
   const { writeOff } = useCompanyLeaving(groupId);
   const [writingOff, setWritingOff] = useState(false);
   const settlement = leavingSettlement(view.entries, member.id);
-  const fmt = (minor: bigint): string =>
-    format(money(minor, view.currency as CurrencyCode), { locale });
+  const fmt = (minor: bigint): string => moneyText(minor, view.currency, locale);
   const reasonLabel = useMemo<Record<LeavingReason, string>>(
     () => ({
       resigned: t.company.leaveReasonResigned,

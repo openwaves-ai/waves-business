@@ -1,13 +1,13 @@
 import * as Sentry from '@sentry/nextjs';
 
-import { scrub } from '@waves/core';
-
-import { SENTRY_DATA_COLLECTION } from '@/lib/sentryPrivacy';
+import { isUnreported, SENTRY_PRIVACY } from '@/lib/sentryPrivacy';
 
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
   environment: process.env.NEXT_PUBLIC_ENV ?? process.env.NODE_ENV,
-  dataCollection: SENTRY_DATA_COLLECTION,
-  tracesSampleRate: process.env.NODE_ENV === 'development' ? 1.0 : 0.1,
-  beforeSend: (event) => scrub(event),
+  ...SENTRY_PRIVACY,
+  tracesSampler: ({ name, attributes, inheritOrSampleWith }) =>
+    isUnreported({ name, attributes })
+      ? 0
+      : inheritOrSampleWith(process.env.NODE_ENV === 'development' ? 1.0 : 0.1),
 });

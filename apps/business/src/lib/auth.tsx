@@ -22,6 +22,7 @@ import {
   readIdentifier,
   readOAuthCallback,
   type Viewer,
+  accountDb,
 } from '@waves/core';
 
 import { cancelFollowUpReminders } from '@/lib/followUpReminders';
@@ -35,7 +36,9 @@ import { identifyForReporting, reportHandled } from './observability';
 import { syncPurchasesUser } from './purchases';
 import { claimCode } from './oauthClaim';
 import { track } from '@/lib/events';
+import { setUsageOwner } from '@/lib/usageConsent';
 import { confirmPhoneCode, sendPhoneCode } from './phoneAuth';
+import { setViewerProfileId } from '@/data/types';
 import { refreshPushToken, revokePushToken } from './push';
 import { authedMyProfile, backend, peekSession } from './backend';
 // A leaf module with no imports of its own, reached directly rather than
@@ -175,7 +178,7 @@ async function oauthThroughBrowser(
 async function persistDisplayName(userId: string, name: string): Promise<void> {
   await backend.auth.updateUser({ data: { display_name: name } }).catch(() => undefined);
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    const { data, error } = await backend
+    const { data, error } = await accountDb(backend)
       .from('profiles')
       .update({ display_name: name })
       .eq('id', userId)
@@ -212,7 +215,7 @@ const PROFILE_COLUMNS =
   'id, display_name, avatar_url, default_vpa, payment_rail, payment_handle, country_code, address, default_currency, locale';
 
 /** The name an OAuth provider sent, under whichever key it chose. */
-function metadataName(user: Session['user']): string | null {
+export function metadataName(user: Session['user']): string | null {
   const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
   for (const key of ['display_name', 'full_name', 'name'] as const) {
     const value = meta[key];
@@ -285,13 +288,15 @@ async function loadProfile(
     // Still nothing: the trigger is not going to write it. Write it here.
     // The same three columns the trigger writes, read the same way — a profile
     // must not depend on which of the three paths happened to create it.
-    const { error: insertError } = await backend.from('profiles').insert({
-      id: user.id,
-      // ADR-006: anonymous guests get an account too, just an unnamed one.
-      display_name: metadataName(user) ?? 'Guest',
-      avatar_url: metadataAvatar(user),
-      locale: metadataLocale(user) ?? 'en',
-    });
+    const { error: insertError } = await accountDb(backend)
+      .from('profiles')
+      .insert({
+        id: user.id,
+        // ADR-006: anonymous guests get an account too, just an unnamed one.
+        display_name: metadataName(user) ?? 'Guest',
+        avatar_url: metadataAvatar(user),
+        locale: metadataLocale(user) ?? 'en',
+      });
     // A conflict means the trigger won the race after all — the re-read below
     // picks up its row, so this is a success, not a failure.
     if (insertError && insertError.code !== '23505') throw new Error(insertError.message);
@@ -533,6 +538,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // enough to tell one person hitting a bug fifty times from fifty people.
   useEffect(() => {
     identifyForReporting(currentUserId);
+    void setUsageOwner(currentUserId);
   }, [currentUserId]);
 
   // RevenueCat's app user id is the profile id, so the subscription webhook
@@ -627,6 +633,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
     if (!revoked) await backend.auth.signOut({ scope: 'local' });
   }, [session]);
+
+  setViewerProfileId(session?.user?.id ?? null);
 
   const value = useMemo<AuthValue>(
     () => ({
@@ -811,7 +819,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       async updateProfile(patch) {
         if (!session?.user) throw new Error('Not signed in');
-        const { error: updateError } = await backend
+        const { error: updateError } = await accountDb(backend)
           .from('profiles')
           .update(patch)
           .eq('id', session.user.id);

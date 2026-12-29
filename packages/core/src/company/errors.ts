@@ -33,6 +33,7 @@ export type CompanyReason =
   | 'policy'
   | 'invalid'
   | 'gstin'
+  | 'phone'
   | 'busy'
   | 'reasonNeeded';
 
@@ -165,6 +166,8 @@ export const COMPANY_ERRORS: Readonly<Record<string, CompanyErrorInfo>> = {
   INVALID_UNIT: INVALID,
   INVALID_GST: INVALID,
   INVALID_GSTIN: E('gstin'),
+  // The same number is refused every time: no retry, only correcting it.
+  INVALID_PHONE: E('phone', 'review'),
   INVALID_REIMBURSEMENT_LINK: INVALID,
   GST_NOT_APPLICABLE: INVALID,
   REASON_REQUIRED: INVALID,
@@ -195,7 +198,7 @@ const WORDS: Readonly<Record<'en' | 'ta' | 'hi' | 'ar', Words>> = {
     amountsChanged: 'Amounts changed. Check the new figures and pay again.',
     duplicateId: 'Someone in this business already has that employee ID.',
     noLeave: 'Not enough leave left for these days.',
-    blocked: 'This business is paused, so nothing can be changed. Contact Waves support.',
+    blocked: 'This business is paused, so nothing can be changed. Contact Waves Business support.',
     slot: 'An extra business needs its own subscription. Subscribe from Add business.',
     changed: 'Someone else changed this at the same time. Check it and try again.',
     settled: 'This is already settled, so it cannot be changed any more.',
@@ -208,6 +211,7 @@ const WORDS: Readonly<Record<'en' | 'ta' | 'hi' | 'ar', Words>> = {
     policy: 'This is over a business rule. Ask an owner.',
     invalid: 'Something here is not valid. Check the details.',
     gstin: 'This GSTIN is not valid. Check all 15 characters.',
+    phone: 'Enter a phone number using digits only, for example +91 98765 43210.',
     busy: 'Busy right now. Trying again.',
     reasonNeeded: 'Say why you are declining this, so they know what to fix.',
   },
@@ -219,7 +223,8 @@ const WORDS: Readonly<Record<'en' | 'ta' | 'hi' | 'ar', Words>> = {
     amountsChanged: 'தொகைகள் மாறிவிட்டன. புதிய தொகைகளைப் பார்த்து மீண்டும் செலுத்துங்கள்.',
     duplicateId: 'இந்த வணிகத்தில் ஒருவருக்கு ஏற்கனவே அந்த ஊழியர் எண் உள்ளது.',
     noLeave: 'இந்த நாட்களுக்கு போதுமான விடுப்பு இல்லை.',
-    blocked: 'இந்த வணிகம் நிறுத்தப்பட்டுள்ளது, எதையும் மாற்ற முடியாது. Waves ஆதரவைத் தொடர்பு கொள்ளுங்கள்.',
+    blocked:
+      'இந்த வணிகம் நிறுத்தப்பட்டுள்ளது, எதையும் மாற்ற முடியாது. Waves Business ஆதரவைத் தொடர்பு கொள்ளுங்கள்.',
     slot: 'கூடுதல் வணிகத்திற்கு தனி சந்தா தேவை. வணிகத்தைச் சேர் என்பதிலிருந்து சந்தா பெறுங்கள்.',
     changed: 'வேறொருவர் இதே நேரத்தில் இதை மாற்றினார். சரிபார்த்து மீண்டும் முயலுங்கள்.',
     settled: 'இது ஏற்கனவே தீர்க்கப்பட்டது, இனி மாற்ற முடியாது.',
@@ -232,6 +237,7 @@ const WORDS: Readonly<Record<'en' | 'ta' | 'hi' | 'ar', Words>> = {
     policy: 'இது வணிக விதியை மீறுகிறது. உரிமையாளரிடம் கேளுங்கள்.',
     invalid: 'இங்கே ஏதோ சரியில்லை. விவரங்களைச் சரிபாருங்கள்.',
     gstin: 'இந்த GSTIN செல்லாது. 15 எழுத்துகளையும் சரிபாருங்கள்.',
+    phone: 'ஃபோன் எண்ணை எண்களில் மட்டும் உள்ளிடுங்கள், எடுத்துக்காட்டாக +91 98765 43210.',
     busy: 'இப்போது பிஸி. மீண்டும் முயல்கிறது.',
     reasonNeeded: 'எதைச் சரிசெய்ய வேண்டும் என்று தெரிய, ஏன் நிராகரிக்கிறீர்கள் என்று சொல்லுங்கள்.',
   },
@@ -243,7 +249,7 @@ const WORDS: Readonly<Record<'en' | 'ta' | 'hi' | 'ar', Words>> = {
     amountsChanged: 'रकम बदल गई है। नई रकम देखें और फिर से भुगतान करें।',
     duplicateId: 'इस बिज़नेस में किसी का कर्मचारी ID पहले से यही है।',
     noLeave: 'इन दिनों के लिए पर्याप्त छुट्टी बाकी नहीं है।',
-    blocked: 'यह बिज़नेस रोका गया है, इसलिए कुछ बदला नहीं जा सकता। Waves सहायता से संपर्क करें।',
+    blocked: 'यह बिज़नेस रोका गया है, इसलिए कुछ बदला नहीं जा सकता। Waves Business सहायता से संपर्क करें।',
     slot: 'अतिरिक्त बिज़नेस के लिए अलग सब्सक्रिप्शन चाहिए। बिज़नेस जोड़ें से सब्सक्राइब करें।',
     changed: 'किसी और ने इसी समय इसे बदल दिया। जाँचें और फिर कोशिश करें।',
     settled: 'यह पहले ही चुकता हो चुका है, इसलिए अब बदला नहीं जा सकता।',
@@ -256,6 +262,7 @@ const WORDS: Readonly<Record<'en' | 'ta' | 'hi' | 'ar', Words>> = {
     policy: 'यह बिज़नेस के नियम से ज़्यादा है। मालिक से पूछें।',
     invalid: 'यहाँ कुछ सही नहीं है। विवरण जाँचें।',
     gstin: 'यह GSTIN मान्य नहीं है। सभी 15 अक्षर जाँचें।',
+    phone: 'फ़ोन नंबर केवल अंकों में लिखें, जैसे +91 98765 43210।',
     busy: 'अभी व्यस्त है। फिर कोशिश कर रहे हैं।',
     reasonNeeded: 'बताएँ कि आप इसे क्यों अस्वीकार कर रहे हैं, ताकि वे जान सकें कि क्या ठीक करना है।',
   },
@@ -267,7 +274,7 @@ const WORDS: Readonly<Record<'en' | 'ta' | 'hi' | 'ar', Words>> = {
     amountsChanged: 'تغيّرت المبالغ. راجع الأرقام الجديدة وادفع مرة أخرى.',
     duplicateId: 'يوجد شخص في هذه المنشأة يحمل رقم الموظف نفسه.',
     noLeave: 'لا يوجد رصيد إجازة كافٍ لهذه الأيام.',
-    blocked: 'هذه المنشأة متوقفة مؤقتًا فلا يمكن تغيير شيء. تواصل مع دعم Waves.',
+    blocked: 'هذه المنشأة متوقفة مؤقتًا فلا يمكن تغيير شيء. تواصل مع دعم Waves Business.',
     slot: 'المنشأة الإضافية تحتاج اشتراكًا خاصًا بها. اشترك من إضافة منشأة.',
     changed: 'غيّر شخص آخر هذا في الوقت نفسه. راجعه وحاول مرة أخرى.',
     settled: 'تمت تسوية هذا بالفعل ولا يمكن تغييره.',
@@ -279,6 +286,7 @@ const WORDS: Readonly<Record<'en' | 'ta' | 'hi' | 'ar', Words>> = {
     policy: 'هذا يتجاوز قاعدة المنشأة. اسأل المالك.',
     invalid: 'هناك شيء غير صالح هنا. راجع التفاصيل.',
     gstin: 'رقم GSTIN هذا غير صالح. تحقق من الأحرف الخمسة عشر كلها.',
+    phone: 'أدخل رقم الهاتف بالأرقام فقط، مثل \u2066+91 98765 43210\u2069.',
     busy: 'مشغول الآن. جارٍ المحاولة مرة أخرى.',
     reasonNeeded: 'اذكر سبب الرفض حتى يعرفوا ما يجب إصلاحه.',
   },

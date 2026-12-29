@@ -1,5 +1,6 @@
 'use client';
 
+import { leaveTypeLabel } from '@waves/core';
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
 
@@ -209,7 +210,7 @@ export default function LeavePolicyPage() {
             {types.map((x) => (
               <div key={x.id} className="page-head">
                 <span>
-                  <b>{x.name}</b>
+                  <b>{leaveTypeLabel(x.name, s.leaveTypeNames)}</b>
                   <br />
                   <span className="faint">{summary(x)}</span>
                 </span>

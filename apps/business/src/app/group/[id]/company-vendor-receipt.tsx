@@ -7,7 +7,7 @@ import { Button, Screen, Text, useTheme } from '@waves/ui';
 
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import { Pill, useMethodLabels, useVendorFormat } from '@/components/company/vendors/parts';
-import { PlainHeader, ScenicBody, StandardCard } from '@/components/standard';
+import { FitRow, PlainHeader, ScenicBody, StandardCard } from '@/components/standard';
 import { StalledSyncBanner } from '@/components/SyncBanner';
 import { useCompanyEntries } from '@/data/companyEntries';
 import { useCompanyVendors } from '@/data/companyVendors';
@@ -15,6 +15,7 @@ import { fill, useStrings } from '@/i18n';
 import { router } from '@/lib/navigation';
 import { reminderUrls } from '@/lib/paymentProof';
 import { renderReceiptHtml, shareHtmlAsPdf } from '@/lib/vendorPdf';
+import { textRoom } from '@/lib/textRoom';
 
 export default function CompanyVendorReceiptScreen() {
   const { id = '', entryId = '' } = useLocalSearchParams<{ id: string; entryId?: string }>();
@@ -36,7 +37,7 @@ export default function CompanyVendorReceiptScreen() {
         <ScenicBody flush>
           {/* Opened right after recording: a refused payment (OVERPAYMENT, say) has no receipt;
               say why rather than only "not found". */}
-          <StalledSyncBanner groupId={id} />
+          <StalledSyncBanner groupId={id} aboutId={entryId} />
           <Text tone="muted">{s.notFound}</Text>
         </ScenicBody>
       </Screen>
@@ -56,6 +57,12 @@ export default function CompanyVendorReceiptScreen() {
   const rows: [string, string][] = [
     [s.companyLabel, company.name],
     [s.vendorLabel, vendor.name],
+    ...(r.advance > 0n
+      ? ([
+          [s.payment, f.money(r.amount)],
+          [s.advance, f.money(r.advance)],
+        ] as [string, string][])
+      : []),
     [s.dateLabel, f.date(r.date)],
     ...(r.method ? [[s.method, methods[r.method] ?? r.method] as [string, string]] : []),
     ...(r.reference ? [[s.reference, r.reference] as [string, string]] : []),
@@ -79,17 +86,19 @@ export default function CompanyVendorReceiptScreen() {
         notReceived: s.notReceived,
         vendorSays: s.vendorSays,
       },
-      f,
+      f.print,
     );
     try {
-      if (!(await shareHtmlAsPdf(html, `${s.receipt} ${receiptLabel(r.receiptNo)}`)))
+      if (
+        !(await shareHtmlAsPdf(html, `${s.receipt} ${receiptLabel(r.receiptNo)} ${company.name}`))
+      )
         setError(true);
     } catch {
       setError(true);
     }
   };
   const whatsapp = () => {
-    const text = `${s.receiptTitle} ${receiptLabel(r.receiptNo)}: ${f.money(r.amount)} · ${company.name}`;
+    const text = `${s.receiptTitle} ${receiptLabel(r.receiptNo)}: ${f.money(r.total)} · ${company.name}`;
     const urls = reminderUrls(vendor.phone, text);
     if (urls.length) void Linking.openURL(urls[1]!);
   };
@@ -104,14 +113,22 @@ export default function CompanyVendorReceiptScreen() {
         <LargeTitle collapse={collapse} title={s.receiptTitle} padded />
         <ScenicBody flush>
           <StandardCard style={{ gap: theme.spacing.md }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ color: theme.color.brand, fontWeight: '800' }}>waves</Text>
-              <Text tone="muted">
-                {s.receipt} {receiptLabel(r.receiptNo)}
+            <FitRow
+              align="flex-start"
+              gap={theme.spacing.sm}
+              room={textRoom([company.name])}
+              side={
+                <Text tone="muted">
+                  {s.receipt} {receiptLabel(r.receiptNo)}
+                </Text>
+              }
+            >
+              <Text numberOfLines={2} style={{ color: theme.color.brand, fontWeight: '800' }}>
+                {company.name}
               </Text>
-            </View>
+            </FitRow>
             <Text tabular style={{ fontSize: 30, fontWeight: '800' }}>
-              {f.money(r.amount)}
+              {f.money(r.total)}
             </Text>
             <Text tone="muted">{fill(s.paidTo, { name: vendor.name })}</Text>
             <Pill

@@ -149,3 +149,18 @@ export function attendanceHoursText(
   const text = (hundredths: number): string => (hundredths === 0 ? '' : String(hundredths / 100));
   return { hours: text(h), otHours: text(ot) };
 }
+
+/**
+ * The tasks Home counts and lists: those of the people the viewer assigns to, plus the viewer's own.
+ * An owner is not among the people they assign to, so their own task was missing and Home said "All clear".
+ * The assign list itself stays as it is. Each task appears once, also when the viewer is in that list.
+ */
+export function homeTasks<T extends { readonly memberId: string }>(
+  tasks: readonly T[],
+  assignees: readonly { readonly id: string }[],
+  meId: string | null | undefined,
+): T[] {
+  const ids = new Set(assignees.map((m) => m.id));
+  if (meId) ids.add(meId);
+  return tasks.filter((task) => ids.has(task.memberId));
+}

@@ -1,7 +1,7 @@
 'use client';
 
 /** Record a payment (or an advance) against a vendor. It records; it never sends money. */
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 
 import {
@@ -10,6 +10,7 @@ import {
   paymentOutcome,
   toMajorString,
   vendorOverdue,
+  VendorPaymentDraft,
   type CurrencyCode,
   type VendorPayMethod,
 } from '@waves/core';
@@ -54,8 +55,10 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
   const [reference, setReference] = useState('');
   const [note, setNote] = useState('');
   const [files, setFiles] = useState<File[]>([]);
-  // One id per form, so a double click or a retry is the same request to the server.
-  const entryId = useRef(crypto.randomUUID()).current;
+  // The server refuses a payment above what is owed, so the part beyond it is recorded as an advance: up to
+  // two saves. The draft keeps one id for each, so a retry only sends what is not saved yet.
+  const [draft] = useState(() => new VendorPaymentDraft(() => crypto.randomUUID()));
+  const [locked, setLocked] = useState(false);
   const back = `/c/${groupId}/vendors/${vendorId}`;
   const vendor = d.vendors.vendors.find((v) => v.id === vendorId);
   const lines = d.vendors.lines.filter((l) => l.vendorId === vendorId);
@@ -69,30 +72,30 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
 
   const submit = () => {
     if (!valid || action.busy || done) return;
+    const line = { vendorId, occurredOn: date, note };
     let photoFailed = false;
     void action
       .run(
         async () => {
-          await d.mutate(
-            MutationKind.CompanyVendorEntryCreate,
-            groupId,
-            vendorEntryCreatePayload({
-              entryId,
-              vendorId,
-              kind,
-              amountMinor: minor,
-              occurredOn: date,
-              note,
-              method: kind === 'payment' ? method : null,
-              reference: kind === 'payment' ? reference : null,
-            }),
+          await draft.send({ balance, amount: minor, kind }, (part) =>
+            d.mutate(
+              MutationKind.CompanyVendorEntryCreate,
+              groupId,
+              vendorEntryCreatePayload({
+                ...line,
+                ...part,
+                method,
+                // The server takes a reference on a payment only.
+                reference: part.kind === 'payment' ? reference : null,
+              }),
+            ),
           );
           setDone(true);
           // The payment is saved; if a photo fails, stay here so the error is seen (`done` locks the form).
           if (files.length) {
             const failed = await uploadLinePhotos(
               groupId,
-              entryId,
+              draft.saved[0]!.entryId,
               files,
               d.refresh,
               s.uploadFailed,
@@ -103,77 +106,123 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
             }
           }
         },
-        (e) => friendlyError(e, 'web.vendors.pay', { fallback: s.failed }),
+        (e) => {
+          setLocked(draft.partSaved);
+          return friendlyError(e, 'web.vendors.pay', { fallback: s.failed });
+        },
       )
       .then(
         (ok) =>
           ok &&
           !photoFailed &&
-          router.replace(kind === 'payment' ? `${back}/receipt/${entryId}` : back),
+          router.replace(
+            draft.saved[0]?.kind === 'payment' ? `${back}/receipt/${draft.saved[0].entryId}` : back,
+          ),
       );
   };
+
+  // No vendor, no form: nothing typed here could be saved.
+  if (!vendor)
+    return (
+      <Page title={s.recordPayment}>
+        <BackLink href={`/c/${groupId}/vendors`}>{s.title}</BackLink>
+        {d.company.ready ? <p className="faint">{s.notFound}</p> : null}
+      </Page>
+    );
+
+  const [paid] = draft.saved;
+  const [rest] = draft.left;
+  // Part of it is saved: nothing may change any more, only the rest can be sent again.
+  if (locked && paid && rest)
+    return (
+      <Page title={s.recordPayment}>
+        <BackLink href={back}>{vendor.name}</BackLink>
+        <div className="panel">
+          <p>
+            <strong>{vendor.name}</strong>
+          </p>
+          <p role="status">
+            {fill(s.partSaved, {
+              saved: f.money(paid.amountMinor),
+              left: f.money(rest.amountMinor),
+            })}
+          </p>
+          <p className="faint">{`${s.date}: ${f.date(date)}`}</p>
+          <p className="faint">{`${s.paidBy}: ${f.methods[method]}`}</p>
+        </div>
+        {action.error ? (
+          <p className="error" role="alert">
+            {action.error}
+          </p>
+        ) : null}
+        <button type="button" className="btn brand" disabled={action.busy} onClick={submit}>
+          {fill(s.saveRest, { left: f.money(rest.amountMinor) })}
+        </button>
+      </Page>
+    );
 
   return (
     <Page title={s.recordPayment}>
       <BackLink href={back}>{vendor?.name ?? s.vendorTitle}</BackLink>
       {!d.canManage ? <p className="faint">{t.company.common.suspended}</p> : null}
-      <div className="panel">
-        <p>
-          <strong>{vendor?.name ?? s.notFound}</strong>
-        </p>
-        <p className="faint">{`${s.currentOutstanding}: ${f.money(balance < 0n ? -balance : balance)}`}</p>
-        <div className="row-field">
-          {(['payment', 'advance'] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              className={kind === k ? 'btn brand' : 'btn soft'}
-              onClick={() => setKind(k)}
-            >
-              {s[k]}
-            </button>
-          ))}
-        </div>
-        <Field
-          label={s.amountLabel}
-          value={amount}
-          onChange={setAmount}
-          inputMode="decimal"
-          maxLength={16}
-        />
-        <p>
-          {balance > 0n ? (
-            <button
-              type="button"
-              className="btn soft"
-              onClick={() => setAmount(minorToText(balance, d.vendors.currency))}
-            >
-              {fill(s.quickFull, { amount: f.money(balance) })}
-            </button>
-          ) : null}{' '}
-          {overdue > 0n ? (
-            <button
-              type="button"
-              className="btn soft"
-              onClick={() => setAmount(minorToText(overdue, d.vendors.currency))}
-            >
-              {fill(s.quickOverdue, { amount: f.money(overdue) })}
-            </button>
-          ) : null}
-        </p>
-        {minor > 0n ? (
+      {/* Nothing may change between the two saves. */}
+      <fieldset disabled={action.busy} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
+        <div className="panel">
           <p>
-            <strong>
-              {fill(s.stillToPay, { amount: f.money(out.remaining > 0n ? out.remaining : 0n) })}
-            </strong>{' '}
-            {out.advance > 0n ? (
-              <Pill tone="warn">{fill(s.keptAsAdvance, { amount: f.money(out.advance) })}</Pill>
+            <strong>{vendor?.name ?? s.notFound}</strong>
+          </p>
+          <p className="faint">{`${s.currentOutstanding}: ${f.money(balance < 0n ? -balance : balance)}`}</p>
+          <div className="row-field">
+            {(['payment', 'advance'] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                className={kind === k ? 'btn brand' : 'btn soft'}
+                onClick={() => setKind(k)}
+              >
+                {s[k]}
+              </button>
+            ))}
+          </div>
+          <Field
+            label={s.amountLabel}
+            value={amount}
+            onChange={setAmount}
+            inputMode="decimal"
+            maxLength={16}
+          />
+          <p>
+            {balance > 0n ? (
+              <button
+                type="button"
+                className="btn soft"
+                onClick={() => setAmount(minorToText(balance, d.vendors.currency))}
+              >
+                {fill(s.quickFull, { amount: f.money(balance) })}
+              </button>
+            ) : null}{' '}
+            {overdue > 0n ? (
+              <button
+                type="button"
+                className="btn soft"
+                onClick={() => setAmount(minorToText(overdue, d.vendors.currency))}
+              >
+                {fill(s.quickOverdue, { amount: f.money(overdue) })}
+              </button>
             ) : null}
           </p>
-        ) : null}
-      </div>
-      <div className="panel">
-        {kind === 'payment' ? (
+          {minor > 0n ? (
+            <p>
+              <strong>
+                {fill(s.stillToPay, { amount: f.money(out.remaining > 0n ? out.remaining : 0n) })}
+              </strong>{' '}
+              {out.advance > 0n ? (
+                <Pill tone="warn">{fill(s.keptAsAdvance, { amount: f.money(out.advance) })}</Pill>
+              ) : null}
+            </p>
+          ) : null}
+        </div>
+        <div className="panel">
           <div className="field">
             <span className="field-label">{s.paidBy}</span>
             <div className="row-field">
@@ -189,14 +238,14 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
               ))}
             </div>
           </div>
-        ) : null}
-        <Field label={`${s.date} (${s.dateHint})`} value={date} onChange={setDate} maxLength={10} />
-        {kind === 'payment' ? (
-          <Field label={s.reference} value={reference} onChange={setReference} maxLength={64} />
-        ) : null}
-        <Field label={s.note} value={note} onChange={setNote} maxLength={500} />
-        <PhotoPicker files={files} setFiles={setFiles} />
-      </div>
+          <Field type="date" label={s.date} value={date} onChange={setDate} maxLength={10} />
+          {kind === 'payment' ? (
+            <Field label={s.reference} value={reference} onChange={setReference} maxLength={64} />
+          ) : null}
+          <Field label={s.note} value={note} onChange={setNote} maxLength={500} />
+          <PhotoPicker files={files} setFiles={setFiles} />
+        </div>
+      </fieldset>
       <p className="faint">{s.recordsNote}</p>
       {(action.error ?? photoError) ? <p className="error">{action.error ?? photoError}</p> : null}
       <button

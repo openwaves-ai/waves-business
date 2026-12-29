@@ -1,9 +1,9 @@
 import { useCompanySuspended } from '@/data/companyEntries';
 import { useRef, useState } from 'react';
-import { useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
-import { docNumberLabel, format, isOverdueBill, money, type CurrencyCode } from '@waves/core';
+import { docTotals, docNumberLabel, isOverdueBill } from '@waves/core';
 import { iconSize, Row, Screen, Text, useTheme } from '@waves/ui';
 
 import { OverflowMenu } from '@/components/OverflowMenu';
@@ -19,18 +19,13 @@ import {
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import { useCompanyDocs } from '@/data/companyDocuments';
 import { todayIso } from '@/data/personal';
-import {
-  filterDocs,
-  searchDocs,
-  statusLabel,
-  summarise,
-  type BillsFilter,
-} from '@/data/companyBillsView';
-import { fill, useStrings } from '@/i18n';
+import { filterDocs, searchDocs, statusLabel, type BillsFilter } from '@/data/companyBillsView';
+import { fill, plural, useStrings } from '@/i18n';
 import { useBottomClearance } from '@/lib/clearance';
 import { showDate } from '@/lib/expenseDay';
 import { measureAnchor } from '@/lib/measureAnchor';
 import { router } from '@/lib/navigation';
+import { moneyText } from '@/lib/moneyText';
 import { BillsStatCard } from '@/components/company/BillsStatCard';
 import { companyInk } from '@/components/company/ink';
 
@@ -51,11 +46,11 @@ export default function CompanyBillsScreen() {
   const [collapseRef, collapse] = useCollapsingTitle();
   const create = (type: 'estimate' | 'bill') =>
     router.push(`/group/${id}/company-bill-form?type=${type}`);
-  const fmt = (v: bigint) => format(money(v, view.currency as CurrencyCode), { locale });
+  const fmt = (v: bigint) => moneyText(v, view.currency, locale);
   const live = view.docs.filter((d) => !d.deleted);
   const today = todayIso();
   const docs = searchDocs(filterDocs(live, filter, today), query, fmt);
-  const sum = summarise(filterDocs(live, filter, today));
+  const sum = docTotals(filterDocs(live, filter, today));
   const stats = [
     { label: c.total, ...sum.total, icon: 'document-text', color: ci.blue, bg: ci.blueSoft },
     { label: c.unpaid, ...sum.unpaid, icon: 'time', color: ci.amber, bg: ci.amberSoft },
@@ -71,12 +66,14 @@ export default function CompanyBillsScreen() {
       }) as Record<string, [string, string]>
     )[status] ?? [theme.color.surfaceMuted, theme.color.textMuted];
   const iconBtn = {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   } as const;
   const suspended = useCompanySuspended(id);
+  // An employee (or a stale link) has no bills: their own home, not an empty screen.
+  if (view.ready && !view.canUse) return <Redirect href={`/group/${id}`} />;
   if (!view.canUse) return null;
   return (
     <Screen edges={[]}>
@@ -167,13 +164,21 @@ export default function CompanyBillsScreen() {
               key={s.label}
               label={s.label}
               amount={fmt(s.amount)}
-              count={fill(c.billsCount, { n: String(s.count) })}
+              count={plural(locale, s.count, c.billsCount)}
               icon={s.icon}
               color={s.color}
               bg={s.bg}
             />
           ))}
         </Row>
+        {sum.estimates.count > 0 ? (
+          <Text variant="caption" tone="muted">
+            {fill(c.estimatesOpenTotal, {
+              amount: fmt(sum.estimates.amount),
+              n: sum.estimates.count,
+            })}
+          </Text>
+        ) : null}
         {docs.length ? (
           <ListCard>
             {docs.map((d, i) => {

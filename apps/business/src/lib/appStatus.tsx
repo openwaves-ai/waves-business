@@ -62,12 +62,10 @@ import { AppState, Linking, Platform } from 'react-native';
 
 import { appState, type AppStateView } from '@waves/core';
 
-import { fetchAppNotices, fetchReleasePolicy } from '@/data/api';
+import { fetchAppNotices } from '@/data/api';
 import { deviceCountry, useStrings } from '@/i18n';
 import { legacyKeysMigrated } from '@/lib/legacyKeys';
 
-/** Kept at the old name: a cache written by the previous build is still good. */
-const POLICY_KEY = 'waves.release_policy';
 const NOTICES_KEY = 'waves.app_notices';
 const DISMISSED_KEY = 'waves.update_dismissed';
 const DISMISSED_NOTICES_KEY = 'waves.notices_dismissed';
@@ -137,7 +135,6 @@ interface AppStatusValue extends AppStateView {
 const AppStatusContext = createContext<AppStatusValue | null>(null);
 
 export function AppStatusProvider({ children }: { children: ReactNode }) {
-  const [release, setRelease] = useState<unknown>(null);
   const [notices, setNotices] = useState<unknown>(null);
   const [dismissedVersion, setDismissedVersion] = useState<string | null>(null);
   const [dismissedNotices, setDismissedNotices] = useState<readonly string[]>([]);
@@ -151,17 +148,7 @@ export function AppStatusProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     setNow(Date.now());
-    // Two independent asks: an outage that breaks one of them should not take
-    // the other down with it, and `allSettled` is what says so.
-    const [policy, live] = await Promise.allSettled([
-      PLATFORM === 'web' ? Promise.resolve(null) : fetchReleasePolicy(PLATFORM),
-      fetchAppNotices(),
-    ]);
-
-    if (policy.status === 'fulfilled' && policy.value) {
-      setRelease(policy.value);
-      await AsyncStorage.setItem(POLICY_KEY, JSON.stringify(policy.value)).catch(() => undefined);
-    }
+    const [live] = await Promise.allSettled([fetchAppNotices()]);
     if (live.status === 'fulfilled') {
       setNotices(live.value);
       await AsyncStorage.setItem(NOTICES_KEY, JSON.stringify(live.value)).catch(() => undefined);
@@ -175,17 +162,14 @@ export function AppStatusProvider({ children }: { children: ReactNode }) {
     let active = true;
 
     void (async () => {
-      // Cache first, so a blocked build stays blocked without a round trip and
-      // a maintenance banner survives the launch that has no signal yet.
+      // Cache first, so a maintenance banner survives the launch that has no signal yet.
       await legacyKeysMigrated;
-      const [cachedPolicy, cachedNotices, version, ids] = await Promise.all([
-        AsyncStorage.getItem(POLICY_KEY).catch(() => null),
+      const [cachedNotices, version, ids] = await Promise.all([
         AsyncStorage.getItem(NOTICES_KEY).catch(() => null),
         AsyncStorage.getItem(DISMISSED_KEY).catch(() => null),
         AsyncStorage.getItem(DISMISSED_NOTICES_KEY).catch(() => null),
       ]);
       if (!active) return;
-      setRelease(readJson(cachedPolicy));
       setNotices(readJson(cachedNotices));
       setDismissedVersion(version);
       setDismissedNotices(readStringList(ids));
@@ -209,7 +193,9 @@ export function AppStatusProvider({ children }: { children: ReactNode }) {
     () =>
       appState({
         installedVersion: INSTALLED,
-        release,
+        // `app_releases` has one row per platform and no app column: it is the personal
+        // app's version policy, and its minimum version would lock this app out.
+        release: null,
         notices,
         platform: PLATFORM,
         country: deviceCountry(),
@@ -218,7 +204,7 @@ export function AppStatusProvider({ children }: { children: ReactNode }) {
         dismissedUpdateVersion: dismissedVersion,
         dismissedNoticeIds: dismissedNotices,
       }),
-    [release, notices, now, language, dismissedVersion, dismissedNotices],
+    [notices, now, language, dismissedVersion, dismissedNotices],
   );
 
   const dismissUpdate = useCallback(() => {

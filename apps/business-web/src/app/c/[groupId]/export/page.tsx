@@ -5,30 +5,33 @@ import { useParams } from 'next/navigation';
 import * as XLSX from 'xlsx';
 
 import {
-  companyTagLabel,
+  ledgerPayments,
+  ledgerRows,
+  ledgerWords,
   materialiseAttendance,
+  materialiseCompanyDocs,
   materialiseCompanyProjects,
+  materialiseVendors,
   materialiseWorkTasks,
-  reimbursedOn,
-  type CompanyEntry,
+  exportPersonName,
 } from '@waves/core';
 
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
-import { fill } from '@/i18n';
 import {
   buildCompanyExport,
   buildCompanyExportCsv,
   companyExportSheets,
   renderCompanyExportHtml,
-  type CompanyExportLabels,
 } from '@/lib/company/export';
+import { companyExportLabels, exportTagLabel } from '@/lib/company/exportLabels';
 import { exportFormatLabel } from '@/lib/company/b510Strings';
 import { printHtml, downloadText } from '@/lib/company/print';
 import { periodRange, type CompanyPeriod } from '@/lib/company/period';
 import { parseCompanyTags } from '@/lib/company/settings';
 import { buildAttendanceReport, buildWorkReport } from '@/lib/company/workExport';
-import { memberName, todayIso, useCompanyView } from '@/lib/company/view';
+import { todayIso, useCompanyView } from '@/lib/company/view';
 import { NO_QUEUE, useSync } from '@/lib/sync';
+import { formatDay } from '@/lib/company/dates';
 
 type Report = 'summary' | 'attendance' | 'payments' | 'tasks';
 type Range = CompanyPeriod | 'custom';
@@ -51,98 +54,9 @@ export default function CompanyExportPage() {
     () => parseCompanyTags((view.group as { company_tags?: unknown } | null)?.company_tags),
     [view.group],
   );
-  const builtin = (key: string): string | undefined =>
-    (e as Record<string, string>)[
-      `cat${key.charAt(0).toUpperCase()}${key.slice(1)}`.replace('Repair', 'Repairs')
-    ];
-  const tagLabel = (key: string) => companyTagLabel(key, tags, builtin);
-
-  const labels: CompanyExportLabels = {
-    statement: e.myStatement,
-    summary: e.summary,
-    generatedOn: e.g_generatedOn,
-    balance: e.balance,
-    companyOwesAll: e.companyOwesAll,
-    employeesOweAll: (amount) => fill(e.employeesOweAll, { amount }),
-    companyOwesYou: e.companyOwesYou,
-    youOweCompany: e.youOweCompany,
-    settled: e.settled,
-    totals: e.entries,
-    byCategory: e.byCategory,
-    employees: e.employees,
-    entries: e.entries,
-    pending: e.pending,
-    brought: e.brought,
-    colDate: e.g_colDate,
-    colType: e.colType,
-    colMember: e.g_colMember,
-    colEmployeeId: e.employeeId,
-    colPaidBy: e.paidBy,
-    companyPayer: e.companyPayer,
-    colStatus: e.g_colStatus,
-    colAmount: e.g_colAmount,
-    colBalance: e.g_colBalance,
-    colNote: e.formNote,
-    colReview: e.colReview,
-    colVendor: e.vendor,
-    colGstin: e.gstin,
-    colInvoice: e.invoiceNo,
-    colGst: e.gstAmount,
-    detail: (entry, all) =>
-      [
-        entry.calcMode === 'distance_rate' && entry.distanceKm && entry.rateMinor !== null
-          ? `${entry.distanceKm} ${entry.distanceUnit}${entry.fromText || entry.toText ? ` (${entry.fromText ?? ''} - ${entry.toText ?? ''})` : ''}`
-          : null,
-        reimbursedOn(entry, all)
-          ? fill(e.reimbursedOn, { date: reimbursedOn(entry, all) ?? '' })
-          : null,
-      ]
-        .filter(Boolean)
-        .join('; '),
-    none: e.none,
-    footer: e.g_footer,
-    kind: (entry: CompanyEntry) => {
-      switch (entry.kind) {
-        case 'expense':
-          return entry.category ? tagLabel(entry.category) : e.catOther;
-        case 'allowance':
-          return e.bata;
-        case 'advance':
-          return e.kAdvance;
-        case 'advance_writeoff':
-          return e.kWriteoff;
-        case 'wages':
-        case 'wage_payment':
-          return e.kWages;
-        case 'allocation':
-          return e.kAllocation;
-        case 'pool_return':
-          return e.kPoolReturn;
-        case 'pool_adjustment':
-          return e.kPoolAdjustment;
-        case 'pool_request':
-          return e.askTitle;
-        case 'reimbursement':
-          return entry.direction === 'employee_to_company' ? e.kCashReturned : e.kReimbursement;
-      }
-    },
-    category: tagLabel,
-    status: (entry) =>
-      entry.status === 'submitted'
-        ? e.awaiting
-        : entry.status === 'rejected'
-          ? e.rejected
-          : e.statusApproved,
-    totalRows: (totals) => [
-      [e.expenses, totals.expenses],
-      [e.bata, totals.allowance],
-      [e.advances, totals.advances],
-      [e.wages, totals.wages],
-      [e.paidOut, totals.paidOut],
-      [e.returned, totals.returned],
-      [e.gstTotal, totals.gst],
-    ],
-  };
+  const tagLabel = exportTagLabel(e, tags);
+  const words = ledgerWords(locale);
+  const labels = companyExportLabels(e, tagLabel, locale);
 
   const run = () => {
     if (!view.me || !view.ready) return;
@@ -161,7 +75,7 @@ export default function CompanyExportPage() {
             ? e.periodLast
             : period === 'all'
               ? e.periodAll
-              : `${from} - ${to}`;
+              : `${formatDay(from, locale)} – ${formatDay(to, locale)}`;
       const day = todayIso();
       const entries =
         report === 'payments'
@@ -179,15 +93,37 @@ export default function CompanyExportPage() {
         labels,
       };
       const nameOfId = (id: string) =>
-        memberName(
+        exportPersonName(
           view.members.find((m) => m.id === id),
-          t.company.common.someone,
+          { company: view.name, locale, someone: t.company.common.someone },
         );
       const visible = (memberId: string) => view.isAdmin || memberId === view.me?.id;
+      const myId = view.me.id;
+      // The same limits as the vendor and bill screens: a manager has only their own.
+      const all = materialiseVendors(mirror, NO_QUEUE, {
+        groupId,
+        myMemberId: myId,
+        isVendor: view.isVendor,
+        isManager: view.isManager,
+      });
+      const vendors = all.vendors.filter((v) => view.isOwner || v.addedBy === myId);
+      const vendorIds = new Set(vendors.map((v) => v.id));
+      const ledger = ledgerRows({
+        vendors,
+        lines: all.lines.filter((l) => vendorIds.has(l.vendorId)),
+        docs: materialiseCompanyDocs(mirror, NO_QUEUE, {
+          groupId,
+          currency: view.currency,
+          viewerMemberId: myId,
+        }).filter((d) => view.isOwner || d.createdBy === myId),
+        from,
+        to,
+      });
       const companyModel = view.isAdmin
         ? buildCompanyExport({
             ...base,
             scope: 'admin',
+            ledger: report === 'payments' ? ledgerPayments(ledger) : ledger,
             employeeIds: new Map(
               view.members.map((m) => [m.id, (m as { employee_id?: string | null }).employee_id]),
             ),
@@ -215,6 +151,9 @@ export default function CompanyExportPage() {
                   columns: sec.columns.filter((_, i) => i !== drop),
                   rows: sec.rows.map((r) => r.filter((_, i) => i !== drop)),
                 },
+                ...companyModel.sections.filter(
+                  (x) => x.heading === words.vendors || x.heading === words.clients,
+                ),
               ]
             : [],
         };
@@ -309,6 +248,14 @@ export default function CompanyExportPage() {
     ['payments', e.exportPayments],
     ['tasks', e.exportTasks],
   ];
+  const about =
+    report === 'attendance' || report === 'tasks'
+      ? reports.find(([key]) => key === report)![1]
+      : !view.isAdmin
+        ? words.aboutOwn
+        : report === 'summary'
+          ? words.aboutSummary
+          : words.aboutPayments;
   const ranges: [Range, string][] = [
     ['month', e.periodMonth],
     ['last', e.periodLast],
@@ -343,7 +290,7 @@ export default function CompanyExportPage() {
         <p className="muted">{e.noAccess}</p>
       ) : (
         <section className="panel">
-          <p className="muted">{e.g_subtitle}</p>
+          <p className="muted">{about}</p>
           <p>
             <b>{view.name}</b> · {view.isAdmin ? e.summary : e.myStatement}
           </p>

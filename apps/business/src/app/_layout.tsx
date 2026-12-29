@@ -1,4 +1,3 @@
-import { AdGateHost } from '@/components/AdGateHost';
 // Backfills Intl.RelativeTimeFormat (absent on Android Hermes) before anything
 // renders, so relative time works app-wide. Side-effect import, must be first.
 import '@/lib/intlPolyfill';
@@ -40,9 +39,8 @@ import {
 } from '@waves/ui';
 
 import { PermissionHost } from '@/components/PermissionHost';
-import { InteractionManager } from '@/lib/afterInteractions';
 import { firstRunGateUp, setOverlayBusy } from '@/lib/firstRun';
-import { askFirstRunPermissions } from '@/lib/firstRunPermissions';
+import { useFirstRunAsks } from '@/lib/firstRunAsks';
 import {
   decideFirstRun,
   firstRunDisplayDecision,
@@ -60,24 +58,18 @@ import { HomeSkeleton, SkeletonCover } from '@/components/Skeletons';
 import { AppTabBar } from '@/components/AppTabBar';
 import { PageColumn } from '@/components/PageColumn';
 import { LanguageRestartPrompt } from '@/components/LanguageRestartPrompt';
-import { TransferProgressBar } from '@/components/TransferProgressBar';
-import { CampaignPopup } from '@/components/CampaignPopup';
 import { NotificationPrompt } from '@/components/NotificationPrompt';
 import { SeedRegion } from '@/components/SeedRegion';
 import { PhoneLinkPrompt } from '@/components/PhoneLinkPrompt';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { StatusBanner, UpdateGate } from '@/components/AppStatus';
-import { ClipHandoffHandler } from '@/lib/ClipHandoffHandler';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { DollarMeansApply } from '@/lib/dollarMeansStore';
 import { markLaunchReady } from '@/lib/launchReady';
 import { lockGateView } from '@/lib/lockGateView';
 import { startupMark } from '@/lib/startupMarks';
 import { backendConfigured } from '@/lib/backend';
-import { ReviewPromptHost } from '@/components/ReviewPromptHost';
 import { DeviceSessionProvider } from '@/lib/deviceSession';
-import { setICloudKilled } from '@/lib/cloud/iCloud';
-import { useFlagEnabled } from '@/lib/flags';
 import { isRtl, isRtlLanguage, useStrings } from '@/i18n';
 import { LanguageProvider, useLanguage } from '@/i18n/language';
 import { LocaleSync } from '@/i18n/localeSync';
@@ -92,7 +84,6 @@ import { RecentCountProvider } from '@/lib/recentCount';
 import { DemoGateHost } from '@/components/demo/DemoGateHost';
 import { GroupRemovedNotice } from '@/lib/GroupRemovedNotice';
 import { PendingInviteResume } from '@/lib/PendingInviteResume';
-import { PendingReferralClaim } from '@/lib/PendingReferralClaim';
 import { TourProvider } from '@/lib/tour';
 import { PromptQueueProvider } from '@/lib/promptQueue';
 import { SyncNetworkProvider } from '@/lib/syncNetwork';
@@ -101,11 +92,11 @@ import { DialogProvider } from '@/lib/dialog';
 import { ToastProvider } from '@/lib/toast';
 import { AppStatusProvider } from '@/lib/appStatus';
 import { StoreUpdateProvider } from '@/lib/storeUpdate';
-import { initClarity } from '@/lib/clarity';
-import { trackInstallOnce } from '@/lib/events';
+// Imported for its effect: it moves renamed storage keys once, at every launch (see lib/onboardingSeen).
+import '@/lib/legacyKeys';
 import { useScreenViews } from '@/lib/useScreenViews';
 import { initObservability, withObservability } from '@/lib/observability';
-import { purchasesAvailable, useCustomerTier } from '@/lib/purchases';
+import { useCustomerTier } from '@/lib/purchases';
 import { PLAN_CHANGE_QUERY_KEYS } from '@/lib/planChangeKeys';
 import {
   createOnceGate,
@@ -115,9 +106,7 @@ import {
   takeQueuedDeepLink,
 } from '@/lib/deepLink';
 import { COMPANIES_ENABLED, isCompanyRoute } from '@/lib/companiesEnabled';
-import { syncE2ee } from '@/e2ee/runtime';
 import { ensureAndroidChannel, pushSupported, routeForNotification } from '@/lib/push';
-import { applyStoredSessionReplayConsent } from '@/lib/sessionReplay';
 import { holdPhonesUpright } from '@/lib/phoneOrientation';
 import { AppCaptureGuard } from '@/lib/screenshots';
 import { SyncProvider, syncEngine, useSync } from '@/sync';
@@ -140,18 +129,6 @@ initObservability();
 // Open the local database and read its key now, beside auth restore, so the first read of the
 // mirror does not wait for either. Nothing is read or shown from it until sign-in is known.
 syncEngine.warmUp();
-
-// Brought up capturing nothing. Session replay would otherwise record other
-// people's expense descriptions, amounts and payment handles from the first
-// frame; `allowSessionReplay` is the only thing that starts it.
-initClarity();
-
-// Resume capture only for someone who opted in on a previous run; everyone
-// else stays paused where `initClarity` left them. Async, and it fails to off.
-void applyStoredSessionReplayConsent();
-
-// Counts this install once (first launch only). Fire-and-forget; see `lib/events`.
-trackInstallOnce();
 
 // Arriving while the app is open should still surface: a notification that is
 // silently swallowed because you happened to be looking at the app is the one
@@ -266,8 +243,8 @@ function MisconfiguredBuild() {
         This build isn’t configured
       </RNText>
       <RNText style={{ color: '#9aa4a0', fontSize: 15, lineHeight: 22, textAlign: 'center' }}>
-        Waves is missing the keys it needs to reach its servers. Please reinstall the app from the
-        store, or contact support if this keeps happening.
+        Waves Business is missing the keys it needs to reach its servers. Please reinstall the app
+        from the store, or contact support if this keeps happening.
       </RNText>
     </View>
   );
@@ -338,9 +315,6 @@ function RootLayout() {
                                         <PendingInviteResume />
                                         {/* Renders nothing: tells a person an admin removed, and leaves that group. */}
                                         <GroupRemovedNotice />
-                                        {/* Renders nothing: claims a friend's referral code once
-                                      there is a real account to claim it for. */}
-                                        <PendingReferralClaim />
                                         {/* Outside the lock and the auth gate on purpose: a build
                             we have stopped trusting should not be unlocking a
                             ledger or signing anybody in either. */}
@@ -348,22 +322,11 @@ function RootLayout() {
                                           <PushRouting />
                                           <DollarMeansApply />
                                           <LockGate>
-                                            {/* Below the lock and update gates so the watch
-                                bridge never turns a wrist tap into a capture
-                                while the app is locked or on a build we have
-                                stopped trusting. */}
-                                            <AdGateHost />
-                                            <ReviewPromptHost />
-                                            <ClipHandoffHandler />
                                             {/* Inside the lock so the two-device gate never
                                 paints over the lock screen, and past auth so it
                                 only ever asks a signed-in account. */}
                                             <DeviceSessionProvider>
                                               <AuthGate />
-                                              {/* Inside the lock on purpose: a promotion is not a
-                                  reason to show somebody's phone anything before
-                                  they have unlocked it. */}
-                                              <CampaignPopup />
                                               {/* The soft ask for push, once, to a
                                         signed-in person whose permission is
                                         still undetermined. */}
@@ -484,8 +447,6 @@ function PushRouting() {
     // One gate for both paths: the cold-start "last response" survives root
     // remounts, so without it the same tap re-navigated every time.
     const handle = async (response: Notifications.NotificationResponse) => {
-      // A "rent recorded" push means mail is waiting in the couple mailbox; fetch it now.
-      if (signedIn.current) void syncE2ee();
       const target = routeForNotification(response);
       const route = target && !COMPANIES_ENABLED && isCompanyRoute(target) ? '/' : target;
       if (!route || !(await firstTime(response.notification.request.identifier))) return;
@@ -656,17 +617,7 @@ function AuthGate() {
   const router = useRouter();
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
-  // The paywall sells Pro through RevenueCat. Its route exists only
-  // where the `paywall` flag turns it on AND the build carries a RevenueCat
-  // key — a build with no key has nothing to sell, so a deep link cannot reach
-  // a screen that could only fail.
-  const paywallFlag = useFlagEnabled('paywall');
-  const paywallEnabled = paywallFlag && purchasesAvailable();
-  // Kill switch for the iCloud backup provider: flag row on = off.
-  const icloudOff = useFlagEnabled('icloud_backup_off');
-  setICloudKilled(icloudOff);
-
-  // Cloud voice, ads and the server's plan (scan limits, the plan badge) depend on
+  // Cloud voice and the server's plan (scan limits, the plan badge) depend on
   // the subscription, and both answers are cached for minutes. When RevenueCat
   // reports a different plan (buy, restore, lapse), re-ask now and once more
   // shortly after: the server learns of the change through the webhook, which
@@ -744,7 +695,6 @@ function AuthGate() {
     loading,
     signedIn,
     dev: __DEV__,
-    flags: { paywall: paywallEnabled },
     initialUrl,
   });
 
@@ -846,11 +796,7 @@ function AuthGate() {
   // AuthGate is the one place every signed-in person passes: ask once the intro/setup flow is
   // done and a real screen is showing, after the first frame has settled.
   const askPermissionsNow = Boolean(session && ownerId) && !loading && !needsRedirect && !gateUp;
-  useEffect(() => {
-    if (!askPermissionsNow) return;
-    const task = InteractionManager.runAfterInteractions(() => void askFirstRunPermissions());
-    return () => task.cancel();
-  }, [askPermissionsNow]);
+  useFirstRunAsks(ownerId, askPermissionsNow);
 
   // Past the spinners below means a real screen — the intro or the app — is
   // what renders, so the launch splash may lift onto it. Until then it holds,
@@ -953,13 +899,6 @@ function AuthGate() {
             <Stack.Screen name="link-requests" options={slide} />
             <Stack.Screen name="companies" options={slide} />
             <Stack.Screen name="new-company" options={slide} />
-            {/* The paywall is an unwired placeholder, so it stays unreachable
-                until its flag is on — a nested guard rather than a conditional,
-                because a `null` child is not a screen and the navigator warns
-                about one. */}
-            <Stack.Protected guard={paywallEnabled}>
-              <Stack.Screen name="paywall" options={slide} />
-            </Stack.Protected>
             <Stack.Screen
               name="group/[id]/index"
               options={({ route }) => {
@@ -974,7 +913,6 @@ function AuthGate() {
             <Stack.Screen name="group/[id]/settings" />
             <Stack.Screen name="group/[id]/members" />
             <Stack.Screen name="group/[id]/member/[memberId]" />
-            <Stack.Screen name="group/[id]/photo-viewer" options={slide} />
             <Stack.Screen name="group/[id]/invite" options={slide} />
             <Stack.Screen name="group/[id]/export" options={slide} />
             <Stack.Screen name="group/[id]/company-entry" />
@@ -1004,27 +942,18 @@ function AuthGate() {
             <Stack.Screen name="settings/notifications" />
             <Stack.Screen name="settings/data" />
             <Stack.Screen name="settings/export" />
-            <Stack.Screen name="settings/import" />
             <Stack.Screen name="settings/lock" />
             <Stack.Screen name="settings/devices" />
             <Stack.Screen name="settings/connected-apps" />
-            <Stack.Screen name="settings/voice-recorder" />
             <Stack.Screen name="settings/sync" />
             <Stack.Screen name="settings/archived" />
             <Stack.Screen name="settings/blocked" />
-            <Stack.Screen name="settings/scene" />
             <Stack.Screen name="settings/storage" />
             <Stack.Screen name="settings/theme" />
             <Stack.Screen name="settings/dollar" />
-            <Stack.Screen name="settings/categories" />
             <Stack.Screen name="settings/language" />
-            <Stack.Screen name="settings/packs" />
-            <Stack.Screen name="settings/packs/[slug]" />
             <Stack.Screen name="settings/paying" />
-            <Stack.Screen name="settings/upgrade" />
             <Stack.Screen name="settings/purchases" />
-            <Stack.Screen name="settings/redeem" />
-            <Stack.Screen name="settings/invite" />
             <Stack.Screen name="settings/account" />
             <Stack.Screen name="settings/feedback" />
             <Stack.Screen name="settings/delete-account" />
@@ -1050,10 +979,6 @@ function AuthGate() {
       {/* One bar over the whole stack, so every screen keeps it — it hides
           itself on the modals and the camera. */}
       <AppTabBar />
-      {/* A slim upload/download progress bar across the very top, over every
-          screen — behind the `upload_progress` flag, so it renders nothing until
-          the flag is on. */}
-      <TransferProgressBar />
       {/* Covers Home while the first-run decision settles; the intro cards no longer show here. */}
       <SkeletonCover
         covering={

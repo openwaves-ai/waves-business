@@ -15,16 +15,15 @@ import { CompanyLogoField } from '@/components/company/CompanyLogoField';
 import { CompanySlotSheet } from '@/components/company/CompanySlotSheet';
 import { fetchSlotStatus } from '@/data/companySlotApi';
 import { createGate, isSlotRequired, ownedCompanyCount } from '@/lib/companySlots';
-import { useViewerId } from '@/lib/auth';
+import { metadataName, useAuth, useViewerId } from '@/lib/auth';
 import { DetailRow, DetailRows } from '@/components/DetailRows';
 import { CurrencySheet } from '@/components/expense/CurrencySheet';
 import { PlainHeader, ScenicBody, StandardCard } from '@/components/standard';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import { canUploadGroupPhoto, uploadGroupPhoto } from '@/data/api';
 import { useCreateGroup, useGroups } from '@/data/hooks';
-import { GroupType } from '@/data/types';
+import { chosenName, GroupType } from '@/data/types';
 import { deviceCountry, useStrings } from '@/i18n';
-import { AdGateCancelledError } from '@/lib/adGateBridge';
 import { useDefaultCurrency } from '@/lib/currency';
 import { friendlyError } from '@/lib/errors';
 import { useGuestGuard } from '@/lib/guestGuard';
@@ -46,6 +45,14 @@ function NewCompanyScreenBody() {
   const remember = useRememberSpace();
   const groups = useGroups().data ?? [];
   const viewerId = useViewerId();
+  const { profile, session, updateProfile } = useAuth();
+  // Staff see the owner's name on everything. Asked once, only while there is none; never required.
+  const storedName = chosenName(profile?.display_name);
+  const askName = Boolean(profile) && (!storedName || storedName === t.account.you);
+  // What Google or Apple told us, when they did: it only has to be confirmed.
+  const [myName, setMyName] = useState(() =>
+    session ? chosenName(metadataName(session.user)) : '',
+  );
   const [paywall, setPaywall] = useState(false);
   // New group's "For work?" link carries over the name already typed there.
   const prefill = useLocalSearchParams<{ name?: string }>().name;
@@ -69,7 +76,7 @@ function NewCompanyScreenBody() {
     }
   };
   const create = async (slotReady: boolean): Promise<void> => {
-    // Same gates as a new group: guest limit here, the ad gate inside the hook.
+    // Same guest limit as a new group.
     if (guard.blockAddGroup()) return;
     setError(null);
     // The first company you own is free; another needs a company subscription (the server enforces it too).
@@ -89,6 +96,9 @@ function NewCompanyScreenBody() {
         emoji: '🏢',
         simplify: false,
       });
+      // Best effort: the business exists either way, and Settings has the name too.
+      if (askName && myName.trim())
+        void updateProfile({ display_name: myName.trim() }).catch(() => {});
       if (logo) {
         void uploadWhenAllowed(
           () => canUploadGroupPhoto(groupId),
@@ -109,7 +119,6 @@ function NewCompanyScreenBody() {
       router.replace(`/group/${groupId}`);
       requestJoinPushPrompt(trimmed);
     } catch (caught) {
-      if (caught instanceof AdGateCancelledError) return;
       if (isSlotRequired(caught)) {
         setPaywall(true);
         return;
@@ -159,6 +168,38 @@ function NewCompanyScreenBody() {
               />
             </View>
           </StandardCard>
+          {askName ? (
+            <StandardCard>
+              <Text style={{ fontSize: 13, fontWeight: '600', marginBottom: theme.spacing.xs }}>
+                {t.company.yourNameOptional}
+              </Text>
+              <View
+                style={{
+                  borderWidth: 1,
+                  borderColor: theme.color.border,
+                  borderRadius: 12,
+                  minHeight: 44,
+                  paddingHorizontal: theme.spacing.md,
+                  justifyContent: 'center',
+                }}
+              >
+                <TextInput
+                  value={myName}
+                  onChangeText={setMyName}
+                  placeholder={t.common.yourName}
+                  placeholderTextColor={theme.color.textFaint}
+                  accessibilityLabel={t.company.yourNameOptional}
+                  maxLength={60}
+                  returnKeyType="done"
+                  autoComplete="name"
+                  style={{ fontSize: 16, color: theme.color.text, paddingVertical: 0 }}
+                />
+              </View>
+              <Text variant="caption" tone="muted" style={{ marginTop: theme.spacing.xs }}>
+                {t.company.yourNameHint}
+              </Text>
+            </StandardCard>
+          ) : null}
           <StandardCard>
             <DetailRows>
               <DetailRow

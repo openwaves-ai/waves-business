@@ -20,6 +20,8 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SERVER_FUNCTIONS } from '@waves/core';
+
 import {
   emptyMirror,
   materialiseGroups,
@@ -61,6 +63,9 @@ vi.mock('expo-network', () => ({
 
 vi.mock('@/lib/backend', () => ({
   backend: {
+    schema() {
+      return this;
+    },
     functions: { invoke: h.invoke },
     auth: { refreshSession: h.refresh, signOut: h.signOut },
   },
@@ -278,7 +283,7 @@ describe('runFlush on a fresh install', () => {
     // groups the server would have named never arrived.
     expect(h.invoke).toHaveBeenCalledTimes(1);
     const [fn, options] = h.invoke.mock.calls[0] as [string, { body: Record<string, unknown> }];
-    expect(fn).toBe('sync');
+    expect(fn).toBe(SERVER_FUNCTIONS.sync);
     // Empty cursors is precisely the state the old code read as "nothing to do".
     expect(options.body.cursors).toEqual({});
     expect(options.body.mutations).toEqual([]);

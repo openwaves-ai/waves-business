@@ -38,6 +38,7 @@ import {
 import { SectionHeader } from '@/components/standard';
 
 import {
+  chosenName,
   countryFlag,
   countryName,
   currencyForCountry,
@@ -144,7 +145,7 @@ function AccountForm() {
   // The display name lives here now — "You" folded into "Your account", since
   // both were the same thing edited on two screens. Seeded once from the
   // profile; the key on this screen's owner keeps it honest across a swap.
-  const [name, setName] = useState(profile?.display_name ?? '');
+  const [name, setName] = useState(chosenName(profile?.display_name));
   const [nameStatus, setNameStatus] = useState<string | null>(null);
   /** Which row's editor is open, or null. */
   const [editing, setEditing] = useState<'name' | 'address' | null>(null);
@@ -583,7 +584,7 @@ function AccountForm() {
               </Text>
               {/* Held back for the untouched "Guest" name, where it would only
                 repeat it and read as a bug. */}
-              {isGuest && displayName !== 'Guest' ? <Badge label={t.common.guest} /> : null}
+              {isGuest && name.trim() ? <Badge label={t.common.guest} /> : null}
             </Row>
             {accountContact ? (
               <Text style={{ fontSize: theme.typography.caption.fontSize, color: muted }}>
@@ -987,6 +988,16 @@ function AccountForm() {
               {t.contact.footnote}
             </Text>
           </Row>
+
+          <SoftCard style={{ paddingVertical: 0, paddingBottom: 4, gap: 0 }}>
+            <DetailRow
+              icon="trash-outline"
+              tint={theme.tint.pink}
+              label={t.privacy.deleteRow}
+              sub={t.privacy.deleteRowHint}
+              onPress={() => router.push('/settings/delete-account')}
+            />
+          </SoftCard>
         </ScrollView>
       </KeyboardAvoidingView>
 

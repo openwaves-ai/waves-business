@@ -75,11 +75,11 @@ describe('UpdateGate', () => {
     );
     const t = m.text();
     expect(t).not.toContain('app body');
-    expect(t).toContain('Waves needs updating');
+    expect(t).toContain('Waves Business needs updating');
     expect(t).toContain('Bitte aktualisieren');
     expect(t).toContain('Written in de.');
     expect(t).toContain('You have 1.2.0');
-    await press('Update Waves');
+    await press('Update Waves Business');
     expect(st.openStore).toHaveBeenCalled();
     await press('I have already updated');
     expect(st.recheck).toHaveBeenCalled();
@@ -114,7 +114,7 @@ describe('StatusBanner', () => {
     };
     s.status = st;
     const m = await mount(<StatusBanner />);
-    expect(m.text()).toContain('Waves 2.1.0 is available');
+    expect(m.text()).toContain('Waves Business 2.1.0 is available');
     expect(m.text()).toContain('Update to get the latest');
     await press('Update now');
     expect(st.openStore).toHaveBeenCalled();
@@ -131,7 +131,7 @@ describe('StatusBanner', () => {
     s.status = st;
     const m = await mount(<StatusBanner />);
     expect(m.text()).toContain('Maintenance under way');
-    expect(m.text()).toContain('Waves servers are paused until');
+    expect(m.text()).toContain('Waves Business servers are paused until');
     await press('Got it');
     expect(st.dismissNotice).toHaveBeenCalledWith('n1');
   });
@@ -176,7 +176,7 @@ describe('StatusBanner', () => {
       }),
     };
     const b = await mount(<StatusBanner />);
-    expect(b.text()).toContain('From Waves');
+    expect(b.text()).toContain('From Waves Business');
     expect(b.text()).toContain('New feature!');
     expect(b.text()).toContain('Written in xx.');
   });
