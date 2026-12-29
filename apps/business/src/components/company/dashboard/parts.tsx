@@ -11,6 +11,7 @@ import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  isolateIn,
   format,
   money,
   type CompanyEntry,
@@ -814,7 +815,7 @@ export function RecentActivity({
           e.paidByCompany ? null : owner?.employee_id,
           label,
           projects.find((p) => p.id === e.projectId)?.name,
-          showDate(e.occurredOn, locale),
+          isolateIn(locale, showDate(e.occurredOn, locale)),
         ]
           .filter(Boolean)
           .join(' · ')}

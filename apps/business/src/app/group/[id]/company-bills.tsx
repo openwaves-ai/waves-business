@@ -3,7 +3,14 @@ import { useRef, useState } from 'react';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
-import { docNumberLabel, format, isOverdueBill, money, type CurrencyCode } from '@waves/core';
+import {
+  docTotals,
+  docNumberLabel,
+  format,
+  isOverdueBill,
+  money,
+  type CurrencyCode,
+} from '@waves/core';
 import { iconSize, Row, Screen, Text, useTheme } from '@waves/ui';
 
 import { OverflowMenu } from '@/components/OverflowMenu';
@@ -19,13 +26,7 @@ import {
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import { useCompanyDocs } from '@/data/companyDocuments';
 import { todayIso } from '@/data/personal';
-import {
-  filterDocs,
-  searchDocs,
-  statusLabel,
-  summarise,
-  type BillsFilter,
-} from '@/data/companyBillsView';
+import { filterDocs, searchDocs, statusLabel, type BillsFilter } from '@/data/companyBillsView';
 import { fill, plural, useStrings } from '@/i18n';
 import { useBottomClearance } from '@/lib/clearance';
 import { showDate } from '@/lib/expenseDay';
@@ -55,7 +56,7 @@ export default function CompanyBillsScreen() {
   const live = view.docs.filter((d) => !d.deleted);
   const today = todayIso();
   const docs = searchDocs(filterDocs(live, filter, today), query, fmt);
-  const sum = summarise(filterDocs(live, filter, today));
+  const sum = docTotals(filterDocs(live, filter, today));
   const stats = [
     { label: c.total, ...sum.total, icon: 'document-text', color: ci.blue, bg: ci.blueSoft },
     { label: c.unpaid, ...sum.unpaid, icon: 'time', color: ci.amber, bg: ci.amberSoft },
@@ -176,6 +177,14 @@ export default function CompanyBillsScreen() {
             />
           ))}
         </Row>
+        {sum.estimates.count > 0 ? (
+          <Text variant="caption" tone="muted">
+            {fill(c.estimatesOpenTotal, {
+              amount: fmt(sum.estimates.amount),
+              n: sum.estimates.count,
+            })}
+          </Text>
+        ) : null}
         {docs.length ? (
           <ListCard>
             {docs.map((d, i) => {

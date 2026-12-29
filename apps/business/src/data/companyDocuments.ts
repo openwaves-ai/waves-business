@@ -10,6 +10,7 @@ import { randomUUID } from 'expo-crypto';
 import {
   MutationKind,
   materialiseCompanyDocs,
+  openEstimates,
   unpaidBills,
   unpaidBillsTotal,
   type CompanyDocSavePayload,
@@ -61,10 +62,12 @@ export function useUnpaidBills(groupId: string) {
   return useMemo(() => {
     const list = unpaidBills(docs);
     // Estimates still awaiting an answer or a bill; the More hub counts them as open too.
-    const openEstimates = docs.filter(
-      (d) => !d.deleted && d.docType === 'estimate' && d.status !== 'declined' && !d.convertedTo,
-    ).length;
-    return { count: list.length, dueMinor: unpaidBillsTotal(docs), bills: list, openEstimates };
+    return {
+      count: list.length,
+      dueMinor: unpaidBillsTotal(docs),
+      bills: list,
+      openEstimates: openEstimates(docs).length,
+    };
   }, [docs]);
 }
 

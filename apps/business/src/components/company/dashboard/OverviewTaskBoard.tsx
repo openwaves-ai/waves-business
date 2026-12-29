@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, View, type GestureResponderEvent } from 'react-native';
+import { homeTasks } from '@waves/core';
 
 import { directionalIcon, iconSize, Text, useTheme } from '@waves/ui';
 
@@ -66,12 +67,8 @@ function useBoard(groupId: string) {
   const sites = useCompanyProjects(groupId);
   const all = useWorkTasks(groupId);
   const today = todayIso();
-  // Assignees, not people: managers can hold tasks too (owner sees employees + managers).
-  const ids = new Set(access.assignees.map((m) => m.id));
-  const buckets = bucketOverviewTasks(
-    all.filter((x) => ids.has(x.memberId)),
-    today,
-  );
+  // Assignees, not people: managers can hold tasks too. The viewer's own tasks count as well.
+  const buckets = bucketOverviewTasks(homeTasks(all, access.assignees, access.meId), today);
   return { view, access, sites, buckets, today };
 }
 
@@ -97,8 +94,9 @@ export function TaskBoard({ groupId }: { groupId: string }) {
     !view.suspended &&
     canChangeTask(x, {
       enabled: access.enabled,
-      isEmployee: false,
-      meId: null,
+      // As in the Tasks list: the viewer's own task is theirs to tick off.
+      isEmployee: !!access.meId,
+      meId: access.meId,
       allowedPerson: (id) => access.canManage && access.people.some((p) => p.id === id),
     });
   const setStatus = (x: MirrorWorkTask, status: MirrorWorkTask['status']) => {

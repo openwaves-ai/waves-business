@@ -5,7 +5,6 @@ import {
   minorUnitScale,
   overdueBills,
   unpaidBills,
-  unpaidBillsTotal,
   type MirrorCompanyDoc,
 } from '@waves/core';
 
@@ -35,19 +34,6 @@ export function searchDocs(
         .includes(q) ||
       (digits !== '' && String(d.totalMinor / minorUnitScale(d.currency)).includes(digits)),
   );
-}
-
-/** Bills only: an estimate and the bill made from it would count the same money twice. */
-export function summarise(docs: readonly MirrorCompanyDoc[]) {
-  const bills = docs.filter((d) => !d.deleted && d.docType === 'bill');
-  return {
-    total: { amount: bills.reduce((a, d) => a + d.totalMinor, 0n), count: bills.length },
-    unpaid: { amount: unpaidBillsTotal(bills), count: unpaidBills(bills).length },
-    paid: {
-      amount: bills.reduce((a, d) => a + d.paidMinor, 0n),
-      count: bills.filter((d) => d.paidMinor > 0n).length,
-    },
-  };
 }
 
 /** "Part paid · Balance due: X" for a part-paid bill, else just the status. */

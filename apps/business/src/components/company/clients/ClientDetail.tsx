@@ -3,6 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Linking, Pressable, TextInput, View } from 'react-native';
 
 import {
+  isolateIn,
   clientInquiryStats,
   docNumberLabel,
   inquiryAmount,
@@ -583,7 +584,7 @@ export function ClientDetail({ groupId, clientId }: { groupId: string; clientId:
                               {i.title}
                             </Text>
                             <Text variant="caption" tone="muted">
-                              {`${inquiryLabel(i.number)} · ${shortDay(i.inquiryDate)}`}
+                              {`${inquiryLabel(i.number)} · ${isolateIn(locale, shortDay(i.inquiryDate))}`}
                             </Text>
                             {amount != null ? (
                               <Text tabular style={{ fontSize: 18, fontWeight: '800' }}>
