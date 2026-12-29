@@ -58,7 +58,7 @@ vi.mock('expo-speech-recognition', () => ({
   },
 }));
 vi.mock('@/lib/auth', () => ({
-  useAuth: () => ({ profile: null, session: null, isGuest: true }),
+  useAuth: () => ({ profile: null, session: null }),
   useViewerId: () => null,
 }));
 vi.mock('@/lib/micPermission', () => ({ ensureMicPermission: async () => S.perm }));

@@ -10,7 +10,6 @@
  */
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Sparkles } from 'lucide-react';
 
 import { useAccount, useAuth } from '@/lib/auth';
 import { useStrings } from '@/i18n-context';
@@ -27,8 +26,8 @@ export function AppFrame({
   children: (ctx: { profileId: string; query: string }) => ReactNode;
 }) {
   const { t } = useStrings();
-  const { session, profileId, isGuest, loading, signOut } = useAuth();
-  const { userName, avatarUrl } = useAccount(t.dash.guestLabel);
+  const { session, profileId, loading, signOut } = useAuth();
+  const { userName, avatarUrl } = useAccount();
 
   if (loading) return <ShellSkeleton label={t.dash.loading} />;
 
@@ -42,10 +41,8 @@ export function AppFrame({
       profileId={profileId}
       userName={userName}
       avatarUrl={avatarUrl}
-      isGuest={isGuest}
       onSignOut={signOut}
     >
-      {isGuest ? <GuestBanner /> : null}
       <FlashToast />
       {children({ profileId, query: '' })}
     </Shell>
@@ -88,27 +85,6 @@ function ShellSkeleton({ label }: { label: string }) {
             </div>
           </main>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function GuestBanner() {
-  const { t } = useStrings();
-  const { signInWithGoogle } = useAuth();
-  return (
-    <div className="guest-banner">
-      <div className="banner">
-        <span className="tile-emoji" aria-hidden>
-          <Sparkles size={18} strokeWidth={1.75} />
-        </span>
-        <span className="grow">
-          <span className="b-title">{t.dash.guestTitle}</span>
-          <span className="b-body"> {t.dash.guestBody}</span>
-        </span>
-        <button type="button" className="btn" onClick={() => void signInWithGoogle()}>
-          {t.dash.guestCta}
-        </button>
       </div>
     </div>
   );

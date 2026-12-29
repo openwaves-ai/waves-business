@@ -31,8 +31,8 @@
  * blocked, the client id is unset, or the browser refuses the popup.
  *
  * **It never runs for somebody already signed in.** There is no identity-token
- * form of `linkIdentity`, so a guest going through here would be signed into a
- * different account and lose theirs (ADR-006). The client refuses it; this
+ * form of `linkIdentity`, so somebody going through here would be signed into
+ * a different account. The client refuses it; this
  * simply is not rendered in that case.
  */
 

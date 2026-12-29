@@ -7,14 +7,7 @@ describe('Shell', () => {
   it('shows navigation and opens search palette', async () => {
     const { Shell } = await import('../../../src/components/Shell');
     mount(
-      <Shell
-        current="home"
-        profileId="p1"
-        userName="Ana"
-        avatarUrl={null}
-        isGuest={false}
-        onSignOut={vi.fn()}
-      >
+      <Shell current="home" profileId="p1" userName="Ana" avatarUrl={null} onSignOut={vi.fn()}>
         Dashboard
       </Shell>,
     );

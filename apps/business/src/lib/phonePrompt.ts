@@ -43,8 +43,6 @@ export const EMPTY_PHONE_PROMPT_STATE: PhonePromptState = { laterCount: 0, lastL
 export interface PhonePromptFacts {
   /** The account already has a number. */
   readonly hasPhone: boolean;
-  /** A guest: their own card already asks them to secure the account. */
-  readonly isGuest: boolean;
   /** This build can verify a number at all (native Firebase is present). */
   readonly canVerify: boolean;
   /** The remote switch (`phone_link_prompt`). */
@@ -53,10 +51,6 @@ export interface PhonePromptFacts {
 
 /**
  * Which ask, if any. Pure, so the whole policy is one function a test can read.
- *
- * Guests are left to their own card: it carries the trial countdown this one
- * would hide, and "sign out" — this ask's last resort — would cost a guest
- * everything they entered.
  */
 export function phonePromptMode(
   facts: PhonePromptFacts,
@@ -67,7 +61,7 @@ export function phonePromptMode(
 ): PhonePromptMode {
   // Shown today already: a cold launch, a swipe-away or a kill is not a reason to ask again today.
   if (shownOn === today) return PhonePromptMode.Hidden;
-  if (!facts.enabled || !facts.canVerify || facts.hasPhone || facts.isGuest) {
+  if (!facts.enabled || !facts.canVerify || facts.hasPhone) {
     return PhonePromptMode.Hidden;
   }
   if (state.laterCount > PHONE_PROMPT_COOLDOWN_DAYS.length) return PhonePromptMode.Hidden;

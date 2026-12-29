@@ -10,7 +10,7 @@
 import { useEffect, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useNavigation } from 'expo-router';
-import { ActivityIndicator, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   Easing,
@@ -34,7 +34,6 @@ import { useSessionLost } from '@/lib/sessionLost';
 import { COMPACT_TYPE_CAP } from '@/lib/typeCap';
 import { useReducedMotion } from '@/lib/reducedMotion';
 import { phoneSignInAvailable } from '@/lib/phoneAuth';
-import { useGuestSigninAllowed } from '@/lib/flags';
 
 /** How long after mount the words start arriving. The scatter is already
     landing by then, so the two overlap rather than queue. */
@@ -63,8 +62,7 @@ export default function WelcomeScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { t, language } = useStrings();
-  const { withGoogle, withApple, continueAsGuest } = useAuth();
-  const guestAllowed = useGuestSigninAllowed();
+  const { withGoogle, withApple } = useAuth();
   // The room between the words and the sheet, measured: 0 means the content overflows.
   const [stage, setStage] = useState(0);
   const needsScroll = stage <= 0;
@@ -79,7 +77,6 @@ export default function WelcomeScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sessionLost = useSessionLost();
-  const [guestBusy, setGuestBusy] = useState(false);
   useClearAuthErrorOnForeground(() => setError(null), busy);
 
   const reduceMotion = useReducedMotion();
@@ -156,7 +153,7 @@ export default function WelcomeScreen() {
           contentContainerStyle={{ flexGrow: 1 }}
         >
           {/* The header: back when there is somewhere to go back to, otherwise
-            the language; and Skip, which is the guest way in. */}
+            the language. */}
           <Row
             style={{
               minHeight: 48,
@@ -195,50 +192,6 @@ export default function WelcomeScreen() {
                 <Ionicons name="chevron-down" size={16} color={theme.color.text} />
               </Pressable>
             )}
-            {guestAllowed ? (
-              <Pressable
-                testID="welcome-skip"
-                accessibilityRole="button"
-                accessibilityLabel={t.signIn.continueGuest}
-                accessibilityState={{ disabled: busy }}
-                disabled={busy}
-                onPress={() =>
-                  run(async () => {
-                    setGuestBusy(true);
-                    try {
-                      await continueAsGuest();
-                    } finally {
-                      setGuestBusy(false);
-                    }
-                  })
-                }
-                hitSlop={8}
-                style={({ pressed }) => ({
-                  height: 48,
-                  paddingHorizontal: 16,
-                  borderRadius: 12,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 6,
-                  backgroundColor: 'rgba(255,255,255,0.8)',
-                  opacity: busy && !guestBusy ? 0.45 : pressed ? 0.7 : 1,
-                })}
-              >
-                {guestBusy ? <ActivityIndicator size="small" color={theme.color.text} /> : null}
-                <Text
-                  maxFontSizeMultiplier={COMPACT_TYPE_CAP}
-                  numberOfLines={1}
-                  style={{
-                    fontSize: 14,
-                    fontWeight: '700',
-                    color: theme.color.text,
-                    flexShrink: 1,
-                  }}
-                >
-                  {t.signIn.continueGuest}
-                </Text>
-              </Pressable>
-            ) : null}
           </Row>
 
           {/* The words, rising into place. */}

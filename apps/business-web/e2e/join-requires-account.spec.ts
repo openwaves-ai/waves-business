@@ -12,12 +12,20 @@ import { test, expect, type Page } from '@playwright/test';
  *     "Log in" — and no guest option and no join button;
  *   - nothing is sent to join, and no anonymous session is minted, however the
  *     page is poked at;
- *   - a guest session is asked to create an account instead of joining;
+ *   - a guest session left by an older version is signed out, on the start page and on the
+ *     link, and the ordinary door follows, without a loop;
  *   - choosing a door opens the real sign-in form with the reason beside it.
  *
  * The same story against a real stack (create a group, open its link in a fresh
  * browser, log in through the UI, land in the group) is `join-live.spec.ts`.
  */
+
+/** The project the page under test was built for (playwright.config.ts). */
+const SUPABASE = process.env.E2E_SUPABASE_URL ?? 'https://example.supabase.co';
+/** The key supabase-js derives from the project host. */
+const SESSION_KEY = `sb-${new URL(SUPABASE).hostname.split('.')[0]}-auth-token`;
+/** Long enough for a loop, or a second sign-out, to show itself. */
+const SETTLE_MS = 1500;
 
 const CORS = {
   'access-control-allow-origin': '*',
@@ -31,10 +39,11 @@ const PREVIEW = {
   claimable: [],
 };
 
-/** Canned `invite-accept`; records every join attempt and every anonymous sign-in. */
-async function mockServer(page: Page) {
+/** Canned `invite-accept` and sign-out; records them, and every anonymous sign-in. */
+async function mockServer(page: Page, { signOutFails = false } = {}) {
   const joins: unknown[] = [];
   const anonymousSignIns: string[] = [];
+  const signOuts: string[] = [];
   await page.route('**/functions/v1/business-invite-accept', async (route) => {
     const request = route.request();
     if (request.method() === 'OPTIONS') {
@@ -60,10 +69,17 @@ async function mockServer(page: Page) {
     anonymousSignIns.push(route.request().url());
     await route.abort();
   });
-  return { joins, anonymousSignIns };
+  await page.route('**/auth/v1/logout**', async (route) => {
+    if (route.request().method() === 'OPTIONS') {
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    signOuts.push(route.request().url());
+    return route.fulfill({ status: signOutFails ? 500 : 204, headers: CORS });
+  });
+  return { joins, anonymousSignIns, signOuts };
 }
 
-/** A believable anonymous session in the place supabase-js keeps it. */
+/** A believable anonymous session in the place supabase-js keeps it, put there once: a reload finds what the page left. */
 async function asGuest(page: Page) {
   const exp = Math.floor(Date.now() / 1000) + 3600;
   const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -89,10 +105,24 @@ async function asGuest(page: Page) {
     expires_at: exp,
     user,
   };
-  await page.addInitScript((value) => {
-    // The key supabase-js derives from the project host (`example.supabase.co`).
-    window.localStorage.setItem('sb-example-auth-token', JSON.stringify(value));
-  }, session);
+  await page.addInitScript(
+    ([key, value]) => {
+      if (window.sessionStorage.getItem('e2e-seeded')) return;
+      window.sessionStorage.setItem('e2e-seeded', '1');
+      window.localStorage.setItem(key!, value!);
+    },
+    [SESSION_KEY, JSON.stringify(session)],
+  );
+}
+
+const storedSession = (page: Page) =>
+  page.evaluate((key) => window.localStorage.getItem(key), SESSION_KEY);
+
+/** How many times the page has been loaded, by the test or by itself. */
+function countLoads(page: Page): () => number {
+  let loads = 0;
+  page.on('load', () => (loads += 1));
+  return () => loads;
 }
 
 test.describe('invite link needs an account', () => {
@@ -146,38 +176,54 @@ test.describe('invite link needs an account', () => {
     await expect(page.getByRole('button', { name: /^sign in$/i })).toBeVisible();
   });
 
-  test('a guest session is asked to create an account, not joined', async ({ page }) => {
-    const server = await mockServer(page);
-    await asGuest(page);
-    await page.goto('/join#tok-123');
-
-    await expect(page.getByRole('button', { name: 'Create an account to join' })).toBeVisible();
-    await expect(page.getByTestId('join-account-why')).toContainText(
-      'You are using Waves Business as a guest. Create a free account to join Goa trip.',
-    );
-    await expect(page.getByRole('button', { name: /^join goa trip$/i })).toHaveCount(0);
-    expect(server.joins).toEqual([]);
-  });
-
   test('an old build that tries a guest join gets the server refusal, not a crash', async ({
     page,
   }) => {
     // What the server says to a client that skipped the screen: 403 with a code.
     const server = await mockServer(page);
     await page.goto('/join#tok-123');
-    const status = await page.evaluate(async () => {
-      const response = await fetch(
-        'https://example.supabase.co/functions/v1/business-invite-accept',
-        {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ token: 'tok-123', mode: 'join' }),
-        },
-      );
+    const status = await page.evaluate(async (project) => {
+      const response = await fetch(`${project}/functions/v1/business-invite-accept`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token: 'tok-123', mode: 'join' }),
+      });
       return { status: response.status, body: (await response.json()) as { code: string } };
-    });
+    }, SUPABASE);
     expect(status.status).toBe(403);
     expect(status.body.code).toBe('ACCOUNT_REQUIRED');
     expect(server.joins).toHaveLength(1);
   });
+});
+
+/** Waves Business has no guests: a session an older version left behind is ended, not shown. */
+test.describe('an old guest session', () => {
+  const PLACES = [
+    { where: 'the start page', path: '/', door: /^sign in$/i },
+    { where: 'an invite link', path: '/join#tok-123', door: 'Sign up to join' },
+  ] as const;
+
+  for (const { where, path, door } of PLACES)
+    for (const signOutFails of [false, true]) {
+      const how = signOutFails ? ', even when the server cannot end it' : '';
+      test(`is signed out on ${where}, once, and a reload stays put${how}`, async ({ page }) => {
+        const server = await mockServer(page, { signOutFails });
+        await asGuest(page);
+        const loads = countLoads(page);
+
+        await page.goto(path);
+        await expect(page.getByRole('button', { name: door })).toBeVisible();
+        await expect.poll(() => storedSession(page)).toBeNull();
+        await expect(page.getByText(/guest/i)).toHaveCount(0);
+        expect(server.signOuts).toHaveLength(1);
+
+        await page.reload();
+        await expect(page.getByRole('button', { name: door })).toBeVisible();
+        await page.waitForTimeout(SETTLE_MS);
+        expect(loads()).toBe(2);
+        expect(server.signOuts).toHaveLength(1);
+        expect(server.joins).toEqual([]);
+        expect(server.anonymousSignIns).toEqual([]);
+      });
+    }
 });

@@ -18,7 +18,7 @@
  * — deliberately not done here.
  *
  * The auth surface, by contrast, IS fully behind this interface — it is the
- * stickiest lock-in (anonymous guests, in-place upgrade, id-token sign-in), so
+ * stickiest lock-in (linked logins, id-token sign-in), so
  * pinning exactly which calls the app makes is what makes a future swap legible.
  */
 
@@ -36,7 +36,6 @@ type BackendAuth = Pick<
   SupabaseClient['auth'],
   | 'getSession'
   | 'onAuthStateChange'
-  | 'signInAnonymously'
   | 'signInWithOtp'
   | 'verifyOtp'
   | 'signInWithPassword'
@@ -100,7 +99,7 @@ export async function hasSession(): Promise<boolean> {
 }
 
 /**
- * Per-user RPCs are granted to `authenticated` only (guests included), so with no session
+ * Per-user RPCs are granted to `authenticated` only, so with no session
  * (anon key) the server answers 42501 and logs noise. Skip the call instead.
  */
 export async function authedRpc(

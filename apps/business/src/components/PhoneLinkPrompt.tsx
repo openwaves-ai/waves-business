@@ -67,7 +67,7 @@ export function PhoneLinkPrompt() {
   const theme = useTheme();
   const { width: windowWidth } = useWindowDimensions();
   const { t } = useStrings();
-  const { session, profile, isGuest, refresh } = useAuth();
+  const { session, profile, refresh } = useAuth();
   const enabled = useFlagEnabled(FLAG);
 
   const ownerId = session?.user.id ?? null;
@@ -112,7 +112,7 @@ export function PhoneLinkPrompt() {
   const mode =
     ownerId && state
       ? phonePromptMode(
-          { hasPhone, isGuest, canVerify: phoneSignInAvailable(), enabled },
+          { hasPhone, canVerify: phoneSignInAvailable(), enabled },
           state,
           localDay(),
           answer?.shownOn ?? null,

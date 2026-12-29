@@ -7,6 +7,7 @@
  */
 
 import { clearHomeSnapshot } from '@/lib/homeSnapshotStore';
+import { secureAuthStorage } from '@/lib/secureStorage';
 import { clearImageCache } from '@/lib/storage/imageCache';
 
 import { syncEngine } from './engine';
@@ -32,4 +33,22 @@ export async function clearLocalPrivateData(ownerId: string): Promise<void> {
     failures.push(error);
   }
   if (failures.length > 0) throw failures[0];
+}
+
+/**
+ * Wipe what `ownerId` left on this phone when the sync layer never saw them
+ * signed in: a guest session found at launch and ended before the app opened.
+ *
+ * Their queue carries no owner's name, so the next account to sign in would
+ * send it as its own. Work held for somebody else (a session that ended by
+ * itself, see `retention.ts`) is stamped with that person and is left alone.
+ */
+export async function wipeUnclaimedLocalData(ownerId: string): Promise<void> {
+  // The invites that guest had opened (older versions kept them to join again after a switch).
+  await Promise.resolve(secureAuthStorage.removeItem(`waves.guestJoins.${ownerId}`)).catch(
+    () => undefined,
+  );
+  const held = await syncEngine.retainedWork().catch(() => null);
+  if (held && held.ownerId !== ownerId) return;
+  await clearLocalPrivateData(ownerId);
 }

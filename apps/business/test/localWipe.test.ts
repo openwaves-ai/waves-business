@@ -11,18 +11,24 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
   engineClear: vi.fn(),
+  retainedWork: vi.fn(),
+  removeItem: vi.fn(async (_key: string) => {}),
   clearHomeSnapshot: vi.fn(),
   clearImageCache: vi.fn(),
 }));
 
-vi.mock('../src/sync/engine', () => ({ syncEngine: { clear: h.engineClear } }));
+vi.mock('../src/sync/engine', () => ({
+  syncEngine: { clear: h.engineClear, retainedWork: h.retainedWork },
+}));
+vi.mock('@/lib/secureStorage', () => ({ secureAuthStorage: { removeItem: h.removeItem } }));
 vi.mock('@/lib/homeSnapshotStore', () => ({ clearHomeSnapshot: h.clearHomeSnapshot }));
 vi.mock('@/lib/storage/imageCache', () => ({ clearImageCache: h.clearImageCache }));
 
-const { clearLocalPrivateData } = await import('../src/sync/localWipe');
+const { clearLocalPrivateData, wipeUnclaimedLocalData } = await import('../src/sync/localWipe');
 
 beforeEach(() => {
   h.engineClear.mockReset().mockResolvedValue(undefined);
+  h.retainedWork.mockReset().mockResolvedValue(null);
   h.clearHomeSnapshot.mockReset().mockResolvedValue(undefined);
   h.clearImageCache.mockReset();
 });
@@ -53,5 +59,33 @@ describe('clearLocalPrivateData', () => {
       throw busy;
     });
     await expect(clearLocalPrivateData('owner-3')).rejects.toBe(busy);
+  });
+});
+
+describe('wipeUnclaimedLocalData', () => {
+  it('wipes what a guest left behind, so the next account cannot send it as its own', async () => {
+    await wipeUnclaimedLocalData('guest-1');
+    expect(h.engineClear).toHaveBeenCalledTimes(1);
+    expect(h.clearHomeSnapshot).toHaveBeenCalledWith('guest-1');
+    expect(h.removeItem).toHaveBeenCalledWith('waves.guestJoins.guest-1');
+  });
+
+  it('wipes work held for that same guest', async () => {
+    h.retainedWork.mockResolvedValue({ ownerId: 'guest-1', at: 1 });
+    await wipeUnclaimedLocalData('guest-1');
+    expect(h.engineClear).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves work held for somebody else alone', async () => {
+    h.retainedWork.mockResolvedValue({ ownerId: 'owner-1', at: 1 });
+    await wipeUnclaimedLocalData('guest-1');
+    expect(h.engineClear).not.toHaveBeenCalled();
+    expect(h.clearHomeSnapshot).not.toHaveBeenCalled();
+  });
+
+  it('wipes when it cannot read whose work is held', async () => {
+    h.retainedWork.mockRejectedValue(new Error('disk'));
+    await wipeUnclaimedLocalData('guest-1');
+    expect(h.engineClear).toHaveBeenCalledTimes(1);
   });
 });

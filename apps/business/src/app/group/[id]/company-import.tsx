@@ -53,7 +53,6 @@ import { useAuth } from '@/lib/auth';
 import { requestContacts } from '@/lib/contactPickerBridge';
 import { fetchSheetTable, SheetError } from '@/lib/companyImport/sheet';
 import { GroupImportFileError, IMPORT_PICKER_TYPES, tableFromBytes } from '@/lib/groupImport/file';
-import { useGuestGuard } from '@/lib/guestGuard';
 import { router } from '@/lib/navigation';
 import { useBottomClearance } from '@/lib/clearance';
 import { regionDialCode } from '@/lib/phone';
@@ -70,7 +69,6 @@ export default function CompanyImportScreen() {
   const { t, locale } = useStrings();
   const g = t.companyImport;
   const toast = useToast();
-  const guard = useGuestGuard();
   const { profile } = useAuth();
   const { id, entity: entityParam } = useLocalSearchParams<{ id: string; entity?: string }>();
   const groupId = id ?? '';
@@ -203,7 +201,6 @@ export default function CompanyImportScreen() {
             : g.fileUnreadable;
 
   const pickFile = async (): Promise<void> => {
-    if (guard.blockWrite()) return;
     try {
       const picked = await DocumentPicker.getDocumentAsync({
         type: IMPORT_PICKER_TYPES,
@@ -235,7 +232,6 @@ export default function CompanyImportScreen() {
   };
 
   const readSheet = async (): Promise<void> => {
-    if (guard.blockWrite()) return;
     setBusy(true);
     setMessage(null);
     try {
@@ -259,7 +255,6 @@ export default function CompanyImportScreen() {
   };
 
   const pickContacts = (): void => {
-    if (guard.blockWrite()) return;
     requestContacts({
       initial: [],
       onPicked: (people) => {
@@ -307,7 +302,7 @@ export default function CompanyImportScreen() {
   // ── writing ────────────────────────────────────────────────────────────────
 
   const run = async (): Promise<void> => {
-    if (busy || guard.blockWrite()) return;
+    if (busy) return;
     setBusy(true);
     setProgress(0);
     const todo = rows.filter((r) => r.status === 'new');

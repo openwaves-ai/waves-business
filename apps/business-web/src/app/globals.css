@@ -511,10 +511,6 @@
     font-weight: 700;
     color: var(--w-text);
   }
-  .acct-role {
-    font-size: var(--w-font-micro);
-    color: var(--w-text-muted);
-  }
   .acct-item {
     display: flex;
     width: 100%;
@@ -582,11 +578,6 @@
        depending on which of the two layouts it happens to use. */
     max-width: 1180px;
     padding: 24px 28px 48px;
-  }
-  /* The banner sets its own inset for the full-bleed case; inside a padded
-     canvas it would be indented twice. */
-  .main-col > main:not(:has(.app-body)) > .guest-banner {
-    padding: 0 0 18px;
   }
 
   .topbar {
@@ -2288,11 +2279,6 @@
     color: var(--w-tint-peach-ink-muted);
   }
 
-  /* The guest's ceiling, stated above the page rather than inside it. */
-  .guest-banner {
-    padding: 18px 28px 0;
-  }
-
   .dispute-note {
     margin-top: 12px;
     border: 1px solid var(--w-border);
@@ -3913,9 +3899,6 @@
   }
   .main-col > main:not(:has(.app-body)) {
     padding: 20px 18px calc(36px + 64px + env(safe-area-inset-bottom, 0px));
-  }
-  .guest-banner {
-    padding: 16px 18px 0;
   }
   .detail {
     padding-inline: 18px;

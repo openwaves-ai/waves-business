@@ -81,10 +81,10 @@ export default function JoinScreen() {
     from?: string;
     resume?: string;
   }>();
-  const { session, isGuest, profile, updateProfile } = useAuth();
-  // Joining a shared group needs an account (ADR-006 amendment, 2026-10-11):
-  // nothing on this screen joins as a guest.
-  const gate = joinGate({ signedIn: Boolean(session), anonymous: isGuest });
+  const { session, profile, updateProfile } = useAuth();
+  // Joining needs an account (ADR-006 amendment, 2026-10-11). A session here is
+  // always one: `lib/auth` never shows an anonymous session.
+  const gate = joinGate({ signedIn: Boolean(session), anonymous: false });
   const autoJoinAttempted = useRef(false);
   const queryClient = useQueryClient();
   const { flush } = useSync();
@@ -167,7 +167,7 @@ export default function JoinScreen() {
    */
   const join = async (claim: string | null = claimId): Promise<void> => {
     if (!token) return;
-    // The buttons below never offer a join to a signed-out person or a guest;
+    // The buttons below never offer a join to a signed-out person;
     // this is the same rule for any other caller, and the server enforces it
     // regardless (`ACCOUNT_REQUIRED`).
     if (gate !== JoinGate.Ready) return;
@@ -242,7 +242,7 @@ export default function JoinScreen() {
     }
   };
 
-  /** Sign up, log in, or (a guest) create an account — then come back and join. */
+  /** Sign up or log in, then come back and join. */
   const startAccount = async (action: Exclude<JoinAction, 'join'>): Promise<void> => {
     if (!token) return;
     await pendingInvite.remember(token);
@@ -641,7 +641,7 @@ export default function JoinScreen() {
           ) : (
             <>
               {/* Why, in the person's terms: the account is what keeps their
-                  expenses theirs on every device. There is no guest option. */}
+                  expenses theirs on every device. */}
               <Row style={{ gap: theme.spacing.sm, alignItems: 'flex-start' }}>
                 <Ionicons
                   name="shield-checkmark-outline"
@@ -649,12 +649,7 @@ export default function JoinScreen() {
                   color={theme.color.brand}
                 />
                 <Text variant="caption" tone="muted" style={{ flex: 1 }} testID="join-account-why">
-                  {fill(
-                    gate === JoinGate.UpgradeGuest ? t.misc.joinGuestWhy : t.misc.joinAccountWhy,
-                    {
-                      group: preview.group.name,
-                    },
-                  )}
+                  {fill(t.misc.joinAccountWhy, { group: preview.group.name })}
                 </Text>
               </Row>
               {joinActions(gate).map((action, index) =>
@@ -662,13 +657,7 @@ export default function JoinScreen() {
                   <Button
                     key={action}
                     testID={`join-${action.replace('_', '-')}`}
-                    label={
-                      action === 'sign_up'
-                        ? t.misc.joinSignUp
-                        : action === 'create_account'
-                          ? t.misc.joinGuestUpgrade
-                          : t.misc.joinLogIn
-                    }
+                    label={action === 'sign_up' ? t.misc.joinSignUp : t.misc.joinLogIn}
                     variant={index === 0 ? 'primary' : 'secondary'}
                     size="lg"
                     fullWidth

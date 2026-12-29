@@ -10,8 +10,6 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { OAuthMethod } from '@waves/core';
-
 import { resetClaimedCodes } from '../src/lib/oauthClaim';
 import { firstProvider, flush, renderHook } from './support/fakeReact';
 
@@ -155,6 +153,7 @@ const spies = vi.hoisted(() => ({
   refreshPushToken: vi.fn(async () => ({ ok: true })),
   revokePushToken: vi.fn(async () => {}),
   markDeliberateSignOut: vi.fn(),
+  wipeUnclaimedLocalData: vi.fn(async (_id: string) => {}),
 }));
 
 vi.mock('@/lib/captureNudge/schedule', () => ({ cancelNudges: spies.cancelNudges }));
@@ -180,6 +179,7 @@ vi.mock('@/lib/push', () => ({
   revokePushToken: spies.revokePushToken,
 }));
 vi.mock('@/sync/retention', () => ({ markDeliberateSignOut: spies.markDeliberateSignOut }));
+vi.mock('@/sync/localWipe', () => ({ wipeUnclaimedLocalData: spies.wipeUnclaimedLocalData }));
 vi.mock('@/lib/purchases', () => ({ syncPurchasesUser: () => Promise.resolve() }));
 vi.mock('@/lib/events', () => ({ track: () => {}, trackInstallOnce: () => {} }));
 
@@ -253,7 +253,6 @@ beforeEach(() => {
     updateUser: vi.fn(async () => ({ data: {}, error: null })),
     signInWithOtp: vi.fn(async () => ({ error: null })),
     verifyOtp: vi.fn(async () => ({ error: null })),
-    signInAnonymously: vi.fn(async () => ({ error: null })),
     signUp: vi.fn(async () => ({ data: { session: null }, error: null })),
     signInWithPassword: vi.fn(async () => ({ data: { session: user('u1') }, error: null })),
     signInWithIdToken: vi.fn(async () => ({
@@ -295,7 +294,6 @@ describe('starting up', () => {
 
     expect(auth.value.loading).toBe(false);
     expect(auth.value.session).toBe(session);
-    expect(auth.value.isGuest).toBe(false);
     expect(auth.value.profile?.display_name).toBe('Asha');
     expect(auth.value.profileSettled).toBe(false);
     expect(spies.identifyForReporting).toHaveBeenLastCalledWith('u1');
@@ -353,11 +351,132 @@ describe('starting up', () => {
     expect(world.unsubscribed).toBe(1);
     expect(world.linkRemoved).toBe(1);
   });
+});
 
-  it('marks a guest as a guest', async () => {
+// ─────────────────────────────────────────── no guests here ──
+
+describe('an anonymous session', () => {
+  /** Every session the provider ever handed to a screen. */
+  function shownBy(view: { result: { current: unknown } }) {
+    return (firstProvider(view.result.current as never)!.value as AuthValue).session;
+  }
+
+  it('offers no way to start one', async () => {
+    const auth = await mount();
+    expect(Object.keys(auth.value)).not.toContain('continueAsGuest');
+    expect(Object.keys(auth.value)).not.toContain('isGuest');
+  });
+
+  it('left on the phone by an older version is signed out, and never opens the app', async () => {
+    session = guest('g1');
+    world.peek = () => Promise.resolve(guest('g1'));
+    spies.wipeUnclaimedLocalData.mockImplementationOnce(async () => {
+      world.order.push('wipe');
+    });
+    spies.revokePushToken.mockImplementationOnce(async () => {
+      world.order.push('revoke');
+    });
+    spies.markDeliberateSignOut.mockImplementationOnce(() => world.order.push('mark'));
+
+    const auth = await mount();
+
+    expect(auth.value.session).toBeNull();
+    expect(auth.value.profile).toBeNull();
+    expect(auth.value.loading).toBe(false);
+    // The ordinary sign-out, once, although two reads both found the guest.
+    expect(world.order).toEqual(['wipe', 'revoke', 'mark', 'signOut']);
+    expect(spies.wipeUnclaimedLocalData).toHaveBeenCalledWith('g1');
+    expect(world.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+    // Nothing was ever loaded or reported as this account.
+    expect(world.queries).toEqual([]);
+    expect(spies.identifyForReporting).not.toHaveBeenCalledWith('g1');
+  });
+
+  it('holds the screen until the guest is gone, so a sign-in cannot be undone by it', async () => {
+    session = guest('g1');
+    let finish: () => void = () => {};
+    world.auth.signOut!.mockImplementationOnce(
+      () => new Promise((resolve) => (finish = () => resolve({ error: null }))),
+    );
+    const auth = await mount();
+    expect(auth.value.session).toBeNull();
+    expect(auth.value.loading).toBe(true);
+
+    finish();
+    await flush();
+    expect(auth.value.loading).toBe(false);
+  });
+
+  it('does not hold the screen for ever when the sign-out stalls', async () => {
+    vi.useFakeTimers();
+    session = guest('g1');
+    world.auth.signOut!.mockImplementation(() => new Promise(() => {}));
+    const view = renderHook(() => AuthProvider({ children: null }));
+    await vi.advanceTimersByTimeAsync(30_000);
+    const value = firstProvider(view.result.current)!.value as AuthValue;
+    expect(value.loading).toBe(false);
+    expect(value.session).toBeNull();
+  });
+
+  it('is ended offline too, without a crash and without trying again and again', async () => {
+    session = guest('g1');
+    world.auth.signOut!.mockRejectedValue(new Error('Network request failed'));
+    spies.wipeUnclaimedLocalData.mockRejectedValueOnce(new Error('disk'));
+
+    const auth = await mount();
+    expect(auth.value.loading).toBe(false);
+    expect(auth.value.session).toBeNull();
+    const tries = world.auth.signOut!.mock.calls.length;
+
+    // The library goes on announcing the session it could not end.
+    for (let i = 0; i < 3; i += 1) {
+      world.listener!('TOKEN_REFRESHED', guest('g1'));
+      await flush();
+    }
+    await auth.value.refresh();
+    await flush();
+    expect(world.auth.signOut!.mock.calls.length).toBe(tries);
+    expect(auth.value.session).toBeNull();
+    expect(auth.value.loading).toBe(false);
+    expect(spies.reportHandled).toHaveBeenCalledWith(expect.anything(), 'auth.endGuest');
+  });
+
+  it('that appears later is ended the same way, from every door a session comes in by', async () => {
+    const auth = await mount();
+    world.listener!('SIGNED_IN', guest('g2'));
+    await flush();
+    expect(auth.value.session).toBeNull();
+    expect(world.auth.signOut).toHaveBeenCalledTimes(1);
+
+    world.auth.exchangeCodeForSession!.mockResolvedValueOnce({
+      data: { session: guest('g3') },
+      error: null,
+    });
+    world.linkListener!({ url: 'waves://auth?code=guest-link' });
+    await flush();
+    expect(auth.value.session).toBeNull();
+    expect(world.auth.signOut).toHaveBeenCalledTimes(2);
+  });
+
+  it('taking the place of a real account leaves that account’s unsent work alone', async () => {
+    session = user('u1');
+    world.db = tableOf({ u1: profileRow('u1') }) as never;
+    const auth = await mount();
+    world.listener!('SIGNED_IN', guest('g1'));
+    await flush();
+    expect(shownBy(auth.view)).toBeNull();
+    expect(world.auth.signOut).toHaveBeenCalledTimes(1);
+    expect(spies.wipeUnclaimedLocalData).not.toHaveBeenCalled();
+  });
+
+  it('is followed by an ordinary sign-in', async () => {
     session = guest('g1');
     const auth = await mount();
-    expect(auth.value.isGuest).toBe(true);
+    world.db = tableOf({ u1: profileRow('u1', 'Asha') }) as never;
+    world.listener!('SIGNED_IN', user('u1'));
+    await flush();
+    expect((auth.value.session as { user: { id: string } }).user.id).toBe('u1');
+    expect(auth.value.profile?.display_name).toBe('Asha');
   });
 });
 
@@ -592,9 +711,9 @@ describe('a sign-in that outlived the process that started it', () => {
   });
 });
 
-// ──────────────────────────────────────────── codes and guests ──
+// ──────────────────────────────────────────────────── codes ──
 
-describe('codes and the guest door', () => {
+describe('one-time codes', () => {
   it('hands phone codes to the phone module', async () => {
     const auth = await mount();
     await auth.value.sendOtp('+911234567890');
@@ -628,20 +747,12 @@ describe('codes and the guest door', () => {
     });
   });
 
-  it('surfaces every refusal from the code and guest calls', async () => {
+  it('surfaces every refusal from the code calls', async () => {
     const auth = await mount();
     world.auth.signInWithOtp!.mockResolvedValueOnce({ error: new Error('rate limited') });
     await expect(auth.value.sendEmailOtp('a@b.co', true)).rejects.toThrow('rate limited');
     world.auth.verifyOtp!.mockResolvedValueOnce({ error: new Error('wrong code') });
     await expect(auth.value.verifyEmailOtp('a@b.co', '1')).rejects.toThrow('wrong code');
-    world.auth.signInAnonymously!.mockResolvedValueOnce({ error: new Error('disabled') });
-    await expect(auth.value.continueAsGuest()).rejects.toThrow('disabled');
-  });
-
-  it('opens an anonymous session for a guest', async () => {
-    const auth = await mount();
-    await auth.value.continueAsGuest();
-    expect(world.auth.signInAnonymously).toHaveBeenCalled();
   });
 });
 
@@ -699,54 +810,22 @@ describe('email or phone and a password', () => {
     );
   });
 
-  it('upgrades a guest in place, and writes the chosen name over the placeholder', async () => {
-    vi.useFakeTimers();
-    session = guest('g1');
-    const rows = { g1: profileRow('g1', 'Guest') };
-    // The profiles row answers an update only on the second try, the way it
-    // does when the trigger lands a beat late.
-    let updates = 0;
-    const table = tableOf(rows);
-    world.db = ((q: Query): Result => {
-      if (q.op === 'update' && q.returning === 'id' && ++updates === 1) {
-        return { data: [], error: null };
-      }
-      return table(q);
-    }) as never;
-    const view = renderHook(() => AuthProvider({ children: null }));
-    await vi.advanceTimersByTimeAsync(0);
-    const value = () => firstProvider(view.result.current)!.value as AuthValue;
-    expect(value().profile?.display_name).toBe('Guest');
-
-    session = user('g1');
-    const pending = value().withPassword('a@b.co', 'long-enough-pw', 'sign_up', 'Asha');
-    await vi.advanceTimersByTimeAsync(1_000);
-    await expect(pending).resolves.toEqual({});
-
+  it('adds the password to an account already signed in, never a second account', async () => {
+    session = user('u1');
+    world.db = tableOf({ u1: profileRow('u1') }) as never;
+    const auth = await mount();
+    await auth.value.withPassword('a@b.co', 'long-enough-pw', 'sign_up');
     expect(world.auth.signUp).not.toHaveBeenCalled();
     expect(world.auth.updateUser).toHaveBeenCalledWith({
       email: 'a@b.co',
       password: 'long-enough-pw',
-      data: { display_name: 'Asha' },
     });
-    // The metadata copy is written first, whatever the row does.
-    expect(world.auth.updateUser).toHaveBeenCalledWith({ data: { display_name: 'Asha' } });
-    expect(updates).toBe(2);
-    expect(rows.g1.display_name).toBe('Asha');
-    expect(value().profile?.display_name).toBe('Asha');
-    expect(value().isGuest).toBe(false);
-  });
-
-  it('upgrades a guest without a name without touching the profile', async () => {
-    session = guest('g1');
-    const auth = await mount();
-    await auth.value.withPassword('a@b.co', 'long-enough-pw', 'sign_up');
-    expect(world.auth.updateUser).toHaveBeenCalledTimes(1);
     expect((world.queries as Query[]).some((q) => q.op === 'update')).toBe(false);
   });
 
-  it('surfaces a refused upgrade', async () => {
-    session = guest('g1');
+  it('surfaces a refusal to add it', async () => {
+    session = user('u1');
+    world.db = tableOf({ u1: profileRow('u1') }) as never;
     const auth = await mount();
     world.auth.updateUser!.mockResolvedValueOnce({ error: new Error('email taken') });
     await expect(auth.value.withPassword('a@b.co', 'long-enough-pw', 'sign_up')).rejects.toThrow(
@@ -843,8 +922,9 @@ describe('Google', () => {
     await expect(auth.value.withGoogle()).rejects.toThrow('came back without a code');
   });
 
-  it('links Google onto a guest through the browser and keeps the session held', async () => {
-    session = guest('g1');
+  it('links Google onto an account through the browser and keeps the session held', async () => {
+    session = user('u1');
+    world.db = tableOf({ u1: profileRow('u1') }) as never;
     world.browser.mockResolvedValueOnce({ type: 'success', url: 'waves://auth' });
     const auth = await mount();
 
@@ -860,7 +940,8 @@ describe('Google', () => {
   });
 
   it('says a login that already has an account apart from a failed one', async () => {
-    session = guest('g1');
+    session = user('u1');
+    world.db = tableOf({ u1: profileRow('u1') }) as never;
     world.browser.mockResolvedValueOnce({
       type: 'success',
       url: 'waves://auth?error=server_error&error_code=identity_already_exists&error_description=x',
@@ -870,40 +951,8 @@ describe('Google', () => {
     const attempt = auth.value.withGoogle();
     await expect(attempt).rejects.toBeInstanceOf(IdentityTakenError);
     await expect(attempt).rejects.toMatchObject({ provider: 'google' });
-    // Nothing was exchanged and the guest is still the one signed in.
+    // Nothing was exchanged and the same account is still signed in.
     expect(world.auth.exchangeCodeForSession).not.toHaveBeenCalled();
-    expect(auth.value.session).toBe(session);
-  });
-
-  it('switches a guest to the existing account only once the sheet has answered', async () => {
-    session = guest('g1');
-    const auth = await mount();
-    spies.googleNativeSignIn.mockResolvedValueOnce({
-      kind: 'credential',
-      credential: { idToken: 'existing-token' },
-    });
-
-    await expect(auth.value.signInInstead(OAuthMethod.Google)).resolves.toBe(true);
-    await flush();
-
-    // Signed out the ordinary way first — push revoked, sign-out marked — then in.
-    expect(spies.markDeliberateSignOut).toHaveBeenCalledTimes(1);
-    expect(world.order).toEqual(['signOut']);
-    expect(world.auth.signInWithIdToken).toHaveBeenCalledWith({
-      provider: 'google',
-      token: 'existing-token',
-    });
-    expect((auth.value.session as { user: { id: string } }).user.id).toBe('native-1');
-  });
-
-  it('leaves the guest untouched when the switch is backed out of at the sheet', async () => {
-    session = guest('g1');
-    const auth = await mount();
-    spies.googleNativeSignIn.mockResolvedValueOnce({ kind: 'dismissed' });
-
-    await expect(auth.value.signInInstead(OAuthMethod.Google)).resolves.toBe(false);
-
-    expect(world.auth.signOut).not.toHaveBeenCalled();
     expect(auth.value.session).toBe(session);
   });
 
@@ -1058,6 +1107,18 @@ describe('signing out', () => {
     await auth.value.signOut();
 
     expect(world.auth.signOut).toHaveBeenLastCalledWith({ scope: 'local' });
+  });
+
+  it('does not sign out somebody who signed in while the first try was failing', async () => {
+    session = user('u1');
+    world.db = tableOf({ u1: profileRow('u1') }) as never;
+    world.auth.signOut!.mockResolvedValueOnce({ error: { message: 'offline' } });
+    const auth = await mount();
+    world.peek = () => Promise.resolve(user('u2'));
+
+    await auth.value.signOut();
+
+    expect(world.auth.signOut).toHaveBeenCalledTimes(1);
   });
 
   it('signs out with no account id to clear when nobody was signed in', async () => {

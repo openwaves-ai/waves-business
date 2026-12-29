@@ -1,10 +1,8 @@
 /**
- * Adding your details, whenever you feel like it (ADR-006).
+ * Your account: who you are, and the ways you sign in.
  *
- * Waves asks for nothing to get started, so this screen exists for the moment
- * someone decides they want the account to outlive the phone. It attaches an
- * email or a phone number to the account they already have — it does not make
- * a new one, so everything entered as a guest comes with them.
+ * Adding an email, a phone number or a provider attaches it to the account
+ * already signed in; it never makes a second one.
  */
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -21,7 +19,6 @@ import {
 } from 'react-native';
 
 import {
-  Badge,
   Button,
   Callout,
   ChipRow,
@@ -46,12 +43,12 @@ import {
   dialingCodeForCountry,
   fallbackCurrency,
   resolveCurrency,
+  OAuthMethod,
 } from '@waves/core';
 
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import { PlainHeader } from '@/components/standard/PlainHeader';
 import { CountryCodePicker } from '@/components/CountryCodePicker';
-import { DismissibleCallout } from '@/components/DismissibleCallout';
 import { CurrencySheet } from '@/components/expense/CurrencySheet';
 import { EditTextSheet } from '@/components/EditTextSheet';
 import { ProfileAvatar } from '@/components/ProfileAvatar';
@@ -72,8 +69,7 @@ import {
 import { deviceCountry, fill, phoneLocalExample, useStrings } from '@/i18n';
 import { useDialog } from '@/lib/dialog';
 import { displayPhone, toE164 } from '@/lib/phone';
-import { useAuth } from '@/lib/auth';
-import { useIdentityTaken } from '@/lib/useIdentityTaken';
+import { IdentityTakenError, useAuth } from '@/lib/auth';
 import { router } from '@/lib/navigation';
 import { SPEC_ACCENT, SPEC_INK, SPEC_MUTED } from '@/lib/specPalette';
 import {
@@ -121,26 +117,13 @@ function AccountForm() {
   const theme = useTheme();
   const clearance = useTabBarClearance();
   const { t, locale } = useStrings();
-  const { session, profile, isGuest, refresh, updateProfile, withGoogle, withApple } = useAuth();
+  const { session, profile, refresh, updateProfile, withGoogle, withApple } = useAuth();
   const [collapseRef, collapse] = useCollapsingTitle();
-  const resolveIdentityTaken = useIdentityTaken();
 
-  // Set when a guest was sent here by a limit rather than arriving on their own
-  // (ADR-006 addendum). It only changes the explainer at the top; the linking
-  // below is the same either way.
-  const { reason } = useLocalSearchParams<{
-    reason?: 'group_limit' | 'trial_expired' | 'join' | 'family';
-  }>();
-  const gateBody =
-    reason === 'group_limit'
-      ? t.contact.gateGroupBody
-      : reason === 'trial_expired'
-        ? t.contact.gateExpiredBody
-        : reason === 'join'
-          ? t.contact.gateJoinBody
-          : reason === 'family'
-            ? t.family.gateFamilyBody
-            : null;
+  // Set when a family invite sent them here to add a number first. It only
+  // changes the explainer at the top; the linking below is the same either way.
+  const { reason } = useLocalSearchParams<{ reason?: 'family' }>();
+  const gateBody = reason === 'family' ? t.family.gateFamilyBody : null;
 
   // The display name lives here now — "You" folded into "Your account", since
   // both were the same thing edited on two screens. Seeded once from the
@@ -336,10 +319,15 @@ function AccountForm() {
     try {
       await start();
       await refresh();
-    } catch (thrown) {
-      // Already somebody's login: offer the switch instead of an error.
-      const caught = await resolveIdentityTaken(thrown);
-      if (caught !== null) setError(friendlyError(caught, t.couldNotSave, 'account.link'));
+    } catch (caught) {
+      // Already another account's login: say that, not "could not save".
+      setError(
+        caught instanceof IdentityTakenError
+          ? fill(t.signIn.accountTakenTitle, {
+              provider: caught.provider === OAuthMethod.Apple ? 'Apple' : 'Google',
+            })
+          : friendlyError(caught, t.couldNotSave, 'account.link'),
+      );
     } finally {
       setBusy(false);
     }
@@ -582,9 +570,6 @@ function AccountForm() {
               >
                 {displayName}
               </Text>
-              {/* Held back for the untouched "Guest" name, where it would only
-                repeat it and read as a bug. */}
-              {isGuest && name.trim() ? <Badge label={t.common.guest} /> : null}
             </Row>
             {accountContact ? (
               <Text style={{ fontSize: theme.typography.caption.fontSize, color: muted }}>
@@ -667,16 +652,11 @@ function AccountForm() {
             </Text>
           ) : null}
 
-          {/* The limit that sent them here is the reason for the visit, so it
-            stays; the guest reassurance can be closed for good. */}
+          {/* What sent them here is the reason for the visit. */}
           {gateBody ? (
             <Callout tone="info" title={t.contact.gateTitle}>
               {gateBody}
             </Callout>
-          ) : isGuest ? (
-            <DismissibleCallout name="account.guestReassurance" tone="info">
-              {t.contact.guestBody}
-            </DismissibleCallout>
           ) : null}
 
           <SectionHeader title={t.contact.securityTitle} subtitle={t.contact.securitySub} />

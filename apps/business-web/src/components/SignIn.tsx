@@ -2,9 +2,8 @@
 
 /**
  * The door for a real user: Google, Apple, an email-and-password account, or a
- * passwordless email link (ADR-006 names them). A guest with an invite link
- * does not come through here at all — they open the link and the anonymous
- * session is minted for them.
+ * passwordless email link (ADR-006 names them). There is no way in without an
+ * account: an invite link brings a new person here too.
  *
  * Apple was here on the phone long before it was here. The app has a native
  * sheet to present and this does not, which is the whole of the difference:
@@ -12,8 +11,8 @@
  * has been configured and working on the project for months. What was missing
  * was a button.
  *
- * Which Supabase call the password form makes — sign up, sign in, or upgrade a
- * guest in place — is decided by @waves/core inside the client, never guessed
+ * Which Supabase call the password form makes — sign up or sign in — is
+ * decided by @waves/core inside the client, never guessed
  * here (see `withPassword`).
  */
 
@@ -259,7 +258,7 @@ export function SignIn({
     setBusy('password');
     setError(null);
     try {
-      // The core picks the call; a guest is upgraded in place, keeping groups.
+      // The core picks the call.
       const { confirmEmail } = await withPassword(address, password, mode);
       if (confirmEmail) {
         setSignupCode(true);
@@ -604,7 +603,7 @@ export function SignIn({
                 </p>
               ) : null}
 
-              <p className="door-foot">{t.dash.guestInstead}</p>
+              <p className="door-foot">{t.dash.orInvite}</p>
             </>
           )}
         </div>

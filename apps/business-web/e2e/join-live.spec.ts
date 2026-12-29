@@ -23,8 +23,10 @@ import { removeTestData } from './support/cleanup';
  *   2. A fresh browser opens the link: Sign up / Log in, no guest option.
  *   3. A bare anonymous caller of the API is refused with ACCOUNT_REQUIRED.
  *   4. B logs in through the real form, lands in the group, and is a member.
- *   5. A guest session on the link is asked to create an account, and is not a
- *      member afterwards.
+ *   5. A guest session left by an older version is signed out, here and on the server, and the
+ *      sign-in door follows.
+ *   6. That browser opens the link, makes an account, and lands in the group as that account.
+ *   7. A reload keeps it there.
  */
 
 const url = process.env.E2E_SUPABASE_URL;
@@ -132,7 +134,7 @@ test('a link opened signed out needs sign up or log in, and logging in joins the
   expect(member.data![0].joined_via).toBe('invite_link');
   await context.close();
 
-  // 5. A guest session on the link is asked to create an account.
+  // 5. A guest session an older version left behind: signed out for good, and the door follows.
   const guestContext = await browser.newContext();
   const guestPage = await guestContext.newPage();
   const guestClient = createClient(url!, anonKey!, {
@@ -141,20 +143,49 @@ test('a link opened signed out needs sign up or log in, and logging in joins the
   });
   const guestSession = await guestClient.auth.signInAnonymously();
   expect(guestSession.error).toBeNull();
-  visitors.push(guestSession.data.user!.id);
+  const guestId = guestSession.data.user!.id;
+  visitors.push(guestId);
   const storageKey = `sb-${new URL(url!).hostname.split('.')[0]}-auth-token`;
   await guestPage.addInitScript(
-    ([key, value]) => window.localStorage.setItem(key as string, value as string),
+    ([key, value]) => {
+      // Once: a reload must find what the page itself left.
+      if (window.sessionStorage.getItem('e2e-seeded')) return;
+      window.sessionStorage.setItem('e2e-seeded', '1');
+      window.localStorage.setItem(key as string, value as string);
+    },
     [storageKey, JSON.stringify(guestSession.data.session)],
   );
+  await guestPage.goto('/');
+  await expect(guestPage.getByRole('button', { name: /^sign in$/i })).toBeVisible();
+  await expect
+    .poll(() => guestPage.evaluate((key) => window.localStorage.getItem(key), storageKey))
+    .toBeNull();
+  // The server ended it too, so an old copy of it opens nothing.
+  const ended = await guestClient.auth.getUser(guestSession.data.session!.access_token);
+  expect(ended.error).not.toBeNull();
+
+  // 6. The same browser opens the invite, makes an account, and is in the group as that account.
   await guestPage.goto(`/join#${token}`);
-  await expect(guestPage.getByRole('button', { name: 'Create an account to join' })).toBeVisible();
+  await expect(guestPage.getByRole('button', { name: 'Log in' })).toBeVisible();
   await expect(guestPage.getByRole('button', { name: /^join e2e join group$/i })).toHaveCount(0);
-  const guestMember = await admin
+  await guestPage.getByRole('button', { name: 'Sign up to join' }).click();
+  await guestPage.getByPlaceholder('you@email.com').fill(`e2e-join-new-${stamp}@example.com`);
+  await guestPage.getByPlaceholder('Password').fill(PASSWORD);
+  await guestPage.getByRole('button', { name: 'Create account' }).click();
+  await guestPage.waitForURL(new RegExp(`/c/${groupId}`), { timeout: 30_000 });
+  const joined = await admin
     .from('group_members')
-    .select('id')
+    .select('profile_id, joined_via')
     .eq('group_id', groupId)
-    .eq('profile_id', guestSession.data.user!.id);
-  expect(guestMember.data).toEqual([]);
+    .not('profile_id', 'in', `(${a.id},${b.id})`);
+  expect(joined.error).toBeNull();
+  expect(joined.data).toHaveLength(1);
+  expect(joined.data![0]!.joined_via).toBe('invite_link');
+  expect(joined.data![0]!.profile_id).not.toBe(guestId);
+
+  // 7. A reload keeps the new account in.
+  await guestPage.reload();
+  await expect(guestPage).toHaveURL(new RegExp(`/c/${groupId}`));
+  await expect(guestPage.getByPlaceholder('Password')).toHaveCount(0);
   await guestContext.close();
 });

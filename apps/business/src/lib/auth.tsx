@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -45,18 +46,16 @@ import { authedMyProfile, backend, peekSession } from './backend';
 // through `@/sync` — the sync barrel pulls in `SyncProvider`, which imports
 // this file, and that circle is not worth one function.
 import { clearSessionLost } from '@/lib/sessionLost';
+import { wipeUnclaimedLocalData } from '@/sync/localWipe';
 import { markDeliberateSignOut } from '@/sync/retention';
 
 /**
- * What @waves/core needs to know to pick the right call. The distinction that
- * matters is anonymous-with-data versus nobody: they look the same to a screen
- * and could not be more different to the person holding the phone.
+ * What @waves/core needs to know to pick the right call: signing in, or adding
+ * a login to the account already here. A guest never gets this far.
  */
 function viewerFrom(session: Session | null): Viewer {
   if (!session?.user) return { kind: 'nobody' };
-  return session.user.is_anonymous === true
-    ? { kind: 'guest', userId: session.user.id }
-    : { kind: 'user', userId: session.user.id };
+  return { kind: 'user', userId: session.user.id };
 }
 
 /**
@@ -75,10 +74,9 @@ async function claimOAuthCode(url: string | null): Promise<Session | null | unde
 }
 
 /**
- * A guest tried to add a Google or Apple login that already belongs to another
- * Waves account. Linking is refused by the server — one identity, one account —
- * and the person plainly *has* that other account, so this is not an error to
- * print: the screen catches it and offers to switch (`lib/useIdentityTaken`).
+ * Somebody tried to link a Google or Apple login that already belongs to
+ * another Waves account. The server refuses it (one identity, one account); the
+ * account screen says so in those words rather than "could not save".
  */
 export class IdentityTakenError extends Error {
   constructor(readonly provider: OAuthMethod) {
@@ -90,10 +88,8 @@ export class IdentityTakenError extends Error {
 /**
  * A provider sign-in that goes through the browser.
  *
- * Every case — a fresh sign-in and *any* upgrade of an account that already
- * exists — comes through here. That last one is not an edge case in this app:
- * ADR-006 puts everybody through the guest door first, so linking is the common
- * path.
+ * Both cases, a fresh sign-in and linking a login to an account that already
+ * exists, come through here.
  *
  * Returns the session to store, or `undefined` when there is nothing to change
  * because somebody closed the browser.
@@ -292,7 +288,7 @@ async function loadProfile(
       .from('profiles')
       .insert({
         id: user.id,
-        // ADR-006: anonymous guests get an account too, just an unnamed one.
+        // The placeholder the trigger writes too; every screen reads it as "no name yet".
         display_name: metadataName(user) ?? 'Guest',
         avatar_url: metadataAvatar(user),
         locale: metadataLocale(user) ?? 'en',
@@ -319,13 +315,14 @@ async function loadProfile(
  * an email sign-up with confirmations on returns no session until the link is
  * followed, so `verifyEmail` carries the address to send them to a
  * check-your-inbox screen. Empty for every path that lands a session (sign-in,
- * a guest upgraded in place, or a project with confirmations off).
+ * or a project with confirmations off).
  */
 export interface PasswordOutcome {
   verifyEmail?: string;
 }
 
 interface AuthValue {
+  /** Never an anonymous one: Waves Business has no guests (see `takeSession`). */
   session: Session | null;
   profile: Profile | null;
   loading: boolean;
@@ -338,8 +335,6 @@ interface AuthValue {
   profileSettled: boolean;
   /** Run the profile load again, for the retry that error offers. */
   reloadProfile: () => void;
-  /** ADR-006: a guest can use the app before deciding to be a user. */
-  isGuest: boolean;
   sendOtp: (phone: string) => Promise<void>;
   verifyOtp: (phone: string, token: string) => Promise<void>;
   /**
@@ -349,20 +344,17 @@ interface AuthValue {
    */
   sendEmailOtp: (email: string, createUser: boolean, name?: string) => Promise<void>;
   verifyEmailOtp: (email: string, token: string) => Promise<void>;
-  continueAsGuest: () => Promise<void>;
   /**
    * Email or phone plus a password. Which Supabase call this makes is decided
-   * by `planAuth` in @waves/core, not here — a guest must be upgraded in place
-   * (ADR-006), and getting that wrong strands their groups on an account they
-   * can no longer reach.
+   * by `planAuth` in @waves/core, not here: somebody already signed in adds the
+   * password to the account they have, never starts a second one.
    */
   withPassword: (
     identifier: string,
     password: string,
     intent: 'sign_in' | 'sign_up',
     /**
-     * What to call them, asked for on the sign-up door and on the guest
-     * upgrade — the two doors that mint or claim an account. Without it a
+     * What to call them, asked for on the sign-up door. Without it a
      * profile keeps the `Guest` placeholder its trigger stamped, which is the
      * word a customer read as their own name on their settings screen. Absent
      * on the login door, where the account already has whatever name it has.
@@ -377,20 +369,6 @@ interface AuthValue {
   withGoogle: () => Promise<void>;
   /** Apple. The same three cases, through the same seam (`lib/nativeIdentity`). */
   withApple: () => Promise<void>;
-  /**
-   * Leave this guest account for the existing account that owns `provider`'s
-   * login (see `IdentityTakenError`). Asks the provider first, while the guest
-   * is still signed in, so backing out of the sheet costs nothing; only then
-   * signs the guest out — the ordinary sign-out, wipe and all — and in as the
-   * other account. Resolves false when the person backed out before anything
-   * changed. The browser fallback cannot ask first, so backing out of *that*
-   * leaves them signed out, on the welcome screen.
-   */
-  signInInstead: (
-    provider: OAuthMethod,
-    /** Runs once the provider has said yes, while the guest is still signed in. */
-    beforeSignOut?: () => Promise<void>,
-  ) => Promise<boolean>;
   updateProfile: (patch: Partial<Profile>) => Promise<void>;
   /** Re-read the session after it changes underneath us (e.g. a linked email). */
   refresh: () => Promise<void>;
@@ -405,11 +383,124 @@ interface AuthValue {
  */
 const SIGN_OUT_TIDY_UP_MS = 5000;
 
+/**
+ * The longest the opening screen waits for an old guest session to be signed
+ * out. Normally it waits for all of it, so that sign-out cannot land on top of
+ * somebody signing in; this only stops a stalled network from holding the door.
+ */
+const END_GUEST_HOLD_MS = 12_000;
+
+/**
+ * The whole of a deliberate sign-out, for the account `leaving`. Shared by the
+ * button and by ending a guest session left over from an older version.
+ */
+async function endSessionOf(leaving: string): Promise<void> {
+  // Tidying up, before the session goes — and only ever for so long.
+  //
+  // The push token is revoked first because afterwards there is no identity
+  // to attach the revocation to, and the token would keep receiving
+  // notifications for an account nobody is signed in on. The reminders this
+  // phone set for itself go too: a local alarm survives the session that
+  // created it, so leaving one scheduled means a phone nobody is signed in on
+  // announcing "you saved 3 expenses for later" about drafts that are no
+  // longer on it.
+  //
+  // None of it is worth keeping somebody signed in, and each step can stall
+  // rather than fail: the token lookup waits on Apple's push registration and
+  // then on a request to Expo, neither with a deadline. A stall used to hold
+  // the whole sign-out — the sheet closed and the person was still signed in,
+  // with nothing on screen to say why. So the three run side by side under
+  // one deadline, and the sign-out goes ahead when they finish or when it
+  // passes, whichever is first.
+  await Promise.race([
+    Promise.allSettled([
+      revokePushToken(),
+      cancelNudges(),
+      cancelFollowUpReminders(),
+      cancelBillReminders(),
+      clearCaptureNudge(leaving),
+      cancelPlanNudges(),
+      clearPlanNudge(leaving),
+      clearProfileCache(leaving),
+    ]),
+    new Promise((resolve) => setTimeout(resolve, SIGN_OUT_TIDY_UP_MS)),
+  ]);
+  // The one bit `SyncProvider` cannot work out for itself. Every way a
+  // session ends arrives at `onAuthStateChange` as the same `SIGNED_OUT`
+  // with the same null session — a revoked token looks exactly like this
+  // — and only one of them earns the wipe that destroys the unsent queue.
+  // Marked here, immediately before the call, so the window in which it
+  // could be mistaken for a later involuntary loss is as narrow as the
+  // call itself. See `sync/retention.ts`.
+  markDeliberateSignOut();
+  // Sign out THIS device only: the default scope is 'global', which revoked the
+  // user's sessions on every other phone too and left them silently broken.
+  // Offline that call fails and the library keeps the session, so fall back to a local sign-out: the person must
+  // never stay half signed out (pushes and reminders already switched off).
+  const revoked = await backend.auth.signOut({ scope: 'local' }).then(
+    ({ error }) => !error,
+    () => false,
+  );
+  if (revoked) return;
+  // A slow failure leaves time for somebody else to have signed in here; the second try must
+  // not take their session.
+  const held = await peekSession();
+  if (held && held.user.id !== leaving) return;
+  await backend.auth.signOut({ scope: 'local' });
+}
+
 const AuthContext = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  // A guest session is being signed out: nobody is signed in, but the door is
+  // not open yet either.
+  const [endingGuest, setEndingGuest] = useState(false);
+  const endedGuests = useRef(new Set<string>());
+  // Whether a real account was the last session shown. The data on this phone is then theirs.
+  const accountShown = useRef(false);
+
+  /**
+   * The one way a session gets in. Waves Business has no guests: an anonymous
+   * session (kept from an older version, or appearing any other way) is never
+   * shown to a screen. It is signed out the ordinary way and the welcome screen
+   * follows.
+   *
+   * Once per guest per launch. If the sign-out fails, the library goes on
+   * announcing the session, and answering each time would be a loop; it stays
+   * hidden, and the next launch tries again.
+   */
+  const takeSession = useCallback((next: Session | null): void => {
+    if (next?.user?.is_anonymous !== true) {
+      accountShown.current = Boolean(next);
+      setSession(next);
+      return;
+    }
+    const guestId = next.user.id;
+    const wipe = !accountShown.current;
+    accountShown.current = false;
+    setSession(null);
+    if (endedGuests.current.has(guestId)) return;
+    endedGuests.current.add(guestId);
+    setEndingGuest(true);
+    const end = async (): Promise<void> => {
+      // The sync layer wipes an account it saw leave. It never sees this one, so what the guest
+      // left here goes now, before anybody else can sign in and send it as their own.
+      if (wipe) {
+        await wipeUnclaimedLocalData(guestId).catch((caught: unknown) =>
+          reportHandled(caught, 'auth.endGuest'),
+        );
+      }
+      await Promise.race([
+        endSessionOf(guestId),
+        new Promise((resolve) => setTimeout(resolve, END_GUEST_HOLD_MS)),
+      ]);
+    };
+    void end()
+      .catch((caught: unknown) => reportHandled(caught, 'auth.endGuest'))
+      .finally(() => setEndingGuest(false));
+  }, []);
   // The profile, and the settled flag, are stored *with the account they belong
   // to* rather than on their own.
   //
@@ -450,7 +541,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let settled = false;
     void peekSession().then((stored) => {
       if (!active || settled || !stored) return;
-      setSession(stored);
+      takeSession(stored);
       setLoading(false);
     });
 
@@ -459,7 +550,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(({ data }) => {
         settled = true;
         if (!active) return;
-        setSession(data.session);
+        takeSession(data.session);
       })
       .catch((caught) => {
         settled = true;
@@ -471,15 +562,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data: subscription } = backend.auth.onAuthStateChange((_event, next) => {
       settled = true;
-      if (next) clearSessionLost();
-      setSession(next);
+      if (next && next.user?.is_anonymous !== true) clearSessionLost();
+      takeSession(next);
     });
 
     return () => {
       active = false;
       subscription.subscription.unsubscribe();
     };
-  }, []);
+  }, [takeSession]);
 
   // Adjusting state during render (rather than in an effect) is the documented
   // React pattern for "reset derived state when the input changes": it avoids a
@@ -514,7 +605,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const finish = (url: string | null): void => {
       void claimOAuthCode(url)
         .then((next) => {
-          if (active && next) setSession(next);
+          if (active && next) takeSession(next);
         })
         .catch((caught) => {
           // An expired or already-spent code is the ordinary shape of a
@@ -532,7 +623,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
       subscription.remove();
     };
-  }, []);
+  }, [takeSession]);
 
   // A crash report carries the account id and nothing else about who it is —
   // enough to tell one person hitting a bug fifty times from fifty people.
@@ -581,58 +672,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [session?.user, profileAttempt]);
 
-  // The whole of a deliberate sign-out. Shared by `signOut` and by switching
-  // from a guest to an account that already exists, which is a sign-out too.
-  const endSession = useCallback(async (): Promise<void> => {
-    const leaving = session?.user?.id ?? '';
-    // Tidying up, before the session goes — and only ever for so long.
-    //
-    // The push token is revoked first because afterwards there is no identity
-    // to attach the revocation to, and the token would keep receiving
-    // notifications for an account nobody is signed in on. The reminders this
-    // phone set for itself go too: a local alarm survives the session that
-    // created it, so leaving one scheduled means a phone nobody is signed in on
-    // announcing "you saved 3 expenses for later" about drafts that are no
-    // longer on it.
-    //
-    // None of it is worth keeping somebody signed in, and each step can stall
-    // rather than fail: the token lookup waits on Apple's push registration and
-    // then on a request to Expo, neither with a deadline. A stall used to hold
-    // the whole sign-out — the sheet closed and the person was still signed in,
-    // with nothing on screen to say why. So the three run side by side under
-    // one deadline, and the sign-out goes ahead when they finish or when it
-    // passes, whichever is first.
-    await Promise.race([
-      Promise.allSettled([
-        revokePushToken(),
-        cancelNudges(),
-        cancelFollowUpReminders(),
-        cancelBillReminders(),
-        clearCaptureNudge(leaving),
-        cancelPlanNudges(),
-        clearPlanNudge(leaving),
-        clearProfileCache(leaving),
-      ]),
-      new Promise((resolve) => setTimeout(resolve, SIGN_OUT_TIDY_UP_MS)),
-    ]);
-    // The one bit `SyncProvider` cannot work out for itself. Every way a
-    // session ends arrives at `onAuthStateChange` as the same `SIGNED_OUT`
-    // with the same null session — a revoked token looks exactly like this
-    // — and only one of them earns the wipe that destroys the unsent queue.
-    // Marked here, immediately before the call, so the window in which it
-    // could be mistaken for a later involuntary loss is as narrow as the
-    // call itself. See `sync/retention.ts`.
-    markDeliberateSignOut();
-    // Sign out THIS device only: the default scope is 'global', which revoked the
-    // user's sessions on every other phone too and left them silently broken.
-    // Offline that call fails and the library keeps the session, so fall back to a local sign-out: the person must
-    // never stay half signed out (pushes and reminders already switched off).
-    const revoked = await backend.auth.signOut({ scope: 'local' }).then(
-      ({ error }) => !error,
-      () => false,
-    );
-    if (!revoked) await backend.auth.signOut({ scope: 'local' });
-  }, [session]);
+  const endSession = useCallback(
+    (): Promise<void> => endSessionOf(session?.user?.id ?? ''),
+    [session],
+  );
 
   setViewerProfileId(session?.user?.id ?? null);
 
@@ -640,13 +683,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       session,
       profile,
-      loading,
+      loading: loading || endingGuest,
       profileSettled,
       reloadProfile: () => {
         setProfileState((current) => ({ ...current, settled: false }));
         setProfileAttempt((n) => n + 1);
       },
-      isGuest: session?.user?.is_anonymous === true,
 
       // Firebase sends the code, not Supabase — the only way to deliver an SMS
       // worldwide without a registered company, a DLT filing per country and a
@@ -696,11 +738,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error) throw error;
       },
 
-      async continueAsGuest() {
-        const { error } = await backend.auth.signInAnonymously();
-        if (error) throw error;
-      },
-
       async withPassword(identifier, password, intent, name) {
         if (intent === 'sign_up') track('signup_started', { method: 'password' });
         const who = readIdentifier(identifier);
@@ -714,8 +751,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const chosen = name?.trim() || null;
 
         if (action.call === 'updateUser') {
-          // The upgrade. Same user id, so the groups, the expenses and the
-          // money owed all stay where they are (ADR-006).
+          // Somebody already signed in: the password joins the account they have.
           const { error } = await backend.auth.updateUser({
             ...credential,
             password,
@@ -723,18 +759,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           });
           if (error) throw error;
           const { data } = await backend.auth.getSession();
-          // The profile row is already there, stamped `Guest` when the
-          // anonymous session began, and the trigger that reads metadata only
-          // fires on insert — so the row is written here rather than waited on.
-          if (chosen && data.session?.user) {
-            await persistDisplayName(data.session.user.id, chosen);
-            setProfileState((current) =>
-              current.profile
-                ? { ...current, profile: { ...current.profile, display_name: chosen } }
-                : current,
-            );
-          }
-          setSession(data.session);
+          takeSession(data.session);
           return {};
         }
 
@@ -765,8 +790,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         track('signup_started', { method: 'google' });
         const action = planAuth(viewerFrom(session), AuthMethod.Google);
         // Native first, and only for a fresh sign-in: Supabase has no id-token
-        // form of `linkIdentity`, so a guest upgrading (the ADR-006 common
-        // path) has to go out through the browser however good the sheet is.
+        // form of `linkIdentity`, so linking a login to an account has to go
+        // out through the browser however good the sheet is.
         if (action.call === 'signInWithOAuth') {
           const outcome = await googleNativeSignIn();
           if (outcome.kind === 'dismissed') return;
@@ -777,7 +802,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               ...(outcome.credential.nonce ? { nonce: outcome.credential.nonce } : {}),
             });
             if (error) throw error;
-            setSession(data.session);
+            takeSession(data.session);
             return;
           }
           // `unavailable`: no module, no Play services, no OAuth client for
@@ -785,7 +810,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // can still do, so it runs — the person sees a sign-in, not a fault.
         }
         const next = await oauthThroughBrowser(OAuthMethod.Google, action.call === 'linkIdentity');
-        if (next !== undefined) setSession(next);
+        if (next !== undefined) takeSession(next);
       },
 
       async withApple() {
@@ -809,12 +834,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (name && data.user) {
               await persistDisplayName(data.user.id, name);
             }
-            setSession(data.session);
+            takeSession(data.session);
             return;
           }
         }
         const next = await oauthThroughBrowser(OAuthMethod.Apple, action.call === 'linkIdentity');
-        if (next !== undefined) setSession(next);
+        if (next !== undefined) takeSession(next);
       },
 
       async updateProfile(patch) {
@@ -835,51 +860,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       async refresh() {
         const { data } = await backend.auth.getSession();
-        setSession(data.session);
+        takeSession(data.session);
       },
 
       signOut: endSession,
-
-      async signInInstead(provider, beforeSignOut) {
-        // Ask the provider while the guest is still here: a sheet dismissed at
-        // this point has changed nothing.
-        const native =
-          provider === OAuthMethod.Apple ? await appleNativeSignIn() : await googleNativeSignIn();
-        if (native.kind === 'dismissed') return false;
-
-        // Never allowed to stop the switch: at worst a guest membership stays.
-        await beforeSignOut?.().catch(() => {});
-        await endSession();
-        // Let the signed-out render land before the next account arrives. The
-        // sync layer only wipes the leaving account on a signed-out frame; two
-        // sessions set back to back can batch into one render and skip it.
-        setSession(null);
-        await new Promise((resolve) => setTimeout(resolve, 50));
-
-        if (native.kind === 'credential') {
-          const { data, error } =
-            'identityToken' in native.credential
-              ? await backend.auth.signInWithIdToken({
-                  provider: 'apple',
-                  token: native.credential.identityToken,
-                  nonce: native.credential.nonce,
-                })
-              : await backend.auth.signInWithIdToken({
-                  provider: 'google',
-                  token: native.credential.idToken,
-                  ...(native.credential.nonce ? { nonce: native.credential.nonce } : {}),
-                });
-          if (error) throw error;
-          setSession(data.session);
-          return true;
-        }
-        const next = await oauthThroughBrowser(provider, false);
-        if (next === undefined) return false;
-        setSession(next);
-        return true;
-      },
     }),
-    [session, profile, loading, profileSettled, endSession],
+    [session, profile, loading, endingGuest, profileSettled, endSession, takeSession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

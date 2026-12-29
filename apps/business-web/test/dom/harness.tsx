@@ -164,7 +164,6 @@ export async function installDom(): Promise<void> {
           }
         : null,
       profileId: api.signedIn ? 'p1' : null,
-      isGuest: false,
       loading: false,
       signInWithGoogle: async () => {},
       signInWithGoogleCredential: async () => {},

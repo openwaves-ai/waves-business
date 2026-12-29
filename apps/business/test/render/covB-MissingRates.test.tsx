@@ -16,7 +16,6 @@ const env = vi.hoisted(() => ({
   rows: [] as Row[],
   extraMissing: 0,
   pinned: null as unknown,
-  block: false,
   mutateFails: false,
   writes: [] as unknown[],
   fetches: [] as string[],
@@ -38,7 +37,7 @@ vi.mock('@/sync', () => ({
     },
   }),
 }));
-vi.mock('@/lib/guestGuard', () => ({ useGuestGuard: () => ({ blockWrite: () => env.block }) }));
+
 vi.mock('@/lib/auth', () => ({ useViewerId: () => 'me' }));
 vi.mock('@/lib/expenseEdit', () => ({
   editStateFromVersion: () => ({}),
@@ -99,7 +98,6 @@ beforeEach(() => {
   env.rows = [];
   env.extraMissing = 0;
   env.pinned = null;
-  env.block = false;
   env.mutateFails = false;
   env.writes = [];
   env.fetches = [];
@@ -116,15 +114,6 @@ describe('MissingRatesCard (mounted)', () => {
     const b = await mount(<MissingRatesCard groupId="g" />);
     expect(b.text()).toBe('');
     await b.unmount();
-  });
-
-  it('a guest cannot run it', async () => {
-    env.block = true;
-    env.rows = [bill('a', 'USD')];
-    const m = await mount(<MissingRatesCard groupId="g" />);
-    await m.press(en.fx.missingRatesAction);
-    expect(env.fetches).toEqual([]);
-    await m.unmount();
   });
 
   it('fills fresh rates, skips stale and offline ones, then uses stale rates on request', async () => {

@@ -4,12 +4,9 @@
  *
  * Two defects live here and neither one shows up as an error anywhere:
  *
- *   * **A guest signing in by phone lost everything.** They are already signed
- *     in, to an anonymous account holding a trip, and `setSession` would swap it
- *     for whoever owns the number. The data stays on the server under an account
- *     with no door left into it — no failure, no message, just a person whose
- *     trip is gone. ADR-006 says an anonymous session upgrades *in place*, and
- *     `planAuth` is where every other door already asks.
+ *   * **A number proved while signed in must not swap the account.** `setSession`
+ *     would trade the account being held for whoever owns the number, so it is
+ *     attached instead; `planAuth` is where every other door already asks.
  *   * **`phoneSignInAvailable()` was written and never called.** Firebase is a
  *     native module. A JavaScript-only update onto a binary built before it
  *     existed leaves the tile drawn and dead, so the check has to answer — and
@@ -129,23 +126,18 @@ describe('whether this build can do it at all', () => {
   });
 });
 
-describe('a guest who signs in by phone', () => {
-  it('keeps the account they are holding instead of being handed another', async () => {
-    // The defect this pins: `setSession` swaps the anonymous account for
-    // whoever owns the number, and everything entered as a guest is left on the
-    // server under an id nobody can reach again. ADR-006 makes this an addition.
+describe('an anonymous session still being signed out', () => {
+  it('counts as nobody: the number signs in, and is not tied to that account', async () => {
+    // Waves Business has no guests. Attaching the number here would lock it to
+    // an account the app refuses to open.
     world.user = { id: 'guest-1', is_anonymous: true };
-    world.answer = { data: { attached: true }, error: null };
 
     await sendPhoneCode('+919876543210');
     await confirmPhoneCode('+919876543210', '123456');
 
     expect(world.invoked).toHaveLength(1);
-    expect(world.invoked[0]?.body.mode).toBe('attach');
-    expect(world.setSession).not.toHaveBeenCalled();
-    // The ceiling lifts in the access token, so the session has to be reissued
-    // before the app stops drawing it.
-    expect(world.refreshSession).toHaveBeenCalled();
+    expect(world.invoked[0]?.body.mode).toBe('signin');
+    expect(world.setSession).toHaveBeenCalled();
   });
 });
 
@@ -165,7 +157,7 @@ describe('somebody with nothing to lose', () => {
 
 describe('an account that already exists', () => {
   it('gains the number rather than being swapped for another account', async () => {
-    // Same rule as the guest, and for the same reason: somebody holding an
+    // Somebody holding an
     // account who proves a number is adding a way in, never trading one account
     // for another. If the number belongs elsewhere the server says so.
     world.user = { id: 'user-1', is_anonymous: false };
@@ -370,8 +362,8 @@ describe('Firebase proving the number by itself (Android auto-retrieval)', () =>
     off();
   });
 
-  it('keeps planAuth: a guest is attached to, not swapped', async () => {
-    world.user = { id: 'guest-1', is_anonymous: true };
+  it('keeps planAuth: a signed-in account is attached to, not swapped', async () => {
+    world.user = { id: 'user-1', is_anonymous: false };
     world.answer = { data: { attached: true }, error: null };
     await sendPhoneCode('+919876543210');
     firebase.listener?.({ uid: 'fb' });

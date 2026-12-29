@@ -21,8 +21,8 @@
  *
  * Which of the two things a proved number becomes is not decided here either.
  * `planAuth` has decided that for every door since ADR-006, and it says the same
- * thing for all of them: somebody already holding an account — a guest very much
- * included — is *adding* a way in, never trading the account they are holding
+ * thing for all of them: somebody already holding an account is
+ * *adding* a way in, never trading the account they are holding
  * for the one that owns the number.
  */
 
@@ -284,10 +284,10 @@ export async function explain(error: unknown, fallback: string): Promise<Error> 
 async function currentViewer(): Promise<Viewer> {
   const { data } = await backend.auth.getSession();
   const user = data.session?.user;
-  if (!user) return { kind: 'nobody' };
-  return user.is_anonymous === true
-    ? { kind: 'guest', userId: user.id }
-    : { kind: 'user', userId: user.id };
+  // No guests here: an anonymous session (`lib/auth` signs it out) is nobody, so
+  // the number signs in rather than being tied to an account nobody can open.
+  if (!user || user.is_anonymous === true) return { kind: 'nobody' };
+  return { kind: 'user', userId: user.id };
 }
 
 export async function confirmPhoneCode(phone: string, code: string): Promise<void> {
@@ -295,12 +295,8 @@ export async function confirmPhoneCode(phone: string, code: string): Promise<voi
   // `planAuth` has decided it for every other door since ADR-006, and this is
   // the door that was making the decision itself.
   //
-  // The case that matters is a guest. They are *already signed in*, to an
-  // anonymous account holding a trip, and `setSession` would quietly swap it for
-  // whoever owns the number: everything entered as a guest is still on the
-  // server, under an account with no way back into it. So for anybody already
-  // holding an account the number is an addition to it, and only somebody
-  // holding nothing is signed in by it.
+  // For anybody already holding an account the number is an addition to it, and
+  // only somebody holding nothing is signed in by it.
   const plan = planAuth(await currentViewer(), AuthMethod.PhoneOtp);
   if (plan.call === 'updateUser') {
     await attachProof(await proveNumber(phone, code));
@@ -341,8 +337,8 @@ export async function attachPhoneCode(phone: string, code: string): Promise<void
 /**
  * The attach half, once the number is proved.
  *
- * Split out because a guest signing in by phone lands here too: the proving is
- * identical and the account they keep is the whole point.
+ * Split out because a signed-in person proving a number at the sign-in screen
+ * lands here too: the proving is identical and they keep their account.
  */
 async function attachProof(idToken: string): Promise<void> {
   const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.phoneVerify, {
@@ -357,11 +353,6 @@ async function attachProof(idToken: string): Promise<void> {
   // device was read before the number existed, so without this the account
   // screen goes on offering to add a phone that is already attached, until the
   // access token happens to roll. Refreshing is the whole of "seamless" here.
-  //
-  // It carries the other half of the upgrade too. A guest who attaches a number
-  // stops being one, and `is_anonymous` lives in the access token: until it is
-  // reissued the app goes on drawing the ceilings — one group, ten days — around
-  // somebody who has just lifted them.
   await backend.auth.refreshSession();
 }
 

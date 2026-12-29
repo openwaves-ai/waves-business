@@ -3,8 +3,7 @@
  *
  * There are two front doors, one file. `flow` decides which: `'login'` is the
  * screen a returning person lands on, and `'signup'` is the separate page behind
- * "Create account", where a new person picks how to start and where the guest
- * way in lives. Keeping both in one component is deliberate: the form underneath
+ * "Create account", where a new person picks how to start. Keeping both in one component is deliberate: the form underneath
  * is identical, and two copies of a login form is exactly how one drifts from
  * the other.
  *
@@ -17,17 +16,8 @@
  * tiles under a seam. Exactly one full-width button on the screen, on purpose:
  * the previous sheet stacked six of them at the same weight and read as bloat.
  *
- * Which Supabase call each button makes is decided in @waves/core, not here. A
- * guest who taps a provider or types a password must have that way *added* to the
- * account they already have — signing them in fresh would strand a week of
- * expenses on an account they can no longer reach (ADR-006). The passwordless
- * email-code path cannot express that "add in place", so it is hidden for a guest
- * (`isGuest`): they upgrade with a password or a provider, never a fresh code.
- *
- * ADR-006 is that nobody is made to register before they can split a bill. The
- * guest button sits on the sign-up page, one tap behind "Create account" — still
- * not behind a form, still reachable before any detail is asked, but off the
- * login screen a returning member sees. (ADR-006 addendum — see the PR.)
+ * Every way in is an account: Waves Business has no guests. Which Supabase call
+ * each button makes is decided in @waves/core, not here.
  */
 
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
@@ -54,14 +44,11 @@ import { BusinessMark } from '@/components/BusinessMark';
 import { AppleMark, GoogleMark } from '@/components/SocialTile';
 import { useStrings, type UiStrings } from '@/i18n';
 import { useAuth } from '@/lib/auth';
-import { useIdentityTaken } from '@/lib/useIdentityTaken';
 import { useClearAuthErrorOnForeground } from '@/lib/authErrorReset';
 import { friendlyError } from '@/lib/errors';
-import { pendingInvite } from '@/lib/pendingInvite';
 import { router, useGoBack } from '@/lib/navigation';
 import { CodeRoute, codeRouteFor, looksLikePhone } from '@/lib/authCodeRoute';
 import { phoneSignInAvailable } from '@/lib/phoneAuth';
-import { useGuestSigninAllowed } from '@/lib/flags';
 import { COMPACT_TYPE_CAP } from '@/lib/typeCap';
 
 export type AuthFlowKind = 'login' | 'signup';
@@ -85,17 +72,7 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
   const { t } = useStrings();
   const goBack = useGoBack('/welcome');
   const reduceMotion = useReducedMotion();
-  const {
-    withPassword,
-    withGoogle,
-    withApple,
-    sendEmailOtp,
-    verifyEmailOtp,
-    isGuest,
-    continueAsGuest,
-  } = useAuth();
-  const resolveIdentityTaken = useIdentityTaken();
-  const guestAllowed = useGuestSigninAllowed();
+  const { withPassword, withGoogle, withApple, sendEmailOtp, verifyEmailOtp } = useAuth();
 
   const isSignup = flow === 'signup';
   const intent: 'sign_in' | 'sign_up' = isSignup ? 'sign_up' : 'sign_in';
@@ -109,7 +86,7 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
   /**
    * Whether to ask what to call them.
    *
-   * On the two doors that mint or claim an account, and nowhere else. A
+   * On the door that makes an account, and nowhere else. A
    * `profiles` row is named once, by a trigger reading the provider's metadata
    * — and an email-and-password sign-up sends no name at all, so the trigger
    * falls through to its `Guest` placeholder and nothing in the product ever
@@ -121,7 +98,7 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
    * Not on the login door: that account already has whatever name it has, and
    * a field there would offer to overwrite it as a side effect of signing in.
    */
-  const askName = isSignup || isGuest;
+  const askName = isSignup;
 
   const [stage, setStage] = useState<Stage>(Stage.Form);
   const [name, setName] = useState('');
@@ -130,19 +107,6 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
   const [passwordShown, setPasswordShown] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  // Somebody who came here from an invite link is joining a shared group, which
-  // needs an account (ADR-006 amendment, 2026-10-11): the personal guest door
-  // would only strand them outside it, so it is not offered on this visit.
-  const [fromInvite, setFromInvite] = useState<boolean | null>(null);
-  useEffect(() => {
-    let active = true;
-    void pendingInvite.has().then((waiting) => {
-      if (active) setFromInvite(waiting);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
   const [error, setError] = useState<string | null>(null);
   useClearAuthErrorOnForeground(() => setError(null), busy);
 
@@ -194,11 +158,7 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
     setError(null);
     try {
       return await action();
-    } catch (thrown) {
-      // A guest whose Google or Apple login already has an account is asked
-      // whether to switch to it, rather than told the sign-in failed.
-      const caught = await resolveIdentityTaken(thrown);
-      if (caught === null) return undefined;
+    } catch (caught) {
       setError(
         friendlyError(
           caught,
@@ -306,16 +266,8 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
   } as const;
 
   const title = isSignup ? t.signIn.createAccount : t.signIn.welcomeBack;
-  const submitLabel = isGuest
-    ? t.signIn.addToAccount
-    : isSignup
-      ? t.signIn.createAccount
-      : t.signIn.signInAction;
-  const subline = isGuest
-    ? t.signIn.guestAddWay
-    : isSignup
-      ? t.signIn.signupSubline
-      : t.signIn.loginSubline;
+  const submitLabel = isSignup ? t.signIn.createAccount : t.signIn.signInAction;
+  const subline = isSignup ? t.signIn.signupSubline : t.signIn.loginSubline;
 
   // Measured rather than assumed, so it holds on any height: a short band of decoration, then the
   // card, which scrolls only when its own content needs more room than is left.
@@ -406,19 +358,16 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
 
         {/* Passwordless conveniences as text links on one row, not buttons:
             "Email me a code" is on both doors (it is also the way back in for a
-            forgotten password), not for a guest (a fresh code cannot upgrade their account in
-            place). */}
-        {!isGuest ? (
-          <Row style={{ justifyContent: 'center', alignItems: 'center', gap: 10, marginTop: 0 }}>
-            <TextLink testID="auth-email-code" onPress={sendCode} disabled={busy}>
-              {/* The label follows the field, because the link does: a number
+            forgotten password). */}
+        <Row style={{ justifyContent: 'center', alignItems: 'center', gap: 10, marginTop: 0 }}>
+          <TextLink testID="auth-email-code" onPress={sendCode} disabled={busy}>
+            {/* The label follows the field, because the link does: a number
                   in the field sends a text. */}
-              {phoneCodeOffered && looksLikePhone(identifier)
-                ? t.signIn.textMeACode
-                : t.signIn.emailMeACode}
-            </TextLink>
-          </Row>
-        ) : null}
+            {phoneCodeOffered && looksLikePhone(identifier)
+              ? t.signIn.textMeACode
+              : t.signIn.emailMeACode}
+          </TextLink>
+        </Row>
 
         <View style={{ marginTop: 16 }}>
           <PrimaryPill
@@ -677,28 +626,6 @@ export function AuthFlow({ flow }: { flow: AuthFlowKind }) {
                       }
                       t={t}
                     />
-                    {/* ADR-006 addendum: the guest way in belongs to the sign-up
-                        page — a text link, one tap, still before any detail. */}
-                    {isSignup && !isGuest && fromInvite === false && guestAllowed ? (
-                      <View style={{ alignItems: 'center' }}>
-                        <TextLink
-                          testID="auth-guest"
-                          onPress={() => void run(continueAsGuest)}
-                          disabled={busy}
-                        >
-                          {t.signIn.continueGuest}
-                        </TextLink>
-                      </View>
-                    ) : null}
-                    {/* Only the guest upgrade, where the reassurance answers a
-                        real question: "does my week of expenses come with me?" */}
-                    {isGuest ? (
-                      <Text
-                        style={{ fontSize: 12, color: theme.color.textMuted, textAlign: 'center' }}
-                      >
-                        {t.signIn.guestFootnote}
-                      </Text>
-                    ) : null}
                   </View>
                 </View>
               </ScrollView>

@@ -16,7 +16,6 @@ async function renderShell(over: Record<string, unknown> = {}) {
       profileId="p1"
       userName="Ana"
       avatarUrl={null}
-      isGuest={false}
       onSignOut={onSignOut}
       {...over}
     >
@@ -38,14 +37,14 @@ describe('Shell', () => {
     expect(screen.getAllByText('🏖️').length).toBeGreaterThan(0);
   });
 
-  it('opens the account menu, shows the guest label, and signs out', async () => {
-    const { onSignOut } = await renderShell({ isGuest: true, avatarUrl: 'http://x/a.png' });
+  it('opens the account menu, and signs out', async () => {
+    const { onSignOut } = await renderShell({ avatarUrl: 'http://x/a.png' });
     const acct = screen.getByRole('button', { name: 'Ana' });
     expect(acct.querySelector('img')?.getAttribute('src')).toBe('http://x/a.png');
     fireEvent.click(acct);
     expect(acct.getAttribute('aria-expanded')).toBe('true');
     const menu = screen.getAllByRole('menu')[0]!;
-    expect(menu.textContent).toMatch(/guest/i);
+    expect(menu.textContent).not.toMatch(/guest/i);
     // Escape closes it.
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(acct.getAttribute('aria-expanded')).toBe('false'));

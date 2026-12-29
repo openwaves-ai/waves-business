@@ -18,15 +18,6 @@ export interface ViewerIdentity {
   name: string;
   /** The profile photo, the provider's photo, or null for initials. */
   avatarUrl: string | null;
-  /**
-   * Whether this is a real account rather than a guest.
-   *
-   * Carried alongside because the two questions are always asked together: a
-   * guest has no private ledger to file anything in, and no name worth showing
-   * in place of one. Callers that only need the gate should keep using
-   * `usePersonalOffered` — this is for the ones that need the face as well.
-   */
-  isGuest: boolean;
 }
 
 export function viewerIdentityFrom(
@@ -34,7 +25,7 @@ export function viewerIdentityFrom(
   /** `user_metadata` — untyped JSON from whichever provider signed this in. */
   metadata: { avatar_url?: unknown; picture?: unknown } | null | undefined,
   fallbackName: string,
-): Omit<ViewerIdentity, 'isGuest'> {
+): ViewerIdentity {
   const oauthAvatar =
     (typeof metadata?.avatar_url === 'string' ? metadata.avatar_url : '') ||
     (typeof metadata?.picture === 'string' ? metadata.picture : '') ||

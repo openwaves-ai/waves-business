@@ -19,7 +19,7 @@ const auth = {
 beforeAll(async () => {
   await installDom();
   vi.doMock('@/lib/auth', () => ({
-    useAuth: () => ({ ...auth, profileId: 'p1', isGuest: false, loading: false }),
+    useAuth: () => ({ ...auth, profileId: 'p1', loading: false }),
     useAccount: () => ({ userName: 'Ana', avatarUrl: null }),
   }));
 });

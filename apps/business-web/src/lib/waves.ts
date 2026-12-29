@@ -20,9 +20,7 @@ if (!url || !anonKey) {
  * That is what it is for: every table is behind RLS, so this key can only ever
  * read rows the signed-in session is entitled to (ADR-013).
  *
- * The session is stored per browser. A guest who opens a link, joins, and
- * comes back tomorrow is the same account — which is what makes the later
- * upgrade to a real login keep their history (ADR-006).
+ * The session is stored per browser.
  */
 export const supabase = createClient(url, anonKey, {
   // Business data only. The shared account is reached with accountDb(supabase).

@@ -10,7 +10,6 @@ vi.mock('react-native', async (orig) =>
 );
 
 const s = vi.hoisted(() => ({
-  guest: false,
   email: 'asha@example.test' as string | null,
   work: { total: 0, personal: 0, other: 0, refused: 0 },
   receipts: [] as { status: string }[],
@@ -41,7 +40,6 @@ vi.mock('@waves/core', async (orig) => ({
 vi.mock('@/lib/auth', () => ({
   useAuth: () => ({
     session: { user: { id: 'u1', email: s.email } },
-    isGuest: s.guest,
   }),
 }));
 vi.mock('@/sync', () => ({
@@ -87,7 +85,6 @@ describe('SignOutSheet', () => {
   beforeEach(() => {
     H.reset();
     Object.assign(s, {
-      guest: false,
       email: 'asha@example.test',
       work: { total: 0, personal: 0, other: 0, refused: 0 },
       receipts: [],
@@ -143,12 +140,10 @@ describe('SignOutSheet', () => {
     expect(s.calls.filter((c) => c === 'copy').length).toBe(2);
   });
 
-  it('warns a guest, an offline device and shows the all-safe copy', async () => {
-    s.guest = true;
+  it('draws without an email, warns an offline device and shows the all-safe copy', async () => {
     s.email = null;
     s.coupleRisk = false;
-    expect(text(sheet())).toMatch(/guest/i);
-    s.guest = false;
+    expect(text(sheet())).not.toMatch(/guest/i);
     s.status = 'offline';
     s.work = { total: 1, personal: 1, other: 0, refused: 0 };
     text(sheet());

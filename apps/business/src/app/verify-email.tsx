@@ -26,7 +26,6 @@ import { Button, Callout, directionalIcon, iconSize, Row, Screen, Text, useTheme
 
 import { OtpInput, OTP_LEN } from '@/components/OtpInput';
 import { useStrings } from '@/i18n';
-import { useAuth } from '@/lib/auth';
 import { friendlyError } from '@/lib/errors';
 import { backend } from '@/lib/backend';
 import { router } from '@/lib/navigation';
@@ -39,7 +38,6 @@ export default function VerifyEmailScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useStrings();
-  const { continueAsGuest } = useAuth();
   const params = useLocalSearchParams<{ email?: string }>();
   const email = typeof params.email === 'string' ? params.email : '';
 
@@ -48,12 +46,6 @@ export default function VerifyEmailScreen() {
   const [error, setError] = useState<string | null>(null);
   const [seconds, setSeconds] = useState(RESEND_SECONDS);
   const [resends, setResends] = useState(0);
-
-  // DEV-ONLY: real email OTP is not wired yet, so a dev build accepts one fixed
-  // code and stands in a guest session so the app is walkable. `__DEV__` is
-  // false in every release build, so none of this ships.
-  const DEV_OTP = '000000';
-  const devStub = __DEV__;
 
   // One ticking countdown for the whole screen; it settles at zero and a resend
   // winds it back up. A single interval, not one per second.
@@ -72,12 +64,6 @@ export default function VerifyEmailScreen() {
       setBusy(true);
       setError(null);
       try {
-        // Dev build: the fixed code takes a guest session so the app is walkable
-        // until real email OTP is wired. Never in release.
-        if (devStub && code === DEV_OTP) {
-          await continueAsGuest();
-          return;
-        }
         const { error: verifyError } = await backend.auth.verifyOtp({
           email,
           token: code,
@@ -235,11 +221,6 @@ export default function VerifyEmailScreen() {
                 {t.entry.resendLimit}
               </Text>
             )}
-            {devStub ? (
-              <Text variant="micro" tone="muted" style={{ marginTop: theme.spacing.xs }}>
-                Dev build — enter {DEV_OTP} to continue.
-              </Text>
-            ) : null}
           </View>
 
           <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.back()}>

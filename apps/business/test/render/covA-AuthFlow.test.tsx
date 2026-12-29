@@ -6,17 +6,12 @@ import { activeStrings } from '@/i18n';
 import { cleanup, flush, mount, press, type } from './covA-dom';
 
 const s = vi.hoisted(() => ({
-  guest: false,
-  guestAllowed: true,
   phone: true,
-  invite: false,
   withPassword: vi.fn(),
   withGoogle: vi.fn(),
   withApple: vi.fn(),
   sendEmailOtp: vi.fn(),
   verifyEmailOtp: vi.fn(),
-  continueAsGuest: vi.fn(),
-  resolve: vi.fn(),
   push: vi.fn(),
   back: vi.fn(),
 }));
@@ -27,15 +22,10 @@ vi.mock('@/lib/auth', () => ({
     withApple: s.withApple,
     sendEmailOtp: s.sendEmailOtp,
     verifyEmailOtp: s.verifyEmailOtp,
-    isGuest: s.guest,
-    continueAsGuest: s.continueAsGuest,
   }),
 }));
-vi.mock('@/lib/useIdentityTaken', () => ({ useIdentityTaken: () => s.resolve }));
 vi.mock('@/lib/authErrorReset', () => ({ useClearAuthErrorOnForeground: vi.fn() }));
-vi.mock('@/lib/flags', () => ({ useGuestSigninAllowed: () => s.guestAllowed }));
 vi.mock('@/lib/phoneAuth', () => ({ phoneSignInAvailable: () => s.phone }));
-vi.mock('@/lib/pendingInvite', () => ({ pendingInvite: { has: async () => s.invite } }));
 vi.mock('@/lib/navigation', () => ({
   router: { push: s.push },
   useGoBack: () => s.back,
@@ -44,23 +34,17 @@ vi.mock('@/lib/navigation', () => ({
 const t = activeStrings();
 
 beforeEach(() => {
-  s.guest = false;
-  s.guestAllowed = true;
   s.phone = true;
-  s.invite = false;
   for (const f of [
     s.withPassword,
     s.withGoogle,
     s.withApple,
     s.sendEmailOtp,
     s.verifyEmailOtp,
-    s.continueAsGuest,
-    s.resolve,
     s.push,
     s.back,
   ])
     f.mockReset();
-  s.resolve.mockImplementation(async (e: unknown) => e);
 });
 afterEach(async () => {
   vi.useRealTimers();
@@ -144,7 +128,7 @@ describe('AuthFlow', () => {
     expect(s.sendEmailOtp).toHaveBeenCalledTimes(2);
   });
 
-  it('shows a friendly error when a provider fails, and nothing when it is resolved', async () => {
+  it('shows a friendly error when a provider fails', async () => {
     s.withGoogle.mockRejectedValue(new Error('network down'));
     const m = await mount(<AuthFlow flow="login" />);
     await press('auth-google');
@@ -154,26 +138,15 @@ describe('AuthFlow', () => {
         t.signIn.couldNotSignIn.slice(0, 10) + '|' + t.misc.connectionProblem.slice(0, 10),
       ),
     );
-    s.resolve.mockResolvedValue(null);
-    s.withApple.mockRejectedValue(new Error('taken'));
-    await press('auth-apple');
-    await flush();
-    expect(s.withApple).toHaveBeenCalled();
   });
 
-  it('offers the guest door on sign-up, and the upgrade copy to a guest', async () => {
-    const m = await mount(<AuthFlow flow="signup" />);
+  // Mounted and settled, because the old offer was drawn only after an effect had answered.
+  it.each(['login', 'signup'] as const)('offers no guest way in at %s', async (flow) => {
+    const m = await mount(<AuthFlow flow={flow} />);
     await flush();
-    await press('auth-guest');
-    await flush();
-    expect(s.continueAsGuest).toHaveBeenCalled();
-    await cleanup();
-    s.guest = true;
-    const g = await mount(<AuthFlow flow="login" />);
-    expect(g.text()).toContain(t.signIn.addToAccount);
-    expect(g.text()).toContain(t.signIn.guestFootnote);
-    expect(g.text()).not.toContain(t.signIn.emailMeACode);
-    expect(m).toBeTruthy();
+    expect(document.body.querySelector('[data-testid="auth-submit"]')).not.toBeNull();
+    expect(document.body.querySelector('[data-testid="auth-guest"]')).toBeNull();
+    expect(m.text()).not.toMatch(/guest|without (an )?account/i);
   });
 
   it('asks for an email when no phone door exists', async () => {

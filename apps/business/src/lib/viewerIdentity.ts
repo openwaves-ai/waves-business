@@ -23,11 +23,8 @@ import { useStrings } from '@/i18n';
 export type { ViewerIdentity };
 
 export function useViewerIdentity(): ViewerIdentity {
-  const { profile, session, isGuest } = useAuth();
+  const { profile, session } = useAuth();
   const { t } = useStrings();
 
-  return {
-    ...viewerIdentityFrom(profile, session?.user?.user_metadata, t.account.you),
-    isGuest,
-  };
+  return viewerIdentityFrom(profile, session?.user?.user_metadata, t.account.you);
 }

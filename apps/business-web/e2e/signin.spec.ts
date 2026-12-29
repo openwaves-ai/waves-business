@@ -3,8 +3,8 @@ import { test, expect } from '@playwright/test';
 /**
  * The front door. With no session, `/` routes to the sign-in card (AppFrame),
  * which offers the ways in ADR-006 names — Google, Apple, an email-and-password
- * account, and a passwordless email link — plus the note that an invite link is
- * the guest way in.
+ * account, and a passwordless email link — plus the note that an invite link works
+ * too. There is no way in without an account.
  *
  * These tests only exercise the *client-side* guards, which fire before any
  * network call (a bad email, a too-short password). A real sign-in reaches
@@ -24,8 +24,9 @@ test.describe('sign-in (the unauthenticated front door)', () => {
     await expect(page.getByPlaceholder('Password')).toBeVisible();
     await expect(page.getByRole('button', { name: /^sign in$/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /email me a sign-in code/i })).toBeVisible();
-    // The guest path is signposted, not hidden.
+    // Somebody who was sent a link is told where to go; nobody is offered a way in without an account.
     await expect(page.getByText(/open an invite link/i)).toBeVisible();
+    await expect(page.getByText(/guest|without an account|skip/i)).toHaveCount(0);
   });
 
   test('toggles between signing in and creating an account', async ({ page }) => {
