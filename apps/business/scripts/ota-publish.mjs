@@ -401,6 +401,13 @@ const metadataPath = join(args.dist, 'metadata.json');
 if (!existsSync(metadataPath)) fail(`${metadataPath} not found — run \`npx expo export\` first`);
 const metadataRaw = readFileSync(metadataPath);
 const metadata = JSON.parse(metadataRaw);
+// An export made on Windows names its assets `assets\<hash>`. The last part of the path becomes the
+// file name on the phone, and expo-updates refuses the whole update when it holds a backslash (and
+// calls that a code signing failure).
+for (const files of Object.values(metadata.fileMetadata ?? {})) {
+  if (files.bundle) files.bundle = files.bundle.replaceAll('\\', '/');
+  for (const asset of files.assets ?? []) asset.path = asset.path.replaceAll('\\', '/');
+}
 const configRaw = Buffer.from(JSON.stringify(config));
 
 // The folder id is the content hash shaped as a UUID, so re-publishing the same

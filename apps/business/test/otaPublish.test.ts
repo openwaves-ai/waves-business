@@ -149,6 +149,29 @@ describe('an update for a local try', () => {
     expect(readdirSync(join(out, 'ota/business-1')).sort()).toEqual([folder, 'preview'].sort());
   });
 
+  it('holds no backslash after an export on Windows: a phone refuses the whole update for one', () => {
+    const file = join(dist, 'metadata.json');
+    const usual = readFileSync(file, 'utf8');
+    writeFileSync(file, usual.replace('assets/abc', 'assets\\\\abc'));
+    try {
+      expect(JSON.parse(readFileSync(file, 'utf8')).fileMetadata.android.assets[0].path).toBe(
+        'assets\\abc',
+      );
+      expect(local().code).toBe(0);
+    } finally {
+      writeFileSync(file, usual);
+    }
+    const base = join(out, 'ota/business-1/preview/android');
+    const { updateId, folder } = JSON.parse(readFileSync(join(base, 'latest.json'), 'utf8'));
+    const manifest = JSON.parse(readFileSync(join(base, updateId, 'manifest.json'), 'utf8'));
+    expect(manifest.assets).toEqual([
+      expect.objectContaining({
+        key: 'abc',
+        url: `http://localhost:54390/ota/business-1/${folder}/assets/abc`,
+      }),
+    ]);
+  });
+
   it('is refused by the real publish, which it was not checked for', () => {
     exported({}, { local: true });
     const done = publish([], { ...REAL, BUSINESS_OTA_PRIVATE_KEY: own.pem });
