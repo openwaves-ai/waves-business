@@ -19,6 +19,7 @@ import {
  * Needs E2E_SUPABASE_URL, E2E_SUPABASE_ANON_KEY and E2E_DB_CONTAINER (the stack's Postgres
  * container); without them the file is skipped. E2E_R2_SIGN_URL may name a stand-in for the
  * storage signer when the stack has no R2; without it the upload step is skipped.
+ * E2E_SHOTS (a folder) also photographs every page in English at 1280, 768 and 390.
  * Accounts are `webtest-…@example.com` and are deleted by the last steps.
  */
 const url = process.env.E2E_SUPABASE_URL;
@@ -77,12 +78,16 @@ for (const view of [
     const BIZ = `webtest-biz-${stamp}`;
     const owner = { email: `webtest-owner-${stamp}@example.com`, name: 'Webtest Owner' };
     const staff = { email: `webtest-staff-${stamp}@example.com`, name: 'Webtest Staff' };
+    const extra = { email: `webtest-extra-${stamp}@example.com`, name: 'Webtest Extra' };
     let ownerCtx: BrowserContext;
     let staffCtx: BrowserContext;
+    let extraCtx: BrowserContext;
     let page: Page;
     let staffPage: Page;
+    let extraPage: Page;
     let api: SupabaseClient;
     let group = '';
+    let joinLink = '';
     let staffMember = '';
     /** Refused requests and script errors nobody asked for. */
     let trouble: string[] = [];
@@ -118,6 +123,85 @@ for (const view of [
     }
     const biz = (path = '') => `/c/${group}${path}`;
 
+    /** The signed-in person's own session, asking the server directly. */
+    async function session(who: { email: string }) {
+      const client = createClient(url!, anonKey!, {
+        db: { schema: 'business' },
+        auth: { persistSession: false },
+      });
+      const signed = await client.auth.signInWithPassword({ email: who.email, password: PASSWORD });
+      expect(signed.error).toBeNull();
+      return client;
+    }
+
+    /** Ask for a link to the business's file as this person: the status, and the link if given. */
+    async function fileLink(client: SupabaseClient) {
+      const [file] = rows(`select id from business.company_files where group_id='${group}'`);
+      const { data } = await client.auth.getSession();
+      const answer = await fetch(signer!, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${data.session!.access_token}`,
+          apikey: anonKey!,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          action: 'get',
+          bucket: 'company-entry-images',
+          path: `cf/${group}/${file!.id}`,
+          subjectId: file!.id,
+        }),
+      });
+      const body = (await answer.json()) as { url?: string };
+      return { status: answer.status, url: body.url };
+    }
+
+    /**
+     * Nothing of the business answers any more: the page that was open, an address typed by hand,
+     * a read of every table with the session from before, a new link to a file, and the invite.
+     */
+    async function noAccess(p: Page, client: SupabaseClient) {
+      await expect(p.getByText(BIZ), 'the page that was open').toHaveCount(0, { timeout: 40_000 });
+      await p.goto(biz('/files'));
+      await expect(p.locator('main')).not.toHaveText(/^\s*(Loading…)?\s*$/);
+      for (const secret of [BIZ, 'Webtest Site', 'webtest-plan', 'Webtest Mason'])
+        await expect(p.getByText(secret), `the address shows ${secret}`).toHaveCount(0);
+      const tables = rows<{ name: string }>(
+        `select table_name as name from information_schema.columns
+         where table_schema='business' and column_name='group_id' order by 1`,
+      );
+      expect(tables.length).toBeGreaterThan(30);
+      const answered: string[] = [];
+      for (const { name } of [...tables, { name: 'groups' }]) {
+        const seen = await client
+          .from(name)
+          .select('*')
+          .eq(name === 'groups' ? 'id' : 'group_id', group);
+        if (seen.data?.length) answered.push(`${name}: ${seen.data.length}`);
+      }
+      // What was sent to the person stays theirs.
+      expect(answered.filter((a) => !a.startsWith('notifications:'))).toEqual([]);
+      if (signer) expect((await fileLink(client)).status).toBe(403);
+
+      // The link they once joined with does not let them back in.
+      await p.goto(joinLink);
+      const refused = p.waitForResponse(
+        (a) =>
+          a.url().endsWith('/business-invite-accept') &&
+          a.request().method() === 'POST' &&
+          a.request().postDataJSON()?.mode !== 'preview',
+      );
+      await p.getByRole('button', { name: `Join ${BIZ}` }).click();
+      expect((await refused).status()).toBe(403);
+      await expect(p.getByRole('alert').first()).toBeVisible();
+      const { data: me } = await client.auth.getUser();
+      expect(
+        rows(`select left_at is not null gone from business.group_members
+              where group_id='${group}' and profile_id='${me.user!.id}'`),
+      ).toEqual([{ gone: true }]);
+      trouble = trouble.filter((t) => !t.endsWith('403 POST /functions/v1/business-invite-accept'));
+    }
+
     async function signUp(p: Page, who: { email: string; name: string }) {
       await p.getByPlaceholder('you@email.com').fill(who.email);
       await p.getByPlaceholder('Password').fill(PASSWORD);
@@ -130,10 +214,12 @@ for (const view of [
     test.beforeAll(async ({ browser }) => {
       ownerCtx = await browserFor(browser, 'owner');
       staffCtx = await browserFor(browser, 'staff');
+      extraCtx = await browserFor(browser, 'extra');
       page = await ownerCtx.newPage();
+      extraPage = await extraCtx.newPage();
       staffPage = await staffCtx.newPage();
       if (signer)
-        for (const context of [ownerCtx, staffCtx]) {
+        for (const context of [ownerCtx, staffCtx, extraCtx]) {
           await context.route('**/functions/v1/business-r2-sign', (route) =>
             route.continue({ url: signer }),
           );
@@ -164,7 +250,7 @@ for (const view of [
         }
     });
     test.afterAll(async () => {
-      await Promise.allSettled([ownerCtx?.close(), staffCtx?.close()]);
+      await Promise.allSettled([ownerCtx?.close(), staffCtx?.close(), extraCtx?.close()]);
     });
     test.beforeEach(() => {
       trouble = [];
@@ -197,8 +283,8 @@ for (const view of [
       await expect(form.getByRole('status')).toHaveText('Webtest Mason added.');
 
       await open(page, `/g/${group}/invite`);
-      const link = await page.getByText(/\/join#[0-9a-f]+$/).innerText();
-      await staffPage.goto(link);
+      joinLink = await page.getByText(/\/join#[0-9a-f]+$/).innerText();
+      await staffPage.goto(joinLink);
       await expect(staffPage.getByRole('heading', { name: new RegExp(BIZ) })).toBeVisible();
       await staffPage.getByRole('button', { name: 'Sign up to join' }).click();
       await signUp(staffPage, staff);
@@ -215,12 +301,7 @@ for (const view of [
       expect(people[2]!.joined_via).toBe('invite_link');
       staffMember = people[2]!.id;
 
-      api = createClient(url!, anonKey!, {
-        db: { schema: 'business' },
-        auth: { persistSession: false },
-      });
-      const signed = await api.auth.signInWithPassword({ email: staff.email, password: PASSWORD });
-      expect(signed.error).toBeNull();
+      api = await session(staff);
     });
 
     test('a client is added', async () => {
@@ -234,6 +315,11 @@ for (const view of [
           rows(`select name, phone from business.company_clients where group_id='${group}'`),
         )
         .toEqual([{ name: 'Webtest Client', phone: '9876543210' }]);
+      // The form goes on to save the first inquiry and the follow-up before it leaves.
+      await page.waitForURL(/\/clients\/[0-9a-f-]{36}$/);
+      expect(
+        rows(`select status from business.company_work_tasks where group_id='${group}'`),
+      ).toHaveLength(1);
       await open(page, biz('/clients'));
       await expect(page.getByText('Webtest Client').first()).toBeVisible();
     });
@@ -465,6 +551,103 @@ for (const view of [
         expect(csv).toContain(`"${e.amount / 100}"`);
     });
 
+    if (view.name === 'desktop' && process.env.E2E_SHOTS)
+      test('pictures of every page in English', async ({ browser }) => {
+        test.setTimeout(900_000);
+        const one = (table: string, where = '') =>
+          rows(`select id from business.${table} where group_id='${group}' ${where} limit 1`)[0]!
+            .id;
+        const vendor = one('company_vendors');
+        const vendorBill = one('company_vendor_entries', "and kind='bill'");
+        const vendorPaid = one('company_vendor_entries', "and kind='payment'");
+        const paths = [
+          '',
+          '/team?seg=people',
+          '/team?seg=attendance',
+          '/team/hierarchy',
+          '/clients',
+          '/clients/new',
+          `/clients/${one('company_clients')}`,
+          '/inquiries',
+          '/followups',
+          '/bills',
+          '/bills/new?type=estimate',
+          '/bills/new?type=bill',
+          `/bills/${one('company_documents', "and doc_type='estimate'")}`,
+          `/bills/${one('company_documents', "and doc_type='bill'")}`,
+          '/vendors',
+          '/vendors/new',
+          `/vendors/${vendor}`,
+          `/vendors/${vendor}/pay`,
+          `/vendors/${vendor}/orders/new`,
+          `/vendors/${vendor}/entry/${vendorBill}`,
+          `/vendors/${vendor}/receipt/${vendorPaid}`,
+          '/entry/new',
+          `/entry/${one('company_entries', "and entry_kind='expense'")}`,
+          '/pending',
+          '/payments',
+          '/wages',
+          '/budgets',
+          '/files',
+          '/export',
+          '/import',
+          '/activity',
+          '/calendar',
+          '/upcoming',
+          '/tickets',
+          '/tickets/new',
+          '/details',
+          '/storage',
+          '/settings',
+          '/settings/leave',
+          '/more',
+          `/statement/${staffMember}`,
+        ].map((path) => biz(path));
+        const all = [
+          '/companies',
+          '/companies/new',
+          ...paths,
+          `/g/${group}/invite`,
+          ...[
+            '',
+            '/account',
+            '/notifications',
+            '/privacy',
+            '/discovery',
+            '/export',
+            '/paying',
+            '/language',
+            '/theme',
+            '/feedback',
+            '/delete-account',
+          ].map((path) => `/settings${path}`),
+        ];
+        for (const [width, height] of [
+          [1280, 900],
+          [768, 1024],
+          [390, 844],
+        ] as const) {
+          const context = await browser.newContext({
+            locale: 'en-IN',
+            viewport: { width, height },
+            storageState: await ownerCtx.storageState(),
+          });
+          watch(context, `pictures ${width}`);
+          const p = await context.newPage();
+          for (const [i, path] of all.entries()) {
+            await open(p, path);
+            await expect(p.locator('.sk')).toHaveCount(0);
+            await p.waitForTimeout(400);
+            const name = path.replace(/[0-9a-f-]{36}/g, 'x').replace(/\W+/g, '-');
+            await p.screenshot({
+              path: `${process.env.E2E_SHOTS}/${width}-${String(i).padStart(2, '0')}${name}.png`,
+              fullPage: true,
+            });
+          }
+          await context.close();
+        }
+      });
+
     if (view.name === 'desktop')
       test('every page works in Arabic, right to left', async ({ browser }) => {
         const context = await browser.newContext({
@@ -502,7 +685,37 @@ for (const view of [
         await context.close();
       });
 
-    test('a removed member loses access', async () => {
+    test('somebody with no history can be removed, and loses access', async () => {
+      await open(page, `/g/${group}/invite`);
+      joinLink = await page.getByText(/\/join#[0-9a-f]+$/).innerText();
+      await extraPage.goto(joinLink);
+      await extraPage.getByRole('button', { name: 'Sign up to join' }).click();
+      await signUp(extraPage, extra);
+      await extraPage.waitForURL(new RegExp(`/c/${group}`));
+      await expect(extraPage.getByText(BIZ).first()).toBeVisible();
+      const client = await session(extra);
+      const [member] = rows(
+        `select m.id from business.group_members m join auth.users u on u.id=m.profile_id
+         where m.group_id='${group}' and u.email='${extra.email}'`,
+      );
+      if (signer) expect((await fileLink(client)).status).toBe(200);
+
+      await open(page, biz(`/statement/${member!.id}`));
+      await page.getByRole('button', { name: 'Remove employee' }).click();
+      await page.waitForURL(/\/team/);
+      await expect(page.getByText(extra.name)).toHaveCount(0);
+      await noAccess(extraPage, client);
+    });
+
+    test('somebody marked as not employed loses access', async () => {
+      await open(staffPage, biz());
+      await expect(staffPage.getByText(BIZ).first()).toBeVisible();
+      if (signer) {
+        const before = await fileLink(api);
+        expect(before.status).toBe(200);
+        // A signed link cannot be called back, so its life is all that limits it.
+        expect(new URL(before.url!).searchParams.get('X-Amz-Expires')).toBe('60');
+      }
       await open(page, biz(`/statement/${staffMember}`));
       // Somebody with entries is not deleted from the books: they are marked as no longer employed.
       await expect(page.getByRole('button', { name: 'Remove employee' })).toBeDisabled();
@@ -516,17 +729,10 @@ for (const view of [
           ),
         )
         .toEqual([{ gone: true }]);
-      await staffPage.goto(biz());
-      await expect(staffPage.getByRole('heading', { name: BIZ })).toHaveCount(0);
-      await expect(staffPage.getByText(inr(120040))).toHaveCount(0);
-      for (const table of ['groups', 'company_entries', 'group_members']) {
-        const seen = await api.from(table).select('id');
-        expect(seen.error, table).toBeNull();
-        expect(seen.data, table).toEqual([]);
-      }
+      await noAccess(staffPage, api);
     });
 
-    test('the business is deleted, then both accounts', async () => {
+    test('the business is deleted, then the accounts', async () => {
       await open(page, biz('/settings'));
       await page.getByRole('button', { name: 'Delete business' }).click();
       await expect
@@ -540,6 +746,7 @@ for (const view of [
       for (const [p, who] of [
         [page, owner],
         [staffPage, staff],
+        [extraPage, extra],
       ] as const) {
         await p.goto('/settings/delete-account');
         await p.getByLabel('Type DELETE to confirm').fill('DELETE');
