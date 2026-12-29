@@ -7,6 +7,7 @@ import { ImageViewer } from '@/components/ImageViewer';
 import { putImage } from '@/lib/upload';
 import { supabase, waves } from '@/lib/waves';
 import { removeCompanyPhoto, useCompanyPhotos } from './entryActions';
+import { companyPhotoPath } from './photoPath';
 import { useEntryStrings } from './useCompanyStrings';
 import { friendlyError } from '@/lib/errors';
 
@@ -19,7 +20,7 @@ export async function attachEntryPhoto(
   file: File,
 ): Promise<void> {
   const attachmentId = crypto.randomUUID();
-  const path = `${entryId}/${attachmentId}/${crypto.randomUUID()}.jpg`;
+  const path = companyPhotoPath(entryId, attachmentId);
   const storagePath = await putImage({
     bucket: 'company-entry-images',
     path,
