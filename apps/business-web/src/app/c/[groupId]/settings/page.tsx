@@ -917,7 +917,13 @@ export default function CompanySettingsPage() {
                       disabled={busy || readOnly || !tagName.trim()}
                       onClick={() => {
                         const label = tagName.trim().slice(0, 40);
-                        if (tags.some((x) => x.label.toLowerCase() === label.toLowerCase()))
+                        if (
+                          tags.some((x) =>
+                            [x.label, presetTagLabel(tagWords, x)].some(
+                              (n) => n.toLowerCase() === label.toLowerCase(),
+                            ),
+                          )
+                        )
                           return setTagName('');
                         // The server owns key validity; this slug stays inside the key pattern.
                         let key =

@@ -1,5 +1,6 @@
 /** The words of an exported or printed business report, in the app's language. */
 import {
+  builtinTagLabel,
   companyTagLabel,
   ledgerWords,
   presetTagLabel,
@@ -19,14 +20,7 @@ export const exportTagLabel =
   (key: string): string => {
     const stored = tags.find((tag) => tag.key === key);
     if (stored) return presetTagLabel(e.tagWords, stored);
-    return companyTagLabel(
-      key,
-      [],
-      (k: string): string | undefined =>
-        (e as unknown as Record<string, string>)[
-          `cat${k.charAt(0).toUpperCase()}${k.slice(1)}`.replace('Repair', 'Repairs')
-        ],
-    );
+    return companyTagLabel(key, [], (k) => builtinTagLabel(e.tagWords, k));
   };
 
 export function companyExportLabels(

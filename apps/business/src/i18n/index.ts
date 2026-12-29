@@ -1738,16 +1738,6 @@ export interface UiStrings {
     companyPaidDirect: string;
     companyPaidPoolHint: string;
     companySpentMonth: string;
-    catMaterials: string;
-    catRepairs: string;
-    catRent: string;
-    catUtilities: string;
-    catEquipment: string;
-    catFuel: string;
-    catTransport: string;
-    catTravel: string;
-    catFood: string;
-    catOffice: string;
     catOther: string;
     amountToPay: string;
     expensesPending: PluralForms;
@@ -1762,7 +1752,6 @@ export interface UiStrings {
     tileSummary: string;
     detailPrivacyTitle: string;
     detailPrivacyBody: string;
-    catStay: string;
     kindGive: string;
     kindSubGive: string;
     kindSubSpent: string;
@@ -5684,16 +5673,6 @@ const en: UiStrings = {
     companyPaidDirect: 'Business (paid directly)',
     companyPaidPoolHint: 'Paid from your cash pool',
     companySpentMonth: 'Business spent this month',
-    catMaterials: 'Materials',
-    catRepairs: 'Repairs',
-    catRent: 'Rent',
-    catUtilities: 'Utilities',
-    catEquipment: 'Equipment',
-    catFuel: 'Fuel',
-    catTransport: 'Transport',
-    catTravel: 'Travel',
-    catFood: 'Food',
-    catOffice: 'Office',
     catOther: 'Other',
     amountToPay: 'Amount to pay',
     expensesPending: { one: '{n} expense pending', other: '{n} expenses pending' },
@@ -5708,7 +5687,6 @@ const en: UiStrings = {
     tileSummary: 'Employee summary',
     detailPrivacyTitle: 'Employees see only their own entries.',
     detailPrivacyBody: 'They can add expenses and see their payment status.',
-    catStay: 'Stay',
     kindGive: 'Give money',
     kindSubGive: 'Advance / Reimburse',
     kindSubSpent: 'Record expense',
