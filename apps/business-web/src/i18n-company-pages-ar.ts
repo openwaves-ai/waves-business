@@ -550,6 +550,7 @@ export const pagesAr: Pick<
     wagesPresent: 'حاضر',
     wagesLeave: 'في إجازة',
     wagesAbsent: 'غائب',
+    wagesNotMarked: 'غير مسجَّل',
     wagesDailyTag: 'يومي',
     wagesFixedTag: 'ثابت',
     wagesDays: 'الأيام',

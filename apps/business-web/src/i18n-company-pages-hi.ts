@@ -500,6 +500,7 @@ export const pagesHi: Pick<
     wagesPresent: 'हाज़िर',
     wagesLeave: 'छुट्टी पर',
     wagesAbsent: 'गैरहाज़िर',
+    wagesNotMarked: 'दर्ज नहीं',
     wagesDailyTag: 'रोज़',
     wagesFixedTag: 'तय',
     wagesDays: 'दिन',

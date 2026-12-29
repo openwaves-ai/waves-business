@@ -506,6 +506,7 @@ export const pagesTa: Pick<
     wagesPresent: 'வந்துள்ளார்',
     wagesLeave: 'விடுப்பில்',
     wagesAbsent: 'வரவில்லை',
+    wagesNotMarked: 'குறிக்கப்படவில்லை',
     wagesDailyTag: 'தினசரி',
     wagesFixedTag: 'நிலையானது',
     wagesDays: 'நாள்கள்',
