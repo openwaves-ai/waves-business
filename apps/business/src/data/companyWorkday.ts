@@ -8,10 +8,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import {
   materialiseAttendance,
+  materialiseAttendanceTouches,
   materialiseWorkTasks,
   MutationKind,
   workdayCounts,
   type AttendanceStatus,
+  type AttendanceTouch,
   type CompanyAttendanceSetPayload,
   type CompanyWorkSetPayload,
   type MirrorAttendance,
@@ -30,6 +32,15 @@ export type { AttendanceStatus, MirrorAttendance, MirrorWorkTask, WorkdayCounts 
 export function useAttendance(groupId: string): ReadonlyMap<string, MirrorAttendance> {
   const { mirror, queue } = useSync();
   return useMemo(() => materialiseAttendance(mirror, queue, { groupId }), [mirror, queue, groupId]);
+}
+
+/** When each day was first marked and last changed, removed marks included. */
+export function useAttendanceTouches(groupId: string): readonly AttendanceTouch[] {
+  const { mirror, queue } = useSync();
+  return useMemo(
+    () => materialiseAttendanceTouches(mirror, queue, { groupId }),
+    [mirror, queue, groupId],
+  );
 }
 
 export function useWorkTasks(groupId: string): readonly MirrorWorkTask[] {

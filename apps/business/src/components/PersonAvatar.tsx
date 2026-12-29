@@ -26,6 +26,7 @@ import { useAvatarUrl } from '@/components/ProfileAvatar';
 import { useBlockedUsers } from '@/data/blocked';
 import { useViewerId } from '@/lib/auth';
 import { useViewerIdentity } from '@/lib/viewerIdentity';
+import { useStrings } from '@/i18n';
 import { isViewer, type MemberRow } from '@/data/types';
 
 export interface PersonAvatarProps {
@@ -55,6 +56,7 @@ export function PersonAvatar({
   onPress,
   accessibilityLabel,
 }: PersonAvatarProps) {
+  const { t } = useStrings();
   const { isBlocked } = useBlockedUsers();
   // A blocked person is anonymous on this device: their face is not drawn either.
   const hidden = ghost || isBlocked(member?.profile_id);
@@ -76,7 +78,7 @@ export function PersonAvatar({
       ghost={ghost}
       photoUrl={photoUrl}
       onPress={onPress}
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={accessibilityLabel ?? (ghost ? `${name}, ${t.notJoinedYet}` : undefined)}
     />
   );
 }

@@ -1714,6 +1714,7 @@ export const ar: UiStrings = {
     wagesPresent: 'حاضر',
     wagesLeave: 'إجازة',
     wagesAbsent: 'غائب',
+    wagesNotMarked: 'غير مسجَّل',
     wagesDailyTag: 'يومي',
     wagesFixedTag: 'ثابت',
     wagesRateTimesDays: {

@@ -15,16 +15,24 @@ const leave = (
 });
 
 describe('wageStatus', () => {
-  it('is absent with no worked days, present otherwise', () => {
-    expect(wageStatus('a', '', [], '2026-10-27', '2026-11-02')).toBe('absent');
-    expect(wageStatus('a', '0', [], '2026-10-27', '2026-11-02')).toBe('absent');
-    expect(wageStatus('a', '4.5', [], '2026-10-27', '2026-11-02')).toBe('present');
+  it('is absent only with a mark that says so, not marked without one, else present', () => {
+    const span = ['2026-10-27', '2026-11-02'] as const;
+    const absent = (memberId: string, day: string) => ({
+      memberId,
+      day,
+      status: 'absent' as const,
+    });
+    expect(wageStatus('a', '', [], ...span, [absent('a', '2026-10-28')])).toBe('absent');
+    expect(wageStatus('a', '0', [], ...span, [])).toBe('unmarked');
+    expect(wageStatus('a', '', [], ...span, [absent('b', '2026-10-28')])).toBe('unmarked');
+    expect(wageStatus('a', '', [], ...span, [absent('a', '2026-10-26')])).toBe('unmarked');
+    expect(wageStatus('a', '4.5', [], ...span, [absent('a', '2026-10-28')])).toBe('present');
   });
   it('is leave when approved leave overlaps the period and no day was worked', () => {
     const l = [leave('a', '2026-11-02', '2026-11-05')];
-    expect(wageStatus('a', '', l, '2026-10-27', '2026-11-02')).toBe('leave');
-    expect(wageStatus('a', '5', l, '2026-10-27', '2026-11-02')).toBe('present');
-    expect(wageStatus('b', '5', l, '2026-10-27', '2026-11-02')).toBe('present');
+    expect(wageStatus('a', '', l, '2026-10-27', '2026-11-02', [])).toBe('leave');
+    expect(wageStatus('a', '5', l, '2026-10-27', '2026-11-02', [])).toBe('present');
+    expect(wageStatus('b', '5', l, '2026-10-27', '2026-11-02', [])).toBe('present');
   });
   it('ignores pending leave and leave outside the period', () => {
     expect(
@@ -34,10 +42,18 @@ describe('wageStatus', () => {
         [leave('a', '2026-10-28', '2026-10-28', 'pending' as never)],
         '2026-10-27',
         '2026-11-02',
+        [],
       ),
     ).toBe('present');
     expect(
-      wageStatus('a', '3', [leave('a', '2026-11-03', '2026-11-04')], '2026-10-27', '2026-11-02'),
+      wageStatus(
+        'a',
+        '3',
+        [leave('a', '2026-11-03', '2026-11-04')],
+        '2026-10-27',
+        '2026-11-02',
+        [],
+      ),
     ).toBe('present');
   });
 });

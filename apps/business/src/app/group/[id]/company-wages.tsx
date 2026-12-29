@@ -25,6 +25,10 @@ import {
   payToSave,
   rowTerms,
   startingRow,
+  unpaidBeforeText,
+  unpaidDaysBefore,
+  wageChangesAfterPayment,
+  wageChangeText,
   parseMinorInput,
   wageDueOutstanding,
   wageLinePayload,
@@ -71,8 +75,10 @@ import { DateField } from '@/components/goals/DateField';
 import { SkeletonList } from '@/components/Skeletons';
 import { dateFrom, printDate, showDate } from '@/lib/expenseDay';
 import { todayIso } from '@/data/personal';
-import { useAttendance } from '@/data/companyWorkday';
-import { displayName, isGhost } from '@/data/types';
+import { useAttendance, useAttendanceTouches } from '@/data/companyWorkday';
+import { canOfferUndo } from '@/data/companyUndo';
+import { errorLanguage } from '@/lib/errorLanguage';
+import { displayName, isAwaited } from '@/data/types';
 import { fill, plural, useStrings } from '@/i18n';
 import { useBottomClearance } from '@/lib/clearance';
 import { useDialog } from '@/lib/dialog';
@@ -110,6 +116,27 @@ function rangeLabel(start: string, end: string, locale: string): string {
   return `${f(start)} – ${f(end)}`;
 }
 
+/** A warning about days a payment misses, with the one thing to do about it. */
+function WageNote({
+  text,
+  action,
+  onPress,
+}: {
+  text: string;
+  action: string | null;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <View style={{ paddingTop: theme.spacing.sm, gap: theme.spacing.xs, alignItems: 'flex-start' }}>
+      <Text variant="caption" style={{ color: theme.color.warning }}>
+        {text}
+      </Text>
+      {action ? <Chip label={action} onCard onPress={onPress} /> : null}
+    </View>
+  );
+}
+
 /** What a paid row needs to print its slip. */
 interface Slip extends SlipKey {
   readonly line: ReturnType<typeof buildWageRun>[number];
@@ -125,6 +152,9 @@ function CompanyWagesScreenInner() {
   const [collapseRef, collapse] = useCollapsingTitle();
   const { t, locale } = useStrings();
   const view = useCompanyEntries(groupId);
+  const attendance = useAttendance(groupId);
+  const touches = useAttendanceTouches(groupId);
+  const rule = usePayRule(groupId);
   const pay = usePayWages(groupId);
   const payDueMut = usePayWageDue(groupId);
   // One id per (person, amount): a retry after a dropped connection replays instead of paying twice.
@@ -175,6 +205,19 @@ function CompanyWagesScreenInner() {
     m.left_at && m.employment_ended_on && m.employment_ended_on >= shiftDay(todayIso(), -60)
       ? m.employment_ended_on
       : null;
+  // Days marked, changed or removed after they were paid for: nothing else would ever say so.
+  const changesOf = (memberId: string) =>
+    wageChangesAfterPayment({
+      entries: view.entries,
+      touches,
+      marks: attendance.values(),
+      rule,
+      memberId,
+      start,
+      end,
+    });
+  // Someone never paid can start at their first worked day instead of the period on screen.
+  const [startFrom, setStartFrom] = useState<Record<string, string>>({});
   const people = view.members.filter(
     (m) =>
       // The server pays members only (waves_company_wage_pay rejects any other role).
@@ -184,7 +227,8 @@ function CompanyWagesScreenInner() {
           (view.isOwner || (view.isManager && m.manager_id === view.me?.id)) &&
           (nextWagePeriod(view.entries, m.id, shiftDay(lastDayOf(m)!, -6), lastDayOf(m)!) !==
             null ||
-            wageDueOutstanding(view.entries, m.id) > 0n)
+            wageDueOutstanding(view.entries, m.id) > 0n ||
+            changesOf(m.id).length > 0)
         : view.manageableIds.has(m.id)),
   );
   // Each person is paid up to `end`, or to their last working day if they left earlier.
@@ -192,13 +236,18 @@ function CompanyWagesScreenInner() {
     const last = lastDayOf(people.find((p) => p.id === memberId) ?? { left_at: null });
     return last && last < end ? last : end;
   };
-  const periodOf = (memberId: string) =>
-    nextWagePeriod(
+  const firstStartOf = (memberId: string): string =>
+    endOf(memberId) < start ? shiftDay(endOf(memberId), -6) : start;
+  const periodOf = (memberId: string) => {
+    const first = firstStartOf(memberId);
+    const from = startFrom[memberId];
+    return nextWagePeriod(
       view.entries,
       memberId,
-      endOf(memberId) < start ? shiftDay(endOf(memberId), -6) : start,
+      from && from < first ? from : first,
       endOf(memberId),
     );
+  };
   const startOf = (memberId: string): string => periodOf(memberId)?.start ?? start;
   const rateOf = (memberId: string): bigint => {
     const m = people.find((p) => p.id === memberId);
@@ -206,8 +255,6 @@ function CompanyWagesScreenInner() {
   };
 
   // Days come from attendance for this period (present = 1, half = 0.5) until the person is edited.
-  const attendance = useAttendance(groupId);
-  const rule = usePayRule(groupId);
   // The person's saved pay type decides how the row starts; attendance fills days, hours and overtime.
   const defaultRow = (memberId: string): WageRow => {
     const m = people.find((p) => p.id === memberId);
@@ -245,7 +292,7 @@ function CompanyWagesScreenInner() {
     }
     return { termMap: map, badIds: bad };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [terms, view.entries, people.length, start, end, attendance, rule]);
+  }, [terms, view.entries, people.length, start, end, attendance, rule, startFrom]);
 
   const statusOf = (memberId: string): WageStatus =>
     wageStatus(
@@ -254,6 +301,7 @@ function CompanyWagesScreenInner() {
       rule.leave,
       startOf(memberId),
       endOf(memberId),
+      attendance.values(),
     );
   const statuses = new Map(people.map((m) => [m.id, statusOf(m.id)] as const));
   const countOf = (f: Filter): number =>
@@ -485,12 +533,19 @@ function CompanyWagesScreenInner() {
             icon: 'time' as const,
             label: t.company.wagesLeave,
           }
-        : {
-            fg: theme.color.negative,
-            bg: theme.color.negativeSoft,
-            icon: 'close-circle' as const,
-            label: t.company.wagesAbsent,
-          };
+        : s === 'unmarked'
+          ? {
+              fg: theme.color.textMuted,
+              bg: theme.color.surfaceMuted,
+              icon: 'ellipse-outline' as const,
+              label: t.company.wagesNotMarked,
+            }
+          : {
+              fg: theme.color.negative,
+              bg: theme.color.negativeSoft,
+              icon: 'close-circle' as const,
+              label: t.company.wagesAbsent,
+            };
   const toggle = <T,>(set: Set<T>, v: T): Set<T> => {
     const next = new Set(set);
     if (next.has(v)) next.delete(v);
@@ -593,7 +648,7 @@ function CompanyWagesScreenInner() {
               {marked ? (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                   <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
-                    {(['all', 'present', 'leave', 'absent'] as const).map((f) => {
+                    {(['all', 'present', 'leave', 'absent', 'unmarked'] as const).map((f) => {
                       const on = filter === f;
                       const look = f === 'all' ? null : statusLook(f);
                       const label = `${f === 'all' ? t.company.wagesAll : look!.label} (${countOf(f)})`;
@@ -652,8 +707,16 @@ function CompanyWagesScreenInner() {
                   const line = lines.find((l) => l.memberId === m.id);
                   const ticked = !!line && !skipped.has(m.id);
                   const isOpen = open.has(m.id) && !paid;
-                  const look = statusLook(statuses.get(m.id) ?? 'absent');
+                  const look = statusLook(statuses.get(m.id) ?? 'unmarked');
                   const name = displayName(m, null, null, t.misc.someone);
+                  const changes = changesOf(m.id);
+                  // Asked before the first payment only; choosing it moves this person's start.
+                  const before = period
+                    ? unpaidDaysBefore(view.entries, attendance.values(), m.id, period.start)
+                    : null;
+                  const beforeText = before
+                    ? unpaidBeforeText(before, errorLanguage(), (iso) => showDate(iso, locale))
+                    : null;
                   const patch = (next: Partial<typeof row>): void => {
                     setDone(false);
                     setTerms((cur) => ({ ...cur, [m.id]: { ...row, ...next } }));
@@ -662,7 +725,7 @@ function CompanyWagesScreenInner() {
                     <View
                       key={m.id}
                       style={{
-                        opacity: paid && !slipFor(m.id) ? 0.5 : 1,
+                        opacity: paid && !slipFor(m.id) && changes.length === 0 ? 0.5 : 1,
                         paddingVertical: theme.spacing.sm,
                         borderTopWidth: idx === 0 ? 0 : 1,
                         borderTopColor: theme.color.border,
@@ -717,7 +780,7 @@ function CompanyWagesScreenInner() {
                             minHeight: 48,
                           }}
                         >
-                          <PersonAvatar member={m} name={name} ghost={isGhost(m)} size={36} />
+                          <PersonAvatar member={m} name={name} ghost={isAwaited(m)} size={36} />
                           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                             <Text variant="body" numberOfLines={1} style={{ fontWeight: '600' }}>
                               {name}
@@ -864,6 +927,47 @@ function CompanyWagesScreenInner() {
                           )}
                         </Pressable>
                       </View>
+                      {changes.map((change) => {
+                        const entry = view.entries.find((e) => e.id === change.entryId);
+                        const note = wageChangeText(
+                          change,
+                          errorLanguage(),
+                          (iso) => showDate(iso, locale),
+                          !!entry &&
+                            canOfferUndo(entry, {
+                              isOwner: view.isOwner,
+                              meId: view.me?.id ?? null,
+                            }),
+                        );
+                        return (
+                          <WageNote
+                            key={change.entryId}
+                            text={note.text}
+                            action={note.action}
+                            onPress={() =>
+                              router.push(
+                                `/group/${groupId}/company-entry-view?entry=${change.entryId}`,
+                              )
+                            }
+                          />
+                        );
+                      })}
+                      {before && beforeText ? (
+                        <WageNote
+                          text={beforeText.text}
+                          action={beforeText.action}
+                          onPress={() => {
+                            setDone(false);
+                            setStartFrom((cur) => ({ ...cur, [m.id]: before.from }));
+                            // Typed days were for the shorter period: fill them again from attendance.
+                            setTerms((cur) => {
+                              const next = { ...cur };
+                              delete next[m.id];
+                              return next;
+                            });
+                          }}
+                        />
+                      ) : null}
                       {paid && slipFor(m.id) ? (
                         <View style={{ paddingTop: theme.spacing.sm, alignItems: 'flex-start' }}>
                           <Chip

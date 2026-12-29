@@ -15,7 +15,7 @@ import { PersonAvatar } from '@/components/PersonAvatar';
 import { ListRow, SectionHeader, StandardCard } from '@/components/standard';
 import { usePoolBalance, usePostPool, type CompanyView } from '@/data/companyEntries';
 import { todayIso } from '@/data/personal';
-import { displayName, isGhost, type MemberRow } from '@/data/types';
+import { displayName, isAwaited, type MemberRow } from '@/data/types';
 import { useStrings } from '@/i18n';
 
 type Action = 'allocation' | 'pool_return' | 'pool_adjustment';
@@ -40,7 +40,7 @@ function ManagerRow({
         <PersonAvatar
           member={manager}
           name={displayName(manager)}
-          ghost={isGhost(manager)}
+          ghost={isAwaited(manager)}
           size={36}
         />
       }

@@ -61,7 +61,7 @@ import { useAttendance, useWorkdayAccess, useWorkTasks } from '@/data/companyWor
 import { employeeDue, hasHistory } from '@/data/employeeDetail';
 import { useRemoveMember } from '@/data/hooks';
 import { todayIso } from '@/data/personal';
-import { displayName, isGhost } from '@/data/types';
+import { displayName, isAwaited } from '@/data/types';
 import { fill, useStrings } from '@/i18n';
 import { useBottomClearance } from '@/lib/clearance';
 import { useDialog } from '@/lib/dialog';
@@ -527,7 +527,7 @@ export default function CompanyStatementScreen() {
                                 <PersonAvatar
                                   member={manager}
                                   name={displayName(manager, null, null, t.misc.someone)}
-                                  ghost={isGhost(manager)}
+                                  ghost={isAwaited(manager)}
                                   size={28}
                                 />
                                 <Text

@@ -43,7 +43,7 @@ import { useCalendar } from '@/data/companyCalendar';
 import { useAttendance, useWorkTasks } from '@/data/companyWorkday';
 import { employmentPeople, isNotEmployed } from '@/data/companyEmployment';
 import { todayIso } from '@/data/personal';
-import { displayName, isGhost, type MemberRow } from '@/data/types';
+import { displayName, isAwaited, type MemberRow } from '@/data/types';
 import { fill, plural, useStrings } from '@/i18n';
 import { showDate } from '@/lib/expenseDay';
 import { useBottomClearance } from '@/lib/clearance';
@@ -354,7 +354,7 @@ export function CompanyPeople({
                     borderStartColor: theme.color.border,
                   }}
                 >
-                  <PersonAvatar member={m} name={name} ghost={isGhost(m)} size={36} />
+                  <PersonAvatar member={m} name={name} ghost={isAwaited(m)} size={36} />
                   <View style={{ flexShrink: 1 }}>
                     <Text numberOfLines={1} style={{ fontWeight: '600' }}>
                       {name}
@@ -408,7 +408,7 @@ export function CompanyPeople({
                 key={r.id}
                 member={m}
                 name={r.name}
-                ghost={isGhost(m)}
+                ghost={isAwaited(m)}
                 role={r.role}
                 employeeId={m.employee_id}
                 note={

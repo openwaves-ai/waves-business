@@ -4,10 +4,12 @@
 import { useMemo } from 'react';
 import {
   materialiseAttendance,
+  materialiseAttendanceTouches,
   materialiseWorkTasks,
   MutationKind,
   workdayCounts,
   type AttendanceStatus,
+  type AttendanceTouch,
   type CompanyAttendanceSetPayload,
   type CompanyWorkSetPayload,
   type MirrorAttendance,
@@ -26,6 +28,15 @@ export { todayIso };
 export function useAttendance(groupId: string): ReadonlyMap<string, MirrorAttendance> {
   const { mirror } = useSync();
   return useMemo(() => materialiseAttendance(mirror, NO_QUEUE, { groupId }), [mirror, groupId]);
+}
+
+/** When each day was first marked and last changed, removed marks included. */
+export function useAttendanceTouches(groupId: string): readonly AttendanceTouch[] {
+  const { mirror } = useSync();
+  return useMemo(
+    () => materialiseAttendanceTouches(mirror, NO_QUEUE, { groupId }),
+    [mirror, groupId],
+  );
 }
 
 export function useWorkTasks(groupId: string): readonly MirrorWorkTask[] {

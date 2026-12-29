@@ -477,6 +477,11 @@ export function isGhost(member: Pick<MemberRow, 'profile_id'>): boolean {
   return member.profile_id === null;
 }
 
+/** Still expected: no account yet, and not somebody who left (a deleted account leaves such a row). */
+export function isAwaited(member: Pick<MemberRow, 'profile_id' | 'left_at'>): boolean {
+  return isGhost(member) && !member.left_at;
+}
+
 /**
  * How this person is paid: the rail, and the handle on it.
  *
