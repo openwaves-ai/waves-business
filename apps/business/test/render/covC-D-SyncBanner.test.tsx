@@ -107,7 +107,7 @@ describe('SyncBanner', () => {
     // The vendor's own screen shows the vendor's refusal, not the first one in the queue.
     const shown = text(<StalledSyncBanner groupId="g1" aboutId="v1" />);
     expect(shown).toContain('Vendor: Sharma Traders');
-    expect(shown).toContain('Not saved. This phone number is not valid.');
+    expect(shown).toContain('Not saved. Enter a phone number using digits only');
     expect(shown).toContain('Open again');
     expect(shown).not.toContain('Try again');
     await H.fire();
