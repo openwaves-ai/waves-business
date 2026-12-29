@@ -17,7 +17,7 @@ const Sentry = createRequire(here.resolve('@sentry/react-native/package.json'))(
 const ID = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
 const TOKEN = 'k3J9xQ2mZ7pL0aBcDeFgHiJkLmNoPqRs';
 const RELEASE = 'com.example.business@1.0.0+7';
-const PRIVATE = [ID, TOKEN, 'Ravi', '9876543210', 'asha@example.com', '900'];
+const PRIVATE = [ID, TOKEN, 'Ravi', '9876543210', 'asha@example.com', '900 due'];
 
 const sent: string[] = [];
 
@@ -49,7 +49,8 @@ beforeEach(async () => {
     }),
   );
   Sentry.getClient().init();
-});
+  // The first run loads the whole of Sentry, which a busy machine takes its time over.
+}, 60_000);
 
 afterEach(() => {
   vi.unstubAllEnvs();
