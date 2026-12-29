@@ -21,7 +21,7 @@ vi.mock('@sentry/react-native', () => ({
   captureException: h.captureException,
   wrap: h.wrap,
 }));
-vi.mock('@waves/core', () => ({ scrub: h.scrub }));
+vi.mock('@waves/core', () => ({ scrub: h.scrub, scrubSpan: h.scrub, scrubTransaction: h.scrub }));
 vi.mock('../src/lib/buildIdentity', () => ({ buildIdentity: () => ({ commit: h.commit }) }));
 
 async function load(dsn: string, { dev = false, env }: { dev?: boolean; env?: string } = {}) {

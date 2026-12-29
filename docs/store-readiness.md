@@ -27,8 +27,18 @@ The owner's checklist, in order and with links: [store/owner-steps.md](store/own
 | 7   | Both  | Privacy label and Data safety form must match every SDK                                                                           | Drafted from the code in [store/](store/). Check them against the built app and a network capture                                                                                                                                                                     |
 | 8   | Both  | Staff details are entered by an employer, not by the person                                                                       | Open. The policy should say who is responsible for staff data (employer) and how an employee asks for a copy or removal                                                                                                                                               |
 | 9   | Apple | Extra businesses and extra storage are subscriptions; prices and terms must show before buying (3.1.2)                            | Not tested: no products exist for this app yet. Test buying and restoring in the sandbox                                                                                                                                                                              |
-| 10  | Both  | Push notifications from the server do not arrive: there is no Expo project, and the server sends through Expo                     | Open, owner decides. The app says so honestly and does not crash. Two ways out: "Push notifications" in [release.md](release.md)                                                                                                                                      |
+| 10  | Both  | Push notifications from the server do not arrive yet: the Expo project exists, but has no Firebase or Apple key                   | Open. The app says so honestly and does not crash. What to add: "Push notifications" in [release.md](release.md)                                                                                                                                                      |
 | 11  | Both  | The export is not complete: the server's file leaves out attendance, clients, estimates and client bills, orders, tasks and files | The words are corrected in both apps, in four languages, and a test keeps them so. Checked against `business-export-data` (Waves branch `feat/business-functions`, ba1921647). Widening the file is a later feature: add those tables to JSON first, then CSV and PDF |
+
+## Updates over the air
+
+The app can take JavaScript updates from its own signed server; nothing is published yet. Both stores allow this for
+interpreted code that does not change what the app is for: Apple's license agreement 3.3.1(B), and Google's Device and
+Network Abuse policy. Apple's guideline 2.5.2 is stricter in words, so a new feature goes into a store version and an update
+only repairs. The texts, links and our rules: "What the stores allow" in [ota.md](ota.md).
+
+Not proven yet, because no build with updates has run on a phone: a normal start with the server missing or slow, and the
+refusal of an update signed with another key. The steps are under "Try an update on this computer" there.
 
 ## Later features
 

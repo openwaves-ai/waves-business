@@ -1,36 +1,51 @@
 #!/usr/bin/env node
 /**
- * Publish an over-the-air update to R2 for the self-hosted `ota` edge function.
+ * Publish a Waves Business update to R2, for the `business-ota` edge function.
  *
- *   npx expo export --platform android --platform ios --output-dir dist
- *   node scripts/ota-publish.mjs [--platform all|android|ios] [--channel production]
+ *   npx expo export --platform android --output-dir dist
+ *   node scripts/ota-publish.mjs --prepare --platform android [--channel production]
+ *   node scripts/ota-publish.mjs --platform android [--channel production]
  *                                [--message "..."] [--dry-run]
- *   node scripts/ota-publish.mjs --rollback <folderId> [--platform ..] [--channel ..]
+ *   node scripts/ota-publish.mjs --rollback <folderId> --platform android [--channel ..]
  *
- * Layout written (read by supabase/functions/ota/handler.ts, see docs/ota.md):
+ * To try an update on this computer, with a throwaway key and without Cloudflare, add
+ * `--out <folder> --cert <certificate>` to the first two calls: see docs/ota.md.
+ *
+ * Layout written (read by supabase/functions/business-ota in the Waves repo):
  *   ota/<runtime>/<folder>/...                                     immutable files + metadata.json + expoConfig.json
  *   ota/<runtime>/<channel>/<platform>/<updateId>/manifest.json    the manifest, built and SIGNED here
  *   ota/<runtime>/<channel>/<platform>/<updateId>/manifest.sig
  *   ota/<runtime>/<channel>/<platform>/directive.sig
  *   ota/<runtime>/<channel>/<platform>/latest.json                 the pointer, written LAST (the atomic switch)
  *
- * Env: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, OTA_R2_BUCKET,
- *      OTA_ASSET_BASE_URL (public https URL of the bucket), OTA_PRIVATE_KEY (PEM).
+ * Env: BUSINESS_OTA_R2_ACCOUNT_ID, BUSINESS_OTA_R2_ACCESS_KEY_ID,
+ *      BUSINESS_OTA_R2_SECRET_ACCESS_KEY, BUSINESS_OTA_R2_BUCKET,
+ *      BUSINESS_OTA_ASSET_BASE_URL (public https URL of the bucket),
+ *      BUSINESS_OTA_PRIVATE_KEY (PEM). The names differ from those of Waves on purpose.
  *      The signing key exists only where this script runs, never in the edge function.
+ * It refuses anything that is not Waves Business: see ota-identity.mjs.
  * No dependencies: requests are signed with AWS SigV4 by hand.
  */
 
-import { X509Certificate, createHash, createHmac, createSign, randomUUID } from 'node:crypto';
+import { createHash, createHmac, createSign, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 
+import {
+  IDENTITY,
+  assertBusinessUpdate,
+  assertReadyForPublic,
+  businessCertificate,
+} from './ota-identity.mjs';
 import { verifyPublishedMetadata } from './ota-verify.mjs';
 
 const { values: args } = parseArgs({
   options: {
     platform: { type: 'string', default: 'all' },
+    out: { type: 'string' },
+    cert: { type: 'string' },
     channel: { type: 'string', default: process.env.OTA_CHANNEL || 'production' },
     dist: { type: 'string', default: 'dist' },
     message: { type: 'string', default: '' },
@@ -43,11 +58,22 @@ const dryRun = args['dry-run'];
 const platforms = args.platform === 'all' ? ['android', 'ios'] : [args.platform];
 if (!platforms.every((p) => p === 'android' || p === 'ios'))
   fail(`bad --platform ${args.platform}`);
-if (!/^[A-Za-z0-9._-]{1,64}$/.test(args.channel)) fail(`bad --channel ${args.channel}`);
+if (!IDENTITY.channels.includes(args.channel)) fail(`bad --channel ${args.channel}`);
+if (args.cert && !args.out) fail('--cert is for a local try with --out only');
+if (args.rollback && args.out) fail('--rollback works on the real bucket, not with --out');
 
 function fail(message) {
   console.error(`ota-publish: ${message}`);
   process.exit(1);
+}
+
+/** The result of `check`, or the end of this run with its reason. */
+function must(check) {
+  try {
+    return check();
+  } catch (error) {
+    return fail(error.message);
+  }
 }
 
 // ───────────────────────────────────────────────────────────── R2 (SigV4) ──
@@ -57,12 +83,15 @@ const hmac = (key, data) => createHmac('sha256', key).update(data).digest();
 
 function r2() {
   const need = (name) => process.env[name] || fail(`${name} is not set`);
-  const account = need('R2_ACCOUNT_ID');
+  const account = need('BUSINESS_OTA_R2_ACCOUNT_ID');
+  const bucket = need('BUSINESS_OTA_R2_BUCKET');
+  if (bucket !== IDENTITY.bucket)
+    fail(`the bucket is ${bucket}, not ${IDENTITY.bucket}, the one of Waves Business`);
   return {
     host: `${account}.r2.cloudflarestorage.com`,
-    bucket: need('OTA_R2_BUCKET'),
-    accessKey: need('R2_ACCESS_KEY_ID'),
-    secretKey: need('R2_SECRET_ACCESS_KEY'),
+    bucket,
+    accessKey: need('BUSINESS_OTA_R2_ACCESS_KEY_ID'),
+    secretKey: need('BUSINESS_OTA_R2_SECRET_ACCESS_KEY'),
   };
 }
 
@@ -103,6 +132,12 @@ async function request(method, key, body = Buffer.alloc(0), headers = {}) {
 }
 
 async function put(key, body, contentType, cacheControl) {
+  if (args.out) {
+    const file = join(args.out, key);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, body);
+    return;
+  }
   const response = await request('PUT', key, body, {
     'content-type': contentType,
     'cache-control': cacheControl,
@@ -115,13 +150,21 @@ async function put(key, body, contentType, cacheControl) {
 // `--prepare` (CI build job, no secrets) resolves config + runtime versions into
 // <dist>/ota-inputs.json; the publish job then needs no node_modules at all.
 const inputsPath = join(args.dist, 'ota-inputs.json');
+// npx is a .cmd file on Windows, which only a shell can start. The arguments are all ours.
+const npx = (npxArgs, options) =>
+  execFileSync('npx', npxArgs, { ...options, shell: process.platform === 'win32' });
 let config;
 let runtimes;
-if (!args.prepare && existsSync(inputsPath)) {
-  ({ config, runtimes } = JSON.parse(readFileSync(inputsPath, 'utf8')));
+if (!args.prepare && !args.rollback && existsSync(inputsPath)) {
+  const inputs = JSON.parse(readFileSync(inputsPath, 'utf8'));
+  ({ config, runtimes } = inputs);
+  // Prepared without the native check, or for the other channel: not what was approved.
+  if (inputs.local && !args.out) fail('this export was prepared with --out: it is for a local try');
+  if (inputs.channel !== args.channel)
+    fail(`this export was prepared for ${inputs.channel}, not ${args.channel}`);
 } else {
   config = JSON.parse(
-    execFileSync('npx', ['expo', 'config', '--json', '--type', 'public'], {
+    npx(['expo', 'config', '--json', '--type', 'public'], {
       encoding: 'utf8',
       env: { ...process.env, OTA_CHANNEL: args.channel },
       stdio: ['ignore', 'pipe', 'inherit'],
@@ -130,63 +173,57 @@ if (!args.prepare && existsSync(inputsPath)) {
 
   /** The same runtime version the installed app computes from app.json. */
   const fingerprintFull = (platform, channel = 'production') => {
-    const out = execFileSync(
-      'npx',
-      ['expo-updates', 'fingerprint:generate', '--platform', platform, '--debug'],
-      {
-        encoding: 'utf8',
-        // The channel header sits in the Expo config and moves the hash, though the
-        // native code is the same on every channel: the guard always uses production.
-        env: { ...process.env, OTA_CHANNEL: channel },
-        stdio: ['ignore', 'pipe', 'inherit'],
-        maxBuffer: 64 * 1024 * 1024, // --debug output is >1 MB
-      },
-    );
+    const out = npx(['expo-updates', 'fingerprint:generate', '--platform', platform, '--debug'], {
+      encoding: 'utf8',
+      // The channel header sits in the Expo config and moves the hash, though the
+      // native code is the same on every channel: the guard always uses production.
+      env: { ...process.env, OTA_CHANNEL: channel },
+      stdio: ['ignore', 'pipe', 'inherit'],
+      maxBuffer: 64 * 1024 * 1024, // --debug output is >1 MB
+    });
     return JSON.parse(out.slice(out.indexOf('{')));
   };
-  const fingerprint = (platform, channel) => fingerprintFull(platform, channel).hash;
-  // A fixed runtime string ("native-1") is guarded by native-fingerprint.json:
-  // the native fingerprint recorded on CI for that runtime. If this commit's
-  // native side differs, its JS may call native code the installed binary lacks,
-  // so refuse: bump runtimeVersion and ship a store build instead. Computed on
-  // CI only, because the fingerprint depends on the node_modules layout.
-  const guardPath = new URL('../native-fingerprint.json', import.meta.url);
-  const guard = existsSync(guardPath) ? JSON.parse(readFileSync(guardPath, 'utf8')) : null;
+  // The runtime ("business-1") is guarded by native-fingerprint.json: the native
+  // fingerprint recorded on CI for that runtime. If this commit's native side differs,
+  // its JS may call native code the installed binary lacks, so refuse: bump
+  // runtimeVersion and ship a store build instead. Computed on CI only, because the
+  // fingerprint depends on the node_modules layout.
+  const guard = JSON.parse(
+    readFileSync(new URL('../native-fingerprint.json', import.meta.url), 'utf8'),
+  );
   const runtimeFor = (platform) => {
     const rv = config.runtimeVersion;
-    if (typeof rv === 'string') {
-      if (guard) {
-        // Always logged, so a failing run can be diffed against a passing one
-        // (the guard once failed intermittently, on platform=all runs only).
-        const full = fingerprintFull(platform);
-        const now = full.hash;
-        console.log(`fingerprint runtime ${rv} ${platform}`); // read by ota-compare-sources.mjs
-        for (const s of full.sources)
-          console.log(`fingerprint source ${s.type} ${s.filePath ?? s.id ?? ''} ${s.hash}`);
-        if (guard.runtime !== rv || guard[platform] !== now)
-          fail(
-            `native code changed since runtime ${rv} (fingerprint ${platform} ${now}, recorded ` +
-              `${guard.runtime}/${guard[platform]}). Bump runtimeVersion in app.json, ship a store ` +
-              `build, and record the new fingerprint in native-fingerprint.json.`,
-          );
-      } else {
-        // First publish for a new runtime: print the value to record.
-        console.log(`native fingerprint ${rv} ${platform} ${fingerprint(platform)}`);
-      }
+    // A rollback serves files that passed this check when they were published.
+    if (args.rollback) return rv;
+    if (args.out) {
+      console.log('local try: the native fingerprint is not checked');
       return rv;
     }
-    if (rv?.policy === 'appVersion') return config.version;
-    if (rv?.policy === 'fingerprint') return fingerprint(platform, args.channel);
-    return fail(`unsupported runtimeVersion ${JSON.stringify(rv)}`);
+    // Always logged, so a failing run can be diffed against a passing one.
+    const full = fingerprintFull(platform);
+    console.log(`fingerprint runtime ${rv} ${platform}`); // read by ota-compare-sources.mjs
+    for (const s of full.sources)
+      console.log(`fingerprint source ${s.type} ${s.filePath ?? s.id ?? ''} ${s.hash}`);
+    if (guard.runtime !== rv || guard[platform] !== full.hash)
+      fail(
+        `the native code is not the one recorded for runtime ${rv} (fingerprint ${platform} ` +
+          `${full.hash}, recorded ${guard.runtime}/${guard[platform]}). If native code changed: ` +
+          `bump runtimeVersion in app.json, ship a store build, and record the new fingerprint ` +
+          `in native-fingerprint.json. See docs/ota.md.`,
+      );
+    return rv;
   };
   runtimes = Object.fromEntries(platforms.map((p) => [p, runtimeFor(p)]));
 }
-for (const p of platforms) {
-  if (!/^[A-Za-z0-9._+-]{1,128}$/.test(runtimes[p] ?? ''))
-    fail(`bad runtime version for ${p}: ${runtimes[p]}`);
-}
+must(() => assertBusinessUpdate({ config, runtimes, platforms, channel: args.channel }));
+// Moving back to an earlier update must stay possible, whatever the link host says today.
+if (args.channel === 'production' && !args.out && !args.rollback)
+  must(() => assertReadyForPublic());
 if (args.prepare) {
-  writeFileSync(inputsPath, JSON.stringify({ config, runtimes }));
+  writeFileSync(
+    inputsPath,
+    JSON.stringify({ config, runtimes, channel: args.channel, local: !!args.out }),
+  );
   console.log(`wrote ${inputsPath}`);
   process.exit(0);
 }
@@ -213,13 +250,28 @@ const CONTENT_TYPES = {
 
 // Both are publisher-side only: the edge function holds no key and builds no
 // manifest, so bucket write access alone cannot get code signed.
-const privateKey = (process.env.OTA_PRIVATE_KEY ?? '').replace(/\\n/g, '\n');
-const assetBase = (process.env.OTA_ASSET_BASE_URL ?? '').replace(/\/+$/, '');
+const privateKey = (process.env.BUSINESS_OTA_PRIVATE_KEY ?? '').replace(/\\n/g, '\n');
+const assetBase = (process.env.BUSINESS_OTA_ASSET_BASE_URL ?? '').replace(/\/+$/, '');
 if (!dryRun) {
-  if (!privateKey.includes('PRIVATE KEY')) fail('OTA_PRIVATE_KEY is not set (PEM)');
-  if (!/^https:\/\//.test(assetBase))
-    fail('OTA_ASSET_BASE_URL must be the https URL of the bucket');
+  if (!privateKey.includes('PRIVATE KEY')) fail('BUSINESS_OTA_PRIVATE_KEY is not set (PEM)');
+  if (
+    !(args.out ? /^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2):\d+$/ : /^https:\/\//).test(
+      assetBase,
+    )
+  )
+    fail(
+      args.out
+        ? 'BUSINESS_OTA_ASSET_BASE_URL must be an address on this computer, like http://localhost:54390'
+        : 'BUSINESS_OTA_ASSET_BASE_URL must be the https URL of the bucket',
+    );
 }
+// A key that is not the pair of the certificate in the app signs updates every phone refuses.
+const certificate = must(() =>
+  businessCertificate(
+    args.cert ?? new URL('../certs/certificate.pem', import.meta.url),
+    privateKey,
+  ),
+);
 const sign = (text) =>
   privateKey ? createSign('RSA-SHA256').update(text).sign(privateKey, 'base64') : 'DRY-RUN';
 
@@ -311,7 +363,6 @@ if (args.rollback) {
     // must not sign hashes someone with bucket write access slipped in.
     const metadataText = await found.text();
     const sigResponse = await request('GET', `ota/${runtimes[p]}/${folder}/metadata.sig`);
-    const certificate = new X509Certificate(readFileSync('certs/certificate.pem'));
     let published;
     try {
       published = verifyPublishedMetadata({
@@ -445,6 +496,17 @@ for (const platform of platforms) {
     }),
   );
 }
+// The address in the manifests must be the public one of this bucket, or no phone can
+// fetch the files. Seen before the pointers move, while nothing has changed for anybody.
+if (!dryRun && !args.out) {
+  const [platform] = platforms;
+  const { bundle } = metadata.fileMetadata[platform];
+  const seen = await fetch(assetUrl(platform, folder, bundle)).catch(() => null);
+  const bytes = seen?.ok ? Buffer.from(await seen.arrayBuffer()) : Buffer.alloc(0);
+  if (createHash('sha256').update(bytes).digest('base64url') !== hashes[runtimes[platform]][bundle])
+    fail(`${assetBase} does not serve the files just uploaded; no phone was given this update`);
+}
 for (const writePointer of pointers) await writePointer();
-if (!dryRun)
+if (args.out) console.log(`written to ${args.out}`);
+else if (!dryRun)
   console.log(`published ${folder} — roll back to a previous one with --rollback <folder>`);

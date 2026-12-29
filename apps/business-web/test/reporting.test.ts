@@ -19,7 +19,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import { scrub } from '@waves/core';
 
-import { SENTRY_DATA_COLLECTION } from '../src/lib/sentryPrivacy';
+import { SENTRY_PRIVACY } from '../src/lib/sentryPrivacy';
 
 import { DIAGNOSIS, SECRETS } from './fixtures';
 
@@ -38,9 +38,27 @@ beforeAll(async () => {
       flush: () => Promise.resolve(true),
     }),
     // The production settings, so this proves what production sends.
-    dataCollection: SENTRY_DATA_COLLECTION,
-    beforeSend: (event) => scrub(event),
+    ...SENTRY_PRIVACY,
+    tracesSampleRate: 1,
   });
+
+  // A timing: a join page that asks the server for somebody by phone number.
+  Sentry.startSpan(
+    {
+      name: `GET /join/${SECRETS.inviteToken}`,
+      attributes: { 'http.query': `?phone=${SECRETS.phone}` },
+    },
+    () =>
+      Sentry.startSpan(
+        {
+          name: `GET https://x.supabase.co/rest/v1/profiles?phone=eq.${SECRETS.phone}`,
+          attributes: {
+            'url.full': `https://x.supabase.co/rest/v1/profiles?name=eq.${SECRETS.description}`,
+          },
+        },
+        () => undefined,
+      ),
+  );
 
   Sentry.setUser({ id: DIAGNOSIS.userId });
   Sentry.addBreadcrumb({
@@ -79,6 +97,11 @@ describe('an error that happened while somebody was splitting a bill', () => {
 
   it.each(Object.entries(SECRETS))('carries no %s', (_field, secret) => {
     expect(wire()).not.toContain(secret);
+  });
+
+  it('sends the timing as routes', () => {
+    expect(wire()).toContain('"name":"GET /join/[id]"');
+    expect(wire()).toContain('"name":"GET https://x.supabase.co/rest/v1/profiles"');
   });
 
   it('still says how much money was involved', () => {
