@@ -39,6 +39,10 @@ export interface VendorLine {
   readonly reviewNote: string | null;
   readonly version: number;
   readonly createdAt: string;
+  /** Vendor bills: when the company confirmed or declined it, so when it began to count. */
+  readonly reviewedAt?: string | null;
+  /** Saved or confirmed on this phone but not on the server yet: its place in the queue. */
+  readonly queuedSeq?: number;
   readonly deleted: boolean;
   readonly pending?: boolean;
   /** Bills: when payment is due. */

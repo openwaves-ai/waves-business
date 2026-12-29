@@ -75,6 +75,7 @@ export function materialiseVendors(
       reviewNote: str(r.review_note),
       version: Number(r.version ?? 1),
       createdAt: String(r.created_at ?? ''),
+      reviewedAt: str(r.reviewed_at),
       deleted: r.deleted_at != null,
       dueOn: r.due_on ? String(r.due_on).slice(0, 10) : null,
       method: str(r.method) as VendorLine['method'],
@@ -126,6 +127,7 @@ export function materialiseVendors(
         reviewNote: null,
         version: 1,
         createdAt: m.clientCreatedAt,
+        queuedSeq: m.seq,
         deleted: false,
         pending: true,
         dueOn: p.dueOn ?? null,
@@ -144,6 +146,7 @@ export function materialiseVendors(
           status: p.to,
           // Confirming after the vendor's reply keeps the decline note, as the server does.
           reviewNote: p.note ?? (old.status === 'rejected' ? old.reviewNote : null),
+          queuedSeq: m.seq,
           pending: true,
         });
     } else if (m.kind === 'company_vendor_entry.void') {

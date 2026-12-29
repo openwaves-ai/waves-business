@@ -234,8 +234,24 @@ export interface VendorReceipt {
 }
 
 /**
- * A payment's receipt: the balance is what remained once every line up to and including it, and the advance
- * handed over with it, counted.
+ * Did `line` count before `payment` was recorded? Dates do not say: a payment can be dated before an entry that
+ * was already there. The server stamps each entry as it saves it, in the order this phone queued them, and what
+ * is still queued comes after what is saved: a phone clock is never compared with the server's. At equal times a
+ * bill or an advance counts, and payments go by receipt number.
+ */
+function countedBefore(line: VendorLine, payment: VendorLine): boolean {
+  if (line.queuedSeq !== undefined || payment.queuedSeq !== undefined)
+    return (line.queuedSeq ?? -1) < (payment.queuedSeq ?? -1);
+  // Compared as plain text: localeCompare puts "23+00:00" after "23.1+00:00".
+  const at = line.reviewedAt ?? line.createdAt;
+  if (at !== payment.createdAt) return at < payment.createdAt;
+  return line.kind !== 'payment' || (line.receiptNo ?? 0) < (payment.receiptNo ?? 0);
+}
+
+/**
+ * A payment's receipt. The balance is what was owed when the payment was recorded, less the payment and the
+ * advance handed over with it, so it agrees with how the amount was split, and an entry added later with an
+ * earlier date does not change a receipt already handed over.
  */
 export function buildReceipt(
   line: VendorLine,
@@ -251,11 +267,7 @@ export function buildReceipt(
       vendorLineCounts(l),
   );
   const upTo = lines.filter(
-    (l) =>
-      l.id === line.id ||
-      l.id === extra?.id ||
-      l.occurredOn < line.occurredOn ||
-      (l.occurredOn === line.occurredOn && l.createdAt <= line.createdAt),
+    (l) => l.id === line.id || l.id === extra?.id || countedBefore(l, line),
   );
   return {
     receiptNo: line.receiptNo ?? null,
@@ -296,7 +308,10 @@ export interface VendorStatementRow {
   readonly balance: bigint;
 }
 
-/** Oldest first, counting lines only, with the running balance after each. */
+/**
+ * Oldest first by date, counting lines only, with the running balance after each. This is the account by date:
+ * for a backdated entry it differs from the receipt, which is the balance when the payment was recorded.
+ */
 export function buildVendorStatement(lines: readonly VendorLine[]): {
   rows: VendorStatementRow[];
   balance: bigint;
