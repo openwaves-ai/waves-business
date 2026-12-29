@@ -19,7 +19,9 @@
  *    entire diagnosis. A number with no name attached identifies nobody.
  *  - **UUIDs.** A group id is a pointer, not the data it points at — and
  *    without it a report cannot be matched to the row that caused it. Only
- *    somebody who already passed RLS can turn one back into a group.
+ *    somebody who already passed RLS can turn one back into a group. Not in a
+ *    URL, though: there the same shape is a sign-in code or part of a trail of
+ *    who opened what, so every URL is cut down to its route (`redactUrl`).
  *
  * Pure, and shared by all three runtimes (mobile, web-lite, edge) so there is
  * one policy rather than three that drift.
@@ -86,6 +88,9 @@ const SENSITIVE_KEYS = new Set([
  * here: its subtree also carries `op`, `description` and a free-form `data`
  * map, any of which can hold an expense description, so it is walked like any
  * other object and only its identifier fields survive.
+ *
+ * `release` is `com.example.app@1.0.0+7`, which the email pattern takes for an
+ * address; blanked, a crash cannot be matched to its build or its source maps.
  */
 const PASS_THROUGH_KEYS = new Set([
   'stacktrace',
@@ -102,6 +107,8 @@ const PASS_THROUGH_KEYS = new Set([
   'traceid',
   'spanid',
   'parentspanid',
+  'release',
+  'dist',
 ]);
 
 const canonicalKey = (key: string): string => key.replace(/[_\-\s]/g, '').toLowerCase();
@@ -174,34 +181,96 @@ const HEX_ID = /^[0-9a-f]+$/i;
  */
 const PG_KEY_VALUE = /(\bKey \([^)]*\)=\()[^)]*\)/g;
 
+/**
+ * `waves_company_leave_policies_set` — a function or table name, long enough to
+ * look opaque. Only whole lower-case words, which no token this app makes is.
+ */
+const WORDS = /^[a-z]+(?:[-_][a-z]+)+$/;
+
+/** A URL, or a path standing on its own ("GET /join/…"), inside a sentence. */
+const URL_IN_TEXT =
+  /(?<![a-z0-9+.-])[a-z][a-z0-9+.-]{1,30}:\/\/[^\s"'<>`]*|(?<![^\s"'(=,])\/[^\s"'<>`]+/gi;
+
+/** A request's own name: everything after the method is its URL, spaces included. */
+const REQUEST = /^(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS) (?=\/|[a-z][a-z0-9+.-]{1,30}:\/\/)/;
+
+/** `tel:`, `mailto:` and the like are nothing but somebody's address. */
+const CONTACT_LINK = /\b(tel|sms|mailto|geo):(?!\/\/)[^\s"'<>]+/gi;
+
+/** `button[aria-label="Pay Ravi"]`: how the browser SDK names what was pressed. */
+const ELEMENT_TEXT = /\[([a-z-]{1,30})="[^"]*"\]/gi;
+
 /** Identity, wherever it appears in a sentence. */
 export function redactText(input: string): string {
+  const request = REQUEST.exec(input);
+  if (request) return request[0] + redactUrl(input.slice(request[0].length));
+  return redactIdentity(
+    input
+      .replace(ELEMENT_TEXT, '[$1]')
+      .replace(CONTACT_LINK, `$1:${REDACTED}`)
+      .replace(URL_IN_TEXT, redactUrl),
+  );
+}
+
+function redactIdentity(input: string): string {
   return input
     .replace(PG_KEY_VALUE, `$1${REDACTED})`)
     .replace(EMAIL, '[email]')
     .replace(VPA, '[vpa]')
     .replace(PHONE, '[phone]')
-    .replace(OPAQUE, (match) => (UUID.test(match) || HEX_ID.test(match) ? match : '[token]'));
+    .replace(OPAQUE, (match) =>
+      UUID.test(match) || HEX_ID.test(match) || WORDS.test(match) ? match : '[token]',
+    );
 }
 
 /**
- * A URL, with everything that travels in one removed.
+ * A URL, cut down to the route it is an example of.
  *
- * The query string goes wholesale: PostgREST puts the filter there, so a failed
- * read of an expense carries `description=eq.Dinner%20with%20Asha` in plain
- * sight. The path is kept — it is what tells you *which* endpoint broke — but
- * an opaque segment in it is an invite token, which grants access to a group
- * and must never be readable in a bug report.
+ * The query and the fragment go wholesale: PostgREST puts the filter there, a
+ * sign-in comes back with its code there, and an invite carries its token there.
+ * So does whoever is named before an `@` in the host.
+ *
+ * In the path only plain lower-case words stay, which is what route, table and
+ * function names are made of. Anything else — an id, a token, a file somebody
+ * named — becomes `[id]`. It is a list of what may stay rather than of pages to
+ * hide, so a page added next year is covered. A route pattern (`/c/[groupId]`)
+ * is already safe and comes back unchanged.
  */
 export function redactUrl(input: string): string {
-  const [path, query] = splitOnce(input, '?');
-  const cleanPath = redactText(path);
-  return query === null ? cleanPath : `${cleanPath}?${REDACTED}`;
+  const bare = input.replace(/[?#][\s\S]*$/, '');
+  const parts = /^([a-z][a-z0-9+.-]*):\/\/([^/]*)([\s\S]*)$/i.exec(bare);
+  if (!parts) return routeOf(bare);
+  const [, scheme = '', authority = '', path = ''] = parts;
+  const web = /^(https?|wss?)$/i.test(scheme);
+  const host = authority.slice(authority.lastIndexOf('@') + 1);
+  // In `wavesbusiness://join/<token>` the "host" is the first step of the path.
+  if (!web) return `${scheme}://${routeOf(host + path)}`;
+  // A bucket's own address: past the host it is all file names.
+  if (/\.r2\.cloudflarestorage\.com$/i.test(host)) return `${scheme}://${host}/[path]`;
+  return `${scheme}://${redactIdentity(host)}${routeOf(path)}`;
 }
 
-function splitOnce(input: string, separator: string): [string, string | null] {
-  const at = input.indexOf(separator);
-  return at === -1 ? [input, null] : [input.slice(0, at), input.slice(at + 1)];
+/** `team`, `leave-policy`, `_next`, `v1`; and `[groupId]`, `(tabs)`, `:id` of a pattern. */
+const ROUTE_WORD = /^(?:[._]?[a-z]+(?:[-_][a-z]+)*|v\d{1,2}|\[[\w.-]+\]|\([\w-]+\)|:\w+|\*+|)$/;
+
+/** Steps of Supabase Storage's own address; the first other word is the bucket. */
+const STORAGE_WORD =
+  /^(?:object|render|image|public|sign|authenticated|upload|resumable|list|info|move|copy|bucket)$/;
+
+function routeOf(path: string): string {
+  const steps = path.split('/');
+  const storage = steps.findIndex((step, i) => step === 'storage' && steps[i + 1] === 'v1');
+  if (storage !== -1) {
+    const bucket = steps.findIndex((step, i) => i > storage + 1 && !STORAGE_WORD.test(step));
+    if (bucket !== -1 && bucket < steps.length - 1) steps.splice(bucket + 1, Infinity, '[path]');
+  }
+  return steps
+    .map((step, i) => {
+      // An invite token is never a word, but nothing after `join` is worth the risk.
+      const secret = steps[i - 1] === 'join' && !/^(?:\[.*\]|:\w+|)$/.test(step);
+      return !secret && step.length <= 60 && ROUTE_WORD.test(step) ? step : '[id]';
+    })
+    .join('/');
 }
 
 /** How deep to walk before giving up; a Sentry event is nowhere near this. */
@@ -251,11 +320,12 @@ function walkChildren(value: object, depth: number, seen: WeakSet<object>): unkn
       out[key] = entry;
       continue;
     }
-    if (SENSITIVE_KEYS.has(canonical)) {
+    if (SENSITIVE_KEYS.has(canonical) || URL_VALUES_KEY.test(canonical)) {
       out[key] = REDACTED;
       continue;
     }
-    if (typeof entry === 'string' && looksLikeUrl(entry)) {
+    // The whole value, so that a space in a file's name does not end the URL early.
+    if (typeof entry === 'string' && URL_KEY.test(canonical) && looksLikeUrl(entry)) {
       out[key] = redactUrl(entry);
       continue;
     }
@@ -264,6 +334,35 @@ function walkChildren(value: object, depth: number, seen: WeakSet<object>): unkn
   return out;
 }
 
+/**
+ * `http.query`, `url.fragment`, `route.params.token`, `query_string`: span fields holding
+ * exactly the part of a URL that `redactUrl` takes off.
+ */
+const URL_VALUES_KEY = /(?:^|\.)(?:query|querystring|fragment|hash|params?|parameters?)(?:\.|$)/;
+
+/** Fields that hold one URL and nothing else, by the last part of their name. */
+const URL_KEY = /(?:^|\.)(?:url|uri|href|full|target|to|from|path|route|referer|referrer)$/;
+
 function looksLikeUrl(value: string): boolean {
-  return /^https?:\/\//i.test(value);
+  return /^(?:\/|[a-z][a-z0-9+.-]*:\/\/)/i.test(value);
+}
+
+/**
+ * One timed step (a request, a screen) on its way out.
+ *
+ * Its `description` is a name the SDK made ("GET https://…", a route), so unlike
+ * a description anywhere else it is cut down rather than blanked: without it the
+ * timing says nothing.
+ */
+export function scrubSpan<T extends object>(span: T): T {
+  const { description } = span as { description?: unknown };
+  const out = scrub(span);
+  return typeof description === 'string' ? { ...out, description: redactText(description) } : out;
+}
+
+/** A whole timing report. The SDK does not send these through `beforeSend`. */
+export function scrubTransaction<T extends object>(event: T): T {
+  const { spans, ...rest } = event as { spans?: unknown };
+  const out = scrub(rest) as T;
+  return Array.isArray(spans) ? { ...out, spans: spans.map((s: object) => scrubSpan(s)) } : out;
 }

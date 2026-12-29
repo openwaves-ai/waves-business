@@ -21,7 +21,7 @@
 
 import * as Sentry from '@sentry/react-native';
 
-import { scrub } from '@waves/core';
+import { scrub, scrubSpan, scrubTransaction } from '@waves/core';
 
 import { buildIdentity } from './buildIdentity';
 
@@ -75,6 +75,15 @@ export function initObservability(): void {
     tracesSampleRate: __DEV__ ? 1.0 : 0.1,
 
     beforeSend: (event) => scrubSentryEvent(event),
+    // Timings do not pass through `beforeSend`, and they name every request and
+    // screen: a request's filter holds names and numbers, a join link its token.
+    beforeSendTransaction: (event) => scrubTransaction(event),
+    // Spans sent on their own, outside a transaction.
+    beforeSendSpan: (span) => scrubSpan(span),
+    // The iPhone's own request log goes into a native crash without passing
+    // through any hook here. The JS side already records the same requests.
+    enableNetworkBreadcrumbs: false,
+
     beforeBreadcrumb: (breadcrumb) => {
       // Console breadcrumbs are the one class the scrubber cannot make safe:
       // `console.log('saving', expense)` produces a sentence with a description
@@ -82,6 +91,12 @@ export function initObservability(): void {
       // navigation, fetch, lifecycle — is diagnosis, and goes through scrub
       // like everything else.
       if (breadcrumb.category === 'console') return null;
+      // What was touched is named by its accessibility label, which on a list of
+      // people is a name and an amount. That there was a touch is enough.
+      if (breadcrumb.category === 'touch' || breadcrumb.category === 'ui.multiClick') {
+        const { category, type, level, timestamp } = breadcrumb;
+        return { category, type, level, timestamp };
+      }
       return scrubSentryEvent(breadcrumb);
     },
   });
