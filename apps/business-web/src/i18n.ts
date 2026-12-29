@@ -1033,7 +1033,7 @@ const en: WebStrings = {
     accountTitle: 'Export your data',
     everythingFree: 'Always free',
     explain:
-      'The file has the entries, people, vendor accounts, leave and calendar you can see. JSON has the most detail; CSV opens in a spreadsheet. Attendance, clients, bills, tasks and files are not in it yet.',
+      'JSON has your profile and, for each business, the entries, people, vendor accounts, leave and calendar you can see. CSV and PDF have the entries and vendor accounts only. Not in any of them yet: attendance, clients, estimates and client bills, orders, tasks, photos and files.',
     format: 'Format',
     formatJson: 'JSON (most detail)',
     formatCsv: 'CSV (spreadsheet)',
@@ -1548,7 +1548,7 @@ const ta: WebStrings = {
     accountTitle: 'உங்கள் தரவை ஏற்றுமதி செய்',
     everythingFree: 'எப்போதும் இலவசம்',
     explain:
-      'நீங்கள் பார்க்கக்கூடிய பதிவுகள், நபர்கள், விற்பனையாளர் கணக்குகள், விடுப்பு, நாட்காட்டி ஆகியவை கோப்பில் இருக்கும். JSON-இல் விவரம் அதிகம்; CSV விரிதாளில் திறக்கும். வருகை, வாடிக்கையாளர்கள், பில்கள், பணிகள், கோப்புகள் இன்னும் இதில் இல்லை.',
+      'JSON-இல் உங்கள் சுயவிவரமும், ஒவ்வொரு வணிகத்திலும் நீங்கள் பார்க்கக்கூடிய பதிவுகள், நபர்கள், விற்பனையாளர் கணக்குகள், விடுப்பு, நாட்காட்டி ஆகியவையும் இருக்கும். CSV, PDF-இல் பதிவுகளும் விற்பனையாளர் கணக்குகளும் மட்டுமே இருக்கும். இவை எதிலும் இன்னும் இல்லாதவை: வருகை, வாடிக்கையாளர்கள், மதிப்பீடுகள், வாடிக்கையாளர் பில்கள், ஆர்டர்கள், பணிகள், படங்கள், கோப்புகள்.',
     format: 'வடிவம்',
     formatJson: 'JSON (அதிக விவரம்)',
     formatCsv: 'CSV (விரிதாள்)',
@@ -2050,7 +2050,7 @@ const hi: WebStrings = {
     accountTitle: 'अपना डेटा निर्यात करें',
     everythingFree: 'हमेशा मुफ़्त',
     explain:
-      'फ़ाइल में वे एंट्री, लोग, वेंडर खाते, छुट्टी और कैलेंडर हैं जो आप देख सकते हैं। JSON में सबसे ज़्यादा ब्योरा है; CSV स्प्रेडशीट में खुलता है। हाज़िरी, ग्राहक, बिल, काम और फ़ाइलें अभी इसमें नहीं हैं।',
+      'JSON में आपकी प्रोफ़ाइल और हर बिज़नेस की वे एंट्री, लोग, वेंडर खाते, छुट्टियाँ और कैलेंडर हैं जिन्हें आप देख सकते हैं। CSV और PDF में सिर्फ़ एंट्री और वेंडर खाते हैं। अभी इनमें से किसी में नहीं: हाज़िरी, ग्राहक, एस्टिमेट और ग्राहक के बिल, ऑर्डर, काम, तस्वीरें और फ़ाइलें।',
     format: 'प्रारूप',
     formatJson: 'JSON (सबसे ज़्यादा ब्योरा)',
     formatCsv: 'CSV (स्प्रेडशीट)',
@@ -2574,7 +2574,7 @@ const ar: WebStrings = {
     accountTitle: 'تصدير بياناتك',
     everythingFree: 'مجاني دائمًا',
     explain:
-      'يضم الملف ما يمكنك رؤيته من القيود والأشخاص وحسابات الموردين والإجازات والتقويم. ملف JSON هو الأكثر تفصيلًا، وCSV يُفتح في جدول بيانات. الحضور والعملاء والفواتير والمهام والملفات ليست فيه بعد.',
+      'يضم ملف JSON ملفك الشخصي، ولكل شركة ما يمكنك رؤيته من القيود والأشخاص وحسابات الموردين والإجازات والتقويم. ويضم CSV وPDF القيود وحسابات الموردين فقط. وما ليس في أي منها بعد: الحضور والعملاء وعروض الأسعار وفواتير العملاء والطلبات والمهام والصور والملفات.',
     format: 'الصيغة',
     formatJson: 'JSON (الأكثر تفصيلًا)',
     formatCsv: 'CSV (جدول بيانات)',
