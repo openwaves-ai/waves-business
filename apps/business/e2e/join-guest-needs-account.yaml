@@ -23,6 +23,6 @@ appId: app.waves.business
 - extendedWaitUntil:
     visible: 'Create an account to join'
     timeout: 30000
-- assertVisible: '.*You are using Waves as a guest.*'
+- assertVisible: '.*You are using Waves Business as a guest.*'
 - assertNotVisible: 'Join this group'
 - assertNotVisible: '.*[Cc]ontinue as (a )?guest.*'

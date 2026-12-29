@@ -72,11 +72,11 @@ run_voice "voice heard, backgrounded"
 
 # Plain links, cold and warm.
 a shell am force-stop "$PKG"
-send "voice"; unlock; expect "plain voice, cold" "Tell Waves"
+send "voice"; unlock; expect "plain voice, cold" "Tell Waves Business"
 a shell am force-stop "$PKG"
 send "capture"; unlock; expect "plain capture, cold" "Save an expense"
 go_home
-send "voice"; unlock; expect "plain voice, backgrounded" "Tell Waves"
+send "voice"; unlock; expect "plain voice, backgrounded" "Tell Waves Business"
 
 # Locked (only when the app lock is on and LOCK_PIN is known): wait past the
 # "ask again after" window so the lock comes back, then tap.

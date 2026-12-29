@@ -40,7 +40,7 @@ async function open(query: string) {
 describe('oauth consent', () => {
   it('refuses a link with no authorization id without asking the server', async () => {
     await open('');
-    await screen.findByText(/missing something Waves needs/);
+    await screen.findByText(/missing something Waves Business needs/);
     expect(oauth.getAuthorizationDetails).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Back to developers'));
     expect(api.router.push).toHaveBeenCalledWith('/');
@@ -49,7 +49,7 @@ describe('oauth consent', () => {
   it('renders no Approve when the details call fails', async () => {
     oauth.getAuthorizationDetails.mockResolvedValue({ data: null, error: new Error('spent') });
     await open('authorization_id=az1');
-    await screen.findByText('Waves will not show this request.');
+    await screen.findByText('Waves Business will not show this request.');
     expect(screen.queryByText('Approve')).toBeNull();
   });
 

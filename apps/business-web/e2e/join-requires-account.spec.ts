@@ -153,7 +153,7 @@ test.describe('invite link needs an account', () => {
 
     await expect(page.getByRole('button', { name: 'Create an account to join' })).toBeVisible();
     await expect(page.getByTestId('join-account-why')).toContainText(
-      'You are using Waves as a guest. Create a free account to join Goa trip.',
+      'You are using Waves Business as a guest. Create a free account to join Goa trip.',
     );
     await expect(page.getByRole('button', { name: /^join goa trip$/i })).toHaveCount(0);
     expect(server.joins).toEqual([]);
