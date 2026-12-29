@@ -7818,7 +7818,7 @@ const en: UiStrings = {
     deleteRowHint: 'Remove your account and personal details',
     deleteTitle: 'Delete account',
     deleteIntro:
-      'This cannot be undone. Please read what it does and does not remove — the second part is the one that surprises people.',
+      'This cannot be undone. Please read what stays and what is removed. What stays is the part that surprises people.',
     deleteGoesTitle: 'What is removed',
     deleteGoesBody:
       'Your name, photo, payment handle, country, language and notification settings. Your sign-in, so this account can no longer be opened, here or in the Waves app. Your devices, notification history and purchases.',

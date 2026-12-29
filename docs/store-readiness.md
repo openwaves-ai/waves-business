@@ -27,8 +27,18 @@ The owner's checklist, in order and with links: [store/owner-steps.md](store/own
 | 7   | Both  | Privacy label and Data safety form must match every SDK                                                                           | Drafted from the code in [store/](store/). Check them against the built app and a network capture                                                                                                                                                                     |
 | 8   | Both  | Staff details are entered by an employer, not by the person                                                                       | Open. The policy should say who is responsible for staff data (employer) and how an employee asks for a copy or removal                                                                                                                                               |
 | 9   | Apple | Extra businesses and extra storage are subscriptions; prices and terms must show before buying (3.1.2)                            | Not tested: no products exist for this app yet. Test buying and restoring in the sandbox                                                                                                                                                                              |
-| 10  | Both  | Push notifications from the server do not arrive: there is no Expo project, and the server sends through Expo                     | Open, owner decides. The app says so honestly and does not crash. Two ways out: "Push notifications" in [release.md](release.md)                                                                                                                                      |
+| 10  | Both  | Push notifications from the server do not arrive yet: the Expo project exists, but has no Firebase or Apple key                   | Open. The app says so honestly and does not crash. What to add: "Push notifications" in [release.md](release.md)                                                                                                                                                      |
 | 11  | Both  | The export is not complete: the server's file leaves out attendance, clients, estimates and client bills, orders, tasks and files | The words are corrected in both apps, in four languages, and a test keeps them so. Checked against `business-export-data` (Waves branch `feat/business-functions`, ba1921647). Widening the file is a later feature: add those tables to JSON first, then CSV and PDF |
+
+## Updates over the air
+
+The app can take JavaScript updates from its own signed server; nothing is published yet. Both stores allow this for
+interpreted code that does not change what the app is for: Apple's license agreement 3.3.1(B), and Google's Device and
+Network Abuse policy. Apple's guideline 2.5.2 is stricter in words, so a new feature goes into a store version and an update
+only repairs. The texts, links and our rules: "What the stores allow" in [ota.md](ota.md).
+
+Not proven yet, because no build with updates has run on a phone: a normal start with the server missing or slow, and the
+refusal of an update signed with another key. The steps are under "Try an update on this computer" there.
 
 ## Later features
 
@@ -36,6 +46,18 @@ The owner's checklist, in order and with links: [store/owner-steps.md](store/own
 - A vendor receipt keeps its balance when an earlier entry is deleted. Today the balance on every later receipt
   of that vendor changes; adding or confirming an entry later does not change it.
 - The account screens store no name when the name is left blank. Today they store the word "You"; the apps hide it.
+- Website, small things seen on the photos of every page (2026-12-29):
+  - On a phone the row of quick actions on Home is cut at the edge with no sign that it scrolls.
+  - The field for a new department has no visible label, on Team and in the settings.
+  - Money and Work have almost the same blue dot in the calendar.
+  - Some titles end in "…" where the full text would fit.
+  - The browser writes the file chooser's own words, so they follow the browser's language, not the app's.
+
+## For the native reader
+
+- Arabic, website: "assigned to you" uses the subject form (`youObj: 'أنت'`). Check the sentences it goes into.
+- New on 2026-12-29, in Hindi, Tamil and Arabic: "Estimates not billed yet", "Given" and "Claimed" on a statement
+  line, and the first sentence of the delete-account page.
 
 ## Fixed in the code since 2026-12-26
 

@@ -808,7 +808,7 @@ const en: WebStrings = {
     deleteRowHint: 'Remove your account and personal details',
     deleteTitle: 'Delete account',
     deleteIntro:
-      'This cannot be undone. Please read what it does and does not remove — the second part is the one that surprises people.',
+      'This cannot be undone. Please read what stays and what is removed. What stays is the part that surprises people.',
     deleteGoesTitle: 'What is removed',
     deleteGoesBody:
       'Your name, photo, payment handle, country, language and notification settings. Your sign-in, so this account can no longer be opened. Your devices, notification history and purchases.',
@@ -1341,7 +1341,7 @@ const ta: WebStrings = {
     deleteRowHint: 'உங்கள் கணக்கையும் தனிப்பட்ட விவரங்களையும் நீக்கு',
     deleteTitle: 'கணக்கை நீக்கு',
     deleteIntro:
-      'இதை மீட்டெடுக்க முடியாது. என்ன நீக்கப்படும், என்ன நீக்கப்படாது என்பதைப் படியுங்கள் — இரண்டாவது பகுதிதான் பலரை ஆச்சரியப்படுத்துகிறது.',
+      'இதை மீட்டெடுக்க முடியாது. எது இருக்கும், எது நீக்கப்படும் என்பதைப் படியுங்கள். எது இருக்கும் என்பதுதான் பலரை ஆச்சரியப்படுத்துகிறது.',
     deleteGoesTitle: 'என்ன நீக்கப்படும்',
     deleteGoesBody:
       'உங்கள் பெயர், படம், பணமுகவரி, நாடு, மொழி, அறிவிப்பு அமைப்புகள். உங்கள் உள்நுழைவு — இந்தக் கணக்கை இனி திறக்க முடியாது. உங்கள் சாதனங்கள், அறிவிப்பு வரலாறு, கொள்முதல்கள்.',
@@ -1869,7 +1869,7 @@ const hi: WebStrings = {
     deleteRowHint: 'अपना खाता और निजी विवरण हटाएँ',
     deleteTitle: 'खाता मिटाएँ',
     deleteIntro:
-      'यह वापस नहीं हो सकता। पढ़िए कि क्या हटता है और क्या नहीं — दूसरा हिस्सा ही लोगों को चौंकाता है।',
+      'यह वापस नहीं हो सकता। पढ़िए कि क्या रहता है और क्या हटता है। जो रहता है, वही लोगों को चौंकाता है।',
     deleteGoesTitle: 'क्या हटता है',
     deleteGoesBody:
       'आपका नाम, फ़ोटो, भुगतान पता, देश, भाषा और सूचना सेटिंग्स। आपका साइन-इन, ताकि यह खाता फिर न खुले। आपके उपकरण, सूचना इतिहास और ख़रीद।',
@@ -2383,8 +2383,7 @@ const ar: WebStrings = {
     deleteRow: 'حذف الحساب',
     deleteRowHint: 'إزالة حسابك وتفاصيلك الشخصية',
     deleteTitle: 'حذف الحساب',
-    deleteIntro:
-      'لا يمكن التراجع عن هذا. اقرأ ما يُحذف وما لا يُحذف — والجزء الثاني هو ما يفاجئ الناس.',
+    deleteIntro: 'لا يمكن التراجع عن هذا. اقرأ ما يبقى وما يُحذف. ما يبقى هو ما يفاجئ الناس.',
     deleteGoesTitle: 'ما الذي يُحذف',
     deleteGoesBody:
       'اسمك وصورتك وعنوان الدفع والبلد واللغة وإعدادات الإشعارات. وتسجيل دخولك، فلا يُفتح هذا الحساب بعدها. وأجهزتك وسجل إشعاراتك ومشترياتك.',

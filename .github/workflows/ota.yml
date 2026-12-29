@@ -1,0 +1,157 @@
+name: OTA update
+
+# Publishes a JavaScript-only update of Waves Business to its own update server: the
+# `business-ota` edge function, reading the bucket `waves-business-ota`. See docs/ota.md.
+#
+# MANUAL ONLY, FROM MAIN ONLY. Nothing reaches a phone unless somebody runs this by hand,
+# and the public only gets it after the owner approves the `ota-production` environment.
+# Never add a push, pull_request or schedule trigger.
+#
+# The signing key and the bucket credentials never sit next to `pnpm install`:
+#   build    installs dependencies and exports the bundle. No secrets.
+#   verify   compares the native side with the last public update. No secrets.
+#   publish  downloads the export and runs scripts/ota-publish.mjs, which has no
+#            dependencies. Holds the secrets below.
+# Every `uses:` is pinned to a commit SHA. Never put a Waves key, bucket or id here.
+#
+# On the environments `ota-production` and `ota-preview`, not on the repository:
+#   secrets    BUSINESS_OTA_R2_ACCOUNT_ID, BUSINESS_OTA_R2_ACCESS_KEY_ID,
+#              BUSINESS_OTA_R2_SECRET_ACCESS_KEY, BUSINESS_OTA_PRIVATE_KEY
+#   variables  BUSINESS_OTA_R2_BUCKET, BUSINESS_OTA_ASSET_BASE_URL
+# On the repository, a variable, because every line of it ships inside the app anyway:
+#   BUSINESS_PUBLIC_ENV  the EXPO_PUBLIC_* lines of BUSINESS_BUILD_ENV
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform to publish (run it once for each)
+        type: choice
+        options:
+          - android
+          - ios
+      channel:
+        description: preview = test builds, production = everybody
+        type: choice
+        default: preview
+        options:
+          - preview
+          - production
+      message:
+        description: What changed (stored with the update)
+        type: string
+        default: ''
+
+# One publish at a time, and never cancel one halfway through its uploads.
+concurrency:
+  group: ota-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: export ${{ inputs.platform }} (${{ inputs.channel }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/business
+    steps:
+      - name: Main only
+        working-directory: .
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then echo "::error::An update is published from main only"; exit 1; fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # The fingerprint depends on the node_modules layout: same install as ota-fingerprint.yml.
+      - name: Install dependencies
+        working-directory: .
+        run: pnpm install --frozen-lockfile --config.node-linker=hoisted
+
+      - name: Public build values
+        env:
+          BUSINESS_PUBLIC_ENV: ${{ vars.BUSINESS_PUBLIC_ENV }}
+        run: node scripts/ota-public-env.mjs
+
+      - name: Export the bundle
+        env:
+          OTA_CHANNEL: ${{ inputs.channel }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          # npx, not pnpm exec: pnpm exec moves every autolinked module to its .pnpm path,
+          # and with it the fingerprint.
+          npx expo export --platform "$PLATFORM" --output-dir dist
+          # Config, runtime and the native check happen here, where node_modules exists.
+          node scripts/ota-publish.mjs --prepare --platform "$PLATFORM" --channel "$OTA_CHANNEL"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ota-dist-${{ inputs.platform }}
+          path: apps/business/dist
+          retention-days: 1
+          if-no-files-found: error
+
+  # Before the approval gate: the native sources must equal those of the last public update
+  # for the same runtime and platform.
+  verify:
+    name: compare fingerprint sources ${{ inputs.platform }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Compare with the last production run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLATFORM: ${{ inputs.platform }}
+        run: node apps/business/scripts/ota-compare-sources.mjs
+
+  publish:
+    name: publish ${{ inputs.platform }} to ${{ inputs.channel }}
+    needs: [build, verify]
+    # ota-production has the owner as required reviewer: a public update waits for that yes.
+    environment: ${{ inputs.channel == 'production' && 'ota-production' || 'ota-preview' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ota-dist-${{ inputs.platform }}
+          path: apps/business/dist
+
+      # The runner's own Node; the script has no dependencies.
+      - name: Sign and publish
+        working-directory: apps/business
+        env:
+          OTA_CHANNEL: ${{ inputs.channel }}
+          PLATFORM: ${{ inputs.platform }}
+          OTA_MESSAGE: ${{ inputs.message }}
+          BUSINESS_OTA_R2_BUCKET: ${{ vars.BUSINESS_OTA_R2_BUCKET }}
+          BUSINESS_OTA_ASSET_BASE_URL: ${{ vars.BUSINESS_OTA_ASSET_BASE_URL }}
+          BUSINESS_OTA_R2_ACCOUNT_ID: ${{ secrets.BUSINESS_OTA_R2_ACCOUNT_ID }}
+          BUSINESS_OTA_R2_ACCESS_KEY_ID: ${{ secrets.BUSINESS_OTA_R2_ACCESS_KEY_ID }}
+          BUSINESS_OTA_R2_SECRET_ACCESS_KEY: ${{ secrets.BUSINESS_OTA_R2_SECRET_ACCESS_KEY }}
+          # Signs each manifest. Exists only in this job; the edge function has no key.
+          BUSINESS_OTA_PRIVATE_KEY: ${{ secrets.BUSINESS_OTA_PRIVATE_KEY }}
+        run: node scripts/ota-publish.mjs --platform "$PLATFORM" --channel "$OTA_CHANNEL" --message "$OTA_MESSAGE"

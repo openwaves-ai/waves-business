@@ -20,7 +20,6 @@ little. Times marked "store" are the stores' own; the others are left out.
   - Google shows an organisation's name, address, phone and email in public. A personal account shows your name and
     country, and your full address if you earn money with it.
 - [ ] **When does the business space leave Waves?** While both apps have it, Apple can call this one a duplicate (4.3).
-- [ ] **Notifications:** the free Expo project (smallest), or new server code. See "Push notifications" in release.md.
 
 ## 2. Accounts and money
 
@@ -62,6 +61,12 @@ These change live systems, so each needs your clear yes. Others can carry them o
       made before that**: until then every invite link opens Waves, which cannot know a business. One setting then
       switches the app over ("Switching the link host" in release.md).
 - [ ] Supabase > Authentication > URL Configuration: add `wavesbusiness://auth`.
+- [ ] Create the update bucket: Cloudflare > R2 > `waves-business-ota`, with a public address of its own (Settings >
+      Custom domains). Never use a Waves bucket.
+- [ ] Make the **publishing key**: an R2 API token, Object Read & Write, for this bucket only. It goes to GitHub (part 6).
+- [ ] Make the **reading key**: a second token, Object Read only, for this bucket only. Put it in Supabase > Edge Functions >
+      Secrets with the account id and the bucket name: four names, in [ota.md](../ota.md), step 6.
+- [ ] Approve deploying the function `business-ota`.
 - [ ] Say whether nightly backups run, and in which region the database is. The policy needs both.
 
 ## 5. Create the app in both stores
@@ -83,6 +88,15 @@ These change live systems, so each needs your clear yes. Others can carry them o
       computer. **Never revoke an existing Apple certificate**: Waves may be using it.
 - [ ] GitHub > the repository > Settings > Environments > `release`: add the secrets and the one variable listed in
       release.md. Enter them yourself and do not send them in a chat.
+
+- [ ] **Save the update key.** Copy `.waves-business/ota/private-key.pem` from your user folder to your password manager or
+      another safe place, today. If it is lost, updates stop until everybody installs a new store version.
+- [ ] GitHub > the repository > Settings > Environments: make `ota-production` (you as required reviewer) and `ota-preview`,
+      both for the branch `main` only. In each, four secrets and two variables; and one variable on the repository.
+      The list is in [ota.md](../ota.md), "Set up once".
+- [ ] **Notifications**, at expo.dev > your project `waves-business` > Project settings > Credentials: the Firebase service
+      account key for Android and the Apple push key for iOS, for `app.waves.business`. How to make both:
+      "Push notifications" in release.md.
 
 ## 7. Things to sell
 
@@ -110,6 +124,8 @@ Skip this for a first release without purchases, but then the buying screens and
 
 ## 9. First builds
 
+- [ ] Before the store build, say yes to the `ota-fingerprint.yml` workflow on `main`, and have its two values recorded
+      ([ota.md](../ota.md), step 7). Without them no update can be published for that version.
 - [ ] Say yes to a store build of each kind (they run on GitHub).
 - [ ] **Upload the first Android bundle by hand**: Play Console > Test and release > Testing > Internal testing > Create
       new release.

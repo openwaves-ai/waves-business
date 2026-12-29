@@ -203,7 +203,6 @@ function DeleteAccount() {
         <label className="field">
           <span className="field-label">{t.privacy.deleteConfirmLabel}</span>
           <input
-            className="split-input"
             value={typed}
             autoComplete="off"
             spellCheck={false}

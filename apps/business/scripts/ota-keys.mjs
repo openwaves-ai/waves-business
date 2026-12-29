@@ -1,21 +1,22 @@
 #!/usr/bin/env node
 /**
- * OTA code-signing keys, with node:crypto only.
+ * The signing key of Waves Business updates, with node:crypto only. Never the Waves key.
  *
- *   node scripts/ota-keys.mjs generate [--key ~/.waves-keys/updates/private-key.pem]
+ *   node scripts/ota-keys.mjs generate [--key ~/.waves-business/ota/private-key.pem]
  *                                      [--cert certs/certificate.pem]
  *   node scripts/ota-keys.mjs check    [same flags]   # does the key match the cert?
  *
  * The certificate (public) is committed and baked into the store build via
- * `updates.codeSigningCertificate`; the private key NEVER is — it goes in the
- * OTA_PRIVATE_KEY secret of the `ota` edge function. Node cannot build an X.509
+ * `updates.codeSigningCertificate`; the private key NEVER is: the owner stores it as
+ * the BUSINESS_OTA_PRIVATE_KEY secret of the GitHub environments that publish, and no
+ * server function ever holds it. Neither is ever printed. Node cannot build an X.509
  * certificate, so the minimal DER one expo-updates accepts (self-signed, RSA
  * 2048, key usage digitalSignature + extended key usage codeSigning, both
  * critical, 10 years) is assembled by hand below.
  *
  * Replacing a certificate that is already in a released build strands every
  * installed copy: they would reject updates signed by the new key. `generate`
- * refuses to overwrite either file.
+ * refuses to overwrite either file, and to put the key inside a git repository.
  */
 
 import {
@@ -27,13 +28,13 @@ import {
 } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 const { values: args, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    key: { type: 'string', default: join(homedir(), '.waves-keys/updates/private-key.pem') },
+    key: { type: 'string', default: join(homedir(), '.waves-business/ota/private-key.pem') },
     cert: { type: 'string', default: 'certs/certificate.pem' },
   },
 });
@@ -48,7 +49,7 @@ const oid = (...bytes) => der(0x06, Buffer.from(bytes));
 const SHA256_RSA = der(0x30, oid(0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0b), der(0x05));
 const name = der(
   0x30,
-  der(0x31, der(0x30, oid(0x55, 0x04, 0x03), der(0x13, Buffer.from('Waves')))),
+  der(0x31, der(0x30, oid(0x55, 0x04, 0x03), der(0x13, Buffer.from('Waves Business')))),
 );
 const utc = (date) =>
   der(
@@ -102,6 +103,13 @@ if (command === 'generate') {
       process.exit(1);
     }
   }
+  for (let dir = dirname(resolve(args.key)); ; dir = dirname(dir)) {
+    if (existsSync(join(dir, '.git'))) {
+      console.error(`refusing to write a private key inside the repository ${dir}`);
+      process.exit(1);
+    }
+    if (dir === dirname(dir)) break;
+  }
   const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
   const certificate = selfSignedCertificate(privateKey, publicKey);
   const pem = `-----BEGIN CERTIFICATE-----\n${certificate
@@ -110,10 +118,16 @@ if (command === 'generate') {
     .join('\n')}\n-----END CERTIFICATE-----\n`;
   mkdirSync(dirname(args.key), { recursive: true });
   mkdirSync(dirname(args.cert), { recursive: true });
-  writeFileSync(args.key, privateKey.export({ type: 'pkcs1', format: 'pem' }), { mode: 0o600 });
+  // `wx`: fails instead of overwriting, even if the file appeared since the check.
+  writeFileSync(args.key, privateKey.export({ type: 'pkcs1', format: 'pem' }), {
+    mode: 0o600,
+    flag: 'wx',
+  });
   chmodSync(args.key, 0o600);
   writeFileSync(args.cert, pem);
-  console.log(`private key: ${args.key}   (set it as OTA_PRIVATE_KEY; never commit it)`);
+  console.log(
+    `private key: ${args.key}   (back it up; store it as BUSINESS_OTA_PRIVATE_KEY; never commit it)`,
+  );
   console.log(`certificate: ${args.cert}   (commit it; ship a new store build)`);
 } else if (command === 'check') {
   const certificate = new X509Certificate(readFileSync(args.cert));
