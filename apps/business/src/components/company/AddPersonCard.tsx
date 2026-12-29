@@ -8,7 +8,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActivityIndicator, Keyboard, Pressable, TextInput, View } from 'react-native';
 
 import { Button, Callout, Card, Chip, ChipRow, iconSize, Row, Text, useTheme } from '@waves/ui';
-import { EMPLOYEE_ID_MAX } from '@waves/core';
+import { EMPLOYEE_ID_MAX, staffPhoneError } from '@waves/core';
 
 import { AddTile, Field, Helper } from '@/components/AddPersonParts';
 import { PersonAvatar } from '@/components/PersonAvatar';
@@ -24,6 +24,7 @@ import {
 import { useAddCompanyPastPeople, useAddGhostMember, useCompanyPastPeople } from '@/data/hooks';
 import { displayName, type MemberRow } from '@/data/types';
 import { fill, useStrings, withDialCode } from '@/i18n';
+import { errorLanguage } from '@/lib/errorLanguage';
 import { foldPastPeople, searchPastPeople } from '@/lib/companyPastPeople';
 import { friendlyError } from '@/lib/errors';
 import { readDailyWage } from '@/lib/firstSteps';
@@ -93,6 +94,11 @@ export function AddPersonCard({
     if (!typedName || checking || addGhost.isPending) return;
     setError(null);
     setEmployeeIdError(null);
+    const badPhone = staffPhoneError(phone, errorLanguage());
+    if (badPhone) {
+      setError(badPhone);
+      return;
+    }
     const rate = owner ? readDailyWage(wage, currency) : null;
     if (rate === 'invalid') {
       setError(t.company.rateInvalid);

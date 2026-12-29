@@ -24,6 +24,7 @@ import {
   type CompanyPolicies,
   type MirrorGroup,
   type MirrorMember,
+  localDay,
 } from '@waves/core';
 
 import { useAuth } from '@/lib/auth';
@@ -48,6 +49,8 @@ export interface CompanyGroup {
   type: string;
   default_currency: string;
   country_code: string | null;
+  /** IANA zone of the business; its server-side days follow it. */
+  time_zone?: string | null;
   created_by: string | null;
   photo_path: string | null;
   suspended_at: string | null;
@@ -277,7 +280,5 @@ export function awaitingApprovals(view: CompanyView): CompanyEntry[] {
 }
 
 export function todayIso(): string {
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return localDay();
 }

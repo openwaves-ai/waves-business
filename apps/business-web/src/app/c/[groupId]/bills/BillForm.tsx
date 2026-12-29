@@ -17,11 +17,13 @@ import {
   parseMinorInput,
   parseQtyMilli,
   parseTaxBp,
+  contactPhoneError,
   validateDoc,
   type CurrencyCode,
 } from '@waves/core';
 
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
+import { errorLanguage } from '@/lib/errorLanguage';
 import { decideBillPayment, type BillPayChoice } from '@/lib/company/billPayment';
 import { percentToMinor } from '@/lib/company/discount';
 import {
@@ -212,6 +214,8 @@ function Form({
     if (lines.some((l) => unreadable(l.rate))) return setError(c.itemError);
     if (!pctMode && unreadable(discountText)) return setError(c.discountError);
     if (docType === 'bill' && dueOn && dueOn < date) return setError(c.dueDate);
+    const badPhone = contactPhoneError(phone, doc?.customerPhone, errorLanguage());
+    if (badPhone) return setError(badPhone);
     const code = validateDoc(v, doc?.paidMinor ?? 0n);
     if (code) return setError(c[`${code}Error` as keyof typeof c] as string);
     const owed =

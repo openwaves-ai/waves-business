@@ -11,7 +11,7 @@
  * Nothing here fetches or writes; the callers do, and these only decide.
  */
 
-import { type FxRate, type FxRecord, toFxRecord, usableFx } from '@waves/core';
+import { type FxRate, type FxRecord, toFxRecord, usableFx, localDay } from '@waves/core';
 
 import { isViewer, type ExpenseRow, type ExpenseVersionRow, type MemberRow } from '../data/types';
 import { canEditInline } from './expenseEdit';
@@ -22,8 +22,7 @@ import { canEditInline } from './expenseEdit';
  * yesterday's bill today's (or the reverse) for hours either side of midnight.
  */
 export function localToday(now: Date = new Date()): string {
-  const two = (n: number): string => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  return localDay(now);
 }
 
 /**

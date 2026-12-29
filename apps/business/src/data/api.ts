@@ -19,6 +19,7 @@ import {
   type SpendingRow,
   accountDb,
   SERVER_FUNCTIONS,
+  localDay,
 } from '@waves/core';
 
 import { isDemoGroupId } from '@/demo/ids';
@@ -692,7 +693,7 @@ export async function exportData(input: {
   csvSeparator?: string;
 }): Promise<ExportResult> {
   const { data, error } = await backend.functions.invoke(SERVER_FUNCTIONS.exportData, {
-    body: input,
+    body: { ...input, localDay: localDay() },
   });
   if (error) throw new Error(await readFunctionError(error));
   return data as ExportResult;
@@ -1191,6 +1192,7 @@ export async function setCompanyEmployment(
     p_clear_employee_id: input.clearEmployeeId ?? false,
     p_new_employee_id: input.newEmployeeId?.trim() || null,
     p_reason: input.reason ?? null,
+    p_local_day: localDay(),
   });
   if (error) throw new Error(error.message);
 }

@@ -8,6 +8,7 @@
  * what "the same day" means.
  */
 
+import { localDay } from '@waves/core';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
 
 /**
@@ -22,9 +23,7 @@ export function dateFrom(iso: string): Date {
 
 /** The picker's answer, back as the day the ledger stores. */
 export function isoDate(value: Date): string {
-  const month = String(value.getMonth() + 1).padStart(2, '0');
-  const day = String(value.getDate()).padStart(2, '0');
-  return `${value.getFullYear()}-${month}-${day}`;
+  return localDay(value);
 }
 
 /** The same day, said in the reader's language. */

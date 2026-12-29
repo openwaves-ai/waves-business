@@ -12,6 +12,7 @@ import {
   type DocItemInput,
   type DocTax,
   type MirrorCompanyDoc,
+  localDay,
 } from '@waves/core';
 
 export interface DocFormValues {
@@ -58,7 +59,11 @@ export function docSavePayload(docId: string, v: DocFormValues): CompanyDocSaveP
 }
 
 export const docStatusPayload = (docId: string, status: EstimateStatus) => ({ docId, status });
-export const docConvertPayload = (docId: string, billId: string) => ({ docId, billId });
+export const docConvertPayload = (docId: string, billId: string) => ({
+  docId,
+  billId,
+  localDay: localDay(),
+});
 export const docVoidPayload = (docId: string) => ({ docId });
 export const docPaymentPayload = (
   docId: string,

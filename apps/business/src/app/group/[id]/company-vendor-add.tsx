@@ -16,7 +16,7 @@ import {
   View,
 } from 'react-native';
 
-import { vendorNameTaken } from '@waves/core';
+import { contactPhoneError, vendorNameTaken } from '@waves/core';
 import { Callout, Screen, Sheet, Text, useTheme } from '@waves/ui';
 
 import { SaveButton } from '@/components/company/EntryForm';
@@ -33,6 +33,7 @@ import { useCompanyVendors, useRefusedVendor, useSetVendor } from '@/data/compan
 import { useStrings } from '@/i18n';
 import { PressableScale } from '@/lib/anim';
 import { useBottomClearance } from '@/lib/clearance';
+import { errorLanguage } from '@/lib/errorLanguage';
 import { channelFor } from '@/lib/linkMember';
 import { categoryLabel, categoryToKey, VENDOR_CATEGORY_KEYS } from '@/lib/vendorCategories';
 import { router } from '@/lib/navigation';
@@ -209,6 +210,8 @@ export default function AddVendorScreen() {
       setBusy(false);
     }
   };
+  const [tried, setTried] = useState(false);
+  const phoneError = contactPhoneError(phone, null, errorLanguage());
   const valid = canManage && name.trim().length > 0 && !save.isPending;
   const modeLabel = { scan: s.scanQr, link: s.useLink, id: s.findId }[mode];
 
@@ -268,9 +271,14 @@ export default function AddVendorScreen() {
                   onChange={setPhone}
                   label={s.phoneOptional}
                   placeholder={s.phoneOptional}
-                  maxLength={20}
+                  maxLength={32}
                   keyboardType="phone-pad"
                 />
+                {tried && phoneError ? (
+                  <Text variant="caption" tone="negative" accessibilityLiveRegion="polite">
+                    {phoneError}
+                  </Text>
+                ) : null}
                 <Field
                   icon="pricetag-outline"
                   label={s.categoryOptional}
@@ -382,7 +390,8 @@ export default function AddVendorScreen() {
           <SaveButton
             label={s.saveVendor}
             disabled={!valid}
-            onPress={() =>
+            onPress={() => {
+              if (phoneError) return setTried(true);
               save.mutate(
                 {
                   ...(refused && vendorId ? { vendorId } : {}),
@@ -394,8 +403,8 @@ export default function AddVendorScreen() {
                   onSuccess: (vendorId) =>
                     router.replace(`/group/${groupId}/company-vendor?vendorId=${vendorId}`),
                 },
-              )
-            }
+              );
+            }}
           />
         </View>
       </KeyboardAvoidingView>

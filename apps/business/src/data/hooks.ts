@@ -37,6 +37,7 @@ import {
   byNewest,
   toLedgerSnapshots as ledgerSnapshotsOf,
   fallbackCurrency,
+  deviceTimeZone,
 } from '@waves/core';
 
 import { isDemoGroupId } from '@/demo/ids';
@@ -811,6 +812,11 @@ export function useCreateGroup() {
         creatorProfileId: profile?.id ?? null,
         creatorName: profile?.display_name ?? null,
       });
+      // The server gives a new business India's time zone. Its days (joining, leave, reminders) are the owner's.
+      if (input.type === 'company')
+        await mutate(MutationKind.GroupUpdate, groupId, { time_zone: deviceTimeZone() }).catch(
+          () => undefined,
+        );
       trackFeature('group_created');
       return groupId;
     },

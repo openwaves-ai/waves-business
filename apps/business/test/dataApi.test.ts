@@ -16,7 +16,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SERVER_FUNCTIONS } from '@waves/core';
+import { localDay, SERVER_FUNCTIONS } from '@waves/core';
 
 import { STRINGS_BY_LANGUAGE } from '@/i18n';
 
@@ -474,13 +474,13 @@ describe('edge-function wrappers', () => {
     });
   });
 
-  it('exportData passes the request through to export-data', async () => {
+  it('exportData passes the request through to export-data with the day here', async () => {
     const file = { filename: 'g.csv', contentType: 'text/csv', content: 'a,b' };
     h.invoke.mockResolvedValue(ok(file));
 
     expect(await api.exportData({ groupId: 'g1', format: 'csv', csvSeparator: ';' })).toEqual(file);
     expect(h.invoke).toHaveBeenCalledWith(SERVER_FUNCTIONS.exportData, {
-      body: { groupId: 'g1', format: 'csv', csvSeparator: ';' },
+      body: { groupId: 'g1', format: 'csv', csvSeparator: ';', localDay: localDay() },
     });
   });
 

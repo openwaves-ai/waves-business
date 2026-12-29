@@ -1,6 +1,7 @@
 'use client';
 
 /** Undo for company money and the write-off of an advance: online RPCs; the server decides who may and what depends on what. */
+import { localDay } from '@waves/core';
 import type { CompanyEntry } from '@waves/core';
 
 import { useSync } from '@/lib/sync';
@@ -90,6 +91,7 @@ export function useCompanyUndo(groupId: string) {
         p_member_id: memberId,
         p_amount: amountMinor.toString(),
         p_reason: reason.trim().slice(0, 200),
+        p_local_day: localDay(),
       });
       if (error) throw new Error(error.message);
       await refresh();

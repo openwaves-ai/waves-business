@@ -8,6 +8,7 @@ import { randomUUID } from 'expo-crypto';
 import { backend } from '@/lib/backend';
 import { useSync } from '@/sync';
 import { invalidateGroup } from '@/data/hooks';
+import { localDay } from '@waves/core';
 import type { CompanyEntry } from '@waves/core';
 
 export type LeavingReason =
@@ -107,6 +108,7 @@ export function useCompanyLeaving(groupId: string) {
         p_member_id: input.memberId,
         p_amount: input.amountMinor.toString(),
         p_reason: input.reason.trim().slice(0, 200),
+        p_local_day: localDay(),
       });
       if (error) throw new Error(error.message);
       await after();

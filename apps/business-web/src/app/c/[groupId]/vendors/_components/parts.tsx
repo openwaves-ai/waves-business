@@ -120,6 +120,7 @@ export function Field({
   maxLength = 120,
   type = 'text',
   inputMode,
+  error,
 }: {
   label: string;
   value: string;
@@ -127,6 +128,7 @@ export function Field({
   maxLength?: number;
   type?: string;
   inputMode?: 'decimal' | 'numeric' | 'tel' | 'email';
+  error?: string | null;
 }) {
   return (
     <label className="field">
@@ -136,8 +138,10 @@ export function Field({
         inputMode={inputMode}
         value={value}
         maxLength={maxLength}
+        aria-invalid={error ? true : undefined}
         onChange={(e) => onChange(e.target.value)}
       />
+      {error ? <span role="alert">{error}</span> : null}
     </label>
   );
 }
