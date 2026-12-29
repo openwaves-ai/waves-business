@@ -876,7 +876,7 @@ export const companyAr: CompanyStrings = {
     searchLabel: 'بحث',
     searchPlaceholder: 'ابحث بالرقم أو الاسم أو العنوان',
     addLabel: 'جديد',
-    estimatesOpenTotal: 'تقديرات لم تُحوَّل إلى فواتير بعد: {amount} ({n})',
+    estimatesOpenTotal: 'عروض أسعار لم تُحوَّل إلى فواتير بعد: {amount} ({n})',
     billsCount: {
       one: 'فاتورة واحدة',
       two: 'فاتورتان',
