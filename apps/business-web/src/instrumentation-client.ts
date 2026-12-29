@@ -17,9 +17,7 @@
 
 import * as Sentry from '@sentry/nextjs';
 
-import { scrub } from '@waves/core';
-
-import { isUnreportedPath, SENTRY_DATA_COLLECTION } from '@/lib/sentryPrivacy';
+import { isUnreportedPath, SENTRY_PRIVACY } from '@/lib/sentryPrivacy';
 
 const DSN = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
@@ -29,18 +27,12 @@ if (DSN && !isUnreportedPath(window.location.pathname)) {
     dsn: DSN,
     environment: process.env.NEXT_PUBLIC_ENV ?? process.env.NODE_ENV,
 
-    dataCollection: SENTRY_DATA_COLLECTION,
+    ...SENTRY_PRIVACY,
 
     // No session replay. A replay of this app is a recording of somebody's
     // ledger, and the masking options are a setting somebody can get wrong
     // once — the only version that cannot leak is the one not recorded.
     tracesSampleRate: process.env.NODE_ENV === 'development' ? 1.0 : 0.1,
-
-    beforeSend: (event) => scrub(event),
-    beforeBreadcrumb: (breadcrumb) => {
-      if (breadcrumb.category === 'console') return null;
-      return scrub(breadcrumb);
-    },
   });
 }
 
