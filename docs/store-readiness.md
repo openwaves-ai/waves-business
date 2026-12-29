@@ -30,6 +30,12 @@ The owner's checklist, in order and with links: [store/owner-steps.md](store/own
 | 10  | Both  | Push notifications from the server do not arrive: there is no Expo project, and the server sends through Expo                     | Open, owner decides. The app says so honestly and does not crash. Two ways out: "Push notifications" in [release.md](release.md)                                                                                                                                      |
 | 11  | Both  | The export is not complete: the server's file leaves out attendance, clients, estimates and client bills, orders, tasks and files | The words are corrected in both apps, in four languages, and a test keeps them so. Checked against `business-export-data` (Waves branch `feat/business-functions`, ba1921647). Widening the file is a later feature: add those tables to JSON first, then CSV and PDF |
 
+## Later features
+
+- The account export holds attendance, clients, estimates and client bills, orders, tasks and files too (row 11).
+- A vendor receipt keeps its balance when an earlier entry is deleted. Today the balance on every later receipt
+  of that vendor changes; adding or confirming an entry later does not change it.
+
 ## Fixed in the code since 2026-12-26
 
 - Permission texts name Waves Business and say what is collected and why, in all four languages.
