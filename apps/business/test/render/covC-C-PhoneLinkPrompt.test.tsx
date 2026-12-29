@@ -21,7 +21,7 @@ const s = vi.hoisted(() => ({
 }));
 const refresh = vi.fn(async () => undefined);
 vi.mock('@/lib/auth', () => ({
-  useAuth: () => ({ session: s.session, profile: null, isGuest: false, refresh }),
+  useAuth: () => ({ session: s.session, profile: null, refresh }),
 }));
 vi.mock('@/lib/flags', () => ({ useFlagEnabled: () => true }));
 vi.mock('@/lib/promptQueue', () => ({ usePromptSlot: () => s.granted }));

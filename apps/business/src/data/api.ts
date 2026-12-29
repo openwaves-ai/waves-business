@@ -725,10 +725,9 @@ export async function saveNotificationPrefs(
   if (error) throw new Error(error.message);
 }
 
-// ───────────────────────── turning a guest into a real account (ADR-006) ──
-// You can use Waves without giving it anything. Adding an email or a phone
-// number later is what makes the account reachable from a second device — it
-// does not create a new account, so nothing entered as a guest is lost.
+// ───────────────────────────────────── adding a way to sign in ──
+// An email or a phone number added here joins the account already signed in; it
+// never makes a new one.
 
 export enum ContactChannel {
   Email = 'email',
@@ -736,7 +735,7 @@ export enum ContactChannel {
 }
 
 /**
- * Attach a contact to the current (possibly anonymous) user. Supabase sends a
+ * Attach a contact to the current user. Supabase sends a
  * six-digit code; nothing changes until `confirmContact` verifies it.
  */
 export async function startAddingContact(channel: ContactChannel, value: string): Promise<void> {
@@ -861,7 +860,7 @@ export async function fetchContactUnlinks(): Promise<Partial<Record<ContactChann
  */
 function describeAuthError(message: string, channel: ContactChannel): string {
   if (/manual linking/i.test(message)) {
-    return 'Linking a contact is switched off on this server. Nothing is lost — carry on as a guest.';
+    return 'Linking a contact is switched off on this server. Nothing is lost.';
   }
   if (channel === 'phone' && /provider|sms|not enabled|unsupported/i.test(message)) {
     return 'This server cannot send SMS yet. Try an email address instead.';

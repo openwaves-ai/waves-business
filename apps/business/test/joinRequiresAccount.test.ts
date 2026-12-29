@@ -36,9 +36,9 @@ describe('what the invite screen offers', () => {
     expect(joinActions(gate)).toEqual(['sign_up', 'log_in']);
   });
 
-  it('a guest: create an account, never a guest join', () => {
+  it('an anonymous session counts as signed out: an account, never a guest join', () => {
     const gate = joinGate({ signedIn: true, anonymous: true });
-    expect(joinActions(gate)).toEqual(['create_account']);
+    expect(joinActions(gate)).toEqual(['sign_up', 'log_in']);
   });
 
   it('a real account: join', () => {
@@ -56,9 +56,6 @@ describe('what the invite screen offers', () => {
   it('sends each account action to a screen that can finish it', () => {
     expect(routeForJoinAction('sign_up')).toBe('/sign-up');
     expect(routeForJoinAction('log_in')).toBe('/sign-in');
-    // A guest is signed in, so the sign-in doors are closed to them; they
-    // upgrade in place from the account screen.
-    expect(routeForJoinAction('create_account')).toBe('/settings/account?reason=join');
   });
 });
 
@@ -101,7 +98,7 @@ describe('the note that brings a person back to the invite', () => {
     await expect(broken.take()).resolves.toBeNull();
   });
 
-  it('can be asked about without being used up (so the sign-up sheet can hide the guest door)', async () => {
+  it('can be asked about without being used up', async () => {
     let now = 1_000;
     const store = makePendingInviteStore(memory(), () => now);
     expect(await store.has()).toBe(false);
@@ -136,7 +133,7 @@ describe('resume after login', () => {
     };
     expect(shouldAutoJoin(base)).toBe(true);
     expect(shouldAutoJoin({ ...base, claimableCount: 1 })).toBe(false);
-    // A guest who has not finished upgrading is not joined.
+    // An anonymous session is not joined.
     expect(shouldAutoJoin({ ...base, gate: JoinGate.UpgradeGuest })).toBe(false);
   });
 });

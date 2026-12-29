@@ -10,13 +10,9 @@ vi.mock('@/lib/auth', () => ({
     withApple: vi.fn(),
     sendEmailOtp: vi.fn(),
     verifyEmailOtp: vi.fn(),
-    isGuest: false,
-    continueAsGuest: vi.fn(),
   }),
 }));
-vi.mock('@/lib/useIdentityTaken', () => ({ useIdentityTaken: () => vi.fn() }));
 vi.mock('@/lib/authErrorReset', () => ({ useClearAuthErrorOnForeground: vi.fn() }));
-vi.mock('@/lib/flags', () => ({ useGuestSigninAllowed: () => true }));
 
 describe('AuthFlow', () => {
   it('shows the login door with email and password fields', () => {
@@ -24,7 +20,7 @@ describe('AuthFlow', () => {
     expect(out).toMatch(/email/i);
     expect(out).toContain('aria-label="Password"');
   });
-  it('shows the signup door and guest option', () => {
+  it('shows the signup door', () => {
     const out = text(<AuthFlow flow="signup" />);
     expect(out).toMatch(/create account|sign up/i);
   });

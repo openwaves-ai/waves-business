@@ -13,7 +13,7 @@ vi.mock('@/data/hooks', () => ({
   useGroupFxRates: () => ({ data: [] }),
 }));
 vi.mock('@/sync', () => ({ useSync: () => ({ mutate: vi.fn() }) }));
-vi.mock('@/lib/guestGuard', () => ({ useGuestGuard: () => ({ blockWrite: () => false }) }));
+
 vi.mock('@/lib/auth', () => ({ useViewerId: () => 'me' }));
 
 describe('MissingRatesCard', () => {

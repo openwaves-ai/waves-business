@@ -408,7 +408,6 @@ export interface UiStrings {
     done: string;
     /** Accessibility prefix for a disclosure's info toggle — "About {title}". */
     about: string;
-    guest: string;
     name: string;
     yourName: string;
     ok: string;
@@ -656,7 +655,6 @@ export interface UiStrings {
     graceMinutes: PluralForms;
     signOut: string;
     signOutQuestion: string;
-    signOutGuestWarning: string;
     staySignedIn: string;
     learnMore: string;
     learnTitle: string;
@@ -688,11 +686,9 @@ export interface UiStrings {
   /** The sheet behind Sign out: what leaves the phone with the account, and
    *  the two things you can do about it before you go. */
   signOutSheet: {
-    /** Callout title above the guest warning in `lock.signOutGuestWarning`. */
-    guestTitle: string;
     /** "Signed in as {email}" — the line under the sheet's title, so the
-     *  account being left is named rather than assumed. Omitted for a guest,
-     *  who has no address. */
+     *  account being left is named rather than assumed. Omitted
+     *  for an account with no email. */
     signedInAs: string;
     /** Said when the queue is empty and every photo has been sent. Scoped to
      *  the ledger on purpose: the backup-key row can appear beside it, and a
@@ -875,7 +871,6 @@ export interface UiStrings {
     languageFooterNote: string;
     lockOn: string;
     lockOff: string;
-    signOutGuestHint: string;
     signOutHint: string;
   };
   /** The assistant's own chrome: intro card, Free teaser, typed composer. */
@@ -2838,7 +2833,6 @@ export interface UiStrings {
     securityTitle: string;
     securitySub: string;
     linkedAccounts: string;
-    guestBody: string;
     email: string;
     phone: string;
     emailAddress: string;
@@ -2872,14 +2866,10 @@ export interface UiStrings {
     linkProvider: string;
     linked: string;
     footnote: string;
-    /** Shown when a guest is sent here by a limit rather than arriving on their own. */
+    /** Shown when a family invite sent them here to add a number first. */
     gateTitle: string;
-    gateGroupBody: string;
-    gateExpiredBody: string;
-    /** A guest sent here from an invite: make the account, then the join finishes. */
-    gateJoinBody: string;
   };
-  /** Entry copy — the signed-out screens (phone, verify-email, guest intro,
+  /** Entry copy — the signed-out screens (phone, verify-email,
       gateway legal) and the push soft-ask. Kept translatable and RTL-safe. */
   entry: {
     /** The phone step's placeholder and its one line on privacy. */
@@ -2949,7 +2939,6 @@ export interface UiStrings {
     /** The muted question before the "Log in" link on the sign-up welcome. */
     haveAccountPrompt: string;
     welcomeBack: string;
-    guestAddWay: string;
     phoneNumber: string;
     sendCode: string;
     codeSentTo: string;
@@ -2958,7 +2947,6 @@ export interface UiStrings {
     differentNumber: string;
     identifier: string;
     password: string;
-    addToAccount: string;
     createAccount: string;
     signInAction: string;
     continueGoogle: string;
@@ -2971,8 +2959,6 @@ export interface UiStrings {
     /** Spoken labels for the reveal toggle on the password field. */
     showPassword: string;
     hidePassword: string;
-    continueGuest: string;
-    guestFootnote: string;
     /** The passwordless email-code way in, and the recovery link beside the
         password field. */
     passwordShort: string;
@@ -3010,14 +2996,9 @@ export interface UiStrings {
       misconfigured: string;
       phoneTaken: string;
     };
-    /** A guest tried to add a Google/Apple login that already has its own
-        Waves account. Carries {provider}. */
+    /** Adding a Google/Apple login that already has its own Waves account.
+        Carries {provider}. */
     accountTakenTitle: string;
-    accountTakenBody: string;
-    /** What stays behind on the guest account. */
-    accountTakenNote: string;
-    switchAccount: string;
-    stayGuest: string;
     restartToMirror: string;
     restartToUnmirror: string;
   };
@@ -3498,10 +3479,7 @@ export interface UiStrings {
     joinLogIn: string;
     /** Why joining needs an account; `{group}` is the group's name. */
     joinAccountWhy: string;
-    /** A guest opening an invite: upgrade the account they have, then join. */
-    joinGuestUpgrade: string;
-    joinGuestWhy: string;
-    /** The server refused a guest join (an older screen, or a race). */
+    /** The server refused a join without an account. */
     joinAccountRequired: string;
     joinNotEmployed: string;
     joinRemovedCompany: string;
@@ -4292,7 +4270,6 @@ const en: UiStrings = {
     delete: 'Delete',
     done: 'Done',
     about: 'About {title}',
-    guest: 'Guest',
     name: 'Name',
     yourName: 'Your name',
     ok: 'OK',
@@ -4550,8 +4527,6 @@ const en: UiStrings = {
     graceMinutes: { one: 'After a minute', other: 'After {n} minutes' },
     signOut: 'Sign out',
     signOutQuestion: 'Sign out?',
-    signOutGuestWarning:
-      'This is a guest account, so signing out leaves no way back into it. Add an email or phone number first if you want to keep it.',
     staySignedIn: 'Stay signed in',
     learnMore: 'Learn more',
     learnTitle: 'How your data is protected',
@@ -4582,7 +4557,6 @@ const en: UiStrings = {
     action: 'Go home',
   },
   signOutSheet: {
-    guestTitle: 'This account cannot be signed back into',
     signedInAs: 'Signed in as {email}',
     allSafeBody:
       "Every change on this device has reached your account. Signing out clears this phone's copy — sign back in and your ledger comes back.",
@@ -4761,7 +4735,6 @@ const en: UiStrings = {
       "Your phone's language is the default, and choosing one here only changes Waves Business. Amounts and dates still follow where you are — reading the app in Hindi in Dubai does not move you to India.",
     lockOn: 'App lock on · asks {when}',
     lockOff: 'App lock off · anyone holding your phone can open Waves Business',
-    signOutGuestHint: 'This guest account lives on this device only',
     signOutHint: 'Nothing is deleted; sign back in whenever',
   },
   assistant: {
@@ -6792,8 +6765,6 @@ const en: UiStrings = {
     securityTitle: 'Sign in & security',
     securitySub: 'Manage how you sign in to your account.',
     linkedAccounts: 'Linked accounts',
-    guestBody:
-      'Everything you have entered is already saved and yours. Adding an email or phone number is only so you can get back to it from another phone.',
     email: 'Email',
     phone: 'Phone',
     emailAddress: 'Email address',
@@ -6822,12 +6793,6 @@ const en: UiStrings = {
     footnote:
       'We never ask for this to let you in, and never share it with anyone in your businesses unless you choose to. People see the name you choose.',
     gateTitle: 'Keep your account to carry on',
-    gateGroupBody:
-      "You're in a group as a guest. Add an email, phone or provider to start or join more — everything you've entered stays with you.",
-    gateExpiredBody:
-      'Your guest trial has ended, so the app is read-only for now. Add a way to sign in to keep adding — your groups and expenses are all still here.',
-    gateJoinBody:
-      'Add an email or phone to create your account. Then we take you back to the invite and add you to the group. Everything you have so far stays with you.',
   },
   entry: {
     phonePlaceholder: 'Phone number',
@@ -6890,7 +6855,6 @@ const en: UiStrings = {
     doorTitle: 'Run your team\nand your business',
     haveAccountPrompt: 'Have an account?',
     welcomeBack: 'Welcome back',
-    guestAddWay: 'Add a way to sign in, so this account is still yours on your next phone.',
     phoneNumber: 'Phone number',
     sendCode: 'Send code',
     codeSentTo: 'Code sent to {value}',
@@ -6899,7 +6863,6 @@ const en: UiStrings = {
     differentNumber: 'Use a different number',
     identifier: 'Email or phone number',
     password: 'Password',
-    addToAccount: 'Add this to my account',
     createAccount: 'Create account',
     signInAction: 'Sign in',
     continueGoogle: 'Continue with Google',
@@ -6908,9 +6871,6 @@ const en: UiStrings = {
     continuePhone: 'Continue with phone',
     showPassword: 'Show password',
     hidePassword: 'Hide password',
-    continueGuest: 'Continue as guest',
-    guestFootnote:
-      'Everything you have already added stays exactly where it is. This only adds a way to sign back in.',
     passwordShort: 'At least 8 characters',
     emailAddress: 'Email address',
     emailMeACode: 'Email me a code',
@@ -6938,11 +6898,6 @@ const en: UiStrings = {
       phoneTaken: 'That number is already on another Waves account.',
     },
     accountTakenTitle: 'This {provider} account already has a Waves account',
-    accountTakenBody:
-      'Switch to it and the businesses you joined as a guest are joined again, as you.',
-    accountTakenNote: 'Anything you added as a guest stays with the guest account.',
-    switchAccount: 'Switch account',
-    stayGuest: 'Stay as guest',
     restartToMirror: 'Close and open Waves Business once to mirror the layout.',
     restartToUnmirror: 'Close and open Waves Business once to turn the layout back.',
   },
@@ -7359,9 +7314,6 @@ const en: UiStrings = {
     joinLogIn: 'Log in',
     joinAccountWhy:
       'Create a free account to join {group} so your expenses stay yours on every device.',
-    joinGuestUpgrade: 'Create an account to join',
-    joinGuestWhy:
-      'You are using Waves Business as a guest. Create a free account to join {group}. Everything you have so far comes with you.',
     joinAccountRequired:
       'You need an account to join this business. Sign up or log in, then open the link again.',
     joinNotEmployed:

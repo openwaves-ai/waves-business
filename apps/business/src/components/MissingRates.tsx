@@ -49,7 +49,6 @@ import {
   usableRate,
   type BackfillLookup,
 } from '@/lib/fxStale';
-import { useGuestGuard } from '@/lib/guestGuard';
 import { tripRateFor } from '@/lib/tripRates';
 
 interface Progress {
@@ -66,7 +65,6 @@ export function MissingRatesCard({ groupId }: { groupId: string }): React.JSX.El
   const theme = useTheme();
   const { t, locale } = useStrings();
   const { mutate } = useSync();
-  const guard = useGuestGuard();
   const viewerId = useViewerId();
   const { group, members, expenses } = useGroup(groupId);
   const pinnedRates = useGroupFxRates(groupId);
@@ -104,7 +102,7 @@ export function MissingRatesCard({ groupId }: { groupId: string }): React.JSX.El
   const run = async (acceptStale = false): Promise<void> => {
     // A ref, not `running`: that is the render's copy and a second tap in the
     // same frame still sees false.
-    if (runningRef.current || guard.blockWrite()) return;
+    if (runningRef.current) return;
     runningRef.current = true;
     const targets = selectBackfill(rowsRef.current, groupCurrency, myMemberId);
     const state: Progress = {

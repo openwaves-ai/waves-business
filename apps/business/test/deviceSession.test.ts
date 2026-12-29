@@ -15,7 +15,7 @@ vi.mock('react', async () => (await import('./support/fakeReact')).reactModule()
 vi.mock('react/jsx-runtime', async () => (await import('./support/fakeReact')).jsxModule());
 
 const world = vi.hoisted(() => ({
-  auth: { session: null as unknown, isGuest: false },
+  auth: { session: null as unknown },
   appState: null as ((state: string) => void) | null,
   appStateRemoved: 0,
   register: vi.fn(),
@@ -115,7 +115,7 @@ const UNDER = { overLimit: false, activeCount: 1, limit: 2 };
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-09-01T10:00:00Z'));
-  world.auth = { session: { user: { id: 'u1' } }, isGuest: false };
+  world.auth = { session: { user: { id: 'u1' } } };
   world.appState = null;
   world.appStateRemoved = 0;
   world.register = vi.fn(async () => UNDER);
@@ -152,17 +152,13 @@ describe('registering this phone', () => {
     expect(app.gate).toBeUndefined();
   });
 
-  it('skips guests and signed-out phones entirely', async () => {
-    world.auth = { session: { user: { id: 'g1' } }, isGuest: true };
-    const guest = await mount();
+  it('skips a signed-out phone entirely', async () => {
+    world.auth = { session: null };
+    const nobody = await mount();
     expect(world.register).not.toHaveBeenCalled();
-    await guest.value.refresh();
+    await nobody.value.refresh();
     expect(world.register).not.toHaveBeenCalled();
-    expect(guest.value.status).toBeNull();
-
-    world.auth = { session: null, isGuest: false };
-    await mount();
-    expect(world.register).not.toHaveBeenCalled();
+    expect(nobody.value.status).toBeNull();
   });
 
   it('never keeps somebody out when registration fails', async () => {
@@ -185,7 +181,7 @@ describe('registering this phone', () => {
     const app = await mount();
     expect(app.value.status).toEqual(OVER);
 
-    world.auth = { session: { user: { id: 'u2' } }, isGuest: false };
+    world.auth = { session: { user: { id: 'u2' } } };
     world.register.mockImplementationOnce(() => new Promise(() => {}));
     app.view.rerender();
     expect(app.value.status).toBeNull();

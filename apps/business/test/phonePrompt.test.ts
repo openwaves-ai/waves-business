@@ -19,7 +19,7 @@ const TODAY = '2026-10-01';
 const YESTERDAY = '2026-09-30';
 
 /** Somebody the ask is for: signed in, no number, on a build that can verify one. */
-const ASKABLE = { hasPhone: false, isGuest: false, canVerify: true, enabled: true };
+const ASKABLE = { hasPhone: false, canVerify: true, enabled: true };
 
 describe('who is asked for a phone number', () => {
   it('asks a signed-in account with no number', () => {
@@ -28,12 +28,6 @@ describe('who is asked for a phone number', () => {
 
   it('never asks an account that already has one', () => {
     expect(phonePromptMode({ ...ASKABLE, hasPhone: true }, EMPTY_PHONE_PROMPT_STATE, TODAY)).toBe(
-      PhonePromptMode.Hidden,
-    );
-  });
-
-  it('leaves guests to their own card', () => {
-    expect(phonePromptMode({ ...ASKABLE, isGuest: true }, EMPTY_PHONE_PROMPT_STATE, TODAY)).toBe(
       PhonePromptMode.Hidden,
     );
   });

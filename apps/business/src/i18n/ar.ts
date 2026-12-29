@@ -240,7 +240,6 @@ export const ar: UiStrings = {
     delete: 'حذف',
     done: 'تم',
     about: 'حول {title}',
-    guest: 'ضيف',
     name: 'الاسم',
     yourName: 'اسمك',
     ok: 'حسنًا',
@@ -515,8 +514,6 @@ export const ar: UiStrings = {
     },
     signOut: 'تسجيل الخروج',
     signOutQuestion: 'تسجيل الخروج؟',
-    signOutGuestWarning:
-      'هذا حساب ضيف، وتسجيل الخروج لا يترك طريقًا للعودة إليه. أضف بريدًا إلكترونيًا أو رقم هاتف أولًا إن أردت الاحتفاظ به.',
     staySignedIn: 'ابقَ مسجّل الدخول',
     learnMore: 'اعرف المزيد',
     learnTitle: 'كيف نحمي بياناتك',
@@ -546,7 +543,6 @@ export const ar: UiStrings = {
     action: 'العودة إلى الرئيسية',
   },
   signOutSheet: {
-    guestTitle: 'لا يمكن تسجيل الدخول إلى هذا الحساب مرة أخرى',
     signedInAs: 'مسجّل الدخول باسم {email}',
     allSafeBody:
       'كل تغيير على هذا الجهاز وصل إلى حسابك. تسجيل الخروج يمحو نسخة هذا الهاتف — سجّل الدخول مرة أخرى وسيعود دفترك كما هو.',
@@ -748,7 +744,6 @@ export const ar: UiStrings = {
       'لغة هاتفك هي الافتراضية، والاختيار هنا يغيّر Waves Business وحده. تبقى المبالغ والتواريخ تابعة لمكانك — قراءة التطبيق بالهندية في دبي لا تنقلك إلى الهند.',
     lockOn: 'قفل التطبيق مفعّل · يطلب التحقق {when}',
     lockOff: 'قفل التطبيق متوقف · يمكن لأي شخص يمسك هاتفك فتح Waves Business',
-    signOutGuestHint: 'حساب الضيف هذا موجود على هذا الجهاز فقط',
     signOutHint: 'لا يُحذف شيء؛ سجّل الدخول متى شئت',
   },
   assistant: {
@@ -2997,8 +2992,6 @@ export const ar: UiStrings = {
     securityTitle: 'تسجيل الدخول والأمان',
     securitySub: 'تحكّم في طريقة تسجيل دخولك إلى حسابك.',
     linkedAccounts: 'الحسابات المرتبطة',
-    guestBody:
-      'كل ما أدخلته محفوظ بالفعل وهو ملكك. إضافة بريد إلكتروني أو رقم هاتف هي فقط كي تصل إليه من هاتف آخر.',
     email: 'بريد إلكتروني',
     phone: 'هاتف',
     emailAddress: 'البريد الإلكتروني',
@@ -3027,12 +3020,6 @@ export const ar: UiStrings = {
     footnote:
       'لا نطلب هذا أبدًا للسماح لك بالدخول، ولا نشاركه مع أحد في منشآتك إلا إذا اخترت ذلك. يرى الآخرون الاسم الذي تختاره.',
     gateTitle: 'احتفظ بحسابك للمتابعة',
-    gateGroupBody:
-      'أنت في مجموعة كضيف. أضف بريدًا إلكترونيًا أو هاتفًا أو مزوّدًا لبدء مجموعات أخرى أو الانضمام إليها — كل ما أدخلته يبقى معك.',
-    gateExpiredBody:
-      'انتهت فترتك كضيف، لذا التطبيق للقراءة فقط الآن. أضف طريقة لتسجيل الدخول لمواصلة الإضافة — مجموعاتك ومصروفاتك كلها لا تزال هنا.',
-    gateJoinBody:
-      'أضف بريدًا إلكترونيًا أو رقم هاتف لإنشاء حسابك. ثم نعيدك إلى الدعوة ونضيفك إلى المجموعة. كل ما لديك حتى الآن يبقى معك.',
   },
   entry: {
     phonePlaceholder: 'رقم الهاتف',
@@ -3093,7 +3080,6 @@ export const ar: UiStrings = {
     doorTitle: 'أدر فريقك\nومنشأتك',
     haveAccountPrompt: 'هل لديك حساب؟',
     welcomeBack: 'أهلًا بعودتك',
-    guestAddWay: 'أضف طريقة لتسجيل الدخول، ليبقى هذا الحساب لك على هاتفك التالي.',
     phoneNumber: 'رقم الهاتف',
     sendCode: 'أرسل الرمز',
     codeSentTo: 'أُرسل الرمز إلى {value}',
@@ -3102,7 +3088,6 @@ export const ar: UiStrings = {
     differentNumber: 'استخدم رقمًا آخر',
     identifier: 'البريد الإلكتروني أو رقم الهاتف',
     password: 'كلمة المرور',
-    addToAccount: 'أضف هذا إلى حسابي',
     createAccount: 'إنشاء حساب',
     signInAction: 'تسجيل الدخول',
     continueGoogle: 'المتابعة عبر Google',
@@ -3111,8 +3096,6 @@ export const ar: UiStrings = {
     continuePhone: 'المتابعة عبر الهاتف',
     showPassword: 'إظهار كلمة المرور',
     hidePassword: 'إخفاء كلمة المرور',
-    continueGuest: 'المتابعة كضيف',
-    guestFootnote: 'كل ما أضفته يبقى كما هو تمامًا. هذا يضيف فقط طريقة للعودة وتسجيل الدخول.',
     passwordShort: '8 أحرف على الأقل',
     emailAddress: 'عنوان البريد الإلكتروني',
     emailMeACode: 'أرسل لي رمزًا بالبريد',
@@ -3140,10 +3123,6 @@ export const ar: UiStrings = {
       phoneTaken: 'هذا الرقم مستخدم بالفعل في حساب Waves آخر.',
     },
     accountTakenTitle: 'حساب {provider} هذا لديه حساب Waves بالفعل',
-    accountTakenBody: 'انتقل إليه وستنضم من جديد، باسمك أنت، إلى المنشآت التي انضممت إليها كضيف.',
-    accountTakenNote: 'كل ما أضفته كضيف يبقى في حساب الضيف.',
-    switchAccount: 'تبديل الحساب',
-    stayGuest: 'البقاء كضيف',
     restartToMirror: 'أغلق Waves Business وافتحه مرة واحدة لعكس اتجاه الواجهة.',
     restartToUnmirror: 'أغلق Waves Business وافتحه مرة واحدة لإعادة اتجاه الواجهة.',
   },
@@ -3583,9 +3562,6 @@ export const ar: UiStrings = {
     joinSignUp: 'سجّل للانضمام',
     joinLogIn: 'تسجيل الدخول',
     joinAccountWhy: 'أنشئ حسابًا مجانيًا للانضمام إلى {group} لتبقى مصاريفك لك على كل جهاز.',
-    joinGuestUpgrade: 'أنشئ حسابًا للانضمام',
-    joinGuestWhy:
-      'أنت تستخدم Waves Business كضيف. أنشئ حسابًا مجانيًا للانضمام إلى {group}. كل ما لديك حتى الآن سيبقى معك.',
     joinAccountRequired:
       'تحتاج إلى حساب للانضمام إلى هذه المنشأة. سجّل أو سجّل الدخول ثم افتح الرابط مرة أخرى.',
     joinNotEmployed: 'لم يعد اسمك مسجلاً كعامل هنا. اطلب من المالك إعادتك إلى العمل.',

@@ -4,7 +4,7 @@ import { VoiceCapture } from '@/components/VoiceCapture';
 import { html } from './render';
 
 vi.mock('@/lib/auth', () => ({
-  useAuth: () => ({ profile: null, session: null, isGuest: true }),
+  useAuth: () => ({ profile: null, session: null }),
   useViewerId: () => null,
 }));
 

@@ -15,7 +15,7 @@ const s = vi.hoisted(() => ({
 vi.mock('@/lib/navigation', () => ({ router: { push: s.push } }));
 vi.mock('@/lib/auth', () => ({
   useViewerId: () => 'v1',
-  useAuth: () => ({ profile: { id: 'v1' }, session: null, isGuest: false }),
+  useAuth: () => ({ profile: { id: 'v1' }, session: null }),
 }));
 vi.mock('@/data/blocked', () => ({
   useBlockedUsers: () => ({ blockedIds: new Set(), isBlocked: () => false }),

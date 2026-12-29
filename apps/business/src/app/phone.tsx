@@ -10,11 +10,7 @@
  * Public (see `_layout`): reachable signed-out, from both `sign-in` and
  * `sign-up`. It does not care which — `sendOtp`/`verifyOtp` are the same call
  * either way, and a session appearing bounces the whole tree into the app, so
- * there is nothing here to branch on the errand. A guest attaching a number
- * lands here too; the OTP path adds the number to the account they already have.
- *
- * The copy is translated (see `t.entry`); only the `__DEV__` OTP hint stays
- * hardcoded, since it never reaches a release build.
+ * there is nothing here to branch on the errand.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -77,7 +73,7 @@ export default function PhoneScreen() {
   } as const;
   const { width: windowWidth } = useWindowDimensions();
   const { t } = useStrings();
-  const { sendOtp, verifyOtp, continueAsGuest } = useAuth();
+  const { sendOtp, verifyOtp } = useAuth();
 
   // A number carried in from the sign-in card, where one field takes an email
   // or a number and the person typed a number. It arrives as one string and
@@ -107,22 +103,6 @@ export default function PhoneScreen() {
   // The wire form: dial code and local digits, no spaces or punctuation.
   const fullPhone = `${dialCode}${phone.replace(/\D/g, '')}`;
 
-  // DEV-ONLY: real SMS is not wired yet, so a dev build skips the send and
-  // accepts one fixed code, standing in a guest session so the app is walkable.
-  // `__DEV__` is false in every release build, so none of this ships — a client
-  // that accepted a magic code in production would be an auth bypass.
-  const DEV_OTP = '000000';
-  // A dev build stubs the send by default, because there is usually no Twilio
-  // account behind it and a walkable app matters more than a real message.
-  // Setting `EXPO_PUBLIC_DEV_REAL_OTP=true` takes the stub away and exercises
-  // the actual WhatsApp path — the same code a release build runs.
-  //
-  // The guard stays anchored on `__DEV__`, so the flag cannot resurrect the
-  // magic code in a release build however the environment is set: there,
-  // `devStub` is false whatever this evaluates to, and a client that accepted
-  // a fixed code in production would be an auth bypass.
-  const devStub = __DEV__ && process.env.EXPO_PUBLIC_DEV_REAL_OTP !== 'true';
-
   // The same cool-down the email code screen uses. It is not decoration here:
   // the server allows four codes to a number a day, so a resend that can be
   // hammered spends the person's own daily allowance before they notice.
@@ -136,7 +116,7 @@ export default function PhoneScreen() {
     return () => clearInterval(id);
   }, [stage]);
 
-  const canResend = seconds <= 0 && resends < MAX_RESENDS && !busy && !devStub;
+  const canResend = seconds <= 0 && resends < MAX_RESENDS && !busy;
 
   const run = async (action: () => Promise<void>): Promise<void> => {
     setBusy(true);
@@ -159,14 +139,9 @@ export default function PhoneScreen() {
     }
   };
 
-  // Verify the code in the boxes. Dev build: the fixed code takes a guest
-  // session so the app is walkable. Never in release.
+  // Verify the code in the boxes.
   const submitCode = (): void =>
     void run(async () => {
-      if (devStub && code.trim() === DEV_OTP) {
-        await continueAsGuest();
-        return;
-      }
       await verifyOtp(fullPhone, code.trim());
     });
 
@@ -187,7 +162,7 @@ export default function PhoneScreen() {
   // Android can prove the number itself: Firebase reads its own SMS and signs
   // in. Nothing is typed then, so finish the sign-in with that session.
   useEffect(() => {
-    if (stage !== 'code' || devStub) return undefined;
+    if (stage !== 'code') return undefined;
     return onPhoneAutoVerified(() => void run(() => verifyOtp(fullPhone, '')));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, fullPhone]);
@@ -368,11 +343,6 @@ export default function PhoneScreen() {
                       {t.signIn.differentNumber}
                     </Text>
                   </Pressable>
-                  {devStub ? (
-                    <Text style={{ fontSize: 12, color: MUTED, marginTop: 6 }}>
-                      Dev build — enter {DEV_OTP} to continue.
-                    </Text>
-                  ) : null}
                 </>
               ) : null}
             </View>
@@ -513,9 +483,7 @@ export default function PhoneScreen() {
                 busy={busy}
                 onPress={() =>
                   void run(async () => {
-                    // Dev build: no SMS to send — go straight to the code
-                    // field, where 000000 stands in.
-                    if (!devStub) await sendOtp(fullPhone);
+                    await sendOtp(fullPhone);
                     setSeconds(RESEND_SECONDS);
                     setStage('code');
                   })

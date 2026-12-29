@@ -24,8 +24,8 @@
  * **It never decides the sign-in.** It hands back a credential, a dismissal, or
  * "this build/phone cannot do it". Which Supabase call the credential feeds is
  * `lib/auth.tsx`'s business, because that depends on whether somebody is
- * already signed in (ADR-006: a guest is *linked*, never re-signed-in) — and
- * Supabase has no id-token form of `linkIdentity`, so an upgrade cannot use
+ * already signed in (then the login is *linked*, never signed in with) — and
+ * Supabase has no id-token form of `linkIdentity`, so a link cannot use
  * this path at all.
  *
  * **`unavailable` is not a failure.** A build without the native module, a

@@ -51,7 +51,7 @@ import {
   unsentWork,
   type DeviceDraft,
 } from '@waves/core';
-import { Button, Callout, iconSize, Row, Sheet, Text, useTheme } from '@waves/ui';
+import { Button, iconSize, Row, Sheet, Text, useTheme } from '@waves/ui';
 
 import { plural, useStrings } from '@/i18n';
 import { useAuth } from '@/lib/auth';
@@ -173,7 +173,7 @@ export function SignOutSheet({
 }): React.JSX.Element {
   const theme = useTheme();
   const { t, locale } = useStrings();
-  const { session, isGuest } = useAuth();
+  const { session } = useAuth();
   const { mirror, queue, status, flush } = useSync();
   const { height: screenHeight } = useWindowDimensions();
 
@@ -273,11 +273,9 @@ export function SignOutSheet({
   // Nothing queued is the ordinary case, and it is not a dangerous one — the
   // head mark then says "safe", not "look out".
   const alarmed = atRisk > 0;
-  const headTone = isGuest
-    ? { bg: theme.color.negativeSoft, ink: theme.color.negative }
-    : alarmed
-      ? { bg: theme.color.warningSoft, ink: theme.color.warning }
-      : { bg: theme.color.positiveSoft, ink: theme.color.positive };
+  const headTone = alarmed
+    ? { bg: theme.color.warningSoft, ink: theme.color.warning }
+    : { bg: theme.color.positiveSoft, ink: theme.color.positive };
   const email = session?.user?.email ?? '';
 
   // Points, not a percentage: a percentage max-height resolves against a parent
@@ -295,7 +293,7 @@ export function SignOutSheet({
     >
       <Row style={{ gap: theme.spacing.md, marginBottom: theme.spacing.lg }}>
         <Chip
-          icon={alarmed || isGuest ? 'alert-circle' : 'shield-checkmark'}
+          icon={alarmed ? 'alert-circle' : 'shield-checkmark'}
           bg={headTone.bg}
           ink={headTone.ink}
           size={44}
@@ -318,16 +316,6 @@ export function SignOutSheet({
         style={{ flexGrow: 0, flexShrink: 1, maxHeight: bodyMax }}
         contentContainerStyle={{ gap: theme.spacing.md, paddingBottom: theme.spacing.xs }}
       >
-        {/* A guest has no way back into the account at all, which outranks
-            everything else on this sheet — so it is said first, and loudest.
-            It keeps the panel the rest of the sheet no longer needs: this is
-            the one case where the whole account ends, not a copy of it. */}
-        {isGuest ? (
-          <Callout tone="negative" title={t.signOutSheet.guestTitle}>
-            {t.lock.signOutGuestWarning}
-          </Callout>
-        ) : null}
-
         <Text variant="body" tone="muted">
           {atRisk === 0 ? t.signOutSheet.allSafeBody : t.signOutSheet.atRiskBody}
         </Text>

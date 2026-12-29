@@ -3,16 +3,7 @@ import { LargeTitle, useCollapsingTitle } from '@/components/standard/Collapsing
 import { useEffect, useState } from 'react';
 import { AppState, Linking, ScrollView, View, Platform } from 'react-native';
 
-import {
-  Badge,
-  Button,
-  EmptyState,
-  Row,
-  Screen,
-  Text,
-  useTabBarClearance,
-  useTheme,
-} from '@waves/ui';
+import { Button, EmptyState, Row, Screen, Text, useTabBarClearance, useTheme } from '@waves/ui';
 
 import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { useViewerIdentity } from '@/lib/viewerIdentity';
@@ -112,7 +103,7 @@ function ProfileForm() {
   const clearance = useTabBarClearance();
   const [collapseRef, collapse] = useCollapsingTitle();
   const { t, locale } = useStrings();
-  const { profile, isGuest, signOut, session } = useAuth();
+  const { profile, signOut, session } = useAuth();
   // Same face everyone else sees (profiles.avatar_url), provider photo only as fallback.
   const { avatarUrl: shownAvatar } = useViewerIdentity();
 
@@ -199,8 +190,6 @@ function ProfileForm() {
         ? t.account.lockOn.replace('{when}', describeGrace(graceSeconds, t, locale).toLowerCase())
         : t.account.lockOff;
 
-  const signOutHint = isGuest ? t.account.signOutGuestHint : t.account.signOutHint;
-
   // What Home's % ring around the avatar counts, each with the place to finish it.
   const completion = profileCompletion(profile, session?.user);
   const finishRow = (item: ProfileItem) => {
@@ -243,7 +232,7 @@ function ProfileForm() {
         };
     }
   };
-  const finishRows = isGuest || !profile ? [] : completion.missing.map(finishRow);
+  const finishRows = !profile ? [] : completion.missing.map(finishRow);
   return (
     <Screen edges={[]}>
       <PlainHeader title={t.account.faceSettings} collapse={collapse} />
@@ -278,12 +267,6 @@ function ProfileForm() {
               <Text variant="title" accessibilityRole="header">
                 {chosenName(profile?.display_name) || t.account.you}
               </Text>
-              {/* The badge says the account has no email or phone on it. When
-                  somebody has not renamed themselves it repeats the name they
-                  were given, which reads as a bug rather than a fact. */}
-              {isGuest && chosenName(profile?.display_name) ? (
-                <Badge label={t.common.guest} />
-              ) : null}
             </Row>
             {/* Photo errors have nowhere else to land now the form is gone. */}
             {photo.status ? (
@@ -320,7 +303,7 @@ function ProfileForm() {
               route: '/settings/account',
             },
             // The first company is free; the create flow shows the paywall for an extra one.
-            ...(COMPANIES_ENABLED && profile?.id && !isGuest
+            ...(COMPANIES_ENABLED && profile?.id
               ? [
                   {
                     icon: 'business-outline' as const,
@@ -330,8 +313,8 @@ function ProfileForm() {
                   },
                 ]
               : []),
-            // Receipts and restore live here; a guest has no profile id to hold a purchase.
-            ...(profile?.id && !isGuest
+            // Receipts and restore live here; they need the profile id that holds a purchase.
+            ...(profile?.id
               ? [
                   {
                     icon: 'receipt-outline' as const,
@@ -481,15 +464,13 @@ function ProfileForm() {
             ends the account.
             This card is now the app's single entrance to deletion, and it has
             to stay easy to find: the store rules require it (Apple 5.1.1(v),
-            Google Play's account-deletion policy), and it is offered to guests
-            on the same terms as anybody else, because an automatically created
-            account is still an account somebody may want gone. */}
+            Google Play's account-deletion policy). */}
         <SettingsSection
           rows={[
             {
               icon: 'log-out-outline',
               label: t.lock.signOut,
-              hint: signOutHint,
+              hint: t.account.signOutHint,
               onPress: () => setSigningOut(true),
               destructive: true,
             },

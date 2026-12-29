@@ -70,7 +70,7 @@ const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
 const SNOOZE_KEY = 'deviceLimit:snoozedUntil:';
 
 interface DeviceSessionValue {
-  /** Null until the first registration answers, or for guests. */
+  /** Null until the first registration answers, or signed out. */
   status: DeviceLimitStatus | null;
   /**
    * Sign out every other device — GoTrue sessions and the table both. Resolves
@@ -92,11 +92,11 @@ export function useDeviceSession(): DeviceSessionValue {
 }
 
 export function DeviceSessionProvider({ children }: { children: ReactNode }) {
-  const { session, isGuest } = useAuth();
+  const { session } = useAuth();
   const { t } = useStrings();
   const toast = useToast();
   const userId = session?.user?.id ?? null;
-  const eligible = Boolean(userId) && !isGuest;
+  const eligible = Boolean(userId);
 
   const [status, setStatus] = useState<DeviceLimitStatus | null>(null);
   const [dismissed, setDismissed] = useState(false);

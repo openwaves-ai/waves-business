@@ -11,7 +11,7 @@ describe('create company flow', () => {
     for (const word of ['GroupTagField', 'CoverEmojiPicker', 'TripDates', 'Toggle', 'newGroup']) {
       expect(src).not.toContain(word);
     }
-    expect(src).toContain('guard.blockAddGroup()');
+    expect(src).toContain('createGate(await fetchSlotStatus()');
     expect(src).toContain('GroupType.Company');
   });
 });

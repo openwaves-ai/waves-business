@@ -1,6 +1,6 @@
 /**
  * Create company: a name, an optional logo and a currency, nothing else. It is
- * the same `group.create` (type Company, same guest guard and ad gate) as the
+ * the same `group.create` (type Company, same ad gate) as the
  * group form, but none of that form's group controls apply to a company.
  */
 
@@ -26,7 +26,6 @@ import { chosenName, GroupType } from '@/data/types';
 import { deviceCountry, useStrings } from '@/i18n';
 import { useDefaultCurrency } from '@/lib/currency';
 import { friendlyError } from '@/lib/errors';
-import { useGuestGuard } from '@/lib/guestGuard';
 import type { PickedImage } from '@/lib/image';
 import { uploadWhenAllowed } from '@/lib/logoUploadWhenReady';
 import { router } from '@/lib/navigation';
@@ -40,7 +39,6 @@ function NewCompanyScreenBody() {
   const { t } = useStrings();
   const createGroup = useCreateGroup();
   const defaultCurrency = useDefaultCurrency();
-  const guard = useGuestGuard();
   const toast = useToast();
   const remember = useRememberSpace();
   const groups = useGroups().data ?? [];
@@ -76,8 +74,6 @@ function NewCompanyScreenBody() {
     }
   };
   const create = async (slotReady: boolean): Promise<void> => {
-    // Same guest limit as a new group.
-    if (guard.blockAddGroup()) return;
     setError(null);
     // The first company you own is free; another needs a company subscription (the server enforces it too).
     const gate = slotReady

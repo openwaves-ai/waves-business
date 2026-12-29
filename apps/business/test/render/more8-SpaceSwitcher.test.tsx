@@ -12,7 +12,7 @@ vi.mock('@/data/hooks', () => ({
 }));
 vi.mock('@/lib/auth', () => ({ useViewerId: () => 'me' }));
 vi.mock('@/lib/viewerIdentity', () => ({
-  useViewerIdentity: () => ({ id: 'me', name: 'Asha', isGuest: false }),
+  useViewerIdentity: () => ({ id: 'me', name: 'Asha' }),
 }));
 vi.mock('@/lib/useCompanyTab', () => ({
   useViewerCompanyIds: () => [],
