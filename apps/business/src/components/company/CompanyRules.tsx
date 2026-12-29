@@ -7,7 +7,13 @@
 import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
-import { formatMinorInput, parseMinorInput, type CurrencyCode } from '@waves/core';
+import {
+  deviceTimeZone,
+  formatMinorInput,
+  parseMinorInput,
+  sameTimeZone,
+  type CurrencyCode,
+} from '@waves/core';
 import { Toggle, directionalIcon, iconSize, useTheme } from '@waves/ui';
 
 import { CompanyPolicyEditor } from '@/components/company/CompanyPolicyEditor';
@@ -22,7 +28,9 @@ import {
   type CompanyView,
 } from '@/data/companyEntries';
 import { useCalendarSettings, useSetCalendarSettings } from '@/data/companyCalendar';
-import { useStrings } from '@/i18n';
+import { useGroup, useUpdateGroup } from '@/data/hooks';
+import { fill, useStrings } from '@/i18n';
+import { useDialog } from '@/lib/dialog';
 import { distanceLabels } from '@/lib/distanceUnit';
 import { router } from '@/lib/navigation';
 
@@ -40,6 +48,18 @@ export function CompanyRules({
   const { t } = useStrings();
   const fmt = useMoney(view.currency);
   const settings = useSetCompanySettings(groupId);
+  const { confirm } = useDialog();
+  const updateGroup = useUpdateGroup(groupId);
+  const zone = useGroup(groupId).group.data?.time_zone;
+  const deviceZone = deviceTimeZone();
+  const takeDeviceZone = async (): Promise<void> => {
+    const ok = await confirm({
+      title: fill(t.company.timeZoneAsk, { zone: deviceZone }),
+      body: fill(t.company.timeZoneAskBody, { zone: deviceZone }),
+      confirmLabel: t.company.timeZoneUse,
+    });
+    if (ok) updateGroup.mutate({ time_zone: deviceZone });
+  };
   const setKm = useSetMileageRate(groupId);
   const setUnit = useSetDistanceUnit(groupId);
   const unitText = distanceLabels(t, view.distanceUnit);
@@ -181,6 +201,18 @@ export function CompanyRules({
               onPress={() => setRateOpen(true)}
               divider
             />
+            {/* No zone yet means the business has not reached this phone. */}
+            {zone ? (
+              <ListRow
+                leading={lead('globe-outline')}
+                title={t.company.timeZone}
+                subtitle={t.company.timeZoneHint}
+                subtitleLines={2}
+                amount={zone}
+                onPress={sameTimeZone(zone, deviceZone) ? undefined : () => void takeDeviceZone()}
+                divider
+              />
+            ) : null}
             <ListRow
               leading={lead('speedometer-outline')}
               title={t.company.distanceUnit}

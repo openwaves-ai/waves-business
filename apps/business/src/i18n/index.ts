@@ -1825,6 +1825,11 @@ export interface UiStrings {
     needMileageRateMi: string;
     mileageRateMi: string;
     distanceUnit: string;
+    timeZone: string;
+    timeZoneHint: string;
+    timeZoneAsk: string;
+    timeZoneAskBody: string;
+    timeZoneUse: string;
     distanceUnitKm: string;
     distanceUnitMi: string;
     unitKm: string;
@@ -5758,6 +5763,12 @@ const en: UiStrings = {
     needMileageRateMi: 'Set a rate per mile',
     mileageRateMi: 'Mileage rate per mile',
     distanceUnit: 'Distance unit',
+    timeZone: 'Time zone',
+    timeZoneHint: 'Days, leave and reminders follow it',
+    timeZoneAsk: 'Use {zone}?',
+    timeZoneAskBody:
+      'This phone is in {zone}. Days, leave and reminders of the business will follow it.',
+    timeZoneUse: 'Use it',
     distanceUnitKm: 'Kilometres',
     distanceUnitMi: 'Miles',
     unitKm: 'km',

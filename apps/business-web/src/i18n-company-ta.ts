@@ -1101,6 +1101,8 @@ export const companyTa: CompanyStrings = {
     mileageRateHint: 'பயணச் செலவு திருப்பிக் கொடுப்பதற்குப் பயன்படுத்தவும்',
     mileageRateMi: 'மைலுக்கு மைலேஜ் கட்டணம்',
     distanceUnit: 'தூர அலகு',
+    timeZone: 'நேர மண்டலம்',
+    timeZoneHint: 'நாட்கள், விடுப்பு, நினைவூட்டல்கள் இதைப் பின்பற்றும்',
     distanceUnitKm: 'கிலோமீட்டர்',
     distanceUnitMi: 'மைல்',
     distanceUnitHint: 'புதிய பதிவுகளுக்கு; பழையவை அவற்றின் அலகிலேயே இருக்கும்',

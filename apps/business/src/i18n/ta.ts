@@ -1686,6 +1686,12 @@ export const ta: UiStrings = {
     needMileageRateMi: 'மைலுக்கான கட்டணத்தை அமைக்கவும்',
     mileageRateMi: 'மைலுக்கு மைலேஜ் கட்டணம்',
     distanceUnit: 'தூர அலகு',
+    timeZone: 'நேர மண்டலம்',
+    timeZoneHint: 'நாட்கள், விடுப்பு, நினைவூட்டல்கள் இதைப் பின்பற்றும்',
+    timeZoneAsk: '{zone} பயன்படுத்தவா?',
+    timeZoneAskBody:
+      'இந்த ஃபோன் {zone} நேரத்தில் உள்ளது. வணிகத்தின் நாட்கள், விடுப்பு, நினைவூட்டல்கள் இதைப் பின்பற்றும்.',
+    timeZoneUse: 'பயன்படுத்து',
     distanceUnitKm: 'கிலோமீட்டர்',
     distanceUnitMi: 'மைல்',
     unitKm: 'கி.மீ',

@@ -1177,6 +1177,8 @@ export const companyAr: CompanyStrings = {
     mileageRateHint: 'يُستخدم لتعويضات السفر',
     mileageRateMi: 'سعر المسافة لكل ميل',
     distanceUnit: 'وحدة المسافة',
+    timeZone: 'المنطقة الزمنية',
+    timeZoneHint: 'تتبعها الأيام والإجازات والتذكيرات',
     distanceUnitKm: 'كيلومتر',
     distanceUnitMi: 'ميل',
     distanceUnitHint: 'للإدخالات الجديدة؛ والقديمة تبقى بوحدتها',

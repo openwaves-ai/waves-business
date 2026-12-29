@@ -1095,6 +1095,8 @@ export const companyHi: CompanyStrings = {
     mileageRateHint: 'सफ़र के खर्च की वापसी में इस्तेमाल करें',
     mileageRateMi: 'प्रति मील माइलेज रेट',
     distanceUnit: 'दूरी की इकाई',
+    timeZone: 'समय क्षेत्र',
+    timeZoneHint: 'दिन, छुट्टी और रिमाइंडर इसी के अनुसार चलते हैं',
     distanceUnitKm: 'किलोमीटर',
     distanceUnitMi: 'मील',
     distanceUnitHint: 'नई प्रविष्टियों पर लागू; पुरानी अपनी इकाई में रहती हैं',

@@ -385,6 +385,8 @@ export const settingsEn = {
   mileageRateHint: 'Use this for travel reimbursements',
   mileageRateMi: 'Mileage rate per mile',
   distanceUnit: 'Distance unit',
+  timeZone: 'Time zone',
+  timeZoneHint: 'Days, leave and reminders follow it',
   distanceUnitKm: 'Kilometres',
   distanceUnitMi: 'Miles',
   distanceUnitHint: 'Applies to new entries; old ones keep their unit',
