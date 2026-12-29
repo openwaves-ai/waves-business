@@ -4,6 +4,8 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 
+import { materialiseVendors } from '@waves/core';
+
 import { AddPerson } from '@/components/company/AddPerson';
 import { departmentName, useDepartments } from '@/lib/company/departments';
 import { b58 } from '@/lib/company/b58Strings';
@@ -24,6 +26,7 @@ import { useTeamStrings } from '@/lib/company/useCompanyStrings';
 import { memberName, todayIso, useCompanyView, type CompanyMember } from '@/lib/company/view';
 import { useAttendance, useWorkTasks } from '@/lib/company/workday';
 import { useStrings } from '@/i18n-context';
+import { NO_QUEUE, useSync } from '@/lib/sync';
 import { plural } from '@/i18n';
 
 const SETTLED: Balance = { kind: 'settled', amount: 0n };
@@ -42,6 +45,12 @@ export function TeamPeople({ groupId }: { groupId: string }) {
   const [admins, setAdmins] = useState(false);
   const [former, setFormer] = useState(false);
   const today = todayIso();
+  const { mirror } = useSync();
+  const vendorLines = useMemo(
+    () =>
+      materialiseVendors(mirror, NO_QUEUE, { groupId, myMemberId: null, isVendor: false }).lines,
+    [mirror, groupId],
+  );
 
   const rows = useMemo(() => {
     const live = view.members.filter((m) => !m.left_at);
@@ -58,6 +67,7 @@ export function TeamPeople({ groupId }: { groupId: string }) {
     const pools = managerBalances(
       view.entries,
       [...managers, ...employeeRows].filter((m) => m.role === 'manager').map((m) => m.id),
+      vendorLines,
     );
     const tasks = openTasksToday(allTasks, today);
     return [
@@ -82,7 +92,7 @@ export function TeamPeople({ groupId }: { groupId: string }) {
             : (balances.get(m.id) ?? SETTLED),
       };
     });
-  }, [view, marks, allTasks, today]);
+  }, [view, marks, allTasks, today, vendorLines]);
 
   const shown = listPeople(rows, { byName, admins, notEmployed: former }, query);
   // Group by department only when the company has any; people with none sit last.

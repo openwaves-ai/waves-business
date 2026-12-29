@@ -745,6 +745,15 @@ export function usePayWages(groupId: string) {
   });
 }
 
+/** Every vendor line the viewer can read: the part of a manager's cash that went to vendors. */
+export function usePoolVendorLines(groupId: string) {
+  const { queue, mirror } = useSync();
+  return useMemo(
+    () => materialiseVendors(mirror, queue, { groupId, myMemberId: null, isVendor: false }).lines,
+    [mirror, queue, groupId],
+  );
+}
+
 /**
  * The pool figure: the server's (it also counts employees who have since moved
  * teams) unless this phone has queued money entries it has not seen yet, then the

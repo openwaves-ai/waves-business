@@ -7,6 +7,7 @@ import {
   minorUnitScale,
   poolBalance,
   type CompanyEntry,
+  type VendorLine,
 } from '@waves/core';
 
 import type { MirrorAttendance, MirrorWorkTask } from '@/data/companyWorkday';
@@ -92,10 +93,12 @@ export function attendanceToday(
 export function managerBalances(
   entries: readonly CompanyEntry[],
   managerIds: readonly string[],
+  /** Vendor payments come out of a manager's cash too. */
+  vendorLines: readonly VendorLine[],
 ): ReadonlyMap<string, Balance> {
   const out = new Map<string, Balance>();
   for (const id of managerIds) {
-    const bal = poolBalance(entries, id).balance;
+    const bal = poolBalance(entries, id, vendorLines).balance;
     out.set(
       id,
       bal > 0n

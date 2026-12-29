@@ -23,7 +23,7 @@ import { PersonCard, type PersonStatus } from '@/components/company/bar/PersonCa
 import { OverflowMenu } from '@/components/OverflowMenu';
 import { TwoStepPeople } from '@/components/company/twoStep/TwoStepPeople';
 import type { MenuAnchor } from '@/components/SortMenu';
-import { useCompanyEntries } from '@/data/companyEntries';
+import { useCompanyEntries, usePoolVendorLines } from '@/data/companyEntries';
 import { useActiveToday } from '@/data/companyOverview';
 import {
   DEFAULT_PEOPLE_VIEW,
@@ -132,14 +132,16 @@ export function CompanyPeople({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- members change identity every render; ids are what matter
     [view.entries, view.members, today],
   );
+  const vendorLines = usePoolVendorLines(groupId);
   const poolBalances = useMemo(
     () =>
       managerBalances(
         view.entries,
         [...managers, ...employeeRows].filter((m) => m.role === 'manager').map((m) => m.id),
+        vendorLines,
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- ids are what matter
-    [view.entries, view.members],
+    [view.entries, view.members, vendorLines],
   );
   const tasks = useMemo(() => openTasksToday(allTasks, today), [allTasks, today]);
 
