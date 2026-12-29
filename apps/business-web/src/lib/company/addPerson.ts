@@ -1,5 +1,10 @@
 /** Checks for the "Add a person" form, kept apart from the page so they can be tested. */
-import { normalisePhoneInRegion, parseMinorInput, type CurrencyCode } from '@waves/core';
+import {
+  normalisePhoneInRegion,
+  parseMinorInput,
+  staffPhoneError,
+  type CurrencyCode,
+} from '@waves/core';
 
 export type NewPerson = { name: string; phone: string | null; dailyRateMinor: string | null };
 export type NewPersonProblem = 'name' | 'phone' | 'wage';
@@ -16,6 +21,8 @@ export function readNewPerson(
 
   let phone: string | null = null;
   if (input.phone.trim()) {
+    // Letters would be dropped silently and the rest read as somebody else's number.
+    if (staffPhoneError(input.phone, 'en')) return { problem: 'phone' };
     try {
       phone = normalisePhoneInRegion(input.phone, dialFor(currency));
     } catch {

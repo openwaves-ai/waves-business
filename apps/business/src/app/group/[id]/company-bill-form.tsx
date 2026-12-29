@@ -22,6 +22,7 @@ import {
   money,
   parseQtyMilli,
   parseTaxBp,
+  contactPhoneError,
   validateDoc,
   type CurrencyCode,
 } from '@waves/core';
@@ -42,6 +43,7 @@ import {
 import { useGroup } from '@/data/hooks';
 import { todayIso } from '@/data/personal';
 import { fill, useStrings } from '@/i18n';
+import { errorLanguage } from '@/lib/errorLanguage';
 import { decideBillPayment, type BillPayChoice } from '@/lib/billPayment';
 import { useBottomClearance } from '@/lib/clearance';
 import { renderCompanyDocHtml } from '@/lib/companyDocPdf';
@@ -257,6 +259,11 @@ function DocumentForm({
     };
     if (docType === 'bill' && dueOn && dueOn < date) {
       setError(c.dueDate);
+      return;
+    }
+    const badPhone = contactPhoneError(phone, doc?.customerPhone, errorLanguage());
+    if (badPhone) {
+      setError(badPhone);
       return;
     }
     const code = validateDoc(values, doc?.paidMinor ?? 0n);
