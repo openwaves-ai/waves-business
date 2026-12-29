@@ -35,8 +35,6 @@ export function companyExportLabels(
     balance: e.balance,
     companyOwesAll: e.companyOwesAll,
     employeesOweAll: (amount) => fill(e.employeesOweAll, { amount }),
-    companyOwesYou: e.companyOwesYou,
-    youOweCompany: e.youOweCompany,
     settled: e.settled,
     totals: ledgerWords(locale).totals,
     byCategory: e.byCategory,

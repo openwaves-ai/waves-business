@@ -1223,7 +1223,6 @@ export const ar: UiStrings = {
     periodAll: 'كل الفترات',
     balance: 'الرصيد',
     companyOwesYou: 'المنشأة مدينة لك',
-    youOweCompany: 'أنت مدين للمنشأة',
     settled: 'كل شيء مسوّى',
     companyOwesAll: 'المنشأة مدينة للموظفين',
     employeesOweAll: 'الموظفون مدينون للمنشأة {amount}',

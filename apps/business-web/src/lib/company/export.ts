@@ -20,6 +20,7 @@ import {
   paidOutTotal,
   sheetNames,
   toMajorString,
+  statementSideText,
   withoutIsolates,
   type CompanyCell,
   type CompanyEntry,
@@ -43,8 +44,6 @@ export interface CompanyExportLabels {
   readonly balance: string;
   readonly companyOwesAll: string;
   readonly employeesOweAll: (amount: string) => string;
-  readonly companyOwesYou: string;
-  readonly youOweCompany: string;
   readonly settled: string;
   readonly totals: string;
   readonly byCategory: string;
@@ -149,9 +148,7 @@ export function buildCompanyExport(
     const side =
       statement.side === 'settled'
         ? labels.settled
-        : statement.side === 'company_owes'
-          ? labels.companyOwesYou
-          : labels.youOweCompany;
+        : statementSideText(statement.side, input.employeeName, locale);
     return {
       title: `${labels.statement} · ${input.employeeName}`,
       subtitle: `${input.company} · ${input.periodLabel}`,

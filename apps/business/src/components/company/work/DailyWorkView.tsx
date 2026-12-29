@@ -2,7 +2,7 @@ import { ReadOnlyWhenSuspended } from '@/components/company/SuspendedBanner';
 import { useState, type ReactNode } from 'react';
 import { randomUUID } from 'expo-crypto';
 import { ScrollView } from 'react-native';
-import { isSelfMadeTask, type CompanyWorkSetPayload } from '@waves/core';
+import { exportPersonName, isSelfMadeTask, type CompanyWorkSetPayload } from '@waves/core';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, iconSize, Text, useTheme } from '@waves/ui';
 import { CompanyCalendarGrid } from '@/components/company/CompanyCalendarGrid';
@@ -352,7 +352,10 @@ export default function DailyWorkView({
         tasks={ownTasks}
         today={today}
         company={company.name}
-        personName={personName}
+        personName={(memberId) => {
+          const p = access.assignees.find((person) => person.id === memberId) ?? access.me;
+          return p ? exportPersonName(p, { company: company.name, locale, someone: '' }) : '';
+        }}
         siteName={(projectId) => projects.find((project) => project.id === projectId)?.name ?? ''}
       />
       <AddTaskSheet

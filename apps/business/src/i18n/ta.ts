@@ -1111,7 +1111,6 @@ export const ta: UiStrings = {
     periodAll: 'எல்லா நேரமும்',
     balance: 'நிலுவை',
     companyOwesYou: 'வணிகம் உங்களுக்குத் தர வேண்டும்',
-    youOweCompany: 'நீங்கள் வணிகத்துக்குத் தர வேண்டும்',
     settled: 'எல்லாம் தீர்ந்தது',
     companyOwesAll: 'வணிகம் ஊழியர்களுக்குத் தர வேண்டும்',
     employeesOweAll: 'ஊழியர்கள் வணிகத்துக்குத் தர வேண்டும் {amount}',

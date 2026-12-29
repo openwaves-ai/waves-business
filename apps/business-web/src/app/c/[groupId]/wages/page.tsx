@@ -25,6 +25,8 @@ import {
   type WageMode,
   type WageRow,
   type WageTerms,
+  exportPersonName,
+  type WageStatus,
 } from '@waves/core';
 
 import { CompanyFrame } from '@/components/CompanyFrame';
@@ -44,14 +46,14 @@ import { AdminsOnly } from '@/components/company/Bits';
 import { useStrings } from '@/i18n-context';
 import { plural } from '@/i18n';
 import { useWagesStrings } from '@/lib/company/useCompanyStrings';
-import { wagesStatus, type WagesStatus } from '@/lib/company/wagesStatus';
+import { wagesStatus } from '@/lib/company/wagesStatus';
 import { useWagesSites } from '@/lib/company/wagesSites';
 import { money } from '@/lib/money';
 import { friendlyError } from '@/lib/errors';
 import { formatDay } from '@/lib/company/dates';
 
 type Span = 'week' | 'last' | 'month';
-type Filter = 'all' | WagesStatus;
+type Filter = 'all' | WageStatus;
 type Row = WageRow;
 interface Slip {
   readonly id: string;
@@ -193,8 +195,8 @@ export default function CompanyWagesPage() {
     startFrom,
   ]);
 
-  const statusOf = (memberId: string): WagesStatus =>
-    wagesStatus(attendance.values(), memberId, { start, end }, startOf(memberId), rule);
+  const statusOf = (memberId: string): WageStatus =>
+    wagesStatus(attendance.values(), memberId, startOf(memberId), end, rule);
   const statuses = new Map(people.map((m) => [m.id, statusOf(m.id)] as const));
   const countOf = (f: Filter): number =>
     f === 'all' ? people.length : people.filter((m) => statuses.get(m.id) === f).length;
@@ -223,7 +225,7 @@ export default function CompanyWagesPage() {
         {
           companyName: view.name,
           logoUrl: null,
-          employeeName: memberName(m, 'Someone'),
+          employeeName: exportPersonName(m, { company: view.name, locale, someone: 'Someone' }),
           employeeId: m.employee_id,
           periodStart: slip.start,
           periodEnd: slip.end,
@@ -416,7 +418,7 @@ export default function CompanyWagesPage() {
     }
   };
 
-  const statusLabel: Record<WagesStatus, string> = {
+  const statusLabel: Record<WageStatus, string> = {
     present: s.wagesPresent,
     leave: s.wagesLeave,
     absent: s.wagesAbsent,

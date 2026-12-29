@@ -2,13 +2,16 @@
 
 import { useMemo, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { materialiseCompanyEntryAttachments, type CurrencyCode } from '@waves/core';
+import {
+  exportPersonName,
+  materialiseCompanyEntryAttachments,
+  type CurrencyCode,
+} from '@waves/core';
 
 import { ClaimComposer, type ClaimCandidate } from '@/components/claim/ClaimComposer';
 import { useCompanyEntries } from '@/data/companyEntries';
 import { useCompanyTags } from '@/data/companyTags';
 import { useGroup } from '@/data/hooks';
-import { displayName } from '@/data/types';
 import { useStrings } from '@/i18n';
 import { restrictedImageUrl } from '@/lib/storage';
 import { useSync } from '@/sync';
@@ -16,7 +19,7 @@ import { useSync } from '@/sync';
 export default function CompanyClaimScreen() {
   const { id, member: memberParam } = useLocalSearchParams<{ id: string; member?: string }>();
   const groupId = id ?? '';
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const view = useCompanyEntries(groupId);
   const { group } = useGroup(groupId);
   const tags = useCompanyTags(groupId, view);
@@ -56,7 +59,11 @@ export default function CompanyClaimScreen() {
   return (
     <ClaimComposer
       prefsKey={`company:${groupId}`}
-      claimant={member ? displayName(member, null, null, t.misc.someone) : ''}
+      claimant={
+        member
+          ? exportPersonName(member, { company: view.name, locale, someone: t.misc.someone })
+          : ''
+      }
       candidates={candidates}
       companyTemplate={group.data?.company_claim_template ?? null}
       companyLogoPath={group.data?.photo_path ?? null}

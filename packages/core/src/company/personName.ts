@@ -7,13 +7,17 @@ const ROLE_WORDS = {
   ar: { admin: 'المالك', manager: 'المدير' },
 } as const;
 
+/** What the account screens store for a blank name; to anybody else it would name the wrong person. */
+const YOU = new Set(['you', 'आप', 'நீங்கள்', 'أنت']);
+
 /** A stored name somebody chose, or '' ("Guest" is what the server stores before anyone has). */
 export function chosenName(stored: string | null | undefined): string {
   const name = (stored ?? '')
     // Private-use glyphs (e.g. U+F8FF from iOS contacts) render as junk on Android.
     .replace(/[\uE000-\uF8FF]/g, '')
     .trim();
-  return name.toLowerCase() === 'guest' ? '' : name;
+  const plain = name.toLowerCase();
+  return plain === 'guest' || YOU.has(plain) ? '' : name;
 }
 
 /** "Owner" or "Manager" in the reader's language; null for everybody else. */

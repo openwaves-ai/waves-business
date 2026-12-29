@@ -23,6 +23,7 @@ import {
   money,
   type CompanyEntry,
   type CurrencyCode,
+  exportPersonName,
 } from '@waves/core';
 import { Button, Text, iconSize, useTheme } from '@waves/ui';
 
@@ -160,7 +161,11 @@ export function CompanyStatementView({
     void Share.share({
       message: formatCompanyStatement(statement, {
         company: view.name,
-        employee: displayName(member, null, null, t.misc.someone),
+        employee: exportPersonName(member, {
+          company: view.name,
+          locale,
+          someone: t.misc.someone,
+        }),
         money: fmt,
       }),
     });

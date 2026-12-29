@@ -1089,7 +1089,6 @@ export const hi: UiStrings = {
     periodAll: 'पूरा समय',
     balance: 'बकाया',
     companyOwesYou: 'बिज़नेस आपको देगा',
-    youOweCompany: 'आप बिज़नेस को देंगे',
     settled: 'सब चुकता',
     companyOwesAll: 'बिज़नेस कर्मचारियों को देगा',
     employeesOweAll: 'कर्मचारी बिज़नेस को देंगे {amount}',

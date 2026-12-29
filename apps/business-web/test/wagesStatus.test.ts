@@ -8,7 +8,7 @@ const none: CalendarPayRule = { holidays: [], leave: [], paidHolidays: false, pa
 const mark = (day: string, status: AttendanceMark['status'], memberId = 'm1') =>
   ({ id: day, memberId, day, status }) as unknown as AttendanceMark;
 const of = (marks: AttendanceMark[], rule = none, from = week.start) =>
-  wagesStatus(marks, 'm1', week, from, rule);
+  wagesStatus(marks, 'm1', from, week.end, rule);
 
 describe('wagesStatus', () => {
   it('does not call somebody absent when nobody marked them', () => {

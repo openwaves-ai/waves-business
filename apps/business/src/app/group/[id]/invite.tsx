@@ -43,6 +43,7 @@ import { friendlyError } from '@/lib/errors';
 import { useGroup } from '@/data/hooks';
 import { router } from '@/lib/navigation';
 import { useSync } from '@/sync';
+import { exportPersonName } from '@waves/core';
 import { displayName, groupLabel, isGhost, isViewer } from '@/data/types';
 import { useAuth } from '@/lib/auth';
 import { fill, plural, useStrings } from '@/i18n';
@@ -624,7 +625,11 @@ function InviteScreenInner() {
             }
             faces={faces.map((member) => ({
               id: member.id,
-              name: displayName(member, profile?.id, null, t.misc.someone),
+              name: exportPersonName(member, {
+                company: group.data?.name,
+                locale,
+                someone: t.misc.someone,
+              }),
               ghost: isGhost(member),
             }))}
             link={link}

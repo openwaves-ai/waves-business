@@ -1261,7 +1261,6 @@ export interface UiStrings {
     periodAll: string;
     balance: string;
     companyOwesYou: string;
-    youOweCompany: string;
     settled: string;
     companyOwesAll: string;
     employeesOweAll: string;
@@ -5185,7 +5184,6 @@ const en: UiStrings = {
     periodAll: 'All time',
     balance: 'Balance',
     companyOwesYou: 'Business owes you',
-    youOweCompany: 'You owe the business',
     settled: 'All settled',
     companyOwesAll: 'Business owes employees',
     employeesOweAll: 'Employees owe the business {amount}',

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { teamWorkingDays, wageStatus } from '../src/lib/wageStatusPure';
+import { wageStatus } from '@waves/core';
+
+import { teamWorkingDays } from '../src/lib/wageStatusPure';
 
 const leave = (
   memberId: string,
