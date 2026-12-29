@@ -1013,6 +1013,8 @@ export interface UiStrings {
     searchLabel: string;
     searchPlaceholder: string;
     addLabel: string;
+    /** Its own figure under the tiles, never part of the bills' total. */
+    estimatesOpenTotal: string;
     billsCount: PluralForms;
     noDocsTitle: string;
     noDocsBody: string;
@@ -4927,6 +4929,7 @@ const en: UiStrings = {
     searchLabel: 'Search',
     searchPlaceholder: 'Search by number, name or title',
     addLabel: 'New',
+    estimatesOpenTotal: 'Estimates not billed yet: {amount} ({n})',
     billsCount: { one: '{n} bill', other: '{n} bills' },
     noDocsTitle: 'No estimates or bills yet',
     noDocsBody: 'Create estimates, add bills, and track payments in one place.',
