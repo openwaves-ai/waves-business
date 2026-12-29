@@ -1,4 +1,5 @@
 /** ar translation of the company space and the Me page (generated once, edit freely). */
+import { tagWordsAr } from './lib/company/tagWords';
 import type { CompanyStrings } from './i18n-company';
 import { pagesAr } from './i18n-company-pages-ar';
 import type { MeStrings } from './i18n-me';
@@ -175,8 +176,8 @@ export const companyAr: CompanyStrings = {
     siteName: 'اسم الموقع',
     siteBudget: 'الميزانية (اختياري)',
     archive: 'أرشفة',
-    none: 'لا مديرين أو مواقع بعد',
-    noneBody: 'أضف موقعًا أو عيّن شخصًا مديرًا لتظهر الميزانيات هنا.',
+    none: 'لا مديرين بعد',
+    noneBody: 'عيّن شخصًا مديرًا لتعطيه ميزانية.',
   },
   activity: {
     title: 'نشاط الشركة',
@@ -419,6 +420,7 @@ export const companyAr: CompanyStrings = {
       owner: 'المالك',
       save: 'حفظ',
       log: 'تسجيل الشكوى',
+      due: 'موعد الاستحقاق',
       dueIn: 'تستحق خلال {t}',
       overdue: 'متأخرة {t}',
       escalatedTo: 'تم تصعيدها إلى {name}',
@@ -819,6 +821,7 @@ export const companyAr: CompanyStrings = {
     addItem: 'إضافة صنف',
     removeItem: 'حذف الصنف',
     discount: 'الخصم (اختياري)',
+    discountLine: 'الخصم',
     notes: 'ملاحظات (اختياري)',
     subtotal: 'المجموع الفرعي',
     total: 'الإجمالي',
@@ -895,6 +898,7 @@ export const companyAr: CompanyStrings = {
     selectCustomer: 'اختر عميلًا أو أضفه',
     pickClient: 'اختر عميلًا',
     billDate: 'تاريخ الفاتورة',
+    estimateDate: 'تاريخ عرض السعر',
     currency: 'العملة',
     itemsCount: 'الأصناف ({n})',
     rateEach: '{rate} للواحد',
@@ -1021,7 +1025,7 @@ export const companyAr: CompanyStrings = {
       title: 'التخزين',
       usedOfQuota: '{used} من {quota}',
       percentUsed: 'مستخدم {percent}%',
-      note: 'تُحتسب هنا صور القيود والفواتير والمهام. لا يُحذف شيء أبدًا.',
+      note: 'تُحتسب هنا الملفات وصور القيود والفواتير والمهام. لا يُحذف شيء عند امتلاء المساحة.',
       full: 'مساحة تخزين الشركة ممتلئة. يستطيع المالك زيادتها من الإعدادات.',
       loading: 'تعذر تحميل التخزين. اسحب للمحاولة مجددًا.',
       packElsewhere:
@@ -1100,6 +1104,7 @@ export const companyAr: CompanyStrings = {
       workExport: 'تصدير التقرير',
       workExportRange: 'الفترة الزمنية',
       workReportType: 'نوع التقرير',
+      tagWords: tagWordsAr,
       catMaterials: 'مواد',
       catRepairs: 'إصلاحات',
       catRent: 'إيجار',
@@ -1159,7 +1164,7 @@ export const companyAr: CompanyStrings = {
     agentsRevoke: 'إلغاء الصلاحية',
     agentsTitle: 'وكلاء الذكاء الاصطناعي',
     approvalsHint:
-      'القيود الجديدة تنتظر موافقة المسؤول. لا يُحتسب ضمن المستحقات إلا القيود المعتمدة.',
+      'القيود الجديدة تنتظر موافقة مالك أو مدير. لا يُحتسب ضمن المستحقات إلا القيود المعتمدة.',
     approvalsTitle: 'اشتراط الموافقة',
     bata: 'البدل اليومي',
     couldNotSave: 'تعذر الحفظ. حاول مرة أخرى.',
@@ -1173,6 +1178,9 @@ export const companyAr: CompanyStrings = {
     departments: 'الأقسام',
     formCategory: 'الفئة',
     industryTitle: 'ما نوع العمل؟',
+    industryConstruction: 'البناء',
+    industryTransport: 'النقل والخدمات اللوجستية',
+    industryFieldSales: 'المبيعات الميدانية',
     logoRemove: 'إزالة الشعار',
     logoRow: 'شعار الشركة',
     logoUpload: 'رفع',

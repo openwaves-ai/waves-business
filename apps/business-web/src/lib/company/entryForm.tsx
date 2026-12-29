@@ -7,10 +7,11 @@
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { groupDistanceUnit } from '@/lib/company/distanceUnit';
+import { categoryName } from '@/lib/company/labels';
+import { tagUnitLabel } from '@/lib/company/tagWords';
 import {
   allowanceAmount,
   BUILTIN_COMPANY_TAGS,
-  companyTagLabel,
   evaluateCompanyPolicies,
   findDuplicateEntry,
   formatMinorInput,
@@ -66,7 +67,7 @@ type WagesMode = 'typed' | 'fixed_weekly' | 'fixed_monthly' | 'days_rate';
 
 export function CompanyEntryForm({ groupId, entry }: { groupId: string; entry?: CompanyEntry }) {
   const s = useEntryStrings();
-  const { locale } = useStrings();
+  const { t, locale } = useStrings();
   const router = useRouter();
   const params = useSearchParams();
   const { mirror, mutate } = useSync();
@@ -126,7 +127,7 @@ export function CompanyEntryForm({ groupId, entry }: { groupId: string; entry?: 
       ];
   const tagKeys = [...base, ...(pickedTag && !base.includes(pickedTag) ? [pickedTag] : [])];
   const tagUnit = paidByCompany ? null : (sharedTags.find((t) => t.key === category)?.unit ?? null);
-  const tagLabel = (k: string) => companyTagLabel(k, sharedTags);
+  const tagLabel = (k: string) => categoryName(t.company, view, k);
   const [qty, setQty] = useState('');
   const [newTag, setNewTag] = useState('');
   const addTag = async (): Promise<void> => {
@@ -520,7 +521,7 @@ export function CompanyEntryForm({ groupId, entry }: { groupId: string; entry?: 
           ) : null}
           {tagUnit && !byKm && !entry ? (
             <label>
-              {fill(B.quantity, { unit: tagUnit })}
+              {fill(B.quantity, { unit: tagUnitLabel(t.company.docs.export.tagWords, tagUnit) })}
               <input inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} />
             </label>
           ) : null}

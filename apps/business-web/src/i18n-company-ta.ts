@@ -1,4 +1,5 @@
 /** ta translation of the company space and the Me page (generated once, edit freely). */
+import { tagWordsTa } from './lib/company/tagWords';
 import type { CompanyStrings } from './i18n-company';
 import { pagesTa } from './i18n-company-pages-ta';
 import type { MeStrings } from './i18n-me';
@@ -152,8 +153,8 @@ export const companyTa: CompanyStrings = {
     siteName: 'தளத்தின் பெயர்',
     siteBudget: 'பட்ஜெட் (விருப்பம்)',
     archive: 'காப்பகப்படுத்து',
-    none: 'இன்னும் மேலாளர் அல்லது இடம் இல்லை',
-    noneBody: 'பட்ஜெட் பார்க்க ஒரு இடத்தைச் சேர்க்கவும் அல்லது ஒருவரை மேலாளராக்கவும்.',
+    none: 'இன்னும் மேலாளர் இல்லை',
+    noneBody: 'பட்ஜெட் கொடுக்க ஒருவரை மேலாளராக்கவும்.',
   },
   activity: {
     title: 'வணிக செயல்பாடு',
@@ -391,6 +392,7 @@ export const companyTa: CompanyStrings = {
       owner: 'உரிமையாளர்',
       save: 'சேமி',
       log: 'புகாரைப் பதிவு செய்',
+      due: 'எப்போதுக்குள்',
       dueIn: '{t}-இல் முடிக்க வேண்டும்',
       overdue: '{t} தாமதம்',
       escalatedTo: '{name}க்கு உயர்த்தப்பட்டது',
@@ -769,6 +771,7 @@ export const companyTa: CompanyStrings = {
     addItem: 'உருப்படி சேர்',
     removeItem: 'உருப்படி நீக்கு',
     discount: 'தள்ளுபடி (விருப்பம்)',
+    discountLine: 'தள்ளுபடி',
     notes: 'குறிப்புகள் (விருப்பம்)',
     subtotal: 'கூட்டுத்தொகை',
     total: 'மொத்தம்',
@@ -833,6 +836,7 @@ export const companyTa: CompanyStrings = {
     selectCustomer: 'வாடிக்கையாளரைத் தேர்ந்தெடுக்கவும் அல்லது சேர்க்கவும்',
     pickClient: 'வாடிக்கையாளரைத் தேர்ந்தெடுக்கவும்',
     billDate: 'பில் தேதி',
+    estimateDate: 'மதிப்பீட்டுத் தேதி',
     currency: 'நாணயம்',
     itemsCount: 'பொருட்கள் ({n})',
     rateEach: 'ஒன்றுக்கு {rate}',
@@ -945,7 +949,7 @@ export const companyTa: CompanyStrings = {
       title: 'சேமிப்பு',
       usedOfQuota: '{quota}-இல் {used}',
       percentUsed: '{percent}% பயன்பாடு',
-      note: 'பதிவுகள், பில்கள், பணிகளின் புகைப்படங்கள் இங்கே கணக்கிடப்படும். எதுவும் நீக்கப்படாது.',
+      note: 'கோப்புகளும் பதிவுகள், பில்கள், பணிகளின் புகைப்படங்களும் இங்கே கணக்கிடப்படும். இடம் நிரம்பினாலும் எதுவும் நீக்கப்படாது.',
       full: 'வணிக சேமிப்பு நிரம்பிவிட்டது. உரிமையாளர் அமைப்புகளில் மேலும் சேர்க்கலாம்.',
       loading: 'சேமிப்பை ஏற்ற முடியவில்லை. மீண்டும் முயலவும்.',
       packElsewhere:
@@ -1024,6 +1028,7 @@ export const companyTa: CompanyStrings = {
       workExport: 'அறிக்கை ஏற்றுமதி',
       workExportRange: 'காலம்',
       workReportType: 'அறிக்கை வகை',
+      tagWords: tagWordsTa,
       catMaterials: 'பொருட்கள்',
       catRepairs: 'பழுதுபார்ப்பு',
       catRent: 'வாடகை',
@@ -1083,7 +1088,7 @@ export const companyTa: CompanyStrings = {
     agentsRevoke: 'நீக்கு',
     agentsTitle: 'AI முகவர்கள்',
     approvalsHint:
-      'புதிய பதிவுகள் நிர்வாகி ஒப்புக்கொள்ளும் வரை காத்திருக்கும். ஒப்புக்கொள்ளப்பட்டவை மட்டுமே தர வேண்டிய தொகையில் சேரும்.',
+      'புதிய பதிவுகள் உரிமையாளர் அல்லது மேலாளர் ஒப்புக்கொள்ளும் வரை காத்திருக்கும். ஒப்புக்கொள்ளப்பட்டவை மட்டுமே தர வேண்டிய தொகையில் சேரும்.',
     approvalsTitle: 'ஒப்புதல் தேவை',
     bata: 'தினசரி படி',
     couldNotSave: 'சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.',
@@ -1097,6 +1102,9 @@ export const companyTa: CompanyStrings = {
     departments: 'துறைகள்',
     formCategory: 'வகை',
     industryTitle: 'என்ன வகை வேலை?',
+    industryConstruction: 'கட்டுமானம்',
+    industryTransport: 'போக்குவரத்து & லாஜிஸ்டிக்ஸ்',
+    industryFieldSales: 'களவிற்பனை',
     logoRemove: 'லோகோவை நீக்கு',
     logoRow: 'வணிக லோகோ',
     logoUpload: 'பதிவேற்று',

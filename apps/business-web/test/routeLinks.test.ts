@@ -51,6 +51,9 @@ function links(source: string): string[] {
   const text = /(['"`])(\/(?!\/)(?:\$\{(?:[^{}]|\{[^{}]*\})*\}|(?!\1)[^\s\\])*)\1/g;
   const nav = /(?:router\s*\.\s*(?:push|replace|prefetch)\(|redirect\(|\bhref\s*[=:]\s*\{?)/g;
   for (const m of code.matchAll(text)) if (m[2]!.startsWith('/c/')) found.add(m[2]!);
+  // A list item names its page without the business: route: 'wages'.
+  for (const m of code.matchAll(/\broute: (['"`])([^'"`]+)\1/g))
+    found.add(`/c/\${groupId}/${m[2]}`);
   for (const m of code.matchAll(nav)) {
     const start = m.index + m[0].length;
     const arg = code.slice(start, start + 200).split(/;\n|>|,\n/)[0]!;

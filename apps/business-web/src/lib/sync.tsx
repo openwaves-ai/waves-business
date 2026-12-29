@@ -115,6 +115,12 @@ function sameCursors(a: Readonly<Record<string, number>>, b: Readonly<Record<str
   return keys.length === Object.keys(a).length && keys.every((key) => a[key] === b[key]);
 }
 
+/** Tables nothing touched keep their identity, so comparing them is enough. */
+const sameRows = (a: MirrorState, b: MirrorState): boolean => {
+  const names = Object.keys(b.tables) as (keyof MirrorState['tables'])[];
+  return names.every((name) => a.tables[name] === b.tables[name]);
+};
+
 /** Drop cached rows the server says this caller may no longer read (an employee moved teams). */
 function purge(mirror: MirrorState, response: SyncResponse): MirrorState {
   if (!response.companyVisible && !response.calendarVisible) return mirror;
@@ -203,6 +209,11 @@ export async function send(
   }
 }
 
+/** How often a visible tab asks for changes (the phone's business screens use the same). */
+const PULL_MS = 20_000;
+/** Coming back to the tab asks at once, but not on every flick between windows. */
+const RETURN_GAP_MS = 5_000;
+
 interface SyncValue {
   mirror: MirrorState;
   /** True once the first full pull has finished. */
@@ -278,6 +289,32 @@ function AccountSync({ profileId, children }: { profileId: string | null; childr
   useEffect(() => {
     if (wanted && profileId) void refresh().catch(() => undefined);
   }, [wanted, profileId, refresh]);
+
+  // A tab left open must follow the server: new rows appear, and somebody who was removed from a
+  // business stops seeing it. A quiet failure is fine, the next round tries again.
+  useEffect(() => {
+    if (!hydrated || !profileId) return;
+    let last = Date.now();
+    const again = (gap: number) => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < gap) return;
+      last = Date.now();
+      void serial(async () => {
+        const next = await pull(latest.current);
+        // Nothing new: keep the cursors without drawing the page again.
+        if (sameRows(latest.current, next)) latest.current = next;
+        else commit(next);
+      }).catch(() => undefined);
+    };
+    const onVisible = () => again(RETURN_GAP_MS);
+    const timer = window.setInterval(() => again(0), PULL_MS);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
+  }, [hydrated, profileId, serial, commit]);
 
   const start = useCallback(() => setWanted(true), []);
   const value = useMemo<Internal>(

@@ -29,7 +29,7 @@ const POPULATED: [route: string, ...visible: RegExp[]][] = [
   ['/settings/feedback', /Send feedback/],
   ['/settings/language', /Changing this reloads the page/],
   ['/settings/licenses', /Open source/],
-  ['/settings/notifications', /Waves never emails you/],
+  ['/settings/notifications', /Business updates/],
   ['/settings/paying', /How people pay you/],
   ['/settings/privacy', /Your controls/],
   ['/settings/theme', /Appearance/, /Light/, /Dark/],

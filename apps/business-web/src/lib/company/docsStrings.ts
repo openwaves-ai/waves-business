@@ -3,6 +3,7 @@
  * English text; the other languages carry it until translated.
  */
 
+import { tagWordsEn } from '@/lib/company/tagWords';
 export const docsEn = {
   back: 'Back',
   cancel: 'Cancel',
@@ -54,6 +55,7 @@ export const docsEn = {
   addItem: 'Add item',
   removeItem: 'Remove item',
   discount: 'Discount (optional)',
+  discountLine: 'Discount',
   notes: 'Notes (optional)',
   subtotal: 'Subtotal',
   total: 'Total',
@@ -118,6 +120,7 @@ export const docsEn = {
   selectCustomer: 'Select or add customer',
   pickClient: 'Pick a client',
   billDate: 'Bill date',
+  estimateDate: 'Estimate date',
   currency: 'Currency',
   itemsCount: 'Items ({n})',
   rateEach: '{rate} each',
@@ -229,7 +232,7 @@ export const docsEn = {
     title: 'Storage',
     usedOfQuota: '{used} of {quota}',
     percentUsed: '{percent}% used',
-    note: 'Photos on entries, bills and tasks count here. Nothing is ever deleted.',
+    note: 'Files, and photos on entries, bills and tasks, count here. Nothing is deleted when it is full.',
     full: 'Business storage is full. The owner can add more in Settings.',
     loading: 'Could not load storage. Pull to retry.',
     packElsewhere:
@@ -308,6 +311,7 @@ export const docsEn = {
     workExport: 'Export report',
     workExportRange: 'Time period',
     workReportType: 'Report type',
+    tagWords: tagWordsEn,
     catMaterials: 'Materials',
     catRepairs: 'Repairs',
     catRent: 'Rent',
@@ -369,7 +373,7 @@ export const settingsEn = {
   agentsRevoke: 'Revoke',
   agentsTitle: 'AI agents',
   approvalsHint:
-    'New entries wait for an admin to approve them. Only approved entries count towards what is owed.',
+    'New entries wait for an owner or manager to approve them. Only approved entries count towards what is owed.',
   approvalsTitle: 'Require approval',
   bata: 'Daily allowance',
   couldNotSave: 'Could not save. Try again.',
@@ -383,6 +387,9 @@ export const settingsEn = {
   departments: 'Departments',
   formCategory: 'Category',
   industryTitle: 'What kind of work?',
+  industryConstruction: 'Construction',
+  industryTransport: 'Transport & logistics',
+  industryFieldSales: 'Field sales',
   logoRemove: 'Remove logo',
   logoRow: 'Business logo',
   logoUpload: 'Upload',

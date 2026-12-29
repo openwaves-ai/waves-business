@@ -347,7 +347,7 @@ function Form({
           />
         </label>
         <label className="field">
-          <span className="field-label">{c.billDate}</span>
+          <span className="field-label">{docType === 'bill' ? c.billDate : c.estimateDate}</span>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </label>
         {docType === 'bill' ? (
@@ -494,7 +494,7 @@ function Form({
           {c.subtotal}: {fmt(subtotal)}
         </p>
         <p>
-          {c.discount}: {fmt(discount)}
+          {c.discountLine}: {fmt(discount)}
         </p>
         {tax && tax.bp > 0 ? (
           <p>

@@ -300,7 +300,8 @@ export function TeamAttendance({ groupId }: { groupId: string }) {
             <button
               key={p}
               type="button"
-              className={`tab${period === p ? ' on' : ''}`}
+              className="tab"
+              aria-pressed={period === p}
               onClick={() => setPeriod(p)}
             >
               {S[p]}

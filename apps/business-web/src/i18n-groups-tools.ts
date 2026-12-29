@@ -11,36 +11,37 @@ export interface GroupsToolsStrings {
 
 export const groupsToolsEn: GroupsToolsStrings = {
   importFile: {
-    title: 'Import expenses',
-    entryBody: 'Bring a CSV, spreadsheet or Splitwise export into one of your groups.',
-    entryAction: 'Import into this group',
-    pickGroup: 'Pick a group first',
+    title: 'Import',
+    entryBody: 'Bring employees, clients or vendors from a CSV file or a spreadsheet.',
+    entryAction: 'Import into this business',
+    pickGroup: 'Pick a business first',
   },
 };
 
 export const groupsToolsTa: GroupsToolsStrings = {
   importFile: {
-    title: 'செலவுகளை இறக்குமதி செய்',
-    entryBody: 'CSV, விரிதாள் அல்லது Splitwise ஏற்றுமதியை உங்கள் குழுவில் கொண்டு வாருங்கள்.',
-    entryAction: 'இந்தக் குழுவில் இறக்குமதி செய்',
-    pickGroup: 'முதலில் குழுவைத் தேர்ந்தெடுங்கள்',
+    title: 'இறக்குமதி',
+    entryBody:
+      'CSV கோப்பு அல்லது விரிதாளிலிருந்து ஊழியர்கள், வாடிக்கையாளர்கள், விற்பனையாளர்களைக் கொண்டு வாருங்கள்.',
+    entryAction: 'இந்த வணிகத்தில் இறக்குமதி செய்',
+    pickGroup: 'முதலில் வணிகத்தைத் தேர்ந்தெடுங்கள்',
   },
 };
 
 export const groupsToolsHi: GroupsToolsStrings = {
   importFile: {
-    title: 'खर्च इम्पोर्ट करें',
-    entryBody: 'CSV, स्प्रेडशीट या Splitwise एक्सपोर्ट को अपने किसी समूह में लाएँ।',
-    entryAction: 'इस समूह में इम्पोर्ट करें',
-    pickGroup: 'पहले समूह चुनें',
+    title: 'इम्पोर्ट',
+    entryBody: 'CSV फ़ाइल या स्प्रेडशीट से कर्मचारी, ग्राहक या वेंडर लाएँ।',
+    entryAction: 'इस बिज़नेस में इम्पोर्ट करें',
+    pickGroup: 'पहले बिज़नेस चुनें',
   },
 };
 
 export const groupsToolsAr: GroupsToolsStrings = {
   importFile: {
-    title: 'استيراد المصاريف',
-    entryBody: 'أحضر ملف CSV أو جدول بيانات أو تصدير Splitwise إلى إحدى مجموعاتك.',
-    entryAction: 'الاستيراد إلى هذه المجموعة',
-    pickGroup: 'اختر مجموعة أولًا',
+    title: 'استيراد',
+    entryBody: 'أحضر الموظفين أو العملاء أو الموردين من ملف CSV أو جدول بيانات.',
+    entryAction: 'الاستيراد إلى هذه الشركة',
+    pickGroup: 'اختر شركة أولًا',
   },
 };

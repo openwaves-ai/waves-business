@@ -109,7 +109,7 @@ describe('JoinFlow', () => {
     ['ACCOUNT_REQUIRED', /You need an account/],
     ['REMOVED_FROM_GROUP', /You were removed/],
     ['NOT_EMPLOYED', /not marked as working/],
-    ['LEFT_GROUP', /You left this group/],
+    ['LEFT_GROUP', /You left this business/],
     ['VENDOR_INVITE_FOR_MEMBER', /already in this business/],
     ['something else', /couldn|could not|try again/i],
   ])('explains a %s refusal', async (code, text) => {
@@ -160,11 +160,11 @@ describe('JoinFlow', () => {
       preview({ group: { id: 'c1', name: 'Acme', type: 'company' } });
     await open();
     expect((await screen.findByTestId('join-account-why')).textContent).toMatch(
-      /private to you and the admin/,
+      /between you, your manager and the owners/,
     );
     fireEvent.click(screen.getByText('Sign up to join'));
     await waitFor(() => expect(screen.queryByText('Sign up to join')).toBeNull());
-    expect(screen.getByTestId('join-account-why').textContent).toMatch(/private to you/);
+    expect(screen.getByTestId('join-account-why').textContent).toMatch(/between you/);
   });
 
   it('stops a family join without a verified phone and points at the app', async () => {

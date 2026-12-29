@@ -329,9 +329,7 @@ export default function CompanyStatementPage() {
               ) : (
                 <ul>
                   {bubbles.map((e) => {
-                    const gave =
-                      GIVEN.has(e.kind) ||
-                      (e.kind === 'reimbursement' && e.direction !== 'employee_to_company');
+                    const gave = GIVEN.has(e.kind);
                     const wage = e.kind === 'wages' || e.kind === 'wage_payment';
                     const waiting = e.status === 'submitted' || e.status === 'rejected';
                     const formula =
@@ -395,7 +393,8 @@ export default function CompanyStatementPage() {
                   </button>
                 </div>
               ) : null}
-              <p>{view.isAdmin ? s.privacyAdmin : s.privacyEmployee}</p>
+              {/* An owner sees everybody, so there is no limit to explain. */}
+              {view.isOwner ? null : <p>{view.isAdmin ? s.privacyAdmin : s.privacyEmployee}</p>}
             </>
           )}
           <CompanyEmployeePanel groupId={groupId} memberId={memberId} />

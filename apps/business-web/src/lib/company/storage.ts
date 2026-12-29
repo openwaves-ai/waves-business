@@ -30,7 +30,7 @@ export function storagePercent(u: CompanyStorageUsage): number {
 export function formatBytes(bytes: number, locale: string): string {
   const number = (value: number, digits: number): string =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value);
-  if (bytes > 0 && bytes < 1024 * 1024) return `${number(bytes / 1024, 0)} KB`;
+  if (bytes > 0 && bytes < 1024 * 1024) return `${number(Math.max(1, bytes / 1024), 0)} KB`;
   const mb = bytes / (1024 * 1024);
   return `${number(mb, mb < 10 ? 1 : 0)} MB`;
 }

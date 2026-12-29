@@ -22,6 +22,7 @@ import { useMoney } from '@/components/company/Bits';
 import { fill, plural } from '@/i18n';
 import { useStrings } from '@/i18n-context';
 import { useCalendar } from '@/lib/company/calendar';
+import { leaveTypeLabel } from '@/lib/company/leaveTypeLabel';
 import {
   capitalPermille,
   dayBreakdown,
@@ -332,9 +333,14 @@ export function UpcomingTimeOff({
         </Link>
       </div>
       {rows.map((l) => {
-        const type =
-          cal.leaveTypes.find((x) => x.id === l.leaveTypeId)?.name ??
-          (l.kind === 'casual' ? cs.leaveCasual : l.kind === 'sick' ? cs.leaveSick : cs.leaveOther);
+        const stored = cal.leaveTypes.find((x) => x.id === l.leaveTypeId)?.name;
+        const type = stored
+          ? leaveTypeLabel(stored, cs)
+          : l.kind === 'casual'
+            ? cs.leaveCasual
+            : l.kind === 'sick'
+              ? cs.leaveSick
+              : cs.leaveOther;
         const who = mine
           ? null
           : memberName(

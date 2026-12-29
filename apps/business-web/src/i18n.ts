@@ -719,17 +719,11 @@ export interface WebStrings {
     pushOnWeb: string;
     involvesMe: string;
     involvesMeBody: string;
-    settlementRequests: string;
-    settlementRequestsBody: string;
-    nudges: string;
-    nudgesBody: string;
-    digest: string;
-    digestBody: string;
+    companyUpdates: string;
+    companyUpdatesBody: string;
     emailSection: string;
     emailAll: string;
     emailAllBody: string;
-    weeklyEmail: string;
-    weeklyEmailBody: string;
     footnote: string;
   };
 }
@@ -743,7 +737,7 @@ const en: WebStrings = {
     linkBroken: 'This link does not work',
     linkBrokenBody: 'Links expire, and whoever shared it can turn it off. Ask them for a new one.',
     opening: 'Opening the link…',
-    aGroup: 'a group',
+    aGroup: 'a business',
     invitedTo: "You're invited to {group}",
     splittingHere: {
       one: '{n} person is splitting costs here.',
@@ -751,7 +745,7 @@ const en: WebStrings = {
     },
     companyLine: 'Your team on Waves Business',
     companyWhy:
-      'Create a free account to join {group} and keep your entries private to you and the admin.',
+      'Create a free account to join {group} and keep your entries between you, your manager and the owners.',
     whichOneAreYou: 'Which one are you?',
     claimNote:
       'Somebody already added these names. Picking yours keeps the expenses already filed against it.',
@@ -762,7 +756,7 @@ const en: WebStrings = {
     askToJoinAs: 'Ask to join as {name}',
     waitingTitle: 'Asked',
     waitingBody:
-      'Somebody who runs {group} has to confirm you are {name}. Nothing has changed in the group yet.',
+      'Somebody who runs {group} has to confirm you are {name}. Nothing has changed in the business yet.',
     joinAsNewInstead: 'Join as someone new instead',
     signUpToJoin: 'Sign up to join',
     logIn: 'Log in',
@@ -772,10 +766,10 @@ const en: WebStrings = {
     guestWhy:
       'You are using Waves as a guest. Create a free account to join {group}. Everything you have so far comes with you.',
     accountRequired:
-      'You need an account to join this group. Sign up or log in, then open the link again.',
-    removedFromGroup: 'You were removed from this group. Ask an admin for a new invite.',
+      'You need an account to join this business. Sign up or log in, then open the link again.',
+    removedFromGroup: 'You were removed from this business. Ask an owner for a new invite.',
     notEmployed: 'You are not marked as working here. Ask the owner to mark you as working again.',
-    leftGroup: 'You left this group. Ask a member to send you a new invite link.',
+    leftGroup: 'You left this business. Ask an owner to send you a new invite link.',
     vendorForMember:
       "You're already in this business with this account, so it can't also be the vendor's login. Ask the owner to send the vendor link to the vendor's own account.",
     backToLink: 'Back',
@@ -816,8 +810,8 @@ const en: WebStrings = {
     deleteWorking: 'Deleting…',
     deleteDone: 'Your data has been deleted.',
     deleteSummary: {
-      one: 'You are now a former member of {n} group.',
-      other: 'You are now a former member of {n} groups.',
+      one: 'You are now a former member of {n} business.',
+      other: 'You are now a former member of {n} businesses.',
     },
     previewGroups: { one: 'You are in {n} business.', other: 'You are in {n} businesses.' },
     row: 'Privacy',
@@ -858,7 +852,7 @@ const en: WebStrings = {
   connectedApps: {
     title: 'Connected apps',
     row: 'Connected apps',
-    rowHint: 'AI assistants that can reach your Waves',
+    rowHint: 'AI assistants that can reach your account',
     intro:
       'AI assistants you have allowed to use your Waves. Disconnect one and it loses access straight away.',
     connectedOn: 'Connected {when}',
@@ -895,20 +889,20 @@ const en: WebStrings = {
   },
   discovery: {
     discoveryRow: 'How people find you',
-    discoveryRowHint: 'Being searched for, and what group-mates can see',
+    discoveryRowHint: 'Being searched for, and what your team can see',
     discoveryTitle: 'How people find you',
     discoveryIntro:
       'Somebody who already has your number or your address can look you up on Waves. Nobody can browse for you, and no search is ever by name.',
     findTitle: 'Find someone',
     discoveryPhone: 'Find me by my phone number',
     discoveryPhoneHint:
-      'Only an exact match. Turning this off does not remove you from groups you are already in.',
+      'Only an exact match. Turning this off does not remove you from businesses you are already in.',
     discoveryEmail: 'Find me by my email address',
     discoveryEmailHint: 'Only an exact match, and only the address on this account.',
     discoveryFootnote:
-      'Somebody who found you by typing your number will see that number — they already had it. None of this ever changes who owes what.',
-    visibilityTitle: 'What your groups can see',
-    visibilityGroups: 'People in my groups can see my phone and email',
+      'Somebody who found you by typing your number will see that number — they already had it.',
+    visibilityTitle: 'What people you work with can see',
+    visibilityGroups: 'People in my businesses can see my phone and email',
     visibilityNobody: 'Nobody can see them',
     saved: 'Saved',
   },
@@ -922,7 +916,7 @@ const en: WebStrings = {
     thanks: 'Thank you — that has been received.',
     thanksBody: 'A person reads every one of these. We cannot always reply, but nothing is lost.',
     another: 'Send another',
-    rating: 'How is Waves so far?',
+    rating: 'How is Waves Business so far?',
     ratingHint: 'Optional',
     starLabel: { one: '{n} star', other: '{n} stars' },
     starClearHint: 'Choose it again to clear the rating',
@@ -937,7 +931,7 @@ const en: WebStrings = {
     row: 'Open source licenses',
     title: 'Open source',
     intro:
-      'Waves is built on open-source software. Thank you to the people who made and maintain these.',
+      'Waves Business is built on open-source software. Thank you to the people who made and maintain these.',
     note: 'Each is used under its own license, kept unchanged.',
   },
   a11y: {
@@ -1001,7 +995,7 @@ const en: WebStrings = {
     darkHint: 'Easier on the eyes at night.',
     currently: 'Currently {scheme}',
     systemHint: 'Follows whatever this device is set to.',
-    footnote: 'Following your phone lets the app turn dark when your phone does.',
+    footnote: 'With Device, Waves Business turns dark when your device does.',
   },
   receipt: {
     openOriginal: 'Open original',
@@ -1023,29 +1017,29 @@ const en: WebStrings = {
     signOut: 'Sign out',
     onlyInApp: 'In the app',
     onlyInAppBody:
-      'Scanning receipts, speaking an expense, offline entry and your private Me ledger live in the phone app.',
+      'Scanning receipts, speaking an expense and working without a connection are in the phone app.',
     sectionAccount: 'Account',
     sectionPreferences: 'Preferences',
     sectionData: 'Data & privacy',
     sectionSecurity: 'Security',
     sectionHelp: 'Help',
     languageFootnote:
-      "Your phone's language is the default, and choosing one here only changes Waves. Amounts and dates still follow where you are — reading the app in Hindi in Dubai does not move you to India.",
+      "Your browser's language is the default, and choosing one here only changes Waves Business. Amounts and dates still follow where you are.",
   },
   exportData: {
     json: 'Download JSON',
     row: 'Export data',
-    rowHint: 'JSON + CSV, lossless, free',
+    rowHint: "Your businesses' records as a file, free",
     accountTitle: 'Export your data',
-    everythingFree: 'Everything, always free',
+    everythingFree: 'Always free',
     explain:
-      'JSON includes every version of every expense, who paid, who owed, settlements with their per-expense allocations, and the activity trail — enough to rebuild your ledger exactly. CSV is the spreadsheet view, including per-person settlement detail.',
+      'The file has the entries, people, vendor accounts, leave and calendar you can see. JSON has the most detail; CSV opens in a spreadsheet. Attendance, clients, bills, tasks and files are not in it yet.',
     format: 'Format',
-    formatJson: 'JSON (lossless)',
+    formatJson: 'JSON (most detail)',
     formatCsv: 'CSV (spreadsheet)',
     formatPdf: 'PDF (printable)',
     whatToExport: 'What to export',
-    allMyGroups: 'All my groups',
+    allMyGroups: 'All my businesses',
     preparing: 'Preparing…',
     action: 'Export',
     ready: 'Export ready',
@@ -1198,7 +1192,7 @@ const en: WebStrings = {
     guestBody:
       'Everything you have entered is already saved and yours. Link a Google or Apple account whenever you want to reach it from another device — it keeps this account rather than starting a new one.',
     detailsTitle: 'Your details',
-    displayNameHint: 'Everyone you share a group with sees this.',
+    displayNameHint: 'Everyone in your businesses sees this.',
     countryNotSet: 'Not set',
     currencyFromCountry: 'Set from your country',
     addressTitle: 'Address',
@@ -1207,7 +1201,7 @@ const en: WebStrings = {
     signInMethodsTitle: 'Ways to sign in',
     signInMethodsBody: 'Link an account and you can sign in with it next time, on any device.',
     signInFootnote:
-      'Waves never asks for this to let you in, and never shares it with anyone in your groups. People see the name you choose, nothing else.',
+      'Who can see your phone and email is your choice: Settings, Privacy, How people find you.',
     emailAddress: 'Email address',
     alreadyAdded: 'Already added: {value}',
     notAddedYet: 'Not added yet',
@@ -1218,37 +1212,30 @@ const en: WebStrings = {
     howPeoplePayYou: 'How people pay you',
     settlesWith: 'Settles with {rails}',
     handleWrong: 'That does not look like {hint}.',
-    railLinkNote: 'People settling with you get a one-tap payment. Waves never handles the money.',
+    railLinkNote:
+      'People paying you get a one-tap payment. Waves Business never handles the money.',
     railManualNote:
-      'People settling with you see this to pay you from their own bank app. Waves never handles the money.',
+      'People paying you see this and pay from their own bank app. Waves Business never handles the money.',
     nothingToAdd: 'Nothing to add — people will record what they paid you by hand.',
   },
   notifications: {
     title: 'Notifications',
-    rowHint: 'What Waves may interrupt you about',
-    neverSpam:
-      'Waves never emails you about routine expense activity. Only the six things you would actually want in your inbox, each unsubscribable on its own.',
+    rowHint: 'What the phone app and email tell you about',
+    neverSpam: 'Waves Business does not email you about everyday entries.',
     pushSection: 'Push',
-    pushOnWeb:
-      'These four decide what the phone app sends you. A browser is not a registered device, so nothing here will ever ring on this one.',
-    involvesMe: 'Only what involves me',
+    pushOnWeb: 'These decide what the phone app sends you. Nothing is sent to this browser.',
+    involvesMe: 'Invites and joining',
     involvesMeBody:
-      'Push when you owe, are owed, or are mentioned — not for every expense in every group.',
-    settlementRequests: 'Settlement confirmations',
-    settlementRequestsBody: 'When someone says they paid you, so your balance stays right.',
-    nudges: 'Reminders',
-    nudgesBody:
-      'A friendly nudge about money owed. Limited to one per person per day, in the database.',
-    digest: 'Daily group summary',
-    digestBody: 'Everything else, batched into one notification a day instead of a stream.',
+      'When you are added to a business, or someone asks to join as a person already on its list.',
+    companyUpdates: 'Business updates',
+    companyUpdatesBody:
+      'Leave, expenses, payments, tasks, calendar and complaints in your business.',
     emailSection: 'By email',
     emailAll: 'Email me at all',
     emailAllBody:
-      'Settlements, reminders and the weekly summary. Security alerts about a new sign-in arrive whatever this says.',
-    weeklyEmail: 'Weekly email digest',
-    weeklyEmailBody: 'Your net balance and pending confirmations, once a week. Off by default.',
+      'When you are added to a business. Security alerts about a new sign-in arrive whatever this says.',
     footnote:
-      'Email delivery is still to come. Everything here is also in your inbox, which is the record of what Waves has told you whether or not a notification arrived.',
+      'The phone app keeps all of these in its inbox, whether or not a notification arrived. You have one account for Waves Business and the Waves app, so these switches apply in both.',
   },
 };
 
@@ -1261,7 +1248,7 @@ const ta: WebStrings = {
     linkBroken: 'இந்தச் சுட்டி வேலை செய்யவில்லை',
     linkBrokenBody: 'சுட்டிகள் காலாவதியாகும், பகிர்ந்தவர் அதை நிறுத்தவும் முடியும். புதிய ஒன்றைக் கேளுங்கள்.',
     opening: 'சுட்டியைத் திறக்கிறது…',
-    aGroup: 'ஒரு குழு',
+    aGroup: 'ஒரு வணிகம்',
     invitedTo: '{group} க்கு உங்களுக்கு அழைப்பு வந்துள்ளது',
     splittingHere: {
       one: '{n} நபர் இங்கே செலவுகளைப் பிரிக்கிறார்.',
@@ -1269,7 +1256,7 @@ const ta: WebStrings = {
     },
     companyLine: 'Waves Business-ல் உங்கள் குழு',
     companyWhy:
-      '{group} இல் சேர இலவச கணக்கை உருவாக்குங்கள்; உங்கள் பதிவுகள் உங்களுக்கும் நிர்வாகிக்கும் மட்டுமே தெரியும்.',
+      '{group} இல் சேர இலவச கணக்கை உருவாக்குங்கள்; உங்கள் பதிவுகள் உங்களுக்கும் உங்கள் மேலாளருக்கும் உரிமையாளர்களுக்கும் மட்டுமே தெரியும்.',
     whichOneAreYou: 'நீங்கள் யார்?',
     claimNote:
       'இந்தப் பெயர்களை ஏற்கெனவே யாரோ சேர்த்துவிட்டார்கள். உங்களுடையதைத் தேர்ந்தெடுத்தால், அதற்கு எதிராக ஏற்கெனவே பதிவான செலவுகள் உங்களுடன் இருக்கும்.',
@@ -1280,7 +1267,7 @@ const ta: WebStrings = {
     askToJoinAs: '{name} ஆக சேர அனுமதி கேளுங்கள்',
     waitingTitle: 'கேட்கப்பட்டது',
     waitingBody:
-      'நீங்கள் {name} தானா என்பதை {group} நடத்துபவர் உறுதி செய்ய வேண்டும். குழுவில் இன்னும் எதுவும் மாறவில்லை.',
+      'நீங்கள் {name} தானா என்பதை {group} நடத்துபவர் உறுதி செய்ய வேண்டும். வணிகத்தில் இன்னும் எதுவும் மாறவில்லை.',
     joinAsNewInstead: 'புதிய நபராகச் சேருங்கள்',
     signUpToJoin: 'பதிவு செய்து சேர்',
     logIn: 'உள்நுழை',
@@ -1290,12 +1277,12 @@ const ta: WebStrings = {
     guestWhy:
       'நீங்கள் Waves-ஐ விருந்தினராகப் பயன்படுத்துகிறீர்கள். {group} குழுவில் சேர இலவசக் கணக்கை உருவாக்குங்கள். இதுவரை உள்ள அனைத்தும் உங்களுடன் வரும்.',
     accountRequired:
-      'இந்தக் குழுவில் சேர கணக்கு தேவை. பதிவு செய்யுங்கள் அல்லது உள்நுழையுங்கள், பிறகு இணைப்பை மீண்டும் திறக்கவும்.',
-    removedFromGroup: 'நீங்கள் இந்தக் குழுவிலிருந்து நீக்கப்பட்டீர்கள். புதிய அழைப்பிற்கு நிர்வாகியிடம் கேளுங்கள்.',
+      'இந்த வணிகத்தில் சேர கணக்கு தேவை. பதிவு செய்யுங்கள் அல்லது உள்நுழையுங்கள், பிறகு இணைப்பை மீண்டும் திறக்கவும்.',
+    removedFromGroup: 'நீங்கள் இந்த வணிகத்திலிருந்து நீக்கப்பட்டீர்கள். புதிய அழைப்பிற்கு உரிமையாளரிடம் கேளுங்கள்.',
     notEmployed:
       'நீங்கள் இங்கு பணிபுரிபவராகக் குறிக்கப்படவில்லை. மீண்டும் பணியில் உள்ளவராகக் குறிக்க உரிமையாளரிடம் கேளுங்கள்.',
     leftGroup:
-      'நீங்கள் இந்தக் குழுவிலிருந்து வெளியேறிவிட்டீர்கள். புதிய அழைப்பு இணைப்பை அனுப்ப ஒரு உறுப்பினரிடம் கேளுங்கள்.',
+      'நீங்கள் இந்த வணிகத்திலிருந்து வெளியேறிவிட்டீர்கள். புதிய அழைப்பு இணைப்பை அனுப்ப உரிமையாளரிடம் கேளுங்கள்.',
     vendorForMember:
       'நீங்கள் இந்தக் கணக்குடன் ஏற்கனவே இந்த வணிகத்தில் உள்ளீர்கள், எனவே இது விற்பனையாளரின் உள்நுழைவாகவும் இருக்க முடியாது. விற்பனையாளரின் சொந்தக் கணக்கிற்கு இணைப்பை அனுப்ப உரிமையாளரிடம் கேளுங்கள்.',
     backToLink: 'பின்செல்',
@@ -1336,8 +1323,8 @@ const ta: WebStrings = {
     deleteWorking: 'நீக்கப்படுகிறது…',
     deleteDone: 'உங்கள் தரவு நீக்கப்பட்டது.',
     deleteSummary: {
-      one: 'நீங்கள் இப்போது {n} குழுவின் முன்னாள் உறுப்பினர்.',
-      other: 'நீங்கள் இப்போது {n} குழுக்களின் முன்னாள் உறுப்பினர்.',
+      one: 'நீங்கள் இப்போது {n} வணிகத்தின் முன்னாள் உறுப்பினர்.',
+      other: 'நீங்கள் இப்போது {n} வணிகங்களின் முன்னாள் உறுப்பினர்.',
     },
     previewGroups: {
       one: 'நீங்கள் {n} வணிகத்தில் உள்ளீர்கள்.',
@@ -1381,7 +1368,7 @@ const ta: WebStrings = {
   connectedApps: {
     title: 'இணைக்கப்பட்ட செயலிகள்',
     row: 'இணைக்கப்பட்ட செயலிகள்',
-    rowHint: 'உங்கள் Waves-ஐ அணுகக்கூடிய AI உதவியாளர்கள்',
+    rowHint: 'உங்கள் கணக்கை அணுகக்கூடிய AI உதவியாளர்கள்',
     intro:
       'உங்கள் Waves-ஐப் பயன்படுத்த நீங்கள் அனுமதித்த AI உதவியாளர்கள். ஒன்றைத் துண்டித்தால் அதன் அணுகல் உடனே நின்றுவிடும்.',
     connectedOn: 'இணைத்த நாள்: {when}',
@@ -1419,20 +1406,20 @@ const ta: WebStrings = {
   },
   discovery: {
     discoveryRow: 'மற்றவர்கள் உங்களை எப்படிக் கண்டறிவார்கள்',
-    discoveryRowHint: 'உங்களைத் தேடுவது, குழுவினர் பார்ப்பது',
+    discoveryRowHint: 'உங்களைத் தேடுவது, உங்கள் குழுவினர் பார்ப்பது',
     discoveryTitle: 'மற்றவர்கள் உங்களை எப்படிக் கண்டறிவார்கள்',
     discoveryIntro:
       'உங்கள் எண்ணையோ முகவரியையோ ஏற்கனவே வைத்திருப்பவர் உங்களை Waves-இல் தேட முடியும். யாரும் உங்களைத் தேடி உலவ முடியாது; பெயரால் தேடுவது என்பது ஒருபோதும் இல்லை.',
     findTitle: 'ஒருவரைத் தேடுங்கள்',
     discoveryPhone: 'என் தொலைபேசி எண்ணால் என்னைக் கண்டறியலாம்',
     discoveryPhoneHint:
-      'சரியான பொருத்தம் மட்டுமே. இதை அணைத்தால், நீங்கள் ஏற்கனவே இருக்கும் குழுக்களிலிருந்து நீக்கப்பட மாட்டீர்கள்.',
+      'சரியான பொருத்தம் மட்டுமே. இதை அணைத்தால், நீங்கள் ஏற்கனவே இருக்கும் வணிகங்களிலிருந்து நீக்கப்பட மாட்டீர்கள்.',
     discoveryEmail: 'என் மின்னஞ்சல் முகவரியால் என்னைக் கண்டறியலாம்',
     discoveryEmailHint: 'சரியான பொருத்தம் மட்டுமே, இந்தக் கணக்கின் முகவரி மட்டுமே.',
     discoveryFootnote:
-      'உங்கள் எண்ணைத் தட்டச்சு செய்து உங்களைக் கண்டறிந்தவர் அந்த எண்ணைப் பார்ப்பார் — அது ஏற்கனவே அவரிடம் இருந்தது. இவை எதுவும் யார் யாருக்குக் கடன் என்பதை மாற்றாது.',
-    visibilityTitle: 'உங்கள் குழுக்கள் பார்ப்பது',
-    visibilityGroups: 'என் குழுக்களில் உள்ளவர்கள் என் எண்ணையும் மின்னஞ்சலையும் பார்க்கலாம்',
+      'உங்கள் எண்ணைத் தட்டச்சு செய்து உங்களைக் கண்டறிந்தவர் அந்த எண்ணைப் பார்ப்பார் — அது ஏற்கனவே அவரிடம் இருந்தது.',
+    visibilityTitle: 'உங்களுடன் வேலை செய்பவர்கள் பார்ப்பது',
+    visibilityGroups: 'என் வணிகங்களில் உள்ளவர்கள் என் எண்ணையும் மின்னஞ்சலையும் பார்க்கலாம்',
     visibilityNobody: 'யாரும் பார்க்க முடியாது',
     saved: 'சேமிக்கப்பட்டது',
   },
@@ -1447,7 +1434,7 @@ const ta: WebStrings = {
     thanksBody:
       'ஒவ்வொன்றையும் ஒரு நபர் படிக்கிறார். எப்போதும் பதில் தர முடியாது, ஆனால் எதுவும் தொலைந்து போகாது.',
     another: 'இன்னொன்று அனுப்பு',
-    rating: 'Waves இதுவரை எப்படி இருக்கிறது?',
+    rating: 'Waves Business இதுவரை எப்படி இருக்கிறது?',
     ratingHint: 'விருப்பம்',
     starLabel: { one: '{n} நட்சத்திரம்', other: '{n} நட்சத்திரங்கள்' },
     starClearHint: 'மதிப்பீட்டை அழிக்க மீண்டும் தேர்ந்தெடுக்கவும்',
@@ -1460,7 +1447,7 @@ const ta: WebStrings = {
   licenses: {
     row: 'திறந்த மூல உரிமங்கள்',
     title: 'திறந்த மூலம்',
-    intro: 'Waves திறந்த மூல மென்பொருளால் கட்டப்பட்டது. இவற்றை உருவாக்கிப் பராமரிப்பவர்களுக்கு நன்றி.',
+    intro: 'Waves Business திறந்த மூல மென்பொருளால் கட்டப்பட்டது. இவற்றை உருவாக்கிப் பராமரிப்பவர்களுக்கு நன்றி.',
     note: 'ஒவ்வொன்றும் அதன் சொந்த உரிமத்தின் கீழ், மாற்றமின்றிப் பயன்படுத்தப்படுகிறது.',
   },
   a11y: {
@@ -1524,7 +1511,7 @@ const ta: WebStrings = {
     darkHint: 'இரவில் கண்களுக்கு எளிது.',
     currently: 'தற்போது {scheme}',
     systemHint: 'இந்தச் சாதனம் எதற்கு அமைக்கப்பட்டுள்ளதோ அதையே பின்பற்றும்.',
-    footnote: 'உங்கள் ஃபோனைப் பின்பற்றினால், ஃபோன் இருளும்போது ஆப்பும் இருளும்.',
+    footnote: 'சாதனத்தைப் பின்பற்றினால், சாதனம் இருளும்போது Waves Business-உம் இருளும்.',
   },
   receipt: {
     openOriginal: 'மூலப் படத்தைத் திற',
@@ -1545,29 +1532,29 @@ const ta: WebStrings = {
     guestBody: 'மற்றொரு சாதனத்தில் திறக்க மின்னஞ்சலைச் சேர்க்கவும்.',
     signOut: 'வெளியேறு',
     onlyInApp: 'செயலியில்',
-    onlyInAppBody: 'ரசீது ஸ்கேன், குரலில் செலவு, இணையம் இல்லாமல் பதிவு, தனிப்பட்ட கணக்கு — இவை போன் செயலியில்.',
+    onlyInAppBody: 'ரசீது ஸ்கேன், குரலில் செலவு, இணையம் இல்லாமல் வேலை — இவை போன் செயலியில்.',
     sectionAccount: 'கணக்கு',
     sectionPreferences: 'விருப்பங்கள்',
     sectionData: 'தரவு & தனியுரிமை',
     sectionSecurity: 'பாதுகாப்பு',
     sectionHelp: 'உதவி',
     languageFootnote:
-      'உங்கள் ஃபோனின் மொழியே இயல்புநிலை; இங்கே தேர்ந்தெடுப்பது Waves-ஐ மட்டுமே மாற்றும். தொகைகளும் தேதிகளும் நீங்கள் இருக்கும் இடத்தையே பின்பற்றும் — துபாயில் இந்தியில் படிப்பது உங்களை இந்தியாவுக்கு நகர்த்தாது.',
+      'உங்கள் உலாவியின் மொழியே இயல்புநிலை; இங்கே தேர்ந்தெடுப்பது Waves Business-ஐ மட்டுமே மாற்றும். தொகைகளும் தேதிகளும் நீங்கள் இருக்கும் இடத்தையே பின்பற்றும்.',
   },
   exportData: {
     json: 'JSON பதிவிறக்கு',
     row: 'தரவை ஏற்றுமதி செய்',
-    rowHint: 'JSON + CSV, முழுமையானது, இலவசம்',
+    rowHint: 'உங்கள் வணிகங்களின் பதிவுகள் ஒரு கோப்பாக, இலவசம்',
     accountTitle: 'உங்கள் தரவை ஏற்றுமதி செய்',
-    everythingFree: 'எல்லாமே, எப்போதும் இலவசம்',
+    everythingFree: 'எப்போதும் இலவசம்',
     explain:
-      'JSON இல் ஒவ்வொரு செலவின் ஒவ்வொரு பதிப்பும், யார் கொடுத்தார்கள், யார் தர வேண்டும், தீர்வுகளும் அவற்றின் செலவு வாரியான பங்கீடும், செயல்பாட்டுப் பதிவும் இருக்கும் — உங்கள் கணக்கை அப்படியே மீண்டும் கட்ட இது போதும். CSV என்பது விரிதாள் பார்வை, ஆள் வாரியான தீர்வு விவரங்களுடன்.',
+      'நீங்கள் பார்க்கக்கூடிய பதிவுகள், நபர்கள், விற்பனையாளர் கணக்குகள், விடுப்பு, நாட்காட்டி ஆகியவை கோப்பில் இருக்கும். JSON-இல் விவரம் அதிகம்; CSV விரிதாளில் திறக்கும். வருகை, வாடிக்கையாளர்கள், பில்கள், பணிகள், கோப்புகள் இன்னும் இதில் இல்லை.',
     format: 'வடிவம்',
-    formatJson: 'JSON (முழுமையானது)',
+    formatJson: 'JSON (அதிக விவரம்)',
     formatCsv: 'CSV (விரிதாள்)',
     formatPdf: 'PDF (அச்சிடக்கூடியது)',
     whatToExport: 'எதை ஏற்றுமதி செய்ய',
-    allMyGroups: 'என் குழுக்கள் அனைத்தும்',
+    allMyGroups: 'என் வணிகங்கள் அனைத்தும்',
     preparing: 'தயாராகிறது…',
     action: 'ஏற்றுமதி',
     ready: 'ஏற்றுமதி தயார்',
@@ -1722,7 +1709,7 @@ const ta: WebStrings = {
     guestBody:
       'நீங்கள் சேர்த்தவை அனைத்தும் ஏற்கனவே சேமிக்கப்பட்டு உங்களுடையவை. வேறு சாதனத்திலிருந்து அணுக விரும்பும்போது Google அல்லது Apple கணக்கை இணைக்கவும் — புதிய கணக்கு தொடங்காமல் இதே கணக்கு தொடரும்.',
     detailsTitle: 'உங்கள் விவரங்கள்',
-    displayNameHint: 'நீங்கள் குழு பகிரும் அனைவரும் இதைப் பார்ப்பார்கள்.',
+    displayNameHint: 'உங்கள் வணிகங்களில் உள்ள அனைவரும் இதைப் பார்ப்பார்கள்.',
     countryNotSet: 'அமைக்கப்படவில்லை',
     currencyFromCountry: 'உங்கள் நாட்டிலிருந்து அமைக்கப்படுகிறது',
     addressTitle: 'முகவரி',
@@ -1731,7 +1718,7 @@ const ta: WebStrings = {
     signInMethodsTitle: 'உள்நுழையும் வழிகள்',
     signInMethodsBody: 'ஒரு கணக்கை இணைத்தால், அடுத்த முறை எந்தச் சாதனத்திலும் அதைக் கொண்டு உள்நுழையலாம்.',
     signInFootnote:
-      'உள்ளே விடுவதற்கு Waves இதை ஒருபோதும் கேட்பதில்லை, உங்கள் குழுக்களில் உள்ள யாருடனும் இதைப் பகிர்வதும் இல்லை. நீங்கள் தேர்ந்தெடுத்த பெயரை மட்டுமே மற்றவர்கள் பார்ப்பார்கள்.',
+      'உங்கள் எண்ணையும் மின்னஞ்சலையும் யார் பார்க்கலாம் என்பது உங்கள் விருப்பம்: அமைப்புகள், தனியுரிமை, மக்கள் உங்களைக் கண்டறிவது.',
     emailAddress: 'மின்னஞ்சல் முகவரி',
     alreadyAdded: 'ஏற்கனவே சேர்க்கப்பட்டது: {value}',
     notAddedYet: 'இன்னும் சேர்க்கப்படவில்லை',
@@ -1742,38 +1729,30 @@ const ta: WebStrings = {
     howPeoplePayYou: 'உங்களுக்கு எப்படிப் பணம் தருவது',
     settlesWith: '{rails} மூலம் தீர்க்கப்படும்',
     handleWrong: 'இது {hint} போல் தெரியவில்லை.',
-    railLinkNote: 'உங்களுடன் தீர்ப்பவர்களுக்கு ஒரே தட்டில் பணம் அனுப்ப முடியும். Waves பணத்தைக் கையாள்வதே இல்லை.',
+    railLinkNote:
+      'உங்களுக்குப் பணம் தருபவர்கள் ஒரே தட்டில் அனுப்ப முடியும். Waves Business பணத்தைக் கையாள்வதே இல்லை.',
     railManualNote:
-      'உங்களுடன் தீர்ப்பவர்கள் இதைப் பார்த்து தங்கள் வங்கி ஆப்பிலிருந்து பணம் அனுப்புவார்கள். Waves பணத்தைக் கையாள்வதே இல்லை.',
+      'உங்களுக்குப் பணம் தருபவர்கள் இதைப் பார்த்து தங்கள் வங்கி ஆப்பிலிருந்து அனுப்புவார்கள். Waves Business பணத்தைக் கையாள்வதே இல்லை.',
     nothingToAdd: 'சேர்க்க ஒன்றுமில்லை — கொடுத்ததை மற்றவர்கள் கையால் பதிவு செய்வார்கள்.',
   },
   notifications: {
     title: 'அறிவிப்புகள்',
-    rowHint: 'Waves உங்களைக் குறுக்கிடக்கூடியவை',
-    neverSpam:
-      'வழக்கமான செலவுச் செயல்பாடுகள் குறித்து Waves உங்களுக்கு மின்னஞ்சல் அனுப்புவதே இல்லை. உங்கள் அஞ்சல் பெட்டியில் நீங்கள் உண்மையிலேயே விரும்பும் ஆறு விஷயங்கள் மட்டுமே, ஒவ்வொன்றையும் தனித்தனியே நிறுத்தலாம்.',
+    rowHint: 'போன் செயலியும் மின்னஞ்சலும் எதைப் பற்றிச் சொல்லும்',
+    neverSpam: 'அன்றாடப் பதிவுகள் குறித்து Waves Business உங்களுக்கு மின்னஞ்சல் அனுப்பாது.',
     pushSection: 'அறிவிப்பு',
     pushOnWeb:
-      'இந்த நான்கும் தொலைபேசி செயலி உங்களுக்கு அனுப்புவதைத் தீர்மானிக்கின்றன. உலாவி பதிவுசெய்யப்பட்ட சாதனம் அல்ல, எனவே இங்கே எதுவும் இந்தச் சாதனத்தில் ஒலிக்காது.',
-    involvesMe: 'என்னைச் சார்ந்தவை மட்டும்',
+      'போன் செயலி உங்களுக்கு என்ன அனுப்பும் என்பதை இவை தீர்மானிக்கும். இந்த உலாவிக்கு எதுவும் அனுப்பப்படாது.',
+    involvesMe: 'அழைப்புகளும் சேர்வதும்',
     involvesMeBody:
-      'நீங்கள் தர வேண்டியபோதோ, வர வேண்டியபோதோ, குறிப்பிடப்படும்போதோ அறிவிப்பு — ஒவ்வொரு குழுவின் ஒவ்வொரு செலவுக்கும் அல்ல.',
-    settlementRequests: 'தீர்வு உறுதிப்படுத்தல்கள்',
-    settlementRequestsBody: 'உங்களுக்குப் பணம் கொடுத்ததாக யாராவது சொல்லும்போது, உங்கள் பாக்கி சரியாக இருக்க.',
-    nudges: 'நினைவூட்டல்கள்',
-    nudgesBody:
-      'தர வேண்டிய பணம் குறித்த மென்மையான நினைவூட்டல். ஒரு நாளைக்கு ஒருவருக்கு ஒன்று மட்டுமே, தரவுத்தளத்திலேயே வரையறுக்கப்பட்டது.',
-    digest: 'நாள்தோறும் குழுச் சுருக்கம்',
-    digestBody: 'மற்ற அனைத்தும், தொடர்ச்சியாக அல்லாமல் நாளுக்கு ஒரு அறிவிப்பாகத் தொகுத்து.',
+      'நீங்கள் ஒரு வணிகத்தில் சேர்க்கப்படும்போது, அல்லது பட்டியலில் உள்ள ஒருவராகச் சேர யாராவது கேட்கும்போது.',
+    companyUpdates: 'வணிக அறிவிப்புகள்',
+    companyUpdatesBody: 'உங்கள் வணிகத்தின் விடுப்பு, செலவு, கட்டணம், பணிகள், நாட்காட்டி, புகார்கள்.',
     emailSection: 'மின்னஞ்சல் வழியாக',
     emailAll: 'மின்னஞ்சல் அனுப்பவும்',
     emailAllBody:
-      'தீர்வுகள், நினைவூட்டல்கள், வாராந்திரச் சுருக்கம். புதிய உள்நுழைவு பற்றிய பாதுகாப்பு எச்சரிக்கை இது எதுவாக இருந்தாலும் வரும்.',
-    weeklyEmail: 'வாராந்திர மின்னஞ்சல் சுருக்கம்',
-    weeklyEmailBody:
-      'உங்கள் நிகர பாக்கியும் நிலுவையிலுள்ள உறுதிப்படுத்தல்களும், வாரம் ஒருமுறை. இயல்பாக நிறுத்தத்தில்.',
+      'நீங்கள் ஒரு வணிகத்தில் சேர்க்கப்படும்போது. புதிய உள்நுழைவு பற்றிய பாதுகாப்பு எச்சரிக்கை இது எதுவாக இருந்தாலும் வரும்.',
     footnote:
-      'மின்னஞ்சல் இன்னும் வரவில்லை. இங்குள்ள அனைத்தும் உங்கள் அஞ்சல் பெட்டியிலும் இருக்கும் — அறிவிப்பு வந்ததா இல்லையா என்பதைப் பொருட்படுத்தாமல் Waves உங்களிடம் சொன்னதற்கான பதிவு அதுவே.',
+      'அறிவிப்பு வந்தாலும் வராவிட்டாலும், போன் செயலியின் இன்பாக்ஸில் இவை அனைத்தும் இருக்கும். Waves Business, Waves செயலி இரண்டுக்கும் ஒரே கணக்கு, எனவே இந்த அமைப்புகள் இரண்டிலும் பொருந்தும்.',
   },
 };
 
@@ -1787,14 +1766,15 @@ const hi: WebStrings = {
     linkBrokenBody:
       'लिंक की मियाद ख़त्म हो जाती है, और जिसने साझा किया वह उसे बंद भी कर सकता है। उनसे नया माँगें।',
     opening: 'लिंक खुल रहा है…',
-    aGroup: 'एक समूह',
+    aGroup: 'एक बिज़नेस',
     invitedTo: 'आपको {group} में आमंत्रित किया गया है',
     splittingHere: {
       one: '{n} व्यक्ति यहाँ खर्च बाँट रहा है।',
       other: '{n} लोग यहाँ खर्च बाँट रहे हैं।',
     },
     companyLine: 'Waves Business पर आपकी टीम',
-    companyWhy: '{group} से जुड़ने के लिए मुफ़्त खाता बनाएँ; आपकी एंट्री सिर्फ़ आपको और एडमिन को दिखेंगी।',
+    companyWhy:
+      '{group} से जुड़ने के लिए मुफ़्त खाता बनाएँ; आपकी एंट्री सिर्फ़ आपको, आपके मैनेजर और मालिकों को दिखेंगी।',
     whichOneAreYou: 'इनमें आप कौन हैं?',
     claimNote: 'ये नाम पहले ही किसी ने जोड़ दिए हैं। अपना चुनने से उस नाम पर पहले से दर्ज खर्च आपके साथ रहते हैं।',
     someone: 'कोई',
@@ -1803,7 +1783,7 @@ const hi: WebStrings = {
     joinGroup: '{group} में जुड़ें',
     askToJoinAs: '{name} के रूप में शामिल होने की पूछें',
     waitingTitle: 'पूछ लिया',
-    waitingBody: '{group} चलाने वाले किसी को पुष्टि करनी है कि आप {name} हैं। समूह में अभी कुछ नहीं बदला।',
+    waitingBody: '{group} चलाने वाले किसी को पुष्टि करनी है कि आप {name} हैं। बिज़नेस में अभी कुछ नहीं बदला।',
     joinAsNewInstead: 'नए व्यक्ति के रूप में शामिल हों',
     signUpToJoin: 'जुड़ने के लिए साइन अप करें',
     logIn: 'लॉग इन करें',
@@ -1811,10 +1791,10 @@ const hi: WebStrings = {
     guestUpgrade: 'खाता बनाकर जुड़ें',
     guestWhy:
       'आप Waves को मेहमान के तौर पर इस्तेमाल कर रहे हैं। {group} से जुड़ने के लिए मुफ़्त खाता बनाएँ। अब तक का सब कुछ आपके साथ रहेगा।',
-    accountRequired: 'इस ग्रुप से जुड़ने के लिए खाता चाहिए। साइन अप या लॉग इन करें, फिर लिंक दोबारा खोलें।',
-    removedFromGroup: 'आपको इस ग्रुप से हटा दिया गया था। नए निमंत्रण के लिए किसी एडमिन से पूछें।',
+    accountRequired: 'इस बिज़नेस से जुड़ने के लिए खाता चाहिए। साइन अप या लॉग इन करें, फिर लिंक दोबारा खोलें।',
+    removedFromGroup: 'आपको इस बिज़नेस से हटा दिया गया था। नए निमंत्रण के लिए मालिक से पूछें।',
     notEmployed: 'आप यहाँ काम करते हुए दर्ज नहीं हैं। मालिक से कहें कि आपको फिर से कार्यरत दर्ज करें।',
-    leftGroup: 'आप यह ग्रुप छोड़ चुके हैं। किसी सदस्य से नया निमंत्रण लिंक भेजने को कहें।',
+    leftGroup: 'आप यह बिज़नेस छोड़ चुके हैं। मालिक से नया निमंत्रण लिंक भेजने को कहें।',
     vendorForMember:
       'आप इस खाते से पहले से इस बिज़नेस में हैं, इसलिए यह वेंडर का लॉगिन नहीं बन सकता। मालिक से कहें कि वेंडर लिंक वेंडर के अपने खाते पर भेजें।',
     backToLink: 'वापस',
@@ -1855,8 +1835,8 @@ const hi: WebStrings = {
     deleteWorking: 'मिटाया जा रहा है…',
     deleteDone: 'आपका डेटा मिटा दिया गया।',
     deleteSummary: {
-      one: 'अब आप {n} समूह के पूर्व-सदस्य हैं।',
-      other: 'अब आप {n} समूहों के पूर्व-सदस्य हैं।',
+      one: 'अब आप {n} बिज़नेस के पूर्व-सदस्य हैं।',
+      other: 'अब आप {n} बिज़नेस के पूर्व-सदस्य हैं।',
     },
     previewGroups: { one: 'आप {n} कंपनी में हैं।', other: 'आप {n} कंपनियों में हैं।' },
     row: 'निजता',
@@ -1895,7 +1875,7 @@ const hi: WebStrings = {
   connectedApps: {
     title: 'जुड़े हुए ऐप',
     row: 'जुड़े हुए ऐप',
-    rowHint: 'वे AI असिस्टेंट जो आपके Waves तक पहुँच सकते हैं',
+    rowHint: 'वे AI असिस्टेंट जो आपके खाते तक पहुँच सकते हैं',
     intro:
       'वे AI असिस्टेंट जिन्हें आपने अपना Waves इस्तेमाल करने की अनुमति दी है। किसी को डिस्कनेक्ट करते ही उसकी पहुँच तुरंत बंद हो जाती है।',
     connectedOn: 'जोड़ा गया: {when}',
@@ -1931,19 +1911,18 @@ const hi: WebStrings = {
   },
   discovery: {
     discoveryRow: 'लोग आपको कैसे खोजें',
-    discoveryRowHint: 'खोजा जाना, और समूह वालों को क्या दिखे',
+    discoveryRowHint: 'खोजा जाना, और आपकी टीम को क्या दिखे',
     discoveryTitle: 'लोग आपको कैसे खोजें',
     discoveryIntro:
       'जिसके पास पहले से आपका नंबर या पता है, वह आपको Waves पर खोज सकता है। कोई यूँ ही लोगों में आपको ढूँढ़ नहीं सकता, और नाम से खोज कभी नहीं होती।',
     findTitle: 'किसी को खोजें',
     discoveryPhone: 'मेरे फ़ोन नंबर से मुझे खोजा जा सके',
-    discoveryPhoneHint: 'सिर्फ़ पूरा मिलान। इसे बंद करने से आप उन समूहों से नहीं हटते जिनमें आप पहले से हैं।',
+    discoveryPhoneHint: 'सिर्फ़ पूरा मिलान। इसे बंद करने से आप उन बिज़नेस से नहीं हटते जिनमें आप पहले से हैं।',
     discoveryEmail: 'मेरे ईमेल पते से मुझे खोजा जा सके',
     discoveryEmailHint: 'सिर्फ़ पूरा मिलान, और सिर्फ़ इस खाते का पता।',
-    discoveryFootnote:
-      'जिसने आपका नंबर लिखकर आपको खोजा, उसे वह नंबर दिखेगा — वह उसके पास पहले से था। इनमें से कुछ भी यह नहीं बदलता कि किस पर कितना बाक़ी है।',
-    visibilityTitle: 'आपके ग्रुप क्या देख सकते हैं',
-    visibilityGroups: 'मेरे ग्रुप के लोग मेरा फ़ोन और ईमेल देख सकते हैं',
+    discoveryFootnote: 'जिसने आपका नंबर लिखकर आपको खोजा, उसे वह नंबर दिखेगा — वह उसके पास पहले से था।',
+    visibilityTitle: 'आपके साथ काम करने वाले क्या देख सकते हैं',
+    visibilityGroups: 'मेरे बिज़नेस के लोग मेरा फ़ोन और ईमेल देख सकते हैं',
     visibilityNobody: 'कोई नहीं देख सकता',
     saved: 'सहेजा गया',
   },
@@ -1957,7 +1936,7 @@ const hi: WebStrings = {
     thanks: 'धन्यवाद — मिल गया।',
     thanksBody: 'हर संदेश एक इंसान पढ़ता है। जवाब हमेशा नहीं दे पाते, पर कुछ भी खोता नहीं।',
     another: 'एक और भेजें',
-    rating: 'Waves अब तक कैसा लगा?',
+    rating: 'Waves Business अब तक कैसा लगा?',
     ratingHint: 'वैकल्पिक',
     starLabel: { one: '{n} तारा', other: '{n} तारे' },
     starClearHint: 'रेटिंग हटाने के लिए फिर से चुनें',
@@ -1970,7 +1949,7 @@ const hi: WebStrings = {
   licenses: {
     row: 'ओपन सोर्स लाइसेंस',
     title: 'ओपन सोर्स',
-    intro: 'Waves ओपन-सोर्स सॉफ़्टवेयर पर बना है। इन्हें बनाने और सँभालने वालों का धन्यवाद।',
+    intro: 'Waves Business ओपन-सोर्स सॉफ़्टवेयर पर बना है। इन्हें बनाने और सँभालने वालों का धन्यवाद।',
     note: 'हर एक अपने लाइसेंस के तहत, बिना बदलाव के इस्तेमाल होती है।',
   },
   a11y: {
@@ -2034,7 +2013,7 @@ const hi: WebStrings = {
     darkHint: 'रात में आँखों के लिए आसान।',
     currently: 'अभी {scheme}',
     systemHint: 'यह डिवाइस जिस पर सेट है, वही अपनाता है.',
-    footnote: 'फ़ोन के अनुसार रखने पर, फ़ोन गहरा होने पर ऐप भी गहरा हो जाता है।',
+    footnote: 'डिवाइस के अनुसार रखने पर, डिवाइस गहरा होने पर Waves Business भी गहरा हो जाता है।',
   },
   receipt: {
     openOriginal: 'मूल फ़ाइल खोलें',
@@ -2055,29 +2034,29 @@ const hi: WebStrings = {
     guestBody: 'दूसरे डिवाइस पर खोलने के लिए ईमेल जोड़ें.',
     signOut: 'साइन आउट',
     onlyInApp: 'ऐप में',
-    onlyInAppBody: 'रसीद स्कैन, बोलकर ख़र्च, बिना नेट के entry और निजी हिसाब — ये फ़ोन ऐप में हैं.',
+    onlyInAppBody: 'रसीद स्कैन, बोलकर ख़र्च और बिना नेट के काम — ये फ़ोन ऐप में हैं।',
     sectionAccount: 'खाता',
     sectionPreferences: 'प्राथमिकताएँ',
     sectionData: 'डेटा और गोपनीयता',
     sectionSecurity: 'सुरक्षा',
     sectionHelp: 'सहायता',
     languageFootnote:
-      'आपके फ़ोन की भाषा ही डिफ़ॉल्ट है, और यहाँ चुनने से सिर्फ़ Waves बदलता है। रकम और तारीखें वहीं के हिसाब से चलती रहेंगी जहाँ आप हैं — दुबई में हिंदी में पढ़ने से आप भारत नहीं पहुँच जाते।',
+      'आपके ब्राउज़र की भाषा ही डिफ़ॉल्ट है, और यहाँ चुनने से सिर्फ़ Waves Business बदलता है। रकम और तारीखें वहीं के हिसाब से चलेंगी जहाँ आप हैं।',
   },
   exportData: {
     json: 'JSON डाउनलोड करें',
     row: 'डेटा निर्यात',
-    rowHint: 'JSON + CSV, कुछ छूटता नहीं, मुफ़्त',
+    rowHint: 'आपके बिज़नेस के रिकॉर्ड एक फ़ाइल में, मुफ़्त',
     accountTitle: 'अपना डेटा निर्यात करें',
-    everythingFree: 'सब कुछ, हमेशा मुफ़्त',
+    everythingFree: 'हमेशा मुफ़्त',
     explain:
-      'JSON में हर खर्च का हर संस्करण, किसने दिया, किस पर बाकी था, निपटान और उनका खर्च-वार बँटवारा, और गतिविधि का पूरा ब्योरा होता है — आपका पूरा हिसाब हूबहू दोबारा बनाने के लिए काफ़ी। CSV स्प्रेडशीट वाला रूप है, जिसमें व्यक्ति-वार निपटान का ब्योरा भी है।',
+      'फ़ाइल में वे एंट्री, लोग, वेंडर खाते, छुट्टी और कैलेंडर हैं जो आप देख सकते हैं। JSON में सबसे ज़्यादा ब्योरा है; CSV स्प्रेडशीट में खुलता है। हाज़िरी, ग्राहक, बिल, काम और फ़ाइलें अभी इसमें नहीं हैं।',
     format: 'प्रारूप',
-    formatJson: 'JSON (कुछ छूटता नहीं)',
+    formatJson: 'JSON (सबसे ज़्यादा ब्योरा)',
     formatCsv: 'CSV (स्प्रेडशीट)',
     formatPdf: 'PDF (प्रिंट करने योग्य)',
     whatToExport: 'क्या निर्यात करें',
-    allMyGroups: 'मेरे सभी समूह',
+    allMyGroups: 'मेरे सभी बिज़नेस',
     preparing: 'तैयार हो रहा है…',
     action: 'निर्यात',
     ready: 'निर्यात तैयार है',
@@ -2227,7 +2206,7 @@ const hi: WebStrings = {
     guestBody:
       'आपने जो कुछ जोड़ा है वह पहले ही सेव है और आपका है। जब भी किसी दूसरे डिवाइस से पहुँचना हो, Google या Apple खाता जोड़ लें — इससे नया खाता नहीं बनता, यही खाता बना रहता है।',
     detailsTitle: 'आपकी जानकारी',
-    displayNameHint: 'जिन ग्रुप में आप हैं, उनमें सब यही देखते हैं।',
+    displayNameHint: 'आपके बिज़नेस में सब यही देखते हैं।',
     countryNotSet: 'तय नहीं',
     currencyFromCountry: 'आपके देश से सेट',
     addressTitle: 'पता',
@@ -2235,8 +2214,7 @@ const hi: WebStrings = {
     addressPlaceholder: 'गली, शहर, पिन कोड',
     signInMethodsTitle: 'साइन इन करने के तरीके',
     signInMethodsBody: 'कोई खाता जोड़ लें, तो अगली बार किसी भी डिवाइस पर उसी से साइन इन कर सकते हैं.',
-    signInFootnote:
-      'अंदर आने देने के लिए Waves यह कभी नहीं माँगता, और आपके समूह में किसी के साथ इसे साझा नहीं करता। लोग सिर्फ़ वही नाम देखते हैं जो आप चुनते हैं।',
+    signInFootnote: 'आपका फ़ोन और ईमेल कौन देखे, यह आप चुनते हैं: सेटिंग, प्राइवेसी, लोग आपको कैसे ढूँढें।',
     emailAddress: 'ईमेल पता',
     alreadyAdded: 'पहले से जुड़ा है: {value}',
     notAddedYet: 'अभी जोड़ा नहीं गया',
@@ -2247,35 +2225,26 @@ const hi: WebStrings = {
     howPeoplePayYou: 'लोग आपको कैसे भुगतान करें',
     settlesWith: '{rails} से निपटाया जाता है',
     handleWrong: 'यह {hint} जैसा नहीं लगता।',
-    railLinkNote: 'आपसे हिसाब करने वालों को एक टैप में भुगतान मिलता है। Waves पैसा कभी नहीं छूता।',
-    railManualNote: 'आपसे हिसाब करने वाले इसे देखकर अपने बैंक ऐप से भुगतान करते हैं। Waves पैसा कभी नहीं छूता।',
+    railLinkNote: 'आपको पैसे देने वाले एक टैप में भुगतान कर सकते हैं। Waves Business पैसा कभी नहीं छूता।',
+    railManualNote:
+      'आपको पैसे देने वाले इसे देखकर अपने बैंक ऐप से भुगतान करते हैं। Waves Business पैसा कभी नहीं छूता।',
     nothingToAdd: 'जोड़ने को कुछ नहीं — लोग जो चुकाया है उसे खुद दर्ज करेंगे।',
   },
   notifications: {
     title: 'सूचनाएँ',
-    rowHint: 'Waves किन बातों के लिए आपको टोक सकता है',
-    neverSpam:
-      'रोज़मर्रा की खर्च गतिविधि के लिए Waves कभी ईमेल नहीं करता। सिर्फ़ वे छह चीज़ें जो आप वाकई इनबॉक्स में चाहेंगे, और हर एक अलग से बंद की जा सकती है।',
+    rowHint: 'फ़ोन ऐप और ईमेल आपको क्या बताएँ',
+    neverSpam: 'रोज़मर्रा की एंट्री के लिए Waves Business आपको ईमेल नहीं करता।',
     pushSection: 'पुश',
-    pushOnWeb:
-      'ये चार तय करते हैं कि फ़ोन ऐप आपको क्या भेजे. ब्राउज़र कोई पंजीकृत डिवाइस नहीं है, इसलिए यहाँ का कुछ भी इस डिवाइस पर नहीं बजेगा.',
-    involvesMe: 'सिर्फ़ वही जिनसे मेरा वास्ता है',
-    involvesMeBody:
-      'जब आप पर बाकी हो, आपको मिलना हो, या आपका ज़िक्र हो तब सूचना — हर समूह के हर खर्च पर नहीं।',
-    settlementRequests: 'निपटान की पुष्टि',
-    settlementRequestsBody: 'जब कोई कहे कि उसने आपको भुगतान किया, ताकि आपकी बाकी सही रहे।',
-    nudges: 'याद दिलाना',
-    nudgesBody: 'बाकी पैसे की एक विनम्र याद। डेटाबेस में ही सीमित — एक व्यक्ति को दिन में एक बार।',
-    digest: 'दैनिक समूह सारांश',
-    digestBody: 'बाकी सब कुछ, लगातार की जगह दिन में एक सूचना में इकट्ठा।',
+    pushOnWeb: 'ये तय करते हैं कि फ़ोन ऐप आपको क्या भेजे। इस ब्राउज़र पर कुछ नहीं भेजा जाता।',
+    involvesMe: 'न्योते और जुड़ना',
+    involvesMeBody: 'जब आपको किसी बिज़नेस में जोड़ा जाए, या कोई सूची में मौजूद व्यक्ति के रूप में जुड़ना चाहे।',
+    companyUpdates: 'बिज़नेस अपडेट',
+    companyUpdatesBody: 'आपके बिज़नेस में छुट्टी, खर्च, भुगतान, काम, कैलेंडर और शिकायतें।',
     emailSection: 'ईमेल से',
     emailAll: 'मुझे ईमेल भेजें',
-    emailAllBody:
-      'हिसाब, याद दिलाने वाले संदेश और साप्ताहिक सारांश। नए साइन-इन की सुरक्षा चेतावनी इससे परे हमेशा आएगी।',
-    weeklyEmail: 'साप्ताहिक ईमेल सारांश',
-    weeklyEmailBody: 'आपकी कुल बाकी और लंबित पुष्टियाँ, हफ़्ते में एक बार। डिफ़ॉल्ट रूप से बंद।',
+    emailAllBody: 'जब आपको किसी बिज़नेस में जोड़ा जाए। नए साइन-इन की सुरक्षा चेतावनी इससे परे हमेशा आएगी।',
     footnote:
-      'ईमेल अभी आना बाकी है। यहाँ का सब कुछ आपके इनबॉक्स में भी है, और सूचना पहुँची या नहीं, Waves ने आपसे क्या कहा उसका रिकॉर्ड वही है।',
+      'सूचना पहुँचे या नहीं, फ़ोन ऐप के इनबॉक्स में ये सब रहते हैं। Waves Business और Waves ऐप का खाता एक ही है, इसलिए ये स्विच दोनों पर लागू होते हैं।',
   },
 };
 
@@ -2288,7 +2257,7 @@ const ar: WebStrings = {
     linkBroken: 'هذا الرابط لا يعمل',
     linkBrokenBody: 'تنتهي صلاحية الروابط، ويمكن لمن شاركها أن يوقفها. اطلب منه رابطًا جديدًا.',
     opening: 'جارٍ فتح الرابط…',
-    aGroup: 'مجموعة',
+    aGroup: 'شركة',
     invitedTo: 'تمت دعوتك إلى {group}',
     splittingHere: {
       zero: 'لا أحد يقسّم التكاليف هنا بعد.',
@@ -2299,7 +2268,7 @@ const ar: WebStrings = {
       other: '{n} شخص يقسّمون التكاليف هنا.',
     },
     companyLine: 'فريقك على Waves Business',
-    companyWhy: 'أنشئ حسابًا مجانيًا للانضمام إلى {group}؛ تبقى إدخالاتك خاصة بك وبالمسؤول فقط.',
+    companyWhy: 'أنشئ حسابًا مجانيًا للانضمام إلى {group}؛ تبقى قيودك بينك وبين مديرك والمالكين فقط.',
     whichOneAreYou: 'أيّهم أنت؟',
     claimNote: 'أضاف أحدهم هذه الأسماء من قبل. اختيار اسمك يبقي المصاريف المسجّلة عليه معك.',
     someone: 'أحدهم',
@@ -2317,10 +2286,10 @@ const ar: WebStrings = {
     guestWhy:
       'أنت تستخدم Waves كضيف. أنشئ حسابًا مجانيًا للانضمام إلى {group}. كل ما لديك حتى الآن سيبقى معك.',
     accountRequired:
-      'تحتاج إلى حساب للانضمام إلى هذه المجموعة. سجّل أو سجّل الدخول ثم افتح الرابط مرة أخرى.',
-    removedFromGroup: 'تمت إزالتك من هذه المجموعة. اطلب دعوة جديدة من أحد المشرفين.',
+      'تحتاج إلى حساب للانضمام إلى هذه الشركة. سجّل أو سجّل الدخول ثم افتح الرابط مرة أخرى.',
+    removedFromGroup: 'تمت إزالتك من هذه الشركة. اطلب دعوة جديدة من أحد المالكين.',
     notEmployed: 'لم يعد اسمك مسجلاً كعامل هنا. اطلب من المالك إعادتك إلى العمل.',
-    leftGroup: 'لقد غادرت هذه المجموعة. اطلب من أحد الأعضاء أن يرسل لك رابط دعوة جديدًا.',
+    leftGroup: 'لقد غادرت هذه الشركة. اطلب من أحد المالكين أن يرسل لك رابط دعوة جديدًا.',
     vendorForMember:
       'أنت عضو بالفعل في هذه المنشأة بهذا الحساب، لذا لا يمكن أن يكون أيضًا حساب دخول المورّد. اطلب من المالك إرسال رابط المورّد إلى حساب المورّد الخاص.',
     backToLink: 'رجوع',
@@ -2364,12 +2333,12 @@ const ar: WebStrings = {
     deleteWorking: 'جارٍ الحذف…',
     deleteDone: 'تم حذف بياناتك.',
     deleteSummary: {
-      zero: 'أنت الآن عضو سابق في {n} مجموعة.',
-      one: 'أنت الآن عضو سابق في مجموعة واحدة.',
-      two: 'أنت الآن عضو سابق في مجموعتين.',
-      few: 'أنت الآن عضو سابق في {n} مجموعات.',
-      many: 'أنت الآن عضو سابق في {n} مجموعة.',
-      other: 'أنت الآن عضو سابق في {n} مجموعة.',
+      zero: 'أنت الآن عضو سابق في {n} شركة.',
+      one: 'أنت الآن عضو سابق في شركة واحدة.',
+      two: 'أنت الآن عضو سابق في شركتين.',
+      few: 'أنت الآن عضو سابق في {n} شركات.',
+      many: 'أنت الآن عضو سابق في {n} شركة.',
+      other: 'أنت الآن عضو سابق في {n} شركة.',
     },
     previewGroups: {
       zero: 'أنت في {n} شركة.',
@@ -2414,7 +2383,7 @@ const ar: WebStrings = {
   connectedApps: {
     title: 'التطبيقات المتصلة',
     row: 'التطبيقات المتصلة',
-    rowHint: 'مساعدو الذكاء الاصطناعي الذين يمكنهم الوصول إلى Waves',
+    rowHint: 'مساعدو الذكاء الاصطناعي الذين يمكنهم الوصول إلى حسابك',
     intro: 'مساعدو الذكاء الاصطناعي الذين سمحت لهم باستخدام Waves. عند فصل أحدهم يفقد وصوله فورًا.',
     connectedOn: 'تاريخ الاتصال: {when}',
     disconnect: 'فصل',
@@ -2453,19 +2422,18 @@ const ar: WebStrings = {
   },
   discovery: {
     discoveryRow: 'كيف يعثر عليك الآخرون',
-    discoveryRowHint: 'أن يُبحث عنك، وما يراه أفراد مجموعاتك',
+    discoveryRowHint: 'أن يُبحث عنك، وما يراه فريقك',
     discoveryTitle: 'كيف يعثر عليك الآخرون',
     discoveryIntro:
       'من يملك رقمك أو عنوان بريدك مسبقًا يستطيع البحث عنك على Waves. لا أحد يستطيع تصفّح الأشخاص بحثًا عنك، ولا بحث بالاسم إطلاقًا.',
     findTitle: 'ابحث عن شخص',
     discoveryPhone: 'يمكن العثور عليّ برقم هاتفي',
-    discoveryPhoneHint: 'تطابق تام فقط. إيقافه لا يُخرجك من المجموعات التي أنت فيها بالفعل.',
+    discoveryPhoneHint: 'تطابق تام فقط. إيقافه لا يُخرجك من الشركات التي أنت فيها بالفعل.',
     discoveryEmail: 'يمكن العثور عليّ ببريدي الإلكتروني',
     discoveryEmailHint: 'تطابق تام فقط، ولعنوان هذا الحساب وحده.',
-    discoveryFootnote:
-      'من عثر عليك بكتابة رقمك سيرى ذلك الرقم — فقد كان لديه أصلًا. ولا شيء من هذا يغيّر أبدًا من يدين لمن.',
-    visibilityTitle: 'ما يمكن لمجموعاتك رؤيته',
-    visibilityGroups: 'يمكن لمن في مجموعاتي رؤية رقمي وبريدي',
+    discoveryFootnote: 'من عثر عليك بكتابة رقمك سيرى ذلك الرقم — فقد كان لديه أصلًا.',
+    visibilityTitle: 'ما يمكن لمن تعمل معهم رؤيته',
+    visibilityGroups: 'يمكن لمن في شركاتي رؤية رقمي وبريدي',
     visibilityNobody: 'لا أحد يمكنه رؤيتها',
     saved: 'تم الحفظ',
   },
@@ -2479,7 +2447,7 @@ const ar: WebStrings = {
     thanks: 'شكرًا — وصلتنا.',
     thanksBody: 'يقرأ كل رسالة شخص حقيقي. لا نستطيع الرد دائمًا، لكن لا شيء يضيع.',
     another: 'إرسال رسالة أخرى',
-    rating: 'كيف تجد Waves حتى الآن؟',
+    rating: 'كيف تجد Waves Business حتى الآن؟',
     ratingHint: 'اختياري',
     starLabel: {
       one: 'نجمة واحدة',
@@ -2498,7 +2466,7 @@ const ar: WebStrings = {
   licenses: {
     row: 'تراخيص المصدر المفتوح',
     title: 'المصدر المفتوح',
-    intro: 'ُبني Waves على برمجيات مفتوحة المصدر. شكرًا لمن صنعها ويصونها.',
+    intro: 'بُني Waves Business على برمجيات مفتوحة المصدر. شكرًا لمن صنعها ويصونها.',
     note: 'كلٌّ منها يُستخدم بموجب ترخيصه الخاص، دون تغيير.',
   },
   a11y: {
@@ -2569,7 +2537,7 @@ const ar: WebStrings = {
     darkHint: 'أرفق بالعينين ليلًا.',
     currently: 'حاليًا {scheme}',
     systemHint: 'يتبع ما هو مضبوط عليه هذا الجهاز.',
-    footnote: 'اتباع هاتفك يجعل التطبيق يصير داكنًا حين يصير هاتفك داكنًا.',
+    footnote: 'عند اتباع الجهاز يصير Waves Business داكنًا حين يصير جهازك داكنًا.',
   },
   receipt: {
     openOriginal: 'فتح الأصل',
@@ -2590,30 +2558,29 @@ const ar: WebStrings = {
     guestBody: 'أضف بريدًا ليمكن فتح هذا الحساب على جهاز آخر.',
     signOut: 'تسجيل الخروج',
     onlyInApp: 'في التطبيق',
-    onlyInAppBody:
-      'مسح الإيصالات، وقول المصروف صوتًا، والإدخال دون إنترنت، وسجلك الخاص — كلها في تطبيق الهاتف.',
+    onlyInAppBody: 'مسح الإيصالات وقول المصروف صوتًا والعمل دون إنترنت — كلها في تطبيق الهاتف.',
     sectionAccount: 'الحساب',
     sectionPreferences: 'التفضيلات',
     sectionData: 'البيانات والخصوصية',
     sectionSecurity: 'الأمان',
     sectionHelp: 'المساعدة',
     languageFootnote:
-      'لغة هاتفك هي الافتراضية، والاختيار هنا يغيّر Waves وحده. تبقى المبالغ والتواريخ تابعة لمكانك — قراءة التطبيق بالهندية في دبي لا تنقلك إلى الهند.',
+      'لغة متصفّحك هي الافتراضية، والاختيار هنا يغيّر Waves Business وحده. تبقى المبالغ والتواريخ تابعة لمكانك.',
   },
   exportData: {
     json: 'تنزيل JSON',
     row: 'تصدير البيانات',
-    rowHint: 'JSON + CSV، بلا فقدان، مجانًا',
+    rowHint: 'سجلات شركاتك في ملف، مجانًا',
     accountTitle: 'تصدير بياناتك',
-    everythingFree: 'كل شيء، مجانًا دائمًا',
+    everythingFree: 'مجاني دائمًا',
     explain:
-      'يتضمن JSON كل نسخة من كل مصروف، ومن دفع، ومن عليه، والتسويات مع توزيعها على كل مصروف، وسجل النشاط — بما يكفي لإعادة بناء دفترك تمامًا. أما CSV فهو العرض الجدولي، ويشمل تفاصيل التسوية لكل شخص.',
+      'يضم الملف ما يمكنك رؤيته من القيود والأشخاص وحسابات الموردين والإجازات والتقويم. ملف JSON هو الأكثر تفصيلًا، وCSV يُفتح في جدول بيانات. الحضور والعملاء والفواتير والمهام والملفات ليست فيه بعد.',
     format: 'الصيغة',
-    formatJson: 'JSON (بلا فقدان)',
+    formatJson: 'JSON (الأكثر تفصيلًا)',
     formatCsv: 'CSV (جدول بيانات)',
     formatPdf: 'PDF (قابل للطباعة)',
     whatToExport: 'ما الذي تريد تصديره',
-    allMyGroups: 'كل مجموعاتي',
+    allMyGroups: 'كل شركاتي',
     preparing: 'جارٍ التحضير…',
     action: 'تصدير',
     ready: 'التصدير جاهز',
@@ -2761,7 +2728,7 @@ const ar: WebStrings = {
     guestBody:
       'كل ما أدخلته محفوظ بالفعل وهو ملكك. اربط حساب Google أو Apple متى أردت الوصول إليه من جهاز آخر — سيحتفظ بهذا الحساب بدل أن يبدأ حسابًا جديدًا.',
     detailsTitle: 'بياناتك',
-    displayNameHint: 'يراه كل من تشاركه مجموعة.',
+    displayNameHint: 'يراه كل من في شركاتك.',
     countryNotSet: 'غير محدد',
     currencyFromCountry: 'يُضبط حسب بلدك',
     addressTitle: 'العنوان',
@@ -2769,8 +2736,7 @@ const ar: WebStrings = {
     addressPlaceholder: 'الشارع، المدينة، الرمز البريدي',
     signInMethodsTitle: 'طرق تسجيل الدخول',
     signInMethodsBody: 'اربط حسابًا وستتمكّن من تسجيل الدخول به في المرة القادمة، من أي جهاز.',
-    signInFootnote:
-      'لا يطلب Waves هذا ليسمح لك بالدخول، ولا يشاركه مع أحد في مجموعاتك. يرى الناس الاسم الذي تختاره، لا غير.',
+    signInFootnote: 'من يرى رقمك وبريدك أمر تختاره أنت: الإعدادات، الخصوصية، كيف يجدك الناس.',
     emailAddress: 'البريد الإلكتروني',
     alreadyAdded: 'مضاف بالفعل: {value}',
     notAddedYet: 'لم يُضَف بعد',
@@ -2781,34 +2747,25 @@ const ar: WebStrings = {
     howPeoplePayYou: 'كيف يدفع لك الناس',
     settlesWith: 'تُسوَّى عبر {rails}',
     handleWrong: 'هذا لا يبدو مثل {hint}.',
-    railLinkNote: 'من يسوّي معك يدفع بضغطة واحدة. Waves لا يلمس المال أبدًا.',
-    railManualNote: 'من يسوّي معك يرى هذا ليدفع لك من تطبيق مصرفه. Waves لا يلمس المال أبدًا.',
+    railLinkNote: 'من يدفع لك يدفع بضغطة واحدة. Waves Business لا يلمس المال أبدًا.',
+    railManualNote: 'من يدفع لك يرى هذا ويدفع من تطبيق مصرفه. Waves Business لا يلمس المال أبدًا.',
     nothingToAdd: 'لا شيء تضيفه — سيسجّل الناس ما دفعوه لك يدويًا.',
   },
   notifications: {
     title: 'الإشعارات',
-    rowHint: 'ما يجوز لـ Waves أن يقاطعك بسببه',
-    neverSpam:
-      'لا يرسل Waves بريدًا عن نشاط المصروفات المعتاد. ستة أشياء فقط قد ترغب فعلًا في وصولها إلى بريدك، ويمكن إيقاف كل منها وحده.',
+    rowHint: 'ما يخبرك به تطبيق الهاتف والبريد',
+    neverSpam: 'لا يرسل Waves Business بريدًا عن القيود اليومية.',
     pushSection: 'الإشعارات الفورية',
-    pushOnWeb:
-      'هذه الأربعة تقرّر ما يرسله إليك تطبيق الهاتف. والمتصفّح ليس جهازًا مسجَّلًا، فلا شيء هنا سيرنّ على هذا الجهاز.',
-    involvesMe: 'ما يخصّني فقط',
-    involvesMeBody: 'إشعار حين يكون عليك أو لك أو حين تُذكر — لا لكل مصروف في كل مجموعة.',
-    settlementRequests: 'تأكيدات التسوية',
-    settlementRequestsBody: 'حين يقول أحدهم إنه دفع لك، كي يبقى باقيك صحيحًا.',
-    nudges: 'التذكيرات',
-    nudgesBody: 'تذكير لطيف بالمال المستحق. مرة واحدة لكل شخص يوميًا، بحدٍّ في قاعدة البيانات.',
-    digest: 'ملخص المجموعة اليومي',
-    digestBody: 'كل ما تبقّى، مجمّعًا في إشعار واحد يوميًا بدل تدفق مستمر.',
+    pushOnWeb: 'تقرّر هذه ما يرسله إليك تطبيق الهاتف. لا يُرسل شيء إلى هذا المتصفّح.',
+    involvesMe: 'الدعوات والانضمام',
+    involvesMeBody: 'عند إضافتك إلى شركة، أو حين يطلب أحد الانضمام بصفته شخصًا موجودًا في قائمتها.',
+    companyUpdates: 'تحديثات الشركة',
+    companyUpdatesBody: 'الإجازات والمصروفات والدفعات والمهام والتقويم والشكاوى في شركتك.',
     emailSection: 'عبر البريد',
     emailAll: 'راسلني بالبريد',
-    emailAllBody:
-      'التسويات والتذكيرات والملخص الأسبوعي. تنبيه الأمان عند تسجيل دخول جديد يصل مهما كان هذا الإعداد.',
-    weeklyEmail: 'ملخص أسبوعي بالبريد',
-    weeklyEmailBody: 'صافي باقيك والتأكيدات المعلّقة، مرة كل أسبوع. متوقف افتراضيًا.',
+    emailAllBody: 'عند إضافتك إلى شركة. تنبيه الأمان عند تسجيل دخول جديد يصل مهما كان هذا الإعداد.',
     footnote:
-      'البريد لم يصل بعد. كل ما هنا موجود أيضًا في صندوقك، وهو سجل ما أخبرك به Waves سواء وصل إشعار أم لا.',
+      'يحتفظ تطبيق الهاتف بكل هذا في صندوقه سواء وصل إشعار أم لا. لديك حساب واحد لـ Waves Business وتطبيق Waves، لذا تسري هذه المفاتيح على الاثنين.',
   },
 };
 

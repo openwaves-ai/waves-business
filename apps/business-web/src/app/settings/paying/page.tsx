@@ -49,6 +49,7 @@ import { SkeletonRows } from '@/components/Skeleton';
 import { useStrings } from '@/i18n-context';
 import { fill } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
+import { ownRailHint } from '@/lib/ownRailHint';
 import { waves } from '@/lib/waves';
 
 export default function PayingPage() {
@@ -214,7 +215,7 @@ function Paying() {
                 autoCapitalize="none"
                 spellCheck={false}
                 aria-invalid={!valid}
-                placeholder={info.handleHint}
+                placeholder={ownRailHint(info.handleHint)}
                 onChange={(event) => {
                   setHandle(event.target.value);
                   setSaved(false);
@@ -225,7 +226,9 @@ function Paying() {
                   payment works. */}
               {!valid ? (
                 <span className="error">
-                  {fill(t.account.handleWrong, { hint: info.handleHint.toLowerCase() })}
+                  {fill(t.account.handleWrong, {
+                    hint: ownRailHint(info.handleHint).toLowerCase(),
+                  })}
                 </span>
               ) : (
                 <span className="faint">

@@ -1,30 +1,14 @@
 'use client';
 
 /**
- * What Waves is allowed to interrupt you about.
+ * What Waves Business may tell you about, on the phone and by email.
  *
- * Six booleans on the profile row, not six columns: the list of things worth
- * being told about changes with the product, and a migration per switch would
- * be a migration per idea. The SQL reads these keys directly — the push claim
- * function maps a notification kind to one of them, the email claim function
- * treats `email` as a master door — so a switch here is the enforcement, not a
- * filter the client applies to something it was sent anyway.
- *
- * The browser had all six, crowded at the foot of the settings page under one
- * heading and with no explanation of what any of them meant. The phone gives
- * them a screen, groups them by the thing that carries them, and says under
- * each one what it will and will not do. The same six, then, in the same order,
- * in the same two groups — because somebody who set these up on their phone
- * should recognise the page in a browser rather than have to work it out again.
- *
- * What this page does **not** have is the phone's permission card. A browser is
- * not a registered device: nothing here can receive a push, and a switch that
- * cannot be obeyed is worse than an absent one. The note says where the push
- * actually arrives instead of implying it arrives here.
+ * The switches live on the profile, which is shared with the Waves app, and the server reads them
+ * when it sends. Only the ones a business notification can fall under are offered; the others
+ * (settlements, nudges, the group digest, the weekly email) belong to the Waves app and are kept
+ * as they are when one here is changed. No permission card: a browser receives no push.
  *
  * Every switch saves as it is flipped and rolls back if the save is refused.
- * There is no half-set preference to submit, and a switch showing one state
- * while the server holds another is a setting that lies.
  */
 
 import { useEffect, useState } from 'react';
@@ -101,27 +85,14 @@ function Notifications() {
       body: t.notifications.involvesMeBody,
     },
     {
-      key: 'settlementRequests',
-      title: t.notifications.settlementRequests,
-      body: t.notifications.settlementRequestsBody,
-    },
-    { key: 'nudges', title: t.notifications.nudges, body: t.notifications.nudgesBody },
-    {
-      key: 'groupActivityDigest',
-      title: t.notifications.digest,
-      body: t.notifications.digestBody,
+      key: 'companyUpdates',
+      title: t.notifications.companyUpdates,
+      body: t.notifications.companyUpdatesBody,
     },
   ];
 
-  // The master door first, then what comes through it. Reversed, the weekly
-  // switch reads as the only email there is.
   const email: { key: keyof NotificationPrefs; title: string; body: string }[] = [
     { key: 'email', title: t.notifications.emailAll, body: t.notifications.emailAllBody },
-    {
-      key: 'weeklyEmail',
-      title: t.notifications.weeklyEmail,
-      body: t.notifications.weeklyEmailBody,
-    },
   ];
 
   const row = (entry: { key: keyof NotificationPrefs; title: string; body: string }) => (
@@ -157,8 +128,6 @@ function Notifications() {
         <div className="panel-head">
           <h2>{t.notifications.pushSection}</h2>
         </div>
-        {/* Said once, plainly: these four decide what the phone sends. Nothing
-            on this page can make a browser ring. */}
         <p className="meta">{t.notifications.pushOnWeb}</p>
         {push.map(row)}
       </section>
