@@ -2,11 +2,25 @@ import { describe, expect, it } from 'vitest';
 
 import { newClientPlan } from '../src/index';
 
-const form = { editing: false, attached: false, name: 'Priya', need: '', hasValue: false };
+const form = {
+  editing: false,
+  attached: false,
+  name: 'Priya',
+  need: '',
+  hasValue: false,
+  canManage: true,
+};
 
 describe('saving the Add client form', () => {
   it('saves just a client from a name', () => {
     expect(newClientPlan(form)).toEqual({ withInquiry: false, ready: true, stage: 'client' });
+  });
+  it('keeps an employee at the only stage the server lets them create, without an inquiry', () => {
+    expect(newClientPlan({ ...form, canManage: false })).toEqual({
+      withInquiry: false,
+      ready: true,
+      stage: 'inquiry',
+    });
   });
   it('starts with an inquiry when something was asked for, or has a value', () => {
     for (const asked of [{ need: 'Paint two rooms' }, { hasValue: true }])

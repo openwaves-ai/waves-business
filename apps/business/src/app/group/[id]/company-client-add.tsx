@@ -266,6 +266,7 @@ function ClientForm({ groupId }: { groupId: string }) {
     name,
     need,
     hasValue: value > 0n,
+    canManage: view.canManage,
   });
   const follow: Follow = followPick ?? (withInquiry ? 'today' : 'none');
   const [tried, setTried] = useState(false);
