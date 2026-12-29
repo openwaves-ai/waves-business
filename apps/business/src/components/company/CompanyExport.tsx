@@ -14,13 +14,15 @@ import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { ActivityIndicator, Platform, Pressable, ScrollView, View } from 'react-native';
 
-import { reimbursedOn } from '@waves/core';
+import { ledgerPayments, ledgerRows, ledgerWords, reimbursedOn } from '@waves/core';
 import { Button, Callout, iconSize, Screen, Sheet, Text, useTheme } from '@waves/ui';
 
 import { kindLabel } from '@/components/company/CompanyStatementView';
 import { PlainHeader, SectionHeader, StandardCard } from '@/components/standard';
 import { useCompanyTags } from '@/data/companyTags';
+import { useCompanyDocs } from '@/data/companyDocuments';
 import { useCompanyEntries, useCompanyProjects } from '@/data/companyEntries';
+import { useCompanyVendors } from '@/data/companyVendors';
 import {
   buildCompanyExport,
   buildCompanyExportWorkbook,
@@ -62,8 +64,11 @@ function localIso(date: Date): string {
 export function CompanyExport({ groupId }: { groupId: string }) {
   const theme = useTheme();
   const clearance = useBottomClearance();
-  const { t, locale } = useStrings();
+  const { t, locale, language } = useStrings();
+  const words = ledgerWords(language);
   const view = useCompanyEntries(groupId);
+  const vendors = useCompanyVendors(groupId);
+  const { docs } = useCompanyDocs(groupId);
   const tagLabel = useCompanyTags(groupId, view).label;
   const [format, setFormat] = useState<Format>('pdf');
   const projects = useCompanyProjects(groupId);
@@ -88,7 +93,7 @@ export function CompanyExport({ groupId }: { groupId: string }) {
     companyOwesYou: c.companyOwesYou,
     youOweCompany: c.youOweCompany,
     settled: c.settled,
-    totals: c.entries,
+    totals: words.totals,
     byCategory: c.byCategory,
     employees: c.employees,
     entries: c.entries,
@@ -189,6 +194,7 @@ export function CompanyExport({ groupId }: { groupId: string }) {
         .replace(/[^\p{L}\p{N}]+/gu, '-')
         .slice(0, 40);
       const day = base.generatedOn;
+      const ledger = ledgerRows({ vendors: vendors.vendors, lines: vendors.lines, docs, from, to });
       const companyModel = view.isAdmin
         ? buildCompanyExport({
             ...base,
@@ -197,6 +203,7 @@ export function CompanyExport({ groupId }: { groupId: string }) {
                 ? view.entries.filter((e) => PAYMENT_KINDS.includes(e.kind))
                 : view.entries,
             scope: 'admin',
+            ledger: report === 'payments' ? ledgerPayments(ledger) : ledger,
             employeeIds: new Map(view.members.map((m) => [m.id, m.employee_id])),
             names: new Map(
               view.members.map((m) => [m.id, displayName(m, null, null, t.misc.someone)]),
@@ -227,6 +234,9 @@ export function CompanyExport({ groupId }: { groupId: string }) {
                   columns: sec.columns.filter((_, i) => i !== drop),
                   rows: sec.rows.map((row) => row.filter((_, i) => i !== drop)),
                 },
+                ...m.sections.filter(
+                  (x) => x.heading === words.vendors || x.heading === words.clients,
+                ),
               ]
             : [],
         };
@@ -411,7 +421,15 @@ export function CompanyExport({ groupId }: { groupId: string }) {
         showsVerticalScrollIndicator={false}
       >
         <Text variant="caption" tone="muted">
-          {c.exportStatementSub}
+          {!view.isAdmin
+            ? report === 'summary' || report === 'payments'
+              ? words.aboutOwn
+              : names[report]
+            : report === 'summary'
+              ? words.aboutSummary
+              : report === 'payments'
+                ? words.aboutPayments
+                : names[report]}
         </Text>
         <StandardCard style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
           {iconBox('business-outline')}

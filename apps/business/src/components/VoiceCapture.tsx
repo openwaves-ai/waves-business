@@ -218,9 +218,9 @@ function recognitionAvailable(): boolean {
  * away, and Settings can revoke it. The system dialog only shows when needed.
  */
 function ensurePermission(): Promise<{ granted: boolean; canAskAgain: boolean }> {
-  // Direct: the voice screen is already the explanation, so no second in-app
-  // prompt stacks under the system dialog.
-  return ensureMicPermission(ExpoSpeechRecognitionModule, true);
+  // Our own explanation comes first, as everywhere: opening this screen starts the
+  // mic at once, and nothing on it says why the system is about to ask.
+  return ensureMicPermission(ExpoSpeechRecognitionModule);
 }
 
 export function VoiceCapture({

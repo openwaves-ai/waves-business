@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { companyEntryFromRow, type CompanyEntry } from '@waves/core';
+import { companyEntryFromRow, ledgerRows, ledgerWords, type CompanyEntry } from '@waves/core';
 
 import {
   buildCompanyExport,
@@ -90,6 +90,7 @@ describe('company export', () => {
     const model = buildCompanyExport({
       ...base,
       scope: 'admin',
+      ledger: [],
       names: new Map([['ravi', 'Ravi']]),
       employeeIds: new Map([['ravi', 'EMP-014']]),
       entries: [paid, personal],
@@ -159,6 +160,7 @@ describe('company export', () => {
     const model = buildCompanyExport({
       ...base,
       scope: 'admin',
+      ledger: [],
       names: new Map([
         ['ravi', 'Ravi'],
         ['sita', 'Sita'],
@@ -198,6 +200,7 @@ describe('company export', () => {
       ...base,
       labels: { ...labels, totalRows: (t) => [['GST', t.gst]] },
       scope: 'admin',
+      ledger: [],
       names: new Map([['ravi', 'Ravi']]),
       entries: [gst],
     });
@@ -208,9 +211,93 @@ describe('company export', () => {
     const without = buildCompanyExport({
       ...base,
       scope: 'admin',
+      ledger: [],
       names: new Map([['ravi', 'Ravi']]),
       entries: [mine],
     });
     expect(JSON.stringify(without)).not.toContain('GSTIN');
+  });
+
+  describe('the business summary as it was exported on 29 December', () => {
+    const LANGS = ['en', 'hi', 'ta', 'ar'];
+    const wage = entry({ entry_kind: 'wage_payment', amount: '65050' });
+    const ledger = ledgerRows({
+      vendors: [{ id: 'v', name: 'Cement Depot' }],
+      lines: [
+        ['bill', 1250075n, 'approved'],
+        ['payment', 1250075n, 'approved'],
+        ['advance', 49925n, 'approved'],
+        ['bill', 700n, 'pending'],
+      ].map(([kind, amount, status], i) => ({
+        id: `l${i}`,
+        vendorId: 'v',
+        kind,
+        amount,
+        status,
+        occurredOn: '2026-10-05',
+        deleted: false,
+      })) as never,
+      docs: [
+        {
+          docType: 'bill',
+          number: 1,
+          customerName: 'Priya Homes',
+          docDate: '2026-09-30',
+          totalMinor: 98333n,
+          payments: [{ id: 'p', amountMinor: 40033n, paidOn: '2026-10-06' }],
+          deleted: false,
+        },
+      ],
+      from: base.from,
+      to: base.to,
+    });
+    const model = (language: string) =>
+      buildCompanyExport({
+        ...base,
+        locale: `${language}-IN`,
+        labels: {
+          ...labels,
+          totals: ledgerWords(language).totals,
+          totalRows: (t) => [['Wages', t.wages]],
+        },
+        scope: 'admin',
+        ledger,
+        names: new Map([['ravi', 'Ravi']]),
+        entries: [wage],
+      });
+    const texts = (heading: string) =>
+      model('en')
+        .sections.find((s) => s.heading === heading)!
+        .rows.map((r) => r.map((c) => c.value ?? c.text));
+
+    it('holds vendor and client money, and totals only what is approved', () => {
+      expect(texts('Totals by type')).toEqual(
+        expect.arrayContaining([
+          ['Vendor bill', 12500.75],
+          ['Vendor payment', 12500.75],
+          ['Vendor advance', 499.25],
+          ['Client payment', 400.33],
+        ]),
+      );
+      expect(texts('Vendor accounts')).toHaveLength(4);
+      // The bill is from September, its payment from October.
+      expect(texts('Client bills and payments')).toEqual([
+        ['2026-10-06', 'Priya Homes', 'Client payment', 'BILL-0001', 400.33],
+      ]);
+      expect(renderCompanyExportHtml(model('en'), 'None')).toContain('Cement Depot');
+    });
+
+    it('says the business paid the wages', () => {
+      expect(texts('Entries')[0]!.slice(1, 4)).toEqual(['Ravi', 'Company', 'wage_payment']);
+    });
+
+    it.each(LANGS)('gives every sheet its own name that Excel accepts (%s)', (language) => {
+      const names = buildCompanyExportWorkbook(model(language)).SheetNames;
+      expect(names).toContain(ledgerWords(language).totals);
+      expect(names).toContain(ledgerWords(language).clients);
+      expect(names).toContain('Entries');
+      expect(names).not.toContain('Entries 2');
+      for (const name of names) expect(name.length).toBeLessThanOrEqual(31);
+    });
   });
 });

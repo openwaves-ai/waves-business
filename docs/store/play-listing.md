@@ -63,7 +63,7 @@ FOUR LANGUAGES
 English, Hindi, Tamil and Arabic, with full right-to-left layout.
 
 BRING YOUR LISTS WITH YOU
-Import employees, clients and vendors from Excel, CSV or your contacts. Export your records whenever you like.
+Import employees, clients and vendors from Excel, CSV or your contacts. Export statements and reports whenever you like.
 
 PRICE
 Your first business is free. No ads. Optional purchases: extra storage and extra businesses.

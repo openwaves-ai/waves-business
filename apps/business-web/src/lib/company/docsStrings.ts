@@ -346,7 +346,6 @@ export const docsEn = {
     g_pdfHint: 'A clean, printable statement',
     g_preparing: 'Preparing…',
     g_ready: 'Export ready',
-    g_subtitle: 'Get a complete statement of this business',
     noAccess: 'Only owners and managers can export business data.',
     download: 'Download',
     print: 'Print / save as PDF',

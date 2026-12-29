@@ -189,7 +189,7 @@ export default function CompanyStatementPage() {
       to,
       generatedOn: todayIso(),
       periodLabel: { month: s.periodMonth, last: s.periodLast, all: s.periodAll }[period],
-      labels: companyExportLabels(e, exportTagLabel(e, tags)),
+      labels: companyExportLabels(e, exportTagLabel(e, tags), locale),
     });
     // "The business owes you" is only true for the person themselves.
     printHtml(

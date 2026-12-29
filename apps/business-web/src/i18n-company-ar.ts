@@ -1137,7 +1137,6 @@ export const companyAr: CompanyStrings = {
       g_pdfHint: 'كشف حساب مرتب وجاهز للطباعة',
       g_preparing: 'جارٍ التحضير…',
       g_ready: 'التصدير جاهز',
-      g_subtitle: 'احصل على كشف حساب كامل لهذه المنشأة',
       noAccess: 'المالكون والمديرون فقط يمكنهم تصدير بيانات الشركة.',
       download: 'تنزيل',
       print: 'طباعة / حفظ كـ PDF',

@@ -1,5 +1,11 @@
 /** The words of an exported or printed business report, in the app's language. */
-import { companyTagLabel, reimbursedOn, type CompanyEntry, type CompanyTag } from '@waves/core';
+import {
+  companyTagLabel,
+  ledgerWords,
+  reimbursedOn,
+  type CompanyEntry,
+  type CompanyTag,
+} from '@waves/core';
 
 import { fill, type STRINGS_BY_LANGUAGE } from '@/i18n';
 import type { CompanyExportLabels } from '@/lib/company/export';
@@ -22,6 +28,7 @@ export const exportTagLabel =
 export function companyExportLabels(
   e: ExportStrings,
   tagLabel: (key: string) => string,
+  locale: string,
 ): CompanyExportLabels {
   return {
     statement: e.myStatement,
@@ -33,7 +40,7 @@ export function companyExportLabels(
     companyOwesYou: e.companyOwesYou,
     youOweCompany: e.youOweCompany,
     settled: e.settled,
-    totals: e.entries,
+    totals: ledgerWords(locale).totals,
     byCategory: e.byCategory,
     employees: e.employees,
     entries: e.entries,
