@@ -197,7 +197,7 @@ is `business.openwaves.ai`, in `app.config.ts` and at the start of both release 
    comma. Play Console > App integrity shows both. Set `NEXT_PUBLIC_APP_STORE_ID` once it exists.
 3. Set `current` to `business.openwaves.ai` in `link-host.json`. The app's links, the iOS associated
    domain and the Android intent filter all follow it, so the app no longer claims any `wavs.co.in` address
-   and leaves the invites of Waves alone.
+   and leaves the invites of Waves alone. The scanner and "paste a link" stop reading Waves links with the same change.
 4. Run `node scripts/check-link-host.mjs`. `/.well-known/assetlinks.json`,
    `/.well-known/apple-app-site-association` and `/join` must answer 200 there without a redirect, and the two
    files must name `app.waves.business` with a certificate and the invite paths. The workflows run the same

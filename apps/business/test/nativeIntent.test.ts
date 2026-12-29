@@ -13,6 +13,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { redirectSystemPath, stripResumeParam } from '@/app/+native-intent';
+import { INVITE_HOST } from '@/lib/webUrl';
 
 const go = (path: string): string | null => redirectSystemPath({ path, initial: true });
 
@@ -46,29 +47,29 @@ describe('an invite arriving as an App Link', () => {
   });
 
   it('carries the fragment token through to the join screen', () => {
-    expect(go('https://app.wavs.co.in/join#abc123')).toBe('/join?token=abc123');
+    expect(go(`https://${INVITE_HOST}/join#abc123`)).toBe('/join?token=abc123');
   });
 
   it('reads the older path and query shapes too', () => {
-    expect(go('https://app.wavs.co.in/join/abc123')).toBe('/join?token=abc123');
-    expect(go('https://app.wavs.co.in/join?token=abc123')).toBe('/join?token=abc123');
+    expect(go(`https://${INVITE_HOST}/join/abc123`)).toBe('/join?token=abc123');
+    expect(go(`https://${INVITE_HOST}/join?token=abc123`)).toBe('/join?token=abc123');
   });
 
   it('escapes a token before putting it in a query', () => {
-    expect(go('https://app.wavs.co.in/join#a%20b')).toBe('/join?token=a%20b');
+    expect(go(`https://${INVITE_HOST}/join#a%20b`)).toBe('/join?token=a%20b');
   });
 
   it('refuses a link whose two shapes name different groups', () => {
     // Somebody splicing `?token=` onto a forwarded link: the browser would join
     // the fragment's group and the app the query's. Neither, then — the URL
     // passes through and the join screen asks for a code.
-    const spliced = 'https://app.wavs.co.in/join?token=attacker#real';
+    const spliced = `https://${INVITE_HOST}/join?token=attacker#real`;
     expect(go(spliced)).toBe(spliced);
   });
 
   it('leaves an https link that is not one of ours alone', () => {
     expect(go('https://evil.example/join#abc123')).toBe('https://evil.example/join#abc123');
-    expect(go('https://app.wavs.co.in/groups')).toBe('https://app.wavs.co.in/groups');
+    expect(go(`https://${INVITE_HOST}/groups`)).toBe(`https://${INVITE_HOST}/groups`);
   });
 });
 
@@ -154,7 +155,7 @@ describe('redirectSystemPath strips externally supplied resume param', () => {
   it('https invite rewrite is unaffected by resume stripping', () => {
     // The https rewrite reconstructs the URL from the token, so resume is
     // already not present in its output — but confirm the rewrite still fires.
-    expect(go('https://app.wavs.co.in/join#abc123')).toBe('/join?token=abc123');
+    expect(go(`https://${INVITE_HOST}/join#abc123`)).toBe('/join?token=abc123');
   });
 });
 
