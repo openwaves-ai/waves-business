@@ -40,6 +40,7 @@ import { randomUUID } from 'expo-crypto';
 import { AndroidImportance } from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
 
+import { firebaseStarted } from '@/lib/firebaseModule';
 import { stripResumeParam } from '@/lib/resumeParam';
 import { ensurePermission } from '@/lib/permissionFlow';
 
@@ -99,11 +100,13 @@ function projectId(): string | null {
 }
 
 /**
- * Whether this build can receive pushes at all: no Expo project id, no token, however the
- * person answers. Offering to turn notifications on would then only end in an error.
+ * Whether this build can receive pushes at all. Without an Expo project id, or on Android
+ * without a Firebase config, there is no token, however the person answers. Offering to turn
+ * notifications on would then only end in an error.
  */
 export function pushConfigured(): boolean {
-  return pushSupported && projectId() !== null;
+  if (!pushSupported || projectId() === null) return false;
+  return Platform.OS !== 'android' || firebaseStarted();
 }
 
 export enum PushPermission {
@@ -241,7 +244,7 @@ export enum PushFailure {
   NotSignedIn = 'not_signed_in',
   /** This build has no FCM/APNs credentials. Ours to fix, not theirs. */
   NotConfigured = 'not_configured',
-  /** We got a token and could not store it. */
+  /** No connection, or we got a token and could not store it. Trying again can help. */
   SaveFailed = 'save_failed',
 }
 
@@ -276,7 +279,7 @@ export async function refreshPushToken(): Promise<PushResult> {
   if (status !== 'granted') return { ok: false, why: PushFailure.Denied };
 
   const id = projectId();
-  if (!id) return { ok: false, why: PushFailure.NotConfigured };
+  if (!id || !pushConfigured()) return { ok: false, why: PushFailure.NotConfigured };
 
   const { data: session } = await backend.auth.getSession();
   const profileId = session.session?.user?.id;
@@ -286,13 +289,12 @@ export async function refreshPushToken(): Promise<PushResult> {
   try {
     token = (await Notifications.getExpoPushTokenAsync({ projectId: id })).data;
   } catch (caught) {
-    // The usual one, on an Android build with no `google-services.json`:
-    // "Default FirebaseApp is not initialized". Also a Firebase project whose
-    // package name is not `app.waves.business`, and a device with no network.
-    // None of them are anything the person can act on, and none of them are
-    // worth taking the app down for.
+    // A Firebase project whose package name is not `app.waves.business`, or a device
+    // with no network. Neither is worth taking the app down for.
     console.warn('push token unavailable:', (caught as Error).message);
-    return { ok: false, why: PushFailure.NotConfigured };
+    // No connection is no fault of the build: the text for this one says to try again.
+    const offline = (caught as { code?: string }).code === 'ERR_NOTIFICATIONS_NETWORK_ERROR';
+    return { ok: false, why: offline ? PushFailure.SaveFailed : PushFailure.NotConfigured };
   }
 
   // Through `waves_register_push_token`, not a direct upsert. A token names the
@@ -314,7 +316,7 @@ export async function refreshPushToken(): Promise<PushResult> {
 export async function revokePushToken(): Promise<void> {
   if (!pushSupported || !Device.isDevice) return;
   const id = projectId();
-  if (!id) return;
+  if (!id || !pushConfigured()) return;
   try {
     const token = (await Notifications.getExpoPushTokenAsync({ projectId: id })).data;
     await backend

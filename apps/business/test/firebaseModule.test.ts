@@ -12,7 +12,7 @@ import Module from 'node:module';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { loadFirebaseAppCheck, loadFirebaseAuth } from '../src/lib/firebaseModule';
+import { firebaseStarted, loadFirebaseAppCheck, loadFirebaseAuth } from '../src/lib/firebaseModule';
 
 type Loader = (this: unknown, id: string) => unknown;
 
@@ -61,6 +61,22 @@ describe('the phone sign-in module', () => {
   it('is null when the package loads but exports nothing usable', () => {
     packages({ '@react-native-firebase/auth': {} });
     expect(loadFirebaseAuth()).toBeNull();
+  });
+});
+
+describe('a Firebase config in this build', () => {
+  it('is there only when a default app started', () => {
+    const started = (app: Record<string, unknown>) => {
+      vi.restoreAllMocks();
+      packages({ '@react-native-firebase/app': app });
+      return firebaseStarted();
+    };
+    expect(started({ getApps: () => [{}] })).toBe(true);
+    expect(started({ getApps: () => [] })).toBe(false);
+    expect(started({})).toBe(false);
+    vi.restoreAllMocks();
+    packages({});
+    expect(firebaseStarted()).toBe(false);
   });
 });
 

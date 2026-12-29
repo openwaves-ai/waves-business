@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   os: 'android' as string,
   isDevice: true,
   extra: { eas: { projectId: 'proj-1' } } as unknown,
+  firebase: true,
   getPermissionsAsync: vi.fn(),
   requestPermissionsAsync: vi.fn(),
   setNotificationChannelAsync: vi.fn(),
@@ -24,6 +25,7 @@ const h = vi.hoisted(() => ({
   from: vi.fn(),
 }));
 
+vi.mock('../src/lib/firebaseModule', () => ({ firebaseStarted: () => h.firebase }));
 vi.mock('expo-secure-store', () => ({
   getItemAsync: h.secureGet,
   setItemAsync: h.secureSet,
@@ -82,6 +84,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   h.isDevice = true;
+  h.firebase = true;
   h.extra = { eas: { projectId: 'proj-1' } };
   h.getPermissionsAsync.mockResolvedValue({ status: 'granted' });
   h.requestPermissionsAsync.mockResolvedValue({ status: 'granted' });
@@ -246,6 +249,17 @@ describe('refreshPushToken', () => {
     const push = await load();
     h.getSession.mockResolvedValueOnce({ data: { session: null } });
     await expect(push.refreshPushToken()).resolves.toEqual({ ok: false, why: 'not_signed_in' });
+  });
+
+  it('says to try again when there is no connection', async () => {
+    const push = await load();
+    h.getExpoPushTokenAsync.mockRejectedValueOnce(
+      Object.assign(new Error('offline'), { code: 'ERR_NOTIFICATIONS_NETWORK_ERROR' }),
+    );
+    await expect(push.refreshPushToken()).resolves.toEqual({
+      ok: false,
+      why: push.PushFailure.SaveFailed,
+    });
   });
 
   it('turns a token request that rejects into not_configured instead of throwing', async () => {
@@ -413,5 +427,20 @@ describe('pushConfigured', () => {
     } finally {
       h.extra = extra;
     }
+  });
+
+  it('is false on Android without a Firebase config, and asks for no token there', async () => {
+    h.firebase = false;
+    const push = await load();
+    expect(push.pushConfigured()).toBe(false);
+    await expect(push.refreshPushToken()).resolves.toEqual({
+      ok: false,
+      why: push.PushFailure.NotConfigured,
+    });
+    await push.revokePushToken();
+    expect(h.getExpoPushTokenAsync).not.toHaveBeenCalled();
+    expect(console.warn).not.toHaveBeenCalled();
+    // Apple's service needs no Firebase.
+    expect((await load('ios')).pushConfigured()).toBe(true);
   });
 });

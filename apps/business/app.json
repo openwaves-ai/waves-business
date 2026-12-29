@@ -2,6 +2,7 @@
   "expo": {
     "name": "Waves Business",
     "slug": "waves-business",
+    "owner": "dmadan86",
     "version": "0.1.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
@@ -15,7 +16,16 @@
     "backgroundColor": "#F3F1FB",
     "runtimeVersion": "business-1",
     "updates": {
-      "enabled": false
+      "url": "https://ywojpnfyxxltvihqmcni.supabase.co/functions/v1/business-ota",
+      "fallbackToCacheTimeout": 0,
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      },
+      "codeSigningCertificate": "./certs/certificate.pem",
+      "codeSigningMetadata": {
+        "keyid": "main",
+        "alg": "rsa-v1_5-sha256"
+      }
     },
     "ios": {
       "supportsTablet": true,
@@ -379,7 +389,10 @@
     },
     "extra": {
       "supportsRTL": true,
-      "router": {}
+      "router": {},
+      "eas": {
+        "projectId": "a39dfc6c-2089-4e1f-b948-1daf90e7abd0"
+      }
     }
   }
 }

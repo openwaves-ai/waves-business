@@ -1,0 +1,10 @@
+{
+  "slug": "waves-business",
+  "owner": "dmadan86",
+  "projectId": "a39dfc6c-2089-4e1f-b948-1daf90e7abd0",
+  "package": "app.waves.business",
+  "url": "https://ywojpnfyxxltvihqmcni.supabase.co/functions/v1/business-ota",
+  "bucket": "waves-business-ota",
+  "channels": ["production", "preview"],
+  "wavesCertificateSha256": "45:CF:96:C5:44:42:5B:48:92:73:1B:AC:70:3F:62:6C:F6:AD:FA:1A:9B:8E:6D:72:04:F5:18:C8:74:70:E8:39"
+}

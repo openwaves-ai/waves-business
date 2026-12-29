@@ -82,7 +82,7 @@ apps/business-web/playwright/.cache/
 
 .vercel
 
-# OTA code-signing private key: lives in ~/.waves-keys/updates, never in the repo
+# OTA code-signing private key: lives in ~/.waves-business/ota, never in the repo
 private-key.pem
 *private-key*.pem
 
