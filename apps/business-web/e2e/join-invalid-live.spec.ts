@@ -3,6 +3,8 @@ import { createHash, randomBytes } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { test, expect } from '@playwright/test';
 
+import { removeTestData } from './support/cleanup';
+
 /**
  * Invites that must not open a business, against a real local stack: one of the personal Waves app,
  * an expired one and a revoked one. Needs the same variables as `join-live.spec.ts`. Test data only.
@@ -116,6 +118,7 @@ test.afterAll(async () => {
     must(await client.from('invites').update({ revoked_at: now }).eq('group_id', id));
     must(await client.from('groups').update({ deleted_at: now }).eq('id', id));
   }
+  await removeTestData(admin(), `-${stamp}@example.com`);
 });
 
 /** Nobody joined and no use was counted, in Business or in Waves. */

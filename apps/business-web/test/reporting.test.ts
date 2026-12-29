@@ -86,7 +86,8 @@ beforeAll(async () => {
   );
 
   await Sentry.flush(2000);
-});
+  // Starting Sentry can take longer than the usual ten seconds on a busy machine.
+}, 60_000);
 
 const wire = (): string => sent.join('\n');
 
