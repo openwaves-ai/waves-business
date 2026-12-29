@@ -38,6 +38,7 @@ import { claimCode } from './oauthClaim';
 import { track } from '@/lib/events';
 import { setUsageOwner } from '@/lib/usageConsent';
 import { confirmPhoneCode, sendPhoneCode } from './phoneAuth';
+import { setViewerProfileId } from '@/data/types';
 import { refreshPushToken, revokePushToken } from './push';
 import { authedMyProfile, backend, peekSession } from './backend';
 // A leaf module with no imports of its own, reached directly rather than
@@ -632,6 +633,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
     if (!revoked) await backend.auth.signOut({ scope: 'local' });
   }, [session]);
+
+  setViewerProfileId(session?.user?.id ?? null);
 
   const value = useMemo<AuthValue>(
     () => ({

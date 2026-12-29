@@ -49,6 +49,8 @@ export const companyEn = {
   create: {
     title: 'New business',
     nameLabel: 'Business name',
+    yourName: 'Your name (optional)',
+    yourNameHint: 'Your team sees this name.',
     namePlaceholder: 'e.g. Sharma Traders',
     currencyLabel: 'Currency',
     logoLabel: 'Logo (optional)',

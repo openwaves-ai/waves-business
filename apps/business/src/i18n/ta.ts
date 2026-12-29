@@ -1409,6 +1409,8 @@ export const ta: UiStrings = {
     ownerCount: { one: '{n} உரிமையாளர்', other: '{n} உரிமையாளர்கள்' },
     createCompanyNew: 'புதிதாக உருவாக்கு',
     newTitle: 'புதிய வணிகம்',
+    yourNameOptional: 'உங்கள் பெயர் (விருப்பம்)',
+    yourNameHint: 'உங்கள் குழுவுக்கு இந்தப் பெயர் தெரியும்.',
     createCompany: 'வணிகத்தை உருவாக்கு',
     nameLabel: 'வணிகத்தின் பெயர்',
     editBusiness: 'வணிகத்தைத் திருத்து',

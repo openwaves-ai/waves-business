@@ -30,6 +30,7 @@ import {
 import { useAuth } from '@/lib/auth';
 import { friendlyError } from '@/lib/errors';
 import { NO_QUEUE, useSync } from '@/lib/sync';
+import { viewerLabel } from '@/lib/viewerLabel';
 import { supabase } from '@/lib/waves';
 
 export type CompanyMember = MirrorMember & {
@@ -265,7 +266,7 @@ export function memberName(member: CompanyMember | undefined, someone: string): 
   const name = (member?.profile?.display_name ?? member?.ghost_name ?? '')
     .replace(/[-]/g, '')
     .trim();
-  return name || someone;
+  return name || (viewerLabel(member?.profile_id) ?? someone);
 }
 
 /** Claims this viewer can act on now: an owner sees all, a manager their team's (never their own). */

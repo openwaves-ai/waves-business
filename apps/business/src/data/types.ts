@@ -351,6 +351,21 @@ export function setYouLabel(label: string): void {
   youLabel = label;
 }
 
+/** Who is signed in, for the same reason; `AuthProvider` is its one writer. */
+let viewerProfileId: string | null = null;
+export function setViewerProfileId(id: string | null): void {
+  viewerProfileId = id;
+}
+
+/** A stored name somebody chose, or '' ("Guest" is what the server stores before anyone has). */
+export function chosenName(stored: string | null | undefined): string {
+  const name = (stored ?? '')
+    // Private-use glyphs (e.g. U+F8FF from iOS contacts) render as junk on Android.
+    .replace(/[\uE000-\uF8FF]/g, '')
+    .trim();
+  return name.toLowerCase() === 'guest' ? '' : name;
+}
+
 /**
  * Display name for a member, real or ghost.
  *
@@ -369,14 +384,12 @@ export function displayName(
 ): string {
   if (member.profile_id && member.profile_id === myProfileId) return youLabel;
   if (member.profile_id && blocked?.has(member.profile_id)) return someoneLabel;
-  const name = (member.profile?.display_name ?? member.ghost_name ?? '')
-    // Private-use glyphs (e.g. U+F8FF from iOS contacts) render as junk on Android.
-    .replace(/[\uE000-\uF8FF]/g, '')
-    .trim();
-  // "Guest" is what the server stores before anyone has set a name: not a name to show.
-  if (name && name.toLowerCase() !== 'guest') return name;
+  const name = chosenName(member.profile?.display_name ?? member.ghost_name);
+  if (name) return name;
   const hint = member.invite_email?.split('@')[0]?.trim() || member.invite_phone?.trim();
-  return hint || someoneLabel;
+  if (hint) return hint;
+  // Nothing to call them by: to the person themself that is still "You", never "Someone".
+  return member.profile_id && member.profile_id === viewerProfileId ? youLabel : someoneLabel;
 }
 
 /**

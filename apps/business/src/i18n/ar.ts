@@ -1609,6 +1609,8 @@ export const ar: UiStrings = {
     },
     createCompanyNew: 'إنشاء منشأة جديدة',
     newTitle: 'منشأة جديدة',
+    yourNameOptional: 'اسمك (اختياري)',
+    yourNameHint: 'يرى فريقك هذا الاسم.',
     createCompany: 'إنشاء منشأة',
     nameLabel: 'اسم المنشأة',
     editBusiness: 'تعديل المنشأة',

@@ -169,11 +169,13 @@ describe('the device country', () => {
 });
 
 describe('what the device country decides', () => {
-  it('starts groups in the local currency, USD when unknown', () => {
+  it('starts groups in the local currency, rupees when no region is known', () => {
     h.locales = [{ regionCode: 'AE' }];
     expect(deviceDefaultCurrency()).toBe('AED');
-    h.locales = [];
+    h.locales = [{ regionCode: 'US' }];
     expect(deviceDefaultCurrency()).toBe('USD');
+    h.locales = [];
+    expect(deviceDefaultCurrency()).toBe('INR');
   });
 
   it('offers UPI in India only, not where the region is unknown or elsewhere', () => {
