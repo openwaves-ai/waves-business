@@ -58,3 +58,25 @@ it('takes a business away from an open tab when its reader is removed', async ()
   await tick(0);
   expect(screen.getByText('nothing')).toBeTruthy();
 });
+
+it('asks nothing while the tab is hidden, and asks at once when it comes back', async () => {
+  const seen = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+  invoke.mockResolvedValue(answer(['g1']));
+  render(
+    <SyncProvider>
+      <Names />
+    </SyncProvider>,
+  );
+  await tick(0);
+  expect(invoke).toHaveBeenCalledTimes(1);
+
+  seen.mockReturnValue('hidden');
+  await tick(10 * 60_000);
+  expect(invoke).toHaveBeenCalledTimes(1);
+
+  seen.mockReturnValue('visible');
+  await act(async () => void document.dispatchEvent(new Event('visibilitychange')));
+  await tick(0);
+  expect(invoke).toHaveBeenCalledTimes(2);
+  seen.mockRestore();
+});
