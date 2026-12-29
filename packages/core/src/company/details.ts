@@ -5,6 +5,7 @@
  */
 
 import { isValidVpa } from '../settlement/apply';
+import { contactPhoneValid } from './contactPhone';
 import { validateGstin } from './gstin';
 
 export const DETAIL_KEYS = [
@@ -51,7 +52,7 @@ const RULES: Readonly<Partial<Record<DetailKey, (v: string) => boolean>>> = {
   upi: isValidVpa,
   pan: (v) => /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(v),
   address: (v) => v.length <= 300,
-  phone: (v) => v.length <= 32 && /^[+0-9()\-.\s]{3,}$/.test(v),
+  phone: (v) => contactPhoneValid(v),
   email: (v) => v.length <= 120 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v),
   // Format, state code and checksum: the card is shared with the other side, so a typo must not travel.
   gstin: validateGstin,

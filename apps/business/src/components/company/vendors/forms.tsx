@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import {
+  contactPhoneError,
   duplicateVendorBill,
   vendorDueBeforeBillDate,
   type CurrencyCode,
@@ -29,6 +30,7 @@ import {
 import { todayIso } from '@/data/personal';
 import { DateField } from '@/components/goals/DateField';
 import { fill, useStrings } from '@/i18n';
+import { errorLanguage } from '@/lib/errorLanguage';
 import { showDate } from '@/lib/expenseDay';
 import { useDialog } from '@/lib/dialog';
 import { StorageCapError } from '@/lib/storage';
@@ -133,6 +135,8 @@ export function VendorForm({
   const { vendors } = useCompanyVendors(groupId);
   const [name, setName] = useState(vendor?.name ?? '');
   const [phone, setPhone] = useState(vendor?.phone ?? '');
+  const [tried, setTried] = useState(false);
+  const phoneError = contactPhoneError(phone, vendor?.phone, errorLanguage());
   const [draft, setDraft] = useState('');
   const [expanded, setExpanded] = useState(false);
   const catLabels = {
@@ -190,6 +194,7 @@ export function VendorForm({
   } as const;
   const submit = (): void => {
     if (!name.trim() || save.isPending) return;
+    if (phoneError) return setTried(true);
     save.mutate(
       {
         vendorId: vendor?.id,
@@ -291,6 +296,11 @@ export function VendorForm({
               style={input}
             />
           </View>
+          {tried && phoneError ? (
+            <Text variant="caption" tone="negative" accessibilityLiveRegion="polite">
+              {phoneError}
+            </Text>
+          ) : null}
         </View>
         <View style={{ gap: theme.spacing.sm }}>
           <FieldLabel>{s.categories}</FieldLabel>

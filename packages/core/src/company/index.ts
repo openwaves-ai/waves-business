@@ -11,6 +11,7 @@ export * from './moneySave';
 export * from './vendorOrders';
 export * from './market';
 export * from './marketStrings';
+export * from './contactPhone';
 export * from './details';
 export * from './gstin';
 export * from './workday';

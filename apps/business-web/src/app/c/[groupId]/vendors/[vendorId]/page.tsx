@@ -14,6 +14,8 @@ import {
   pendingVendorBills,
   receiptLabel,
   sortVendorLines,
+  contactPhoneError,
+  contactPhoneValid,
   vendorLineByBusiness,
   vendorOverdue,
 } from '@waves/core';
@@ -21,6 +23,7 @@ import {
 import { CompanyFrame } from '@/components/CompanyFrame';
 import { categoryLabel, categoryLabels } from '@/lib/company/vendorCategories';
 import { useStrings } from '@/i18n-context';
+import { errorLanguage } from '@/lib/errorLanguage';
 import { b513 } from '@/lib/company/b513Strings';
 import { useLocalized } from '@/lib/company/localized';
 import { removeMember } from '@/lib/groupWrites';
@@ -277,6 +280,9 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
             label={s.phone}
             value={rename.phone}
             onChange={(phone) => setRename({ ...rename, phone })}
+            maxLength={32}
+            type="tel"
+            error={contactPhoneError(rename.phone, vendor.phone, errorLanguage())}
           />
           <CategoriesField
             value={rename.categories}
@@ -286,7 +292,9 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
           <button
             type="button"
             className="btn brand"
-            disabled={!rename.name.trim() || action.busy}
+            disabled={
+              !rename.name.trim() || action.busy || !contactPhoneValid(rename.phone, vendor.phone)
+            }
             onClick={saveRename}
           >
             {s.save}

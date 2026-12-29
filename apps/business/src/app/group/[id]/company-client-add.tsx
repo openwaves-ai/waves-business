@@ -1,6 +1,7 @@
 /**
- * New inquiry (or edit a client): name, phone, what they need, where they came from, and when to follow up.
- * One screen, one Save. The follow-up is a task for whoever follows up, linked to the client.
+ * Add a client (or edit one): name, phone, what they need, where they came from, and when to follow up.
+ * One screen, one Save. What they need is optional: with it the client starts with an inquiry, without it only the
+ * client is saved. The follow-up is a task for whoever follows up, linked to the client.
  * Typing a name or phone looks the customer up among existing clients so the same one is not added twice.
  */
 import { useMemo, useRef, useState, type ReactNode } from 'react';
@@ -19,6 +20,8 @@ import {
 
 import {
   CLIENT_SOURCES,
+  contactPhoneError,
+  newClientPlan,
   type ClientPriority,
   type ClientSource,
   type CompanyClient,
@@ -56,6 +59,7 @@ import { useBottomClearance } from '@/lib/clearance';
 import { clientHistory, matchClients } from '@/lib/clientMatch';
 import { shiftDay } from '@/lib/companyClients';
 import { useDialog } from '@/lib/dialog';
+import { errorLanguage } from '@/lib/errorLanguage';
 import { useToast } from '@/lib/toast';
 import { dateFrom, isoDate, showDate } from '@/lib/expenseDay';
 import { router } from '@/lib/navigation';
@@ -240,7 +244,8 @@ function ClientForm({ groupId }: { groupId: string }) {
   const [owner, setOwner] = useState<string | null>(
     existing ? existing.ownerMemberId : view.myMemberId,
   );
-  const [follow, setFollow] = useState<Follow>(existing ? 'none' : 'today');
+  // Null until somebody picks: an inquiry is followed up today, a client saved on their own is not.
+  const [followPick, setFollow] = useState<Follow | null>(null);
   const [pickedDay, setPickedDay] = useState(todayIso());
   const [inlinePick, setInlinePick] = useState(false);
   const [value, setValue] = useState(existing?.expectedValueMinor ?? 0n);
@@ -255,6 +260,16 @@ function ClientForm({ groupId }: { groupId: string }) {
   );
   // An existing customer picked from the matches: the new inquiry is added to them instead of a new client.
   const [attached, setAttached] = useState<CompanyClient | null>(null);
+  const { withInquiry, ready, stage } = newClientPlan({
+    editing: existing !== undefined,
+    attached: attached !== null,
+    name,
+    need,
+    hasValue: value > 0n,
+  });
+  const follow: Follow = followPick ?? (withInquiry ? 'today' : 'none');
+  const [tried, setTried] = useState(false);
+  const phoneError = attached ? null : contactPhoneError(phone, existing?.phone, errorLanguage());
   const today = todayIso();
   const day = {
     today,
@@ -312,7 +327,8 @@ function ClientForm({ groupId }: { groupId: string }) {
     setPhone('');
     setNeed('');
     setSource('walk_in');
-    setFollow('today');
+    setFollow(null);
+    setTried(false);
     setPickedDay(todayIso());
     setInlinePick(false);
     setValue(0n);
@@ -327,7 +343,12 @@ function ClientForm({ groupId }: { groupId: string }) {
     collapseRef.current?.scrollTo({ y: 0, animated: true });
   };
   const submit = async (another: boolean) => {
-    if (busy || !name.trim()) return;
+    if (busy || !ready) return;
+    if (phoneError) {
+      setTried(true);
+      collapseRef.current?.scrollTo({ y: 0, animated: true });
+      return;
+    }
     try {
       const savedId = attached
         ? attached.id
@@ -344,11 +365,11 @@ function ClientForm({ groupId }: { groupId: string }) {
             priority,
             expectedValueMinor: value > 0n ? value.toString() : null,
             ownerMemberId: owner,
-            stage: existing?.stage ?? 'inquiry',
+            stage: existing?.stage ?? stage,
             lostReason: existing?.lostReason ?? null,
           });
       // A new client starts with its first inquiry (INQ-nnn), carrying what they need and the expected value.
-      if (!existing)
+      if (withInquiry)
         await addInquiry.mutateAsync({
           inquiryId: ids.current.inquiry,
           clientId: savedId,
@@ -418,6 +439,7 @@ function ClientForm({ groupId }: { groupId: string }) {
       style={field}
     />
   );
+  const heading = existing ? s.editClient : attached ? s.newInquiry : s.addClient;
   const followOptions: { key: Follow; label: string }[] = [
     { key: 'today', label: s.fuToday },
     { key: 'tomorrow', label: s.fuTomorrow },
@@ -445,8 +467,8 @@ function ClientForm({ groupId }: { groupId: string }) {
   return (
     <Screen edges={[]}>
       <PlainHeader
-        title={existing ? s.editClient : s.newInquiry}
-        subtitle={existing ? undefined : s.newInquirySub}
+        title={heading}
+        subtitle={attached ? s.newInquirySub : undefined}
         collapse={collapse}
       />
       <KeyboardAvoidingView
@@ -461,8 +483,8 @@ function ClientForm({ groupId }: { groupId: string }) {
         >
           <LargeTitle
             collapse={collapse}
-            title={existing ? s.editClient : s.newInquiry}
-            subtitle={existing ? undefined : s.newInquirySub}
+            title={heading}
+            subtitle={attached ? s.newInquirySub : undefined}
           />
           <Section icon="person-outline" title={s.customerDetails}>
             <View style={{ gap: 4 }}>
@@ -478,6 +500,11 @@ function ClientForm({ groupId }: { groupId: string }) {
               label={s.phonePh}
               input={input(s.phonePh, phone, setPhone, 32, 'phone-pad')}
             />
+            {tried && phoneError ? (
+              <Text variant="caption" tone="negative" accessibilityLiveRegion="polite">
+                {phoneError}
+              </Text>
+            ) : null}
             {attached ? null : (
               <>
                 <Pressable
@@ -535,7 +562,13 @@ function ClientForm({ groupId }: { groupId: string }) {
           ) : null}
           <Section icon="clipboard-outline" title={s.inquiryDetails}>
             <View style={{ gap: 4 }}>
-              <Required label={s.needLabel} />
+              {attached ? (
+                <Required label={s.needLabel} />
+              ) : (
+                <Text variant="caption" style={{ fontWeight: '600' }}>
+                  {s.needLabel}
+                </Text>
+              )}
               <View
                 style={{
                   borderWidth: 1,
@@ -722,8 +755,8 @@ function ClientForm({ groupId }: { groupId: string }) {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={s.saveAnother}
-              accessibilityState={{ disabled: !name.trim() || busy }}
-              disabled={!name.trim() || busy}
+              accessibilityState={{ disabled: !ready || busy }}
+              disabled={!ready || busy}
               onPress={() => void submit(true)}
               style={{
                 flex: 1,
@@ -732,7 +765,7 @@ function ClientForm({ groupId }: { groupId: string }) {
                 justifyContent: 'center',
                 borderRadius: theme.radius.md,
                 backgroundColor: theme.color.brandSoft,
-                opacity: !name.trim() || busy ? 0.45 : 1,
+                opacity: !ready || busy ? 0.45 : 1,
               }}
             >
               <Text style={{ color: theme.color.brand, fontWeight: '700' }} numberOfLines={1}>
@@ -742,8 +775,8 @@ function ClientForm({ groupId }: { groupId: string }) {
           ) : null}
           <View style={{ flex: 1 }}>
             <SaveButton
-              label={existing ? s.save : s.saveInquiry}
-              disabled={!name.trim() || busy}
+              label={withInquiry ? s.saveInquiry : s.save}
+              disabled={!ready || busy}
               onPress={() => void submit(false)}
             />
           </View>

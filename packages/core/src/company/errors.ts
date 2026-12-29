@@ -33,6 +33,7 @@ export type CompanyReason =
   | 'policy'
   | 'invalid'
   | 'gstin'
+  | 'phone'
   | 'busy'
   | 'reasonNeeded';
 
@@ -165,6 +166,7 @@ export const COMPANY_ERRORS: Readonly<Record<string, CompanyErrorInfo>> = {
   INVALID_UNIT: INVALID,
   INVALID_GST: INVALID,
   INVALID_GSTIN: E('gstin'),
+  INVALID_PHONE: E('phone'),
   INVALID_REIMBURSEMENT_LINK: INVALID,
   GST_NOT_APPLICABLE: INVALID,
   REASON_REQUIRED: INVALID,
@@ -208,6 +210,7 @@ const WORDS: Readonly<Record<'en' | 'ta' | 'hi' | 'ar', Words>> = {
     policy: 'This is over a business rule. Ask an owner.',
     invalid: 'Something here is not valid. Check the details.',
     gstin: 'This GSTIN is not valid. Check all 15 characters.',
+    phone: 'Enter a phone number using digits only, for example +91 98765 43210.',
     busy: 'Busy right now. Trying again.',
     reasonNeeded: 'Say why you are declining this, so they know what to fix.',
   },
@@ -232,6 +235,7 @@ const WORDS: Readonly<Record<'en' | 'ta' | 'hi' | 'ar', Words>> = {
     policy: 'இது வணிக விதியை மீறுகிறது. உரிமையாளரிடம் கேளுங்கள்.',
     invalid: 'இங்கே ஏதோ சரியில்லை. விவரங்களைச் சரிபாருங்கள்.',
     gstin: 'இந்த GSTIN செல்லாது. 15 எழுத்துகளையும் சரிபாருங்கள்.',
+    phone: 'ஃபோன் எண்ணை எண்களில் மட்டும் உள்ளிடுங்கள், எடுத்துக்காட்டாக +91 98765 43210.',
     busy: 'இப்போது பிஸி. மீண்டும் முயல்கிறது.',
     reasonNeeded: 'எதைச் சரிசெய்ய வேண்டும் என்று தெரிய, ஏன் நிராகரிக்கிறீர்கள் என்று சொல்லுங்கள்.',
   },
@@ -256,6 +260,7 @@ const WORDS: Readonly<Record<'en' | 'ta' | 'hi' | 'ar', Words>> = {
     policy: 'यह बिज़नेस के नियम से ज़्यादा है। मालिक से पूछें।',
     invalid: 'यहाँ कुछ सही नहीं है। विवरण जाँचें।',
     gstin: 'यह GSTIN मान्य नहीं है। सभी 15 अक्षर जाँचें।',
+    phone: 'फ़ोन नंबर केवल अंकों में लिखें, जैसे +91 98765 43210।',
     busy: 'अभी व्यस्त है। फिर कोशिश कर रहे हैं।',
     reasonNeeded: 'बताएँ कि आप इसे क्यों अस्वीकार कर रहे हैं, ताकि वे जान सकें कि क्या ठीक करना है।',
   },
@@ -279,6 +284,7 @@ const WORDS: Readonly<Record<'en' | 'ta' | 'hi' | 'ar', Words>> = {
     policy: 'هذا يتجاوز قاعدة المنشأة. اسأل المالك.',
     invalid: 'هناك شيء غير صالح هنا. راجع التفاصيل.',
     gstin: 'رقم GSTIN هذا غير صالح. تحقق من الأحرف الخمسة عشر كلها.',
+    phone: 'أدخل رقم الهاتف بالأرقام فقط، مثل \u2066+91 98765 43210\u2069.',
     busy: 'مشغول الآن. جارٍ المحاولة مرة أخرى.',
     reasonNeeded: 'اذكر سبب الرفض حتى يعرفوا ما يجب إصلاحه.',
   },
