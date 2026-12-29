@@ -180,7 +180,7 @@ it('capabilities hide what a role cannot do', () => {
 });
 
 it('project spend counts expense, bata and wage base but not advances or claims twice', () => {
-  const m = projectSpend([
+  const rows = [
     e({ entry_kind: 'expense', amount: 100, project_id: 'p1' }),
     e({ entry_kind: 'advance', amount: 999, project_id: 'p1' }),
     e({
@@ -190,7 +190,8 @@ it('project spend counts expense, bata and wage base but not advances or claims 
       claims_minor: 300,
       project_id: 'p1',
     }),
-  ]);
+  ];
+  const m = projectSpend(rows, new Map(), []);
   expect(m.get('p1')).toBe(100n + 500n);
 });
 

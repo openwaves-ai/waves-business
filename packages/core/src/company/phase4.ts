@@ -1,5 +1,5 @@
 import { addDays } from '../trip/timeline';
-import { vendorPaidFromPool, type VendorLine } from './vendors';
+import { vendorLineCounts, vendorPaidFromPool, type VendorLine } from './vendors';
 import {
   allowanceAmount,
   entryDelta as entryDeltaOf,
@@ -503,12 +503,18 @@ export function wageLinePayload(l: WageRunDraftLine): Record<string, unknown> {
 // ─────────────────────────────────────────────────────────── projects ──
 
 /**
- * Approved spend per project: expense + bata + wage base + legacy wages (advances are cash, not spend).
+ * Approved spend per project: expense + bata + wage base + legacy wages (advances are cash, not spend),
+ * and approved vendor bills booked to the site, in full on the bill's date. A vendor payment or advance
+ * settles a bill, so it never counts.
  * A wage payment divided across sites (`splits`, by payment id) counts each site's part, not its own site.
+ * `vendorLines` must hold every line of the company, also those of removed vendors: only an owner can
+ * read them all, so only an owner may be shown the result. The server's `waves_company_project_report`
+ * follows the same rule.
  */
 export function projectSpend(
   entries: readonly CompanyEntry[],
-  splits?: ReadonlyMap<string, readonly { projectId: string; amountMinor: bigint }[]>,
+  splits: ReadonlyMap<string, readonly { projectId: string; amountMinor: bigint }[]>,
+  vendorLines: readonly VendorLine[],
 ): Map<string, bigint> {
   const out = new Map<string, bigint>();
   const bump = (projectId: string, amount: bigint): void => {
@@ -516,7 +522,7 @@ export function projectSpend(
   };
   for (const e of entries) {
     if (e.deleted) continue;
-    const parts = e.kind === 'wage_payment' ? splits?.get(e.id) : undefined;
+    const parts = e.kind === 'wage_payment' ? splits.get(e.id) : undefined;
     if (parts?.length) {
       for (const part of parts) bump(part.projectId, part.amountMinor);
       continue;
@@ -528,6 +534,8 @@ export function projectSpend(
     else if (e.kind === 'wage_payment') add = (e.grossMinor ?? e.amount) - (e.claimsMinor ?? 0n);
     bump(e.projectId, add);
   }
+  for (const l of vendorLines)
+    if (l.kind === 'bill' && l.projectId && vendorLineCounts(l)) bump(l.projectId, l.amount);
   return out;
 }
 

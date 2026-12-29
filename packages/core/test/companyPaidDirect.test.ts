@@ -38,7 +38,7 @@ describe('company paid directly', () => {
     expect(poolBalance([paid], 'other').companySpend).toBe(0n);
   });
   it('counts site spend, dashboard company spend and GST without creating an employee statement', () => {
-    expect(projectSpend([paid], new Map()).get('site')).toBe(11800n);
+    expect(projectSpend([paid], new Map(), []).get('site')).toBe(11800n);
     const stats = dashboardStats([paid], ['manager'], '2026-10-30');
     expect(stats.companySpentThisMonth).toBe(11800n);
     expect(stats.owes).toBe(0n);
@@ -52,7 +52,7 @@ describe('company paid directly', () => {
   it('ignores deleted and out of period company spend', () => {
     const deleted = { ...paid, deleted: true };
     expect(poolBalance([deleted], 'manager').companySpend).toBe(0n);
-    expect(projectSpend([deleted], new Map()).get('site') ?? 0n).toBe(0n);
+    expect(projectSpend([deleted], new Map(), []).get('site') ?? 0n).toBe(0n);
     expect(dashboardStats([deleted], [], '2026-10-30').companySpentThisMonth).toBe(0n);
     expect(dashboardStats([paid], [], '2026-11-01').companySpentThisMonth).toBe(0n);
     expect(companyGstTotal([deleted], range)).toBe(0n);

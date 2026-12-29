@@ -747,7 +747,7 @@ export function usePayWages(groupId: string) {
   });
 }
 
-/** Every vendor line the viewer can read: the part of a manager's cash that went to vendors. */
+/** Every vendor line the viewer can read, also of removed vendors: for a manager's cash and a site's spending. */
 export function usePoolVendorLines(groupId: string) {
   const { queue, mirror } = useSync();
   return useMemo(

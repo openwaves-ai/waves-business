@@ -1,8 +1,8 @@
 /**
  * Sites (projects): where the money went. Owner only. The list appears once the
  * first site exists; "Add a site" lives in the owner's settings card until then.
- * Spent is approved expenses, bata and wages tagged to the site; advances are cash,
- * not spend. A budget is optional and draws a bar.
+ * Spent is approved expenses, bata, wages and vendor bills tagged to the site; advances
+ * and vendor payments are cash, not spend. A budget is optional and draws a bar.
  */
 
 import { useState } from 'react';
@@ -23,6 +23,7 @@ import { EditTextSheet } from '@/components/EditTextSheet';
 import { ListRow, SectionHeader, StandardCard } from '@/components/standard';
 import {
   useCompanyProjects,
+  usePoolVendorLines,
   useSetCompanyProject,
   useWageSplits,
   type CompanyView,
@@ -55,11 +56,12 @@ export function CompanySites({ groupId, view }: { groupId: string; view: Company
   const projects = useCompanyProjects(groupId).filter((p) => !p.archived_at);
   const set = useSetCompanyProject(groupId);
   const splits = useWageSplits(groupId);
+  const vendorLines = usePoolVendorLines(groupId);
   const [budgetFor, setBudgetFor] = useState<string | null>(null);
   if (!view.isOwner || projects.length === 0) return null;
   const currency = view.currency as CurrencyCode;
   const fmt = (minor: bigint): string => format(money(minor, currency), { locale });
-  const spend = projectSpend(view.entries, splits);
+  const spend = projectSpend(view.entries, splits, vendorLines);
   const editing = projects.find((p) => p.id === budgetFor) ?? null;
 
   return (

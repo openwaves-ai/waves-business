@@ -279,7 +279,11 @@ and compares them with what the phone showed. Statements show gross, advance cut
 
 **Sites.** `company_projects` (name, archived), `company_project_members` (an employee may be on several) and an
 owner-only `company_project_budgets`. Entries, allocations and wage lines can carry a `project_id`. Spent =
-approved expense + bata + wage base; advances are cash, not spend. The owner sees spent / budget / remaining
+approved expense + bata + wage base + approved vendor bills booked to the site; advances are cash, not spend.
+A vendor bill counts in full on its own date, paid or not; vendor payments and advances settle a bill and never
+count, and a voided bill stops counting. Bills of a vendor removed later still count. A purchase that is entered
+both as a vendor bill and as a company expense counts twice: nothing links the two records. Only an owner can read
+every bill, so only owners see site spend. The owner sees spent / budget / remaining
 bars and `waves_company_project_report` (per site and per manager pool).
 
 **Contract.** Migrations `20261110080000_company_manager_role_enum` (the enum value alone) and
