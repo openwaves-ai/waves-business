@@ -26,6 +26,7 @@ import { fill, useStrings } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import {
   enablePush,
+  pushConfigured,
   PushPermission,
   pushPermissionDetail,
   pushSupported,
@@ -68,7 +69,7 @@ export function NotificationPrompt() {
 
   // Joined or created a group, or saved a first shared expense: the only moments it asks.
   useEffect(() => {
-    if (!session || !pushSupported) return;
+    if (!session || !pushConfigured()) return;
     return onJoinPushPrompt((groupName) => {
       void evaluate().then((action) => {
         if (!action) return;

@@ -315,6 +315,14 @@ describe('routeForNotification', () => {
     }
   });
 
+  it('opens two-step sign-in, where a new-device push points', async () => {
+    const push = await load();
+    expect(push.routeForNotification(response({ url: 'waves://settings/two-step' }))).toBe(
+      '/settings/two-step',
+    );
+    expect(push.routeForNotification(response({ url: '/settings/two-step/x' }))).toBeNull();
+  });
+
   it('opens the vendor bill, payment or order a push is about, and nothing looser', async () => {
     const push = await load();
     const g = '6f1c2f6e-0000-4000-8000-000000000001';
@@ -391,5 +399,19 @@ describe('the install secret', () => {
     h.secureGet.mockRejectedValue(new Error('keystore locked'));
     await expect(push.refreshPushToken()).resolves.toEqual({ ok: true });
     expect(h.rpc.mock.calls[0]![1]).toMatchObject({ p_install_secret: null });
+  });
+});
+
+describe('pushConfigured', () => {
+  it('is false in a build with no Expo project id, and on the web', async () => {
+    const extra = h.extra;
+    try {
+      expect((await load()).pushConfigured()).toBe(true);
+      expect((await load('web')).pushConfigured()).toBe(false);
+      h.extra = {};
+      expect((await load()).pushConfigured()).toBe(false);
+    } finally {
+      h.extra = extra;
+    }
   });
 });
