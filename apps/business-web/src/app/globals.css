@@ -2170,6 +2170,10 @@
     font-weight: 600;
     color: var(--w-text-muted);
   }
+  /* In a row that stacks its lines the badge starts where the name starts. */
+  .item > .grow > .pill-badge {
+    margin-inline-start: 0;
+  }
   .pill-badge.warn {
     background: var(--w-warning-soft);
     color: var(--w-tint-peach-ink);
