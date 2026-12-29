@@ -42,8 +42,8 @@ describe('tokenFromScan', () => {
   it('extracts tokens from the supported HTTPS and app deep-link invite URLs', () => {
     expect(tokenFromScan(` https://${INVITE_HOST}/join?token=abc123 `)).toBe('abc123');
     expect(tokenFromScan(`https://${INVITE_HOST.toUpperCase()}/join/?token=a%20b`)).toBe('a b');
-    expect(tokenFromScan('waves://join?token=wave-token')).toBe('wave-token');
-    expect(tokenFromScan('waves:///join?token=triple-slash')).toBe('triple-slash');
+    expect(tokenFromScan('wavesbusiness://join?token=wave-token')).toBe('wave-token');
+    expect(tokenFromScan('wavesbusiness:///join?token=triple-slash')).toBe('triple-slash');
   });
 
   it('reads the fragment form the invite QR actually paints', () => {
@@ -52,15 +52,15 @@ describe('tokenFromScan', () => {
     // shape every QR in the app encodes, so it is the one that matters most.
     expect(tokenFromScan(`https://${INVITE_HOST}/join#frag-token`)).toBe('frag-token');
     expect(tokenFromScan(` https://${INVITE_HOST.toUpperCase()}/join/#a%20b `)).toBe('a b');
-    expect(tokenFromScan('waves://join#deep-frag')).toBe('deep-frag');
-    expect(tokenFromScan('waves:///join#triple-frag')).toBe('triple-frag');
+    expect(tokenFromScan('wavesbusiness://join#deep-frag')).toBe('deep-frag');
+    expect(tokenFromScan('wavesbusiness:///join#triple-frag')).toBe('triple-frag');
   });
 
   it('reads the older path form the web app still serves', () => {
     expect(tokenFromScan(`https://${INVITE_HOST}/join/path-token`)).toBe('path-token');
     expect(tokenFromScan(`https://${INVITE_HOST}/join/path-token/`)).toBe('path-token');
-    expect(tokenFromScan('waves://join/deep-path')).toBe('deep-path');
-    expect(tokenFromScan('waves:///join/triple-path')).toBe('triple-path');
+    expect(tokenFromScan('wavesbusiness://join/deep-path')).toBe('deep-path');
+    expect(tokenFromScan('wavesbusiness:///join/triple-path')).toBe('triple-path');
   });
 
   it('rejects join URLs that carry no token in any of the three places', () => {
@@ -71,7 +71,7 @@ describe('tokenFromScan', () => {
       `https://${INVITE_HOST}/join#%20`,
       // A token is one path segment; a deeper path is some other page of ours.
       `https://${INVITE_HOST}/join/a/b`,
-      'waves://join',
+      'wavesbusiness://join',
     ]) {
       expect(tokenFromScan(data)).toBeNull();
     }
@@ -84,7 +84,12 @@ describe('tokenFromScan', () => {
       `http://${INVITE_HOST}/join?token=abc`,
       'https://evil.example/join?token=abc',
       `https://${INVITE_HOST}/not-join?token=abc`,
-      'waves://evil.example/join?token=abc',
+      'wavesbusiness://evil.example/join?token=abc',
+      // The personal app's own links.
+      'waves://join#abc',
+      'waves:///join/abc',
+      'waves://join?token=abc',
+      'exp+waves://join#abc',
       'mailto:test@example.com?token=abc',
       `https://${INVITE_HOST}/join?token=`,
       `https://${INVITE_HOST}/join?token=%20%20`,

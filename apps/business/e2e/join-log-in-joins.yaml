@@ -11,7 +11,7 @@
 appId: app.waves.business
 ---
 - stopApp
-- openLink: 'waves:///join?token=${JOIN_TOKEN}'
+- openLink: 'wavesbusiness:///join?token=${JOIN_TOKEN}'
 - tapOn:
     text: 'Open'
     optional: true

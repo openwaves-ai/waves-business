@@ -17,8 +17,8 @@
 
 import { INVITE_HOSTS } from '@/lib/webUrl';
 
-/** The app's own deep-link schemes, the non-https half of the allowlist. */
-const INVITE_SCHEMES = new Set(['wavesbusiness', 'exp+waves-business', 'waves', 'exp+waves']);
+/** The app's own deep-link schemes, the non-https half of the allowlist. `waves://` is the personal app's. */
+const INVITE_SCHEMES = new Set(['wavesbusiness', 'exp+waves-business']);
 
 /**
  * The three shapes a Waves join link has ever had, in the order a token is
@@ -72,10 +72,10 @@ function joinRemainder(parsed: URL): string | null {
     return afterJoin(path);
   }
   if (!INVITE_SCHEMES.has(scheme)) return null;
-  // `waves://join/…` parses with `join` as the host and the token alone in the
-  // path; `waves:///join/…` parses with an empty host and `join` as the first
+  // `wavesbusiness://join/…` parses with `join` as the host and the token alone in the
+  // path; `wavesbusiness:///join/…` parses with an empty host and `join` as the first
   // path segment. Do not accept an arbitrary host just because its path is
-  // `/join` — `waves://evil.example/join` is not our link.
+  // `/join` — `wavesbusiness://evil.example/join` is not our link.
   if (host === 'join') return path === '/' ? '' : path.slice(1);
   if (host === '') return afterJoin(path);
   return null;
