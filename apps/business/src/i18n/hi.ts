@@ -1,4 +1,6 @@
 /** hi strings. Loaded on demand by `./index` (see `stringsFor`), so a phone reading another language never evaluates this table. */
+import { LEAVE_TYPE_NAMES } from '@waves/core';
+
 import { familyHi } from './family';
 import { claimHi } from './claim';
 import type { UiStrings } from './index';
@@ -43,8 +45,9 @@ export const hi: UiStrings = {
     nothingDue: 'कुछ बकाया नहीं',
     nothingOverdue: 'कुछ समय सीमा पार नहीं',
     nothingUpcoming: 'कुछ आने वाला नहीं',
-    leaveCasual: 'आकस्मिक',
-    leaveSick: 'बीमारी',
+    leaveTypeNames: LEAVE_TYPE_NAMES.hi,
+    leaveCasual: LEAVE_TYPE_NAMES.hi.casual,
+    leaveSick: LEAVE_TYPE_NAMES.hi.sick,
     leaveOther: 'अन्य',
     halfDay: 'आधा दिन',
     statusPending: 'लंबित',

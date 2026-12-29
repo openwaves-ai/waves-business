@@ -1,4 +1,6 @@
 /** ar strings. Loaded on demand by `./index` (see `stringsFor`), so a phone reading another language never evaluates this table. */
+import { LEAVE_TYPE_NAMES } from '@waves/core';
+
 import { familyAr } from './family';
 import { claimAr } from './claim';
 import type { UiStrings } from './index';
@@ -61,8 +63,9 @@ export const ar: UiStrings = {
     nothingDue: 'لا شيء مستحق',
     nothingOverdue: 'لا شيء متأخر',
     nothingUpcoming: 'لا شيء قادم',
-    leaveCasual: 'اعتيادية',
-    leaveSick: 'مرضية',
+    leaveTypeNames: LEAVE_TYPE_NAMES.ar,
+    leaveCasual: LEAVE_TYPE_NAMES.ar.casual,
+    leaveSick: LEAVE_TYPE_NAMES.ar.sick,
     leaveOther: 'أخرى',
     halfDay: 'نصف يوم',
     statusPending: 'قيد الانتظار',

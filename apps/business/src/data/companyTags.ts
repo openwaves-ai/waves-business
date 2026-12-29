@@ -11,10 +11,13 @@ import {
   BUILTIN_COMPANY_TAGS,
   COMPANY_TAG_KEY_RE,
   MutationKind,
+  TAG_WORDS,
   companyTagLabel,
   packTags,
+  presetTagLabel,
   rankTags,
   slugifyTagKey,
+  tagUnitLabel,
   type CompanyIndustry,
   type CompanyTag,
   type CompanyTagAddPayload,
@@ -78,6 +81,9 @@ export interface CompanyTags {
   readonly ranked: readonly CompanyTag[];
   readonly industry: CompanyIndustry | null;
   label: (key: string) => string;
+  /** The name to draw: a ready-made tag in the reader's language, a typed one as typed. Never store it. */
+  show: (tag: CompanyTag) => string;
+  showUnit: (unit: string) => string;
   /** Finds or creates a tag by name; null when the list is full. */
   add: (label: string) => string | null;
   setTags: (tags: readonly CompanyTag[], industry: CompanyIndustry | null) => void;
@@ -88,7 +94,8 @@ export interface CompanyTags {
 export function useCompanyTags(groupId: string, view: CompanyView): CompanyTags {
   const { group } = useGroup(groupId);
   const { queue, mutate } = useSync();
-  const { t } = useStrings();
+  const { t, language } = useStrings();
+  const words = TAG_WORDS[language];
   const builtinLabel = (key: string): string | undefined =>
     key in BUILTIN_LABEL_KEY
       ? (t.company[BUILTIN_LABEL_KEY[key as keyof typeof BUILTIN_LABEL_KEY]] as string)
@@ -165,16 +172,32 @@ export function useCompanyTags(groupId: string, view: CompanyView): CompanyTags 
     return order.map((key) => visible.find((tag) => tag.key === key) as CompanyTag);
   }, [all, view.entries, view.me?.id, industry, now, stored, usedKeys]);
 
+  // A tag typed here and not sent yet has no `addedBy`; it is still somebody's own word.
+  const typedHere = new Set(
+    queue
+      .filter((m) => m.groupId === groupId && m.kind === MutationKind.CompanyTagAdd)
+      .map((m) => (m.payload as unknown as CompanyTagAddPayload).key),
+  );
+  const show = (tag: CompanyTag): string =>
+    typedHere.has(tag.key) ? tag.label : presetTagLabel(words, tag);
+  const showUnit = (unit: string): string => tagUnitLabel(words, unit);
+  const named = (key: string): string => {
+    const tag = all.find((x) => x.key === key);
+    return tag ? show(tag) : companyTagLabel(key, [], builtinLabel);
+  };
+
   const label = (key: string): string =>
     (COMPANY_PAID_TAGS as readonly string[]).includes(key) &&
     !(BUILTIN_COMPANY_TAGS as readonly string[]).includes(key)
-      ? (builtinLabel(key) ?? companyTagLabel(key, all))
-      : companyTagLabel(key, all, builtinLabel);
+      ? (builtinLabel(key) ?? named(key))
+      : named(key);
 
   const add = (name: string): string | null => {
     const clean = name.trim().slice(0, 40);
     if (!clean) return null;
-    const same = all.find((tag) => tag.label.toLowerCase() === clean.toLowerCase());
+    const same = all.find((tag) =>
+      [tag.label, show(tag)].some((x) => x.toLowerCase() === clean.toLowerCase()),
+    );
     if (same) return same.key;
     if (all.length >= MAX_COMPANY_TAGS) return null;
     let key = slugifyTagKey(clean);
@@ -214,5 +237,5 @@ export function useCompanyTags(groupId: string, view: CompanyView): CompanyTags 
     setTags([...current, ...fresh].slice(0, MAX_COMPANY_TAGS), industry ?? next);
   };
 
-  return { all, ranked, industry, label, add, setTags, addPack };
+  return { all, ranked, industry, label, show, showUnit, add, setTags, addPack };
 }

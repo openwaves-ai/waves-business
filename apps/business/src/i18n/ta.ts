@@ -1,4 +1,6 @@
 /** ta strings. Loaded on demand by `./index` (see `stringsFor`), so a phone reading another language never evaluates this table. */
+import { LEAVE_TYPE_NAMES } from '@waves/core';
+
 import { familyTa } from './family';
 import { claimTa } from './claim';
 import type { UiStrings } from './index';
@@ -52,8 +54,9 @@ export const ta: UiStrings = {
     nothingDue: 'நிலுவை எதுவும் இல்லை',
     nothingOverdue: 'தாமதம் எதுவும் இல்லை',
     nothingUpcoming: 'வரவிருப்பது எதுவும் இல்லை',
-    leaveCasual: 'சாதாரண விடுப்பு',
-    leaveSick: 'நோய்விடுப்பு',
+    leaveTypeNames: LEAVE_TYPE_NAMES.ta,
+    leaveCasual: LEAVE_TYPE_NAMES.ta.casual,
+    leaveSick: LEAVE_TYPE_NAMES.ta.sick,
     leaveOther: 'மற்றவை',
     halfDay: 'அரை நாள்',
     statusPending: 'நிலுவையில்',

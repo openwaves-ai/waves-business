@@ -1,4 +1,5 @@
 /** hi translation of the company team, attendance, calendar, employee, entry, wages and work pages. */
+import { LEAVE_TYPE_NAMES } from '@waves/core';
 import type { CompanyStrings } from './i18n-company';
 
 export const pagesHi: Pick<
@@ -116,8 +117,9 @@ export const pagesHi: Pick<
     birthdayOf: '{name} का जन्मदिन',
     anniversaryOf: { other: '{name} · {n} साल' },
     overdue: 'देर हो गई',
-    leaveCasual: 'आकस्मिक',
-    leaveSick: 'बीमारी',
+    leaveTypeNames: LEAVE_TYPE_NAMES.hi,
+    leaveCasual: LEAVE_TYPE_NAMES.hi.casual,
+    leaveSick: LEAVE_TYPE_NAMES.hi.sick,
     leaveOther: 'दूसरी',
     halfDay: 'आधा दिन',
     statusPending: 'बाकी',

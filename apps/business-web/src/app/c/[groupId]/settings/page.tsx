@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 
 import {
+  presetTagLabel,
+  tagUnitLabel,
   formatMinorInput,
   materialiseCompanyProjects,
   materialiseWageSplits,
@@ -21,7 +23,6 @@ import {
 import { CapitalCaps } from '@/components/company/CapitalCaps';
 import { groupDistanceUnit } from '@/lib/company/distanceUnit';
 import { categoryName } from '@/lib/company/labels';
-import { presetTagLabel, tagUnitLabel } from '@/lib/company/tagWords';
 import { useCalendarStrings } from '@/lib/company/useCompanyStrings';
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
 import { fill, plural } from '@/i18n';

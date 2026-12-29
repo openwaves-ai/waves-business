@@ -3,7 +3,8 @@
  * English text; the other languages carry it until translated.
  */
 
-import { tagWordsEn } from '@/lib/company/tagWords';
+import { TAG_WORDS, type TagWords } from '@waves/core';
+
 export const docsEn = {
   back: 'Back',
   cancel: 'Cancel',
@@ -311,7 +312,7 @@ export const docsEn = {
     workExport: 'Export report',
     workExportRange: 'Time period',
     workReportType: 'Report type',
-    tagWords: tagWordsEn,
+    tagWords: TAG_WORDS.en as TagWords,
     catMaterials: 'Materials',
     catRepairs: 'Repairs',
     catRent: 'Rent',

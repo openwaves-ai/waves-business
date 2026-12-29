@@ -1,4 +1,5 @@
 export * from './tags';
+export * from './tagWords';
 export * from './capital';
 export * from './phase4';
 export * from './memberSites';

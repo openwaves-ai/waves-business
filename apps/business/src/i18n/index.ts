@@ -37,6 +37,8 @@ import type { ChangedThing } from '@/lib/refusedChange';
 import { getLocales } from 'expo-localization';
 
 import {
+  LEAVE_TYPE_NAMES,
+  type LeaveTypeNames,
   dialingCodeForCountry,
   railsFor,
   RailId,
@@ -227,6 +229,7 @@ export interface UiStrings {
     nothingDue: string;
     nothingOverdue: string;
     nothingUpcoming: string;
+    leaveTypeNames: LeaveTypeNames;
     leaveCasual: string;
     leaveSick: string;
     leaveOther: string;
@@ -4132,6 +4135,7 @@ const en: UiStrings = {
     nothingDue: 'Nothing due',
     nothingOverdue: 'Nothing overdue',
     nothingUpcoming: 'Nothing upcoming',
+    leaveTypeNames: LEAVE_TYPE_NAMES.en,
     leaveCasual: 'Casual',
     leaveSick: 'Sick',
     leaveOther: 'Other',

@@ -1,4 +1,5 @@
 /** ta translation of the company page modules (team, attendance, calendar, employee, entry, wages, work). */
+import { LEAVE_TYPE_NAMES } from '@waves/core';
 import type { CompanyStrings } from './i18n-company';
 
 export const pagesTa: Pick<
@@ -116,8 +117,9 @@ export const pagesTa: Pick<
     birthdayOf: '{name} பிறந்தநாள்',
     anniversaryOf: { one: '{name} · {n} ஆண்டு', other: '{name} · {n} ஆண்டுகள்' },
     overdue: 'தாமதம்',
-    leaveCasual: 'தற்செயல்',
-    leaveSick: 'நோய்',
+    leaveTypeNames: LEAVE_TYPE_NAMES.ta,
+    leaveCasual: LEAVE_TYPE_NAMES.ta.casual,
+    leaveSick: LEAVE_TYPE_NAMES.ta.sick,
     leaveOther: 'மற்றவை',
     halfDay: 'அரை நாள்',
     statusPending: 'நிலுவை',
