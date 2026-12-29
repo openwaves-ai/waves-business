@@ -21,7 +21,7 @@ export function localDay(when: number | Date = new Date()): string {
  */
 export function dayOf(value: string | null | undefined, timeZone?: string | null): string {
   if (!value) return '';
-  if (value.length === 10) return value;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
   const at = Date.parse(value);
   if (!Number.isFinite(at)) return '';
   if (timeZone) {
