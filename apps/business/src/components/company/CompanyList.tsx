@@ -131,7 +131,20 @@ export function CompanyList({ loading = false }: { loading?: boolean }) {
                 </Text>
               </Pressable>
             </View>
-          ) : null}
+          ) : (
+            // No business yet (or still loading): the only way to settings, sign out and delete account.
+            <View style={{ flex: 1, alignItems: 'flex-end' }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t.account.faceSettings}
+                hitSlop={8}
+                onPress={() => router.push('/profile')}
+                style={{ padding: 10 }}
+              >
+                <Ionicons name="settings-outline" size={iconSize.lg} color={theme.color.text} />
+              </Pressable>
+            </View>
+          )}
         </ScenicHeader>
         <ScenicBody>
           {companies.length === 0 && !loading ? (

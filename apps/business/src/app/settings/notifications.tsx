@@ -28,6 +28,7 @@ import { useAuth } from '@/lib/auth';
 import { SPEC_ACCENT, SPEC_INK, SPEC_MUTED } from '@/lib/specPalette';
 import {
   enablePush,
+  pushConfigured,
   PushFailure,
   PushPermission,
   pushPermissionDetail,
@@ -233,6 +234,7 @@ export default function NotificationSettingsScreen() {
             bg: theme.color.surfaceMuted,
           };
 
+  const configured = pushConfigured();
   // Past asking, so the button says where it goes instead.
   const opensSettings = pushCtaAction({ permission, canAskAgain }) === 'settings';
   const buttonLabel = asking
@@ -293,30 +295,36 @@ export default function NotificationSettingsScreen() {
             <Disc icon="phone-portrait-outline" color={ink} bg={theme.color.surfaceMuted} />
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <Text style={{ fontSize: 16, fontWeight: '700', color: ink }}>
-                {permission === 'granted'
+                {configured && permission === 'granted'
                   ? t.notifications.onThisPhone
                   : t.notifications.offOnPhone}
               </Text>
               <Text style={{ fontSize: 13, lineHeight: 18, color: muted }}>
-                {permission === 'granted'
-                  ? t.notifications.permissionOn
-                  : permission === 'denied'
-                    ? t.notifications.permissionOff
-                    : t.notifications.permissionUnset}
+                {!configured
+                  ? t.notifications.failNotConfigured
+                  : permission === 'granted'
+                    ? t.notifications.permissionOn
+                    : permission === 'denied'
+                      ? t.notifications.permissionOff
+                      : t.notifications.permissionUnset}
               </Text>
             </View>
-            <View
-              style={{
-                paddingHorizontal: 10,
-                paddingVertical: 4,
-                borderRadius: theme.radius.pill,
-                backgroundColor: pill.bg,
-              }}
-            >
-              <Text style={{ fontSize: 12, fontWeight: '600', color: pill.fg }}>{pill.label}</Text>
-            </View>
+            {configured ? (
+              <View
+                style={{
+                  paddingHorizontal: 10,
+                  paddingVertical: 4,
+                  borderRadius: theme.radius.pill,
+                  backgroundColor: pill.bg,
+                }}
+              >
+                <Text style={{ fontSize: 12, fontWeight: '600', color: pill.fg }}>
+                  {pill.label}
+                </Text>
+              </View>
+            ) : null}
           </Row>
-          {permission === 'granted' ? null : (
+          {permission === 'granted' || !configured ? null : (
             // Denied is past asking: the system will not show the prompt again,
             // so the button takes them to Waves in the phone's own settings.
             <Pressable

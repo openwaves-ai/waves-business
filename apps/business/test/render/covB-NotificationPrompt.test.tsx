@@ -25,6 +25,7 @@ const env = vi.hoisted(() => ({
 vi.mock('@/lib/auth', () => ({ useAuth: () => ({ session: env.session }) }));
 vi.mock('@/lib/push', () => ({
   pushSupported: true,
+  pushConfigured: () => true,
   PushPermission: { Granted: 'granted' },
   pushPermissionDetail: async () => ({ permission: env.permission }),
   enablePush: async () => {

@@ -98,6 +98,14 @@ function projectId(): string | null {
   return extra?.eas?.projectId ?? null;
 }
 
+/**
+ * Whether this build can receive pushes at all: no Expo project id, no token, however the
+ * person answers. Offering to turn notifications on would then only end in an error.
+ */
+export function pushConfigured(): boolean {
+  return pushSupported && projectId() !== null;
+}
+
 export enum PushPermission {
   Granted = 'granted',
   Denied = 'denied',
@@ -343,6 +351,7 @@ const ID = '[A-Za-z0-9-]+';
 /** Every `data.url` shape the server (DB fan-out) and local reminders send. */
 const NOTIFICATION_PATHS = [
   /^\/settings\/devices$/,
+  /^\/settings\/two-step$/,
   new RegExp(`^/group/${ID}(/company-followups)?$`),
   // A join request waiting on an admin (ghost_claim_requested), and a
   // placeholder's page — "Who is Sam?" already open after Samuel joins
