@@ -114,6 +114,7 @@ function Form() {
     name,
     need,
     hasValue: minorFrom(value, co.currency) > 0n,
+    canManage: view.canManage,
   });
   const follow: Follow = followPick ?? (withInquiry ? 'today' : 'none');
   const phoneError = attached ? null : contactPhoneError(phone, existing?.phone, errorLanguage());

@@ -145,7 +145,8 @@ export function nextFollowUpDay(choice: NextFollowUp, today: string): string | n
 /**
  * What saving the "Add client" form does. Something asked for (or worth an amount) starts the
  * client with an inquiry; a name and phone alone save just the client. Reusing a saved customer
- * only ever adds an inquiry, so that one needs its text.
+ * only ever adds an inquiry, so that one needs its text. The server lets an employee create a
+ * client only at the inquiry stage, so theirs starts there even with nothing asked for.
  */
 export function newClientPlan(form: {
   readonly editing: boolean;
@@ -153,12 +154,14 @@ export function newClientPlan(form: {
   readonly name: string;
   readonly need: string;
   readonly hasValue: boolean;
+  /** Owner or manager. */
+  readonly canManage: boolean;
 }): { withInquiry: boolean; ready: boolean; stage: 'inquiry' | 'client' } {
   const asked = form.need.trim() !== '';
   const withInquiry = !form.editing && (form.attached || asked || form.hasValue);
   return {
     withInquiry,
     ready: form.name.trim() !== '' && (!form.attached || asked),
-    stage: withInquiry ? 'inquiry' : 'client',
+    stage: withInquiry || !form.canManage ? 'inquiry' : 'client',
   };
 }
