@@ -371,10 +371,10 @@ export function VendorLedger({ groupId, vendorId }: { groupId: string; vendorId:
                           {s.lastPaymentLabel}
                         </Text>
                         <Text tabular style={{ fontWeight: '700' }}>
-                          {fmt(last.amount)}
+                          {fmt(last.total)}
                         </Text>
                         <Text variant="caption" tone="muted">
-                          {`${f.date(last.occurredOn)}${last.method ? ` · ${methods[last.method]}` : ''}`}
+                          {`${f.date(last.line.occurredOn)}${last.line.method ? ` · ${methods[last.line.method]}` : ''}`}
                         </Text>
                       </View>
                     </>

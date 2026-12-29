@@ -167,9 +167,12 @@ export function filterVendorRows(
   });
 }
 
-/** Latest live payment (by date, then creation) for "Last payment". */
-export function lastVendorPayment(lines: readonly VendorLine[]): VendorLine | null {
-  return sortVendorLines(lines.filter((l) => !l.deleted && l.kind === 'payment'))[0] ?? null;
+/** Latest live payment (by date, then creation) for "Last payment", with all that was handed over, as on its receipt. */
+export function lastVendorPayment(
+  lines: readonly VendorLine[],
+): { readonly line: VendorLine; readonly total: bigint } | null {
+  const [line] = sortVendorLines(lines.filter((l) => !l.deleted && l.kind === 'payment'));
+  return line ? { line, total: line.amount + (advanceWith(line, lines)?.amount ?? 0n) } : null;
 }
 
 /** Remaining balance after paying `amount` now, and any part that becomes an advance. */
@@ -206,6 +209,15 @@ export function splitVendorPayment(
 export function pairedAdvanceId(paymentId: string): string | null {
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(paymentId)) return null;
   return paymentId.slice(0, -1) + (parseInt(paymentId.slice(-1), 16) ^ 1).toString(16);
+}
+
+/** The advance handed over together with this payment, if there was one. */
+function advanceWith(payment: VendorLine, lines: readonly VendorLine[]): VendorLine | undefined {
+  const id = pairedAdvanceId(payment.id);
+  return lines.find(
+    (l) =>
+      l.id === id && l.kind === 'advance' && l.vendorId === payment.vendorId && vendorLineCounts(l),
+  );
 }
 
 export const receiptLabel = (no: number | null | undefined): string => (no ? `#R-${no}` : '');
@@ -258,14 +270,7 @@ export function buildReceipt(
   vendor: Pick<Vendor, 'name'>,
   lines: readonly VendorLine[],
 ): VendorReceipt {
-  const advanceId = pairedAdvanceId(line.id);
-  const extra = lines.find(
-    (l) =>
-      l.id === advanceId &&
-      l.kind === 'advance' &&
-      l.vendorId === line.vendorId &&
-      vendorLineCounts(l),
-  );
+  const extra = advanceWith(line, lines);
   const upTo = lines.filter(
     (l) => l.id === line.id || l.id === extra?.id || countedBefore(l, line),
   );

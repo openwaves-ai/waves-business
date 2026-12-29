@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  lastVendorPayment,
   buildReceipt,
   buildVendorStatement,
   filterVendorRows,
@@ -252,6 +253,10 @@ describe('paying more than is owed', () => {
     const r = buildReceipt(saved[1]!, vendor('p', 'Sharma'), saved);
     expect([r.amount, r.advance, r.total]).toEqual([1250075n, 49925n, 1300000n]);
     expect(r.balanceAfter).toBe(-49925n);
+    // "Last payment" on the vendor page says the same.
+    expect(lastVendorPayment(saved)).toEqual({ line: saved[1], total: r.total });
+    expect(lastVendorPayment(saved.slice(0, 2))?.total).toBe(1250075n);
+    expect(lastVendorPayment([bill])).toBeNull();
 
     // A deleted advance, or another vendor payment, is not part of it.
     const gone = saved.map((l) => (l.kind === 'advance' ? { ...l, deleted: true } : l));
