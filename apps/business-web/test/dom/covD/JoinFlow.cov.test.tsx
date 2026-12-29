@@ -54,7 +54,7 @@ describe('JoinFlow', () => {
       throw new Error('JWT expired');
     };
     await open();
-    expect(await screen.findByText('This link does not work')).toBeTruthy();
+    expect(await screen.findByText('This invite is not valid for a business')).toBeTruthy();
     expect(document.body.textContent).not.toContain('JWT');
   });
 
@@ -64,7 +64,7 @@ describe('JoinFlow', () => {
     };
     await open();
     expect(await screen.findByText(/Too many tries in a row/)).toBeTruthy();
-    expect(screen.queryByText('This link does not work')).toBeNull();
+    expect(screen.queryByText('This invite is not valid for a business')).toBeNull();
     api.handlers.previewInvite = () => preview();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('heading', { name: /Goa trip/ })).toBeTruthy();

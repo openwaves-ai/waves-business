@@ -734,8 +734,9 @@ const en: WebStrings = {
   groupsFamily: groupsFamilyEn,
   company: companyEn,
   join: {
-    linkBroken: 'This link does not work',
-    linkBrokenBody: 'Links expire, and whoever shared it can turn it off. Ask them for a new one.',
+    linkBroken: 'This invite is not valid for a business',
+    linkBrokenBody:
+      'It may have expired, been turned off, or be for the personal Waves app. Ask whoever sent it for a new invite to the business.',
     opening: 'Opening the link…',
     aGroup: 'a business',
     invitedTo: "You're invited to {group}",
@@ -1245,8 +1246,9 @@ const ta: WebStrings = {
   groupsFamily: groupsFamilyTa,
   company: companyTa,
   join: {
-    linkBroken: 'இந்தச் சுட்டி வேலை செய்யவில்லை',
-    linkBrokenBody: 'சுட்டிகள் காலாவதியாகும், பகிர்ந்தவர் அதை நிறுத்தவும் முடியும். புதிய ஒன்றைக் கேளுங்கள்.',
+    linkBroken: 'இந்த அழைப்பு ஒரு வணிகத்திற்குச் செல்லாது',
+    linkBrokenBody:
+      'இது காலாவதியாகியிருக்கலாம், நிறுத்தப்பட்டிருக்கலாம் அல்லது தனிப்பட்ட Waves ஆப்பிற்கானதாக இருக்கலாம். அனுப்பியவரிடம் வணிகத்திற்கான புதிய அழைப்பைக் கேளுங்கள்.',
     opening: 'சுட்டியைத் திறக்கிறது…',
     aGroup: 'ஒரு வணிகம்',
     invitedTo: '{group} க்கு உங்களுக்கு அழைப்பு வந்துள்ளது',
@@ -1762,9 +1764,9 @@ const hi: WebStrings = {
   groupsFamily: groupsFamilyHi,
   company: companyHi,
   join: {
-    linkBroken: 'यह लिंक काम नहीं करता',
+    linkBroken: 'यह निमंत्रण किसी बिज़नेस के लिए मान्य नहीं है',
     linkBrokenBody:
-      'लिंक की मियाद ख़त्म हो जाती है, और जिसने साझा किया वह उसे बंद भी कर सकता है। उनसे नया माँगें।',
+      'हो सकता है इसकी मियाद ख़त्म हो गई हो, इसे बंद कर दिया गया हो, या यह निजी Waves ऐप के लिए हो। जिसने भेजा, उनसे बिज़नेस का नया निमंत्रण माँगें।',
     opening: 'लिंक खुल रहा है…',
     aGroup: 'एक बिज़नेस',
     invitedTo: 'आपको {group} में आमंत्रित किया गया है',
@@ -2254,8 +2256,9 @@ const ar: WebStrings = {
   groupsFamily: groupsFamilyAr,
   company: companyAr,
   join: {
-    linkBroken: 'هذا الرابط لا يعمل',
-    linkBrokenBody: 'تنتهي صلاحية الروابط، ويمكن لمن شاركها أن يوقفها. اطلب منه رابطًا جديدًا.',
+    linkBroken: 'هذه الدعوة غير صالحة لأي شركة',
+    linkBrokenBody:
+      'ربما انتهت صلاحيتها أو أُوقفت، أو أنها تخص تطبيق Waves الشخصي. اطلب ممن أرسلها دعوة جديدة إلى الشركة.',
     opening: 'جارٍ فتح الرابط…',
     aGroup: 'شركة',
     invitedTo: 'تمت دعوتك إلى {group}',

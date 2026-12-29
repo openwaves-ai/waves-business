@@ -7342,7 +7342,7 @@ const en: UiStrings = {
       'The business did not confirm that place. Ask them to send the invite link again, then open it to join as yourself.',
     linkNoLongerWorks: 'This link no longer works',
     linkNoLongerWorksBody:
-      'It may have expired, been switched off or already been used. Ask whoever sent it for a new one.',
+      'It may have expired, been switched off, already been used, or be for the personal Waves app. Ask whoever sent it for a new one.',
     linkNetworkTitle: 'Could not open this link',
     linkNetworkBody: 'Check your connection and try again.',
     goToWaves: 'Go to Waves',
