@@ -15,7 +15,6 @@ interface PermissionSource {
  */
 export function ensureMicPermission(
   speech: PermissionSource,
-  direct = false,
   byVoice = true,
 ): Promise<PermissionState> {
   if (byVoice) markPermissionUse('voice');
@@ -23,6 +22,5 @@ export function ensureMicPermission(
     check: () => speech.getPermissionsAsync().catch(() => ({ granted: false, canAskAgain: true })),
     request: () => speech.requestPermissionsAsync(),
     openSettings: () => Linking.openSettings(),
-    direct,
   });
 }
