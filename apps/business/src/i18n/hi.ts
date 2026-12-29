@@ -1489,6 +1489,7 @@ export const hi: UiStrings = {
     wagesPresent: 'उपस्थित',
     wagesLeave: 'छुट्टी',
     wagesAbsent: 'अनुपस्थित',
+    wagesNotMarked: 'दर्ज नहीं',
     wagesDailyTag: 'दैनिक',
     wagesFixedTag: 'तय',
     wagesRateTimesDays: { other: '{rate} × {n} दिन' },

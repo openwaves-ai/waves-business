@@ -1,6 +1,6 @@
 /** Pay wages: each person's status and the team's working days for a period. Pure. */
 
-export type WageStatus = 'present' | 'leave' | 'absent';
+export type WageStatus = 'present' | 'leave' | 'absent' | 'unmarked';
 
 interface Mark {
   readonly memberId: string;
@@ -14,13 +14,17 @@ interface Leave {
   readonly status: 'pending' | 'approved' | 'rejected';
 }
 
-/** Leave: approved leave overlaps the period and no day was worked. Absent: no worked days (workedDaysText is ''). Else present. */
+/**
+ * Present: any worked day. Leave: approved leave overlaps the period and no day was worked. Absent
+ * needs a mark that says so: with no mark nobody has said anything yet, so it is "unmarked".
+ */
 export function wageStatus(
   memberId: string,
   workedDays: string,
   leave: readonly Leave[],
   start: string,
   end: string,
+  marks: Iterable<Mark>,
 ): WageStatus {
   const worked = workedDays.trim() !== '' && Number(workedDays) !== 0;
   // Approved leave only matters when no day was worked: a part-leave week is still paid for the days worked.
@@ -35,7 +39,11 @@ export function wageStatus(
     )
   )
     return 'leave';
-  return worked ? 'present' : 'absent';
+  if (worked) return 'present';
+  for (const m of marks)
+    if (m.memberId === memberId && m.status === 'absent' && m.day >= start && m.day <= end)
+      return 'absent';
+  return 'unmarked';
 }
 
 /** Days in the period on which at least one of these people was marked present or half. */

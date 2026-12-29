@@ -13,6 +13,8 @@ import {
   nextWagePeriod,
   rowTerms,
   startingRow,
+  unpaidDaysBefore,
+  wageChangesAfterPayment,
   wageDueOutstanding,
   wageLinePayload,
   planWageRuns,
@@ -31,7 +33,8 @@ import { usePayRule, workedDaysText } from '@/lib/company/calendar';
 import { useEmployeeActions } from '@/lib/company/employeeDetail';
 import { useEntryActions } from '@/lib/company/entryActions';
 import { todayIso, memberName, useCompanyView } from '@/lib/company/view';
-import { useAttendance } from '@/lib/company/workday';
+import { useAttendance, useAttendanceTouches } from '@/lib/company/workday';
+import { WageNotes } from '@/components/company/WageNotes';
 import { fillText } from '@/lib/company/wagesStrings';
 import { b55 } from '@/lib/company/b55Strings';
 import { useLocalized } from '@/lib/company/localized';
@@ -79,6 +82,7 @@ export default function CompanyWagesPage() {
   const actions = useEntryActions(groupId);
   const employee = useEmployeeActions(groupId);
   const attendance = useAttendance(groupId);
+  const touches = useAttendanceTouches(groupId);
   const rule = usePayRule(groupId);
   const { sites, onSites } = useWagesSites(groupId);
   const currency = view.currency as CurrencyCode;
@@ -113,7 +117,12 @@ export default function CompanyWagesPage() {
   );
   // Each person is paid from the day after their last paid day up to `end`, so no day is skipped
   // or locked; null = paid through `end`.
-  const periodOf = (memberId: string) => nextWagePeriod(view.entries, memberId, start, end);
+  // Someone never paid can start at their first worked day instead of the period on screen.
+  const [startFrom, setStartFrom] = useState<Record<string, string>>({});
+  const periodOf = (memberId: string) => {
+    const from = startFrom[memberId];
+    return nextWagePeriod(view.entries, memberId, from && from < start ? from : start, end);
+  };
   const startOf = (memberId: string): string => periodOf(memberId)?.start ?? start;
   const rateOf = (memberId: string): bigint => {
     const m = people.find((p) => p.id === memberId);
@@ -181,6 +190,7 @@ export default function CompanyWagesPage() {
     attendance,
     rule,
     defaultRate,
+    startFrom,
   ]);
 
   const statusOf = (memberId: string): WagesStatus =>
@@ -493,12 +503,22 @@ export default function CompanyWagesPage() {
                       const ticked = !!line && !skipped.has(m.id);
                       const isOpen = open.has(m.id) && !paid;
                       const name = memberName(m, 'Someone');
+                      const period = periodOf(m.id);
+                      const changes = wageChangesAfterPayment({
+                        entries: view.entries,
+                        touches,
+                        marks: attendance.values(),
+                        rule,
+                        memberId: m.id,
+                        start,
+                        end,
+                      });
                       const patch = (next: Partial<Row>): void => {
                         setDone(false);
                         setTerms((cur) => ({ ...cur, [m.id]: { ...row, ...next } }));
                       };
                       return (
-                        <div key={m.id} style={{ opacity: paid ? 0.5 : 1 }}>
+                        <div key={m.id} style={{ opacity: paid && changes.length === 0 ? 0.5 : 1 }}>
                           <label>
                             <input
                               type="checkbox"
@@ -582,6 +602,32 @@ export default function CompanyWagesPage() {
                               {isOpen ? '−' : '+'}
                             </button>
                           )}
+                          <WageNotes
+                            groupId={groupId}
+                            changes={changes}
+                            before={
+                              period
+                                ? unpaidDaysBefore(
+                                    view.entries,
+                                    attendance.values(),
+                                    m.id,
+                                    period.start,
+                                  )
+                                : null
+                            }
+                            entries={view.entries}
+                            viewer={{ isOwner: view.isOwner, meId: view.me?.id ?? null }}
+                            onStartFrom={(day) => {
+                              setDone(false);
+                              setStartFrom((cur) => ({ ...cur, [m.id]: day }));
+                              // Typed days were for the shorter period: fill them again.
+                              setTerms((cur) => {
+                                const next = { ...cur };
+                                delete next[m.id];
+                                return next;
+                              });
+                            }}
+                          />
                           {isOpen ? (
                             <div>
                               {line ? (

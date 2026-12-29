@@ -1660,6 +1660,7 @@ export interface UiStrings {
     wagesPresent: string;
     wagesLeave: string;
     wagesAbsent: string;
+    wagesNotMarked: string;
     wagesDailyTag: string;
     wagesFixedTag: string;
     wagesRateTimesDays: PluralForms;
@@ -5601,6 +5602,7 @@ const en: UiStrings = {
     wagesPresent: 'Present',
     wagesLeave: 'Leave',
     wagesAbsent: 'Absent',
+    wagesNotMarked: 'Not marked',
     wagesDailyTag: 'Daily',
     wagesFixedTag: 'Fixed',
     wagesRateTimesDays: { one: '{rate} × {n} day', other: '{rate} × {n} days' },

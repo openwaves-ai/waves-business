@@ -21,22 +21,22 @@ describe('wage status / working days boundaries', () => {
   });
   it('leave touching only the first or last day of the period counts; one day outside does not', () => {
     expect(
-      wageStatus('a', '', [approved('2026-10-20', '2026-11-01')], '2026-11-01', '2026-11-07'),
+      wageStatus('a', '', [approved('2026-10-20', '2026-11-01')], '2026-11-01', '2026-11-07', []),
     ).toBe('leave');
     expect(
-      wageStatus('a', '', [approved('2026-11-07', '2026-11-20')], '2026-11-01', '2026-11-07'),
+      wageStatus('a', '', [approved('2026-11-07', '2026-11-20')], '2026-11-01', '2026-11-07', []),
     ).toBe('leave');
     expect(
-      wageStatus('a', '3', [approved('2026-11-08', '2026-11-20')], '2026-11-01', '2026-11-07'),
+      wageStatus('a', '3', [approved('2026-11-08', '2026-11-20')], '2026-11-01', '2026-11-07', []),
     ).toBe('present');
     expect(
-      wageStatus('a', '3', [approved('2026-10-01', '2026-10-31')], '2026-11-01', '2026-11-07'),
+      wageStatus('a', '3', [approved('2026-10-01', '2026-10-31')], '2026-11-01', '2026-11-07', []),
     ).toBe('present');
   });
-  it('whitespace and 0.0 worked days read as absent; half a day is present', () => {
-    expect(wageStatus('a', '  ', [], 's', 'e')).toBe('absent');
-    expect(wageStatus('a', '0.0', [], 's', 'e')).toBe('absent');
-    expect(wageStatus('a', '0.5', [], 's', 'e')).toBe('present');
+  it('whitespace and 0.0 worked days read as not marked; half a day is present', () => {
+    expect(wageStatus('a', '  ', [], 's', 'e', [])).toBe('unmarked');
+    expect(wageStatus('a', '0.0', [], 's', 'e', [])).toBe('unmarked');
+    expect(wageStatus('a', '0.5', [], 's', 'e', [])).toBe('present');
   });
   it('teamWorkingDays counts distinct days inclusive of both ends, half counts, absent does not', () => {
     const m = (memberId: string, day: string, status: 'present' | 'half' | 'absent') => ({

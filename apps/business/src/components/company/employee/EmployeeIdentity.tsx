@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { directionalIcon, iconSize, Text, useTheme } from '@waves/ui';
 
 import { PersonAvatar } from '@/components/PersonAvatar';
-import { displayName, isGhost, type MemberRow } from '@/data/types';
+import { displayName, isAwaited, type MemberRow } from '@/data/types';
 import { isNotEmployed } from '@/data/companyEmployment';
 import { useStrings } from '@/i18n';
 import { companyInk } from '@/components/company/ink';
@@ -119,7 +119,7 @@ export function EmployeeIdentity({
       style={{ width: width - theme.spacing.lg * 2, flexDirection: 'row', gap: theme.spacing.md }}
     >
       <View style={{ width: AVATAR, height: AVATAR }}>
-        <PersonAvatar member={member} name={name} ghost={isGhost(member)} size={AVATAR} />
+        <PersonAvatar member={member} name={name} ghost={isAwaited(member)} size={AVATAR} />
         {activeToday ? (
           <View
             accessibilityLabel={t.company.overviewActiveToday}

@@ -535,7 +535,7 @@ function MemberScreen() {
             <Badge label={t.people.memberRefused} />
           ) : saveState === 'pending' && !isMe ? (
             <Badge label={t.people.memberNotSaved} />
-          ) : ghost ? (
+          ) : ghost && !member.left_at ? (
             <Badge label={inviteLabel(inviteStates.get(member.id), t) ?? t.notJoinedYet} />
           ) : null}
           {blocked ? <Badge label={t.blocked.badge} /> : null}

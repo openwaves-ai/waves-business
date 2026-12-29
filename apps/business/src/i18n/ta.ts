@@ -1519,6 +1519,7 @@ export const ta: UiStrings = {
     wagesPresent: 'வந்தவர்',
     wagesLeave: 'விடுப்பு',
     wagesAbsent: 'வராதவர்',
+    wagesNotMarked: 'குறிக்கப்படவில்லை',
     wagesDailyTag: 'தினசரி',
     wagesFixedTag: 'நிலையான',
     wagesRateTimesDays: { one: '{rate} × {n} நாள்', other: '{rate} × {n} நாட்கள்' },
