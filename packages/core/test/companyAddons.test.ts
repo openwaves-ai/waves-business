@@ -115,11 +115,11 @@ describe('projectSpend with split wages', () => {
         ],
       ],
     ]);
-    const spend = projectSpend([wage], split);
+    const spend = projectSpend([wage], split, []);
     expect(spend.get('a')).toBe(700n);
     expect(spend.get('b')).toBe(300n);
     expect(spend.has('legacy')).toBe(false);
-    expect(projectSpend([wage]).get('legacy')).toBe(1000n);
+    expect(projectSpend([wage], new Map(), []).get('legacy')).toBe(1000n);
   });
 });
 

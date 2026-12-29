@@ -11,6 +11,7 @@ import {
   tagUnitLabel,
   formatMinorInput,
   materialiseCompanyProjects,
+  materialiseVendors,
   materialiseWageSplits,
   MutationKind,
   packTags,
@@ -357,7 +358,13 @@ export default function CompanySettingsPage() {
     [mirror, groupId],
   );
   const spend = useMemo(
-    () => projectSpend(view.entries, materialiseWageSplits(mirror, NO_QUEUE, { groupId })),
+    () =>
+      projectSpend(
+        view.entries,
+        materialiseWageSplits(mirror, NO_QUEUE, { groupId }),
+        // Every bill, also those of a vendor removed later: the goods were still used.
+        materialiseVendors(mirror, NO_QUEUE, { groupId, myMemberId: null, isVendor: false }).lines,
+      ),
     [view.entries, mirror, groupId],
   );
   const [siteName, setSiteName] = useState('');
