@@ -84,8 +84,8 @@ answering 404. Not tried yet: an iPhone, a store build, and the real server and 
 
 ## Last scan
 
-2026-12-29, on the candidate **0914823**, which has the updates over the air and the Expo project. The scanner was not
-changed. It found the same as on d1c9480 and b575784 before; line numbers below are from 0914823.
+2026-12-29, on the candidate **4b05eae**, which has the updates over the air and the Expo project. The scanner was not
+changed. It found the same as on d1c9480 and b575784 before; line numbers below are from 4b05eae.
 
 - As the project is: **BLOCKED, 3 critical, 8 high, 3 medium. This run checks nothing for Apple.** The scanner looks
   for an iOS project folder, and since the share, watch and widget extensions were removed there is none in git.
