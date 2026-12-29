@@ -113,10 +113,11 @@ const queued = (seq: number, kind: string, payload: Record<string, unknown>): Qu
     clientCreatedAt: '2026-12-02T00:00:00Z',
   }) as unknown as QueuedMutation;
 
-describe('site spending with vendor bills', () => {
+describe('C0593 site spending with vendor bills', () => {
   it('counts approved bills in full, never the payments and advances that settle them', () => {
     const spend = projectSpend(entries, new Map(), lines());
     expect(spend.get('A')).toBe(1035000n);
+    expect(1000000n - spend.get('A')!).toBe(-35000n);
     expect(spend.get('B')).toBe(40000n);
     // The bill without a site belongs to no site.
     expect([...spend.keys()].sort()).toEqual(['A', 'B']);
@@ -125,7 +126,11 @@ describe('site spending with vendor bills', () => {
   it('puts a bill on its own date: November alone', () => {
     const november = <T extends { occurredOn: string }>(rows: readonly T[]): T[] =>
       rows.filter((r) => r.occurredOn.startsWith('2026-11'));
-    expect(projectSpend(november(entries), new Map(), november(lines())).get('A')).toBe(925000n);
+    const spent = (queue: readonly QueuedMutation[] = []) =>
+      projectSpend(november(entries), new Map(), november(lines(queue))).get('A');
+    expect(spent()).toBe(925000n);
+    const approve = { entryId: 'pending', to: 'approved', note: null };
+    expect(spent([queued(1, 'company_vendor_entry.review', approve)])).toBe(995000n);
   });
 
   it('a payment that carried a site would still not count', () => {
