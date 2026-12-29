@@ -167,6 +167,39 @@ export function unpaidBillsTotal(docs: readonly DocSummaryRow[]): bigint {
   return unpaidBills(docs).reduce((a, d) => a + billDueMinor(d.totalMinor, d.paidMinor), 0n);
 }
 
+/** Estimates still open: not deleted, not declined and not yet turned into a bill. */
+export function openEstimates<
+  T extends DocSummaryRow & { readonly convertedTo?: string | null | undefined },
+>(docs: readonly T[]): T[] {
+  return docs.filter(
+    (d) => !d.deleted && d.docType === 'estimate' && d.status !== 'declined' && !d.convertedTo,
+  );
+}
+
+/**
+ * The totals above the documents list, on the phone and the web. Money is counted from bills only:
+ * an estimate and the bill made from it are the same money. Open estimates are their own figure and
+ * never part of `total`. A removed document counts nowhere, a declined estimate neither.
+ */
+export function docTotals(
+  docs: readonly (DocSummaryRow & { readonly convertedTo?: string | null | undefined })[],
+) {
+  const bills = docs.filter((d) => !d.deleted && d.docType === 'bill');
+  const estimates = openEstimates(docs);
+  return {
+    total: { amount: bills.reduce((a, d) => a + d.totalMinor, 0n), count: bills.length },
+    unpaid: { amount: unpaidBillsTotal(bills), count: unpaidBills(bills).length },
+    paid: {
+      amount: bills.reduce((a, d) => a + d.paidMinor, 0n),
+      count: bills.filter((d) => d.paidMinor > 0n).length,
+    },
+    estimates: {
+      amount: estimates.reduce((a, d) => a + d.totalMinor, 0n),
+      count: estimates.length,
+    },
+  };
+}
+
 /** An unpaid bill whose due date is before `today` (both YYYY-MM-DD). No due date is never overdue. */
 export function isOverdueBill(doc: DocSummaryRow, today: string): boolean {
   return (

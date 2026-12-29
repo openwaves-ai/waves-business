@@ -3,6 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, View } from 'react-native';
 
 import {
+  isolateIn,
   docNumberLabel,
   inquiryAmount,
   inquiryDocs,
@@ -35,7 +36,7 @@ import { StatusScrollView } from '@/components/standard/StatusScrollView';
 export function InquiryDetail({ groupId, inquiryId }: { groupId: string; inquiryId: string }) {
   const goBack = useGoBack(`/group/${groupId}`);
   const theme = useTheme();
-  const { t } = useStrings();
+  const { t, locale } = useStrings();
   const s = t.companyClients;
   const clearance = useBottomClearance();
   const { confirm, choose } = useDialog();
@@ -147,7 +148,7 @@ export function InquiryDetail({ groupId, inquiryId }: { groupId: string; inquiry
                       {inquiry.title}
                     </Text>
                     <Text variant="caption" tone="muted">
-                      {`${inquiryLabel(inquiry.number)} · ${when(inquiry.inquiryDate, today)}`}
+                      {`${inquiryLabel(inquiry.number)} · ${isolateIn(locale, when(inquiry.inquiryDate, today))}`}
                     </Text>
                   </View>
                   <InquiryStatusPill status={status} />

@@ -2,7 +2,13 @@
 
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { dashboardStats, paidToVendors, type CompanyEntry, type MirrorWorkTask } from '@waves/core';
+import {
+  homeTasks,
+  dashboardStats,
+  paidToVendors,
+  type CompanyEntry,
+  type MirrorWorkTask,
+} from '@waves/core';
 
 import { useCompanyEntries, useCompanyProjects } from '@/data/companyEntries';
 import { useCompanyVendors, usePendingVendorBills } from '@/data/companyVendors';
@@ -137,10 +143,9 @@ export function useOverview(groupId: string, day: string): Overview {
 
     const siteName = new Map(projects.map((p) => [p.id, p.name]));
     // Today's tasks plus overdue ones still open, so the count matches each person's task list.
-    const todays = allTasks.filter(
-      (task) =>
-        ids.has(task.memberId) &&
-        (task.day === today || (task.day < today && task.status !== 'done')),
+    const counted = homeTasks(allTasks, access.assignees, access.meId);
+    const todays = counted.filter(
+      (task) => task.day === today || (task.day < today && task.status !== 'done'),
     );
     const open = todays
       // A blocked task is already an urgent escalation; it is not listed twice.
@@ -210,8 +215,8 @@ export function useOverview(groupId: string, day: string): Overview {
         amountMinor: bill.amount,
         at: Date.parse(bill.createdAt) || dayMs(bill.occurredOn),
       });
-    for (const task of allTasks)
-      if (ids.has(task.memberId) && task.status === 'blocked' && task.day <= today)
+    for (const task of counted)
+      if (task.status === 'blocked' && task.day <= today)
         rows.push({
           key: `t-${task.id}`,
           kind: 'blocked',

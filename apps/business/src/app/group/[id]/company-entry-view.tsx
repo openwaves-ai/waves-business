@@ -13,6 +13,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, View } from 'react-native';
 
 import {
+  isolateIn,
   advanceRecovered,
   flagsForEntry,
   format,
@@ -184,7 +185,7 @@ export default function CompanyEntryViewScreen() {
                           : view.isAdmin && owner
                             ? displayName(owner, null, null, t.misc.someone)
                             : null,
-                        showDate(entry.occurredOn, locale),
+                        isolateIn(locale, showDate(entry.occurredOn, locale)),
                         projects.find((p) => p.id === entry.projectId)?.name,
                         entry.calcMode === 'days_rate' && entry.days && entry.rateMinor !== null
                           ? fill(plural(locale, Number(entry.days), t.company.daysAt), {

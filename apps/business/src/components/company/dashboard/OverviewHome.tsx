@@ -6,6 +6,7 @@
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { View } from 'react-native';
+import { homeTasks } from '@waves/core';
 
 import { iconSize, useTheme } from '@waves/ui';
 
@@ -35,10 +36,9 @@ export function useOverviewHome(groupId: string) {
   const o = useOverview(groupId, todayIso());
   const now = new Date();
   const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  // Assignees, not people: managers can hold tasks too (owner sees employees + managers).
-  const ids = new Set(access.assignees.map((m) => m.id));
   const facts = taskFacts(
-    tasks.filter((x) => ids.has(x.memberId)),
+    // Assignees, not people: managers can hold tasks too. The viewer's own tasks count as well.
+    homeTasks(tasks, access.assignees, access.meId),
     todayIso(),
     hhmm,
   );

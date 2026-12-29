@@ -849,6 +849,7 @@ export const ta: UiStrings = {
     searchLabel: 'தேடு',
     searchPlaceholder: 'எண், பெயர் அல்லது தலைப்பால் தேடுங்கள்',
     addLabel: 'புதிது',
+    estimatesOpenTotal: 'இன்னும் பில்லாக மாற்றாத மதிப்பீடுகள்: {amount} ({n})',
     billsCount: { one: '{n} பில்', other: '{n} பில்கள்' },
     noDocsTitle: 'இன்னும் மதிப்பீடுகள் அல்லது பில்கள் இல்லை',
     noDocsBody: 'மதிப்பீடுகளை உருவாக்கி, பில்களைச் சேர்த்து, கட்டணங்களை ஒரே இடத்தில் கண்காணிக்கவும்.',

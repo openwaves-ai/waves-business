@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { MirrorCompanyDoc } from '@waves/core';
-import { filterDocs, searchDocs, statusLabel, summarise } from '../src/data/companyBillsView';
+import { docTotals, type MirrorCompanyDoc } from '@waves/core';
+import { filterDocs, searchDocs, statusLabel } from '../src/data/companyBillsView';
 
 const d = (o: Partial<MirrorCompanyDoc>) =>
   ({
@@ -20,16 +20,17 @@ const docs = [
 ];
 const fmt = (v: bigint) => String(v / 100n);
 
-describe('summarise', () => {
+describe('the totals tiles', () => {
   it('counts bills only for all', () => {
-    const s = summarise(filterDocs(docs, 'all'));
+    const s = docTotals(filterDocs(docs, 'all'));
     expect(s.total).toEqual({ amount: 10250000n, count: 3 });
     expect(s.unpaid).toEqual({ amount: 2400000n + 3500000n, count: 2 });
     expect(s.paid).toEqual({ amount: 1850000n + 2500000n, count: 2 });
+    expect(s.estimates).toEqual({ amount: 4500000n, count: 1 });
   });
   it('follows the filter', () => {
-    expect(summarise(filterDocs(docs, 'estimate')).total.count).toBe(0);
-    expect(summarise(filterDocs(docs, 'unpaid')).total.count).toBe(2);
+    expect(docTotals(filterDocs(docs, 'estimate')).total.count).toBe(0);
+    expect(docTotals(filterDocs(docs, 'unpaid')).total.count).toBe(2);
   });
 });
 
