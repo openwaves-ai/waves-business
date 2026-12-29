@@ -83,11 +83,16 @@ test.describe('company vendors slice (fixtures, no real account)', () => {
     });
     await page.goto(`/c/${GROUP}/vendors/${VENDOR}/pay`);
     await page.getByLabel(/^amount/i).fill('3500'); // 3,000 is owed
+    await page.getByRole('button', { name: /^cash$/i }).click();
+    await page.getByLabel(/^reference/i).fill('UTR 7');
     await page.getByRole('button', { name: /^record payment$/i }).click();
     await expect.poll(() => backend.mutations.length).toBe(2);
-    expect(backend.mutations.map((m) => [m.payload.kind, m.payload.amountMinor])).toEqual([
-      ['payment', '300000'],
-      ['advance', '50000'],
+    // The server takes a reference on the payment only.
+    expect(
+      backend.mutations.map(({ payload: p }) => [p.kind, p.amountMinor, p.method, p.reference]),
+    ).toEqual([
+      ['payment', '300000', 'cash', 'UTR 7'],
+      ['advance', '50000', 'cash', null],
     ]);
     expect(backend.mutations[0].payload.entryId).not.toBe(backend.mutations[1].payload.entryId);
   });

@@ -11,7 +11,14 @@ import { clearBody, en, tap } from './covD-F1-util';
 const s = vi.hoisted(() => ({
   balance: 300000n,
   failAdvance: true,
-  sent: [] as { entryId: string; kind: string; amountMinor: bigint; occurredOn: string }[],
+  sent: [] as {
+    entryId: string;
+    kind: string;
+    amountMinor: bigint;
+    occurredOn: string;
+    method: string | null;
+    reference: string | null;
+  }[],
   replace: vi.fn(),
   toast: vi.fn(),
   ids: 0,
@@ -53,7 +60,8 @@ vi.mock('@/components/company/vendors/forms', () => ({
   }),
   validIsoDate: () => true,
   VendorDateField: () => createElement('i', null, 'date-field'),
-  VendorField: () => null,
+  VendorField: (p: { label: string; onChange: (v: string) => void }) =>
+    createElement('button', { onClick: () => p.onChange('UTR 7') }, `type-${p.label}`),
 }));
 vi.mock('@waves/ui', async (original) => ({
   ...(await original<object>()),
@@ -105,6 +113,30 @@ describe('vendor payment above what is owed', () => {
     expect(s.replace).toHaveBeenCalledWith(
       `/group/g1/company-vendor-receipt?entryId=${s.sent[0]!.entryId}`,
     );
+  });
+
+  it('says on both parts how it was paid, and keeps the reference on the payment', async () => {
+    s.failAdvance = false;
+    await open();
+    await tap('type-3500');
+    await tap(v.mCash);
+    await tap(`type-${v.reference}`);
+    await tap(v.recordPayment);
+    expect(s.sent.map((p) => [p.kind, p.method, p.reference])).toEqual([
+      ['payment', 'cash', 'UTR 7'],
+      ['advance', 'cash', null],
+    ]);
+  });
+
+  it('asks how a pure advance was paid', async () => {
+    s.failAdvance = false;
+    await open();
+    await tap(v.advance);
+    await tap('type-3500');
+    await tap(v.mCash);
+    expect(document.body.textContent).not.toContain(`type-${v.reference}`);
+    await tap(v.recordPayment);
+    expect(s.sent.map((p) => [p.kind, p.method, p.reference])).toEqual([['advance', 'cash', null]]);
   });
 
   it('a fresh form uses fresh ids', async () => {

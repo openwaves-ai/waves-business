@@ -84,7 +84,8 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
               vendorEntryCreatePayload({
                 ...line,
                 ...part,
-                method: part.kind === 'payment' ? method : null,
+                method,
+                // The server takes a reference on a payment only.
                 reference: part.kind === 'payment' ? reference : null,
               }),
             ),
@@ -222,23 +223,21 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
           ) : null}
         </div>
         <div className="panel">
-          {kind === 'payment' ? (
-            <div className="field">
-              <span className="field-label">{s.paidBy}</span>
-              <div className="row-field">
-                {(['upi', 'bank', 'cash', 'other'] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    className={method === m ? 'btn brand' : 'btn soft'}
-                    onClick={() => setMethod(m)}
-                  >
-                    {f.methods[m]}
-                  </button>
-                ))}
-              </div>
+          <div className="field">
+            <span className="field-label">{s.paidBy}</span>
+            <div className="row-field">
+              {(['upi', 'bank', 'cash', 'other'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className={method === m ? 'btn brand' : 'btn soft'}
+                  onClick={() => setMethod(m)}
+                >
+                  {f.methods[m]}
+                </button>
+              ))}
             </div>
-          ) : null}
+          </div>
           <Field type="date" label={s.date} value={date} onChange={setDate} maxLength={10} />
           {kind === 'payment' ? (
             <Field label={s.reference} value={reference} onChange={setReference} maxLength={64} />

@@ -86,7 +86,8 @@ function PaymentForm() {
         add.mutateAsync({
           ...base,
           ...part,
-          method: part.kind === 'payment' ? method : null,
+          method,
+          // The server takes a reference on a payment only.
           reference: part.kind === 'payment' ? reference : null,
         }),
       );
@@ -204,23 +205,19 @@ function PaymentForm() {
               ) : null}
             </StandardCard>
             <StandardCard style={{ gap: theme.spacing.md }}>
-              {kind === 'payment' ? (
-                <>
-                  <FieldLabel>{s.paidBy}</FieldLabel>
-                  <SegmentedPills
-                    options={[
-                      ...(deviceSupportsUpi() || method === 'upi'
-                        ? [{ value: 'upi' as const, label: s.mUpi }]
-                        : []),
-                      { value: 'bank', label: s.mBank },
-                      { value: 'cash', label: s.mCash },
-                      { value: 'other', label: s.mOther },
-                    ]}
-                    value={method}
-                    onChange={setMethod}
-                  />
-                </>
-              ) : null}
+              <FieldLabel>{s.paidBy}</FieldLabel>
+              <SegmentedPills
+                options={[
+                  ...(deviceSupportsUpi() || method === 'upi'
+                    ? [{ value: 'upi' as const, label: s.mUpi }]
+                    : []),
+                  { value: 'bank', label: s.mBank },
+                  { value: 'cash', label: s.mCash },
+                  { value: 'other', label: s.mOther },
+                ]}
+                value={method}
+                onChange={setMethod}
+              />
               <VendorDateField label={s.date} value={date} onChange={setDate} />
               {kind === 'payment' ? (
                 <VendorField
