@@ -506,6 +506,19 @@ export interface WebStrings {
     languageFootnote: string;
   };
   /** Taking the ledger away (ADR-012). */
+  /** The page behind the "stop emails" link of a mail; read signed out. */
+  unsubscribe: {
+    title: string;
+    body: string;
+    action: string;
+    working: string;
+    doneTitle: string;
+    doneBody: string;
+    invalidTitle: string;
+    invalidBody: string;
+    failed: string;
+    retry: string;
+  };
   exportData: {
     json: string;
     /**
@@ -1032,6 +1045,20 @@ const en: WebStrings = {
     languageFootnote:
       "Your browser's language is the default, and choosing one here only changes Waves Business. Amounts and dates still follow where you are.",
   },
+  unsubscribe: {
+    title: 'Stop these emails?',
+    body: 'This stops Waves and Waves Business emails to {address}, including sign-in alerts.',
+    action: 'Stop these emails',
+    working: 'Stopping…',
+    doneTitle: 'Emails stopped',
+    doneBody:
+      'We will not send Waves or Waves Business emails to this address any more. Sign-in codes you ask for still arrive.',
+    invalidTitle: 'This link does not work',
+    invalidBody:
+      'The link is incomplete or not valid. Open one of our emails and use the link in it again.',
+    failed: 'That did not work. Check your connection and try again.',
+    retry: 'Try again',
+  },
   exportData: {
     json: 'Download JSON',
     row: 'Export data',
@@ -1552,6 +1579,20 @@ const ta: WebStrings = {
     languageFootnote:
       'உங்கள் உலாவியின் மொழியே இயல்புநிலை; இங்கே தேர்ந்தெடுப்பது Waves Business-ஐ மட்டுமே மாற்றும். தொகைகளும் தேதிகளும் நீங்கள் இருக்கும் இடத்தையே பின்பற்றும்.',
   },
+  unsubscribe: {
+    title: 'இந்த மின்னஞ்சல்களை நிறுத்தவா?',
+    body: '{address} முகவரிக்கு வரும் Waves, Waves Business மின்னஞ்சல்கள், உள்நுழைவு எச்சரிக்கைகள் உட்பட, நிறுத்தப்படும்.',
+    action: 'மின்னஞ்சல்களை நிறுத்து',
+    working: 'நிறுத்துகிறது…',
+    doneTitle: 'மின்னஞ்சல்கள் நிறுத்தப்பட்டன',
+    doneBody:
+      'இந்த முகவரிக்கு இனி Waves அல்லது Waves Business மின்னஞ்சல்களை அனுப்ப மாட்டோம். நீங்கள் கேட்கும் உள்நுழைவுக் குறியீடுகள் தொடர்ந்து வரும்.',
+    invalidTitle: 'இந்த இணைப்பு வேலை செய்யவில்லை',
+    invalidBody:
+      'இணைப்பு முழுமையாக இல்லை அல்லது செல்லுபடியாகாது. எங்கள் மின்னஞ்சல் ஒன்றைத் திறந்து அதிலுள்ள இணைப்பை மீண்டும் பயன்படுத்தவும்.',
+    failed: 'அது நடக்கவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.',
+    retry: 'மீண்டும் முயல்',
+  },
   exportData: {
     json: 'JSON பதிவிறக்கு',
     row: 'தரவை ஏற்றுமதி செய்',
@@ -2055,6 +2096,19 @@ const hi: WebStrings = {
     sectionHelp: 'सहायता',
     languageFootnote:
       'आपके ब्राउज़र की भाषा ही डिफ़ॉल्ट है, और यहाँ चुनने से सिर्फ़ Waves Business बदलता है। रकम और तारीखें वहीं के हिसाब से चलेंगी जहाँ आप हैं।',
+  },
+  unsubscribe: {
+    title: 'ये ईमेल बंद करें?',
+    body: 'इससे {address} पर आने वाले Waves और Waves Business के ईमेल बंद हो जाएँगे, साइन-इन अलर्ट भी.',
+    action: 'ये ईमेल बंद करें',
+    working: 'बंद हो रहे हैं…',
+    doneTitle: 'ईमेल बंद हो गए',
+    doneBody:
+      'अब हम इस पते पर Waves या Waves Business के ईमेल नहीं भेजेंगे. आपके माँगे हुए साइन-इन कोड आते रहेंगे.',
+    invalidTitle: 'यह लिंक काम नहीं करता',
+    invalidBody: 'लिंक अधूरा है या मान्य नहीं है. हमारा कोई ईमेल खोलें और उसमें दिया लिंक फिर से इस्तेमाल करें.',
+    failed: 'यह नहीं हो पाया. अपना इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें.',
+    retry: 'फिर कोशिश करें',
   },
   exportData: {
     json: 'JSON डाउनलोड करें',
@@ -2584,6 +2638,20 @@ const ar: WebStrings = {
     sectionHelp: 'المساعدة',
     languageFootnote:
       'لغة متصفّحك هي الافتراضية، والاختيار هنا يغيّر Waves Business وحده. تبقى المبالغ والتواريخ تابعة لمكانك.',
+  },
+  unsubscribe: {
+    title: 'إيقاف هذه الرسائل؟',
+    body: 'سيوقف هذا رسائل Waves وWaves Business البريدية إلى {address}، بما فيها تنبيهات تسجيل الدخول.',
+    action: 'إيقاف هذه الرسائل',
+    working: 'جارٍ الإيقاف…',
+    doneTitle: 'تم إيقاف الرسائل',
+    doneBody:
+      'لن نرسل رسائل Waves أو Waves Business البريدية إلى هذا العنوان بعد الآن. ستصلك رموز تسجيل الدخول التي تطلبها كالمعتاد.',
+    invalidTitle: 'هذا الرابط لا يعمل',
+    invalidBody:
+      'الرابط غير مكتمل أو غير صالح. افتح إحدى رسائلنا واستخدم الرابط الموجود فيها مرة أخرى.',
+    failed: 'لم ينجح ذلك. تحقق من اتصالك وحاول مرة أخرى.',
+    retry: 'حاول مرة أخرى',
   },
   exportData: {
     json: 'تنزيل JSON',

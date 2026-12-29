@@ -45,7 +45,8 @@ export function NamePrompt() {
     };
   }, [userId]);
 
-  if (!open || !userId || pathname === '/auth/callback') return null;
+  // Nor over the page an email's "stop" link opens: that visit is about one thing.
+  if (!open || !userId || pathname === '/auth/callback' || pathname === '/unsubscribe') return null;
 
   const close = () => {
     try {

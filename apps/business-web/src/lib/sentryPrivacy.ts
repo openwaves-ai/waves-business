@@ -30,3 +30,11 @@ export const SENTRY_DATA_COLLECTION: DataCollection = {
   queues: false,
   stackFrameVariables: false,
 };
+
+const UNREPORTED = '/unsubscribe';
+
+/** A page whose address holds somebody's email address: no crash reports and no timings from it. */
+export const isUnreportedPath = (pathname: string): boolean => pathname.startsWith(UNREPORTED);
+
+/** The same for the server, where the path can sit in any field of an event. */
+export const isUnreported = (event: unknown): boolean => JSON.stringify(event).includes(UNREPORTED);

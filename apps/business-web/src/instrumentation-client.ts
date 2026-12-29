@@ -19,11 +19,12 @@ import * as Sentry from '@sentry/nextjs';
 
 import { scrub } from '@waves/core';
 
-import { SENTRY_DATA_COLLECTION } from '@/lib/sentryPrivacy';
+import { isUnreportedPath, SENTRY_DATA_COLLECTION } from '@/lib/sentryPrivacy';
 
 const DSN = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
-if (DSN) {
+// The unsubscribe page has somebody's address in its URL, and nothing is worth reporting from it.
+if (DSN && !isUnreportedPath(window.location.pathname)) {
   Sentry.init({
     dsn: DSN,
     environment: process.env.NEXT_PUBLIC_ENV ?? process.env.NODE_ENV,
