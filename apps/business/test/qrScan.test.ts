@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { INVITE_HOST } from '@/lib/webUrl';
 
 const native = vi.hoisted(() => ({
   platform: { OS: 'ios' },
@@ -39,38 +40,38 @@ describe('cameraAvailable', () => {
 
 describe('tokenFromScan', () => {
   it('extracts tokens from the supported HTTPS and app deep-link invite URLs', () => {
-    expect(tokenFromScan(' https://app.wavs.co.in/join?token=abc123 ')).toBe('abc123');
-    expect(tokenFromScan('https://APP.WAVS.CO.IN/join/?token=a%20b')).toBe('a b');
-    expect(tokenFromScan('waves://join?token=wave-token')).toBe('wave-token');
-    expect(tokenFromScan('waves:///join?token=triple-slash')).toBe('triple-slash');
+    expect(tokenFromScan(` https://${INVITE_HOST}/join?token=abc123 `)).toBe('abc123');
+    expect(tokenFromScan(`https://${INVITE_HOST.toUpperCase()}/join/?token=a%20b`)).toBe('a b');
+    expect(tokenFromScan('wavesbusiness://join?token=wave-token')).toBe('wave-token');
+    expect(tokenFromScan('wavesbusiness:///join?token=triple-slash')).toBe('triple-slash');
   });
 
   it('reads the fragment form the invite QR actually paints', () => {
     // `groupJoinLink` writes `…/join#<token>`: the token stays in the fragment
     // so it never reaches a server, a proxy or a Referer header. This is the
     // shape every QR in the app encodes, so it is the one that matters most.
-    expect(tokenFromScan('https://app.wavs.co.in/join#frag-token')).toBe('frag-token');
-    expect(tokenFromScan(' https://APP.WAVS.CO.IN/join/#a%20b ')).toBe('a b');
-    expect(tokenFromScan('waves://join#deep-frag')).toBe('deep-frag');
-    expect(tokenFromScan('waves:///join#triple-frag')).toBe('triple-frag');
+    expect(tokenFromScan(`https://${INVITE_HOST}/join#frag-token`)).toBe('frag-token');
+    expect(tokenFromScan(` https://${INVITE_HOST.toUpperCase()}/join/#a%20b `)).toBe('a b');
+    expect(tokenFromScan('wavesbusiness://join#deep-frag')).toBe('deep-frag');
+    expect(tokenFromScan('wavesbusiness:///join#triple-frag')).toBe('triple-frag');
   });
 
   it('reads the older path form the web app still serves', () => {
-    expect(tokenFromScan('https://app.wavs.co.in/join/path-token')).toBe('path-token');
-    expect(tokenFromScan('https://app.wavs.co.in/join/path-token/')).toBe('path-token');
-    expect(tokenFromScan('waves://join/deep-path')).toBe('deep-path');
-    expect(tokenFromScan('waves:///join/triple-path')).toBe('triple-path');
+    expect(tokenFromScan(`https://${INVITE_HOST}/join/path-token`)).toBe('path-token');
+    expect(tokenFromScan(`https://${INVITE_HOST}/join/path-token/`)).toBe('path-token');
+    expect(tokenFromScan('wavesbusiness://join/deep-path')).toBe('deep-path');
+    expect(tokenFromScan('wavesbusiness:///join/triple-path')).toBe('triple-path');
   });
 
   it('rejects join URLs that carry no token in any of the three places', () => {
     for (const data of [
-      'https://app.wavs.co.in/join',
-      'https://app.wavs.co.in/join/',
-      'https://app.wavs.co.in/join#',
-      'https://app.wavs.co.in/join#%20',
+      `https://${INVITE_HOST}/join`,
+      `https://${INVITE_HOST}/join/`,
+      `https://${INVITE_HOST}/join#`,
+      `https://${INVITE_HOST}/join#%20`,
       // A token is one path segment; a deeper path is some other page of ours.
-      'https://app.wavs.co.in/join/a/b',
-      'waves://join',
+      `https://${INVITE_HOST}/join/a/b`,
+      'wavesbusiness://join',
     ]) {
       expect(tokenFromScan(data)).toBeNull();
     }
@@ -80,13 +81,18 @@ describe('tokenFromScan', () => {
     for (const data of [
       '',
       'not a url',
-      'http://app.wavs.co.in/join?token=abc',
+      `http://${INVITE_HOST}/join?token=abc`,
       'https://evil.example/join?token=abc',
-      'https://app.wavs.co.in/not-join?token=abc',
-      'waves://evil.example/join?token=abc',
+      `https://${INVITE_HOST}/not-join?token=abc`,
+      'wavesbusiness://evil.example/join?token=abc',
+      // The personal app's own links.
+      'waves://join#abc',
+      'waves:///join/abc',
+      'waves://join?token=abc',
+      'exp+waves://join#abc',
       'mailto:test@example.com?token=abc',
-      'https://app.wavs.co.in/join?token=',
-      'https://app.wavs.co.in/join?token=%20%20',
+      `https://${INVITE_HOST}/join?token=`,
+      `https://${INVITE_HOST}/join?token=%20%20`,
     ]) {
       expect(tokenFromScan(data)).toBeNull();
     }
@@ -110,37 +116,37 @@ describe('tokenFromScan', () => {
     // is the one the person can see in the link they were sent, so any winner
     // is a token they did not choose. A genuine link carries exactly one shape,
     // so there is nothing real to lose by refusing.
-    expect(tokenFromScan('https://app.wavs.co.in/join?token=EVIL#GENUINE')).toBeNull();
-    expect(tokenFromScan('https://app.wavs.co.in/join?token=abc#token=evil')).toBeNull();
-    expect(tokenFromScan('https://app.wavs.co.in/join?other=1&token=abc#frag')).toBeNull();
-    expect(tokenFromScan('https://app.wavs.co.in/join/path-token#frag')).toBeNull();
-    expect(tokenFromScan('https://app.wavs.co.in/join/path-token?token=query-token')).toBeNull();
+    expect(tokenFromScan(`https://${INVITE_HOST}/join?token=EVIL#GENUINE`)).toBeNull();
+    expect(tokenFromScan(`https://${INVITE_HOST}/join?token=abc#token=evil`)).toBeNull();
+    expect(tokenFromScan(`https://${INVITE_HOST}/join?other=1&token=abc#frag`)).toBeNull();
+    expect(tokenFromScan(`https://${INVITE_HOST}/join/path-token#frag`)).toBeNull();
+    expect(tokenFromScan(`https://${INVITE_HOST}/join/path-token?token=query-token`)).toBeNull();
   });
 
   it('accepts two shapes that agree, because nothing is in dispute', () => {
-    expect(tokenFromScan('https://app.wavs.co.in/join/same?token=same')).toBe('same');
-    expect(tokenFromScan('https://app.wavs.co.in/join?token=same#same')).toBe('same');
+    expect(tokenFromScan(`https://${INVITE_HOST}/join/same?token=same`)).toBe('same');
+    expect(tokenFromScan(`https://${INVITE_HOST}/join?token=same#same`)).toBe('same');
     // Percent-encoding is a spelling, not a different token: both sides are
     // compared after decoding.
-    expect(tokenFromScan('https://app.wavs.co.in/join?token=a%20b#a b')).toBe('a b');
+    expect(tokenFromScan(`https://${INVITE_HOST}/join?token=a%20b#a b`)).toBe('a b');
   });
 
   it('treats a shape that cleans away to nothing as absent, not as an empty answer', () => {
     // A chat client that rewrites a forwarded link into `?token=` with nothing
     // in it must not blank out the token that is really there in the fragment.
-    expect(tokenFromScan('https://app.wavs.co.in/join?token=%20%20#realtoken')).toBe('realtoken');
-    expect(tokenFromScan('https://app.wavs.co.in/join?token=#realtoken')).toBe('realtoken');
-    expect(tokenFromScan('https://app.wavs.co.in/join?token=abc#')).toBe('abc');
+    expect(tokenFromScan(`https://${INVITE_HOST}/join?token=%20%20#realtoken`)).toBe('realtoken');
+    expect(tokenFromScan(`https://${INVITE_HOST}/join?token=#realtoken`)).toBe('realtoken');
+    expect(tokenFromScan(`https://${INVITE_HOST}/join?token=abc#`)).toBe('abc');
   });
 
   it('keeps malformed percent-encoding as the trimmed raw non-empty token', () => {
-    expect(tokenFromScan('https://app.wavs.co.in/join?token=%E0%A4%A')).toBe('%E0%A4%A');
-    expect(tokenFromScan('https://app.wavs.co.in/join?token=%E0%A4%A%20')).toBe('%E0%A4%A%20');
+    expect(tokenFromScan(`https://${INVITE_HOST}/join?token=%E0%A4%A`)).toBe('%E0%A4%A');
+    expect(tokenFromScan(`https://${INVITE_HOST}/join?token=%E0%A4%A%20`)).toBe('%E0%A4%A%20');
   });
 
   it('rejects non-invite QR payloads quickly even in a large scan batch', () => {
     const payloads = Array.from({ length: 1_000 }, (_, index) =>
-      index === 999 ? 'https://app.wavs.co.in/join?token=last' : `https://example.com/${index}`,
+      index === 999 ? `https://${INVITE_HOST}/join?token=last` : `https://example.com/${index}`,
     );
 
     const tokens = payloads.map(tokenFromScan).filter((token): token is string => token !== null);

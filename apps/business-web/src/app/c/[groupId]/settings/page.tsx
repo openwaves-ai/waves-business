@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 
 import {
+  presetTagLabel,
+  tagUnitLabel,
   formatMinorInput,
   materialiseCompanyProjects,
   materialiseWageSplits,
@@ -21,7 +23,6 @@ import {
 import { CapitalCaps } from '@/components/company/CapitalCaps';
 import { groupDistanceUnit } from '@/lib/company/distanceUnit';
 import { categoryName } from '@/lib/company/labels';
-import { presetTagLabel, tagUnitLabel } from '@/lib/company/tagWords';
 import { useCalendarStrings } from '@/lib/company/useCompanyStrings';
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
 import { fill, plural } from '@/i18n';
@@ -916,7 +917,13 @@ export default function CompanySettingsPage() {
                       disabled={busy || readOnly || !tagName.trim()}
                       onClick={() => {
                         const label = tagName.trim().slice(0, 40);
-                        if (tags.some((x) => x.label.toLowerCase() === label.toLowerCase()))
+                        if (
+                          tags.some((x) =>
+                            [x.label, presetTagLabel(tagWords, x)].some(
+                              (n) => n.toLowerCase() === label.toLowerCase(),
+                            ),
+                          )
+                        )
                           return setTagName('');
                         // The server owns key validity; this slug stays inside the key pattern.
                         let key =

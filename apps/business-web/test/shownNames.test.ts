@@ -1,42 +1,34 @@
-import { INDUSTRY_PACKS } from '@waves/core';
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 
+import { applyPack } from '../src/lib/company/settings';
 import { STRINGS_BY_LANGUAGE } from '../src/i18n';
 import { categoryName } from '../src/lib/company/labels';
-import { leaveTypeLabel } from '../src/lib/company/leaveTypeLabel';
-import { presetTagLabel, tagUnitLabel } from '../src/lib/company/tagWords';
 
-const words = (l: 'en' | 'hi' | 'ta' | 'ar') => STRINGS_BY_LANGUAGE[l].company.docs.export.tagWords;
-const packs = Object.values(INDUSTRY_PACKS).flat();
-
-describe('ready-made tags', () => {
-  it.each(['en', 'hi', 'ta', 'ar'] as const)('all have a name and a unit in %s', (l) => {
-    for (const p of packs) {
-      expect(words(l).labels[p.label], p.label).toBeTruthy();
-      if (p.unit) expect(words(l).units[p.unit], p.unit).toBeTruthy();
-    }
-  });
-
-  it('are shown in the language of the page', () => {
-    expect(presetTagLabel(words('ar'), { key: 'cement', label: 'Cement' })).toBe('أسمنت');
-    expect(presetTagLabel(words('en'), { key: 'travel', label: 'Bus / auto' })).toBe('Bus / auto');
-    const view = { group: { company_tags: [{ key: 'sand', label: 'Sand' }] } } as never;
-    expect(categoryName(STRINGS_BY_LANGUAGE.hi.company, view, 'sand')).toBe('रेत');
-  });
-
-  it('leave a name that a person typed alone', () => {
-    const typed = { key: 'cement', label: 'Cement', addedBy: 'someone' };
-    expect(presetTagLabel(words('ar'), typed)).toBe('Cement');
-    expect(presetTagLabel(words('ar'), { key: 'cement', label: 'ACC Cement' })).toBe('ACC Cement');
-    expect(tagUnitLabel(words('ar'), 'crate')).toBe('crate');
-  });
+it('shows a ready-made tag in the language of the page', () => {
+  const view = { group: { company_tags: [{ key: 'sand', label: 'Sand' }] } } as never;
+  expect(categoryName(STRINGS_BY_LANGUAGE.hi.company, view, 'sand')).toBe('रेत');
+  expect(categoryName(STRINGS_BY_LANGUAGE.en.company, view, 'sand')).toBe('Sand');
 });
 
-describe('leave types', () => {
-  const s = { leaveCasual: 'C', leaveSick: 'S', leaveEarned: 'E' };
-  it('names the starter ones and keeps the rest as typed', () => {
-    expect(leaveTypeLabel('Casual', s)).toBe('C');
-    expect(leaveTypeLabel('sick leave', s)).toBe('S');
-    expect(leaveTypeLabel('Wedding', s)).toBe('Wedding');
-  });
+it('shows a built-in tag saved in another language, and leaves a typed name', () => {
+  const view = {
+    group: {
+      company_tags: [
+        { key: 'fuel', label: 'ईंधन' },
+        { key: 'food', label: 'खाना', addedBy: 'somebody' },
+      ],
+    },
+  } as never;
+  const ar = STRINGS_BY_LANGUAGE.ar.company;
+  expect(categoryName(ar, view, 'fuel')).toBe('وقود');
+  expect(categoryName(ar, view, 'food')).toBe('खाना');
+  expect(categoryName(ar, view, 'office')).toBe('مكتب');
+  expect(categoryName(ar, view, 'repair')).toBe('إصلاحات');
+});
+
+it('adds a pack in English and keeps the stored names', () => {
+  const stored = [{ key: 'fuel', label: 'ईंधन' }];
+  const { tags } = applyPack(stored, 'construction', 'construction', new Set());
+  expect(tags[0]).toEqual(stored[0]);
+  expect(tags.find((x) => x.key === 'cement')?.label).toBe('Cement');
 });

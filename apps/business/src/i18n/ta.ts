@@ -1,4 +1,6 @@
 /** ta strings. Loaded on demand by `./index` (see `stringsFor`), so a phone reading another language never evaluates this table. */
+import { LEAVE_TYPE_NAMES } from '@waves/core';
+
 import { familyTa } from './family';
 import { claimTa } from './claim';
 import type { UiStrings } from './index';
@@ -52,8 +54,9 @@ export const ta: UiStrings = {
     nothingDue: 'நிலுவை எதுவும் இல்லை',
     nothingOverdue: 'தாமதம் எதுவும் இல்லை',
     nothingUpcoming: 'வரவிருப்பது எதுவும் இல்லை',
-    leaveCasual: 'சாதாரண விடுப்பு',
-    leaveSick: 'நோய்விடுப்பு',
+    leaveTypeNames: LEAVE_TYPE_NAMES.ta,
+    leaveCasual: LEAVE_TYPE_NAMES.ta.casual,
+    leaveSick: LEAVE_TYPE_NAMES.ta.sick,
     leaveOther: 'மற்றவை',
     halfDay: 'அரை நாள்',
     statusPending: 'நிலுவையில்',
@@ -1596,16 +1599,6 @@ export const ta: UiStrings = {
     companyPaidDirect: 'வணிகம் (நேரடியாகச் செலுத்தியது)',
     companyPaidPoolHint: 'உங்கள் பணக் கையிருப்பிலிருந்து செலுத்தப்பட்டது',
     companySpentMonth: 'இந்த மாத வணிகச் செலவு',
-    catMaterials: 'பொருட்கள்',
-    catRepairs: 'பழுதுபார்ப்பு',
-    catRent: 'வாடகை',
-    catUtilities: 'அத்தியாவசிய சேவைகள்',
-    catEquipment: 'உபகரணங்கள்',
-    catFuel: 'எரிபொருள்',
-    catTransport: 'போக்குவரத்து',
-    catTravel: 'பயணம்',
-    catFood: 'உணவு',
-    catOffice: 'அலுவலகம்',
     catOther: 'மற்றவை',
     amountToPay: 'செலுத்த வேண்டிய தொகை',
     expensesPending: { one: '{n} செலவு நிலுவையில்', other: '{n} செலவுகள் நிலுவையில்' },
@@ -1620,7 +1613,6 @@ export const ta: UiStrings = {
     tileSummary: 'ஊழியர் சுருக்கம்',
     detailPrivacyTitle: 'ஊழியர்கள் தங்கள் பதிவுகளை மட்டுமே பார்ப்பர்.',
     detailPrivacyBody: 'அவர்கள் செலவுகளைச் சேர்க்கவும் செலுத்தும் நிலையைப் பார்க்கவும் முடியும்.',
-    catStay: 'தங்குமிடம்',
     kindGive: 'பணம் கொடுக்க',
     kindSubGive: 'முன்பணம் / திருப்பி',
     kindSubSpent: 'செலவைப் பதிவு செய்',
@@ -2648,17 +2640,12 @@ export const ta: UiStrings = {
     involvesMe: 'என்னைச் சார்ந்தவை மட்டும்',
     involvesMeBody:
       'நீங்கள் கொடுக்க வேண்டியபோது, உங்களுக்கு வர வேண்டியபோது, அல்லது உங்களைக் குறிப்பிட்டபோது அறிவிப்பு — ஒவ்வொரு பதிவுக்கும் அல்ல.',
-    digest: 'தினசரி சுருக்கம்',
-    digestBody: 'மற்ற அனைத்தும், தொடர்ச்சியாக அல்லாமல் நாளுக்கு ஒரு அறிவிப்பாகத் தொகுத்து.',
     companyUpdates: 'வணிக அறிவிப்புகள்',
     companyUpdatesBody: 'உங்கள் வணிகத்தின் விடுப்பு, செலவு, கட்டணம், பணிகள், நாட்காட்டி, புகார்கள்.',
     emailSection: 'மின்னஞ்சல் வழியாக',
     emailAll: 'மின்னஞ்சல் அனுப்பவும்',
     emailAllBody:
       'தீர்வுகள், நினைவூட்டல்கள், வாராந்திரச் சுருக்கம். புதிய உள்நுழைவு பற்றிய பாதுகாப்பு எச்சரிக்கை இது எதுவாக இருந்தாலும் வரும்.',
-    weeklyEmail: 'வாராந்திர மின்னஞ்சல் சுருக்கம்',
-    weeklyEmailBody:
-      'உங்கள் நிகர பாக்கியும் நிலுவையிலுள்ள உறுதிப்படுத்தல்களும், வாரம் ஒருமுறை. இயல்பாக நிறுத்தத்தில்.',
     rowOn: 'இயக்கத்தில்',
     rowOff: 'முடக்கத்தில்',
     rowOffInPhone: 'ஃபோன் அமைப்புகளில் முடக்கத்தில்',

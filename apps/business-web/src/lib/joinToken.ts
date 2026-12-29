@@ -4,6 +4,8 @@ export function extractJoinToken(input: string): string | null {
   if (!value) return null;
   try {
     const url = new URL(value, 'https://waves.invalid');
+    // An invite on the scheme of Waves, the personal app, is not one to a business.
+    if (url.protocol === 'waves:' || url.protocol === 'exp+waves:') return null;
     const hash = decodeURIComponent(url.hash.replace(/^#/, '')).trim();
     if (hash) return hash;
     const parts = url.pathname.split('/').filter(Boolean);

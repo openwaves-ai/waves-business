@@ -68,6 +68,8 @@ export function parseResumableLink(url: string): Pick<PendingLink, 'path' | 'bas
       return { path: `/voice?${out}`, base, key: hn ?? heard };
     }
     if (base === 'join') {
+      // An invite on the scheme of Waves belongs to that app.
+      if (scheme === 'waves' || scheme === 'exp+waves') return null;
       const token = q.get('token');
       if (token === null || !SAFE_ID.test(token)) return null;
       out.set('token', token);

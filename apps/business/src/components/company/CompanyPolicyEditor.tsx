@@ -62,7 +62,7 @@ export function CompanyPolicyEditor({ groupId, view }: { groupId: string; view: 
       title: t.company.formCategory,
       options: [
         { id: 'allowance', label: t.company.bata },
-        ...tags.ranked.map((tag) => ({ id: tag.key, label: tag.label })),
+        ...tags.ranked.map((tag) => ({ id: tag.key, label: tags.show(tag) })),
       ],
     });
     if (!target) return;

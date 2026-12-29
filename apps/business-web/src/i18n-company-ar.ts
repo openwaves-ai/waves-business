@@ -1,5 +1,5 @@
 /** ar translation of the company space and the Me page (generated once, edit freely). */
-import { tagWordsAr } from './lib/company/tagWords';
+import { TAG_WORDS } from '@waves/core';
 import type { CompanyStrings } from './i18n-company';
 import { pagesAr } from './i18n-company-pages-ar';
 import type { MeStrings } from './i18n-me';
@@ -1106,18 +1106,7 @@ export const companyAr: CompanyStrings = {
       workExport: 'تصدير التقرير',
       workExportRange: 'الفترة الزمنية',
       workReportType: 'نوع التقرير',
-      tagWords: tagWordsAr,
-      catMaterials: 'مواد',
-      catRepairs: 'إصلاحات',
-      catRent: 'إيجار',
-      catUtilities: 'خدمات',
-      catEquipment: 'معدات',
-      catFuel: 'وقود',
-      catTransport: 'نقل',
-      catTravel: 'سفر',
-      catFood: 'طعام',
-      catOffice: 'مكتب',
-      catStay: 'إقامة',
+      tagWords: TAG_WORDS.ar,
       catOther: 'أخرى',
       kAdvance: 'سلفة مُعطاة',
       kWriteoff: 'سلفة مشطوبة',

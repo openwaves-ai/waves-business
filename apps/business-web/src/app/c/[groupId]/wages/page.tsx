@@ -44,14 +44,14 @@ import { AdminsOnly } from '@/components/company/Bits';
 import { useStrings } from '@/i18n-context';
 import { plural } from '@/i18n';
 import { useWagesStrings } from '@/lib/company/useCompanyStrings';
+import { wagesStatus, type WagesStatus } from '@/lib/company/wagesStatus';
 import { useWagesSites } from '@/lib/company/wagesSites';
 import { money } from '@/lib/money';
 import { friendlyError } from '@/lib/errors';
 import { formatDay } from '@/lib/company/dates';
 
 type Span = 'week' | 'last' | 'month';
-type Status = 'present' | 'leave' | 'absent';
-type Filter = 'all' | Status;
+type Filter = 'all' | WagesStatus;
 type Row = WageRow;
 interface Slip {
   readonly id: string;
@@ -193,19 +193,8 @@ export default function CompanyWagesPage() {
     startFrom,
   ]);
 
-  const statusOf = (memberId: string): Status => {
-    const onLeave = rule.leave.some(
-      (l) =>
-        l.memberId === memberId &&
-        l.status === 'approved' &&
-        l.startDay <= end &&
-        l.endDay >= start,
-    );
-    const days = daysOf(memberId).trim();
-    const worked = days !== '' && Number(days) !== 0;
-    if (onLeave && !worked) return 'leave';
-    return worked ? 'present' : 'absent';
-  };
+  const statusOf = (memberId: string): WagesStatus =>
+    wagesStatus(attendance.values(), memberId, { start, end }, startOf(memberId), rule);
   const statuses = new Map(people.map((m) => [m.id, statusOf(m.id)] as const));
   const countOf = (f: Filter): number =>
     f === 'all' ? people.length : people.filter((m) => statuses.get(m.id) === f).length;
@@ -427,10 +416,11 @@ export default function CompanyWagesPage() {
     }
   };
 
-  const statusLabel: Record<Status, string> = {
+  const statusLabel: Record<WagesStatus, string> = {
     present: s.wagesPresent,
     leave: s.wagesLeave,
     absent: s.wagesAbsent,
+    unmarked: s.wagesNotMarked,
   };
 
   return (
@@ -493,7 +483,7 @@ export default function CompanyWagesPage() {
               ) : (
                 <>
                   <div className="tabs" role="group" aria-label={s.wagesAll}>
-                    {(['all', 'present', 'leave', 'absent'] as const).map((f) => (
+                    {(['all', 'present', 'leave', 'absent', 'unmarked'] as const).map((f) => (
                       <button
                         key={f}
                         type="button"
@@ -539,8 +529,8 @@ export default function CompanyWagesPage() {
                                 setSkipped((cur) => toggle(cur, m.id));
                               }}
                             />{' '}
-                            <strong>{name}</strong> · {statusLabel[statuses.get(m.id) ?? 'absent']}{' '}
-                            ·{' '}
+                            <strong>{name}</strong> ·{' '}
+                            {statusLabel[statuses.get(m.id) ?? 'unmarked']} ·{' '}
                             {row.mode === 'days_rate'
                               ? s.wagesDailyTag
                               : row.mode === 'hours_rate'

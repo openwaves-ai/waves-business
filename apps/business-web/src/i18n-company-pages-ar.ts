@@ -1,4 +1,5 @@
 /** ar translation of the company page strings (team, attendance, calendar, employee, entry, wages, work). */
+import { LEAVE_TYPE_NAMES } from '@waves/core';
 import type { CompanyStrings } from './i18n-company';
 
 export const pagesAr: Pick<
@@ -132,8 +133,9 @@ export const pagesAr: Pick<
       other: '{name} · {n} سنة',
     },
     overdue: 'متأخر',
-    leaveCasual: 'عارضة',
-    leaveSick: 'مرضية',
+    leaveTypeNames: LEAVE_TYPE_NAMES.ar,
+    leaveCasual: LEAVE_TYPE_NAMES.ar.casual,
+    leaveSick: LEAVE_TYPE_NAMES.ar.sick,
     leaveOther: 'أخرى',
     halfDay: 'نصف يوم',
     statusPending: 'قيد الانتظار',
@@ -548,6 +550,7 @@ export const pagesAr: Pick<
     wagesPresent: 'حاضر',
     wagesLeave: 'في إجازة',
     wagesAbsent: 'غائب',
+    wagesNotMarked: 'غير مسجَّل',
     wagesDailyTag: 'يومي',
     wagesFixedTag: 'ثابت',
     wagesDays: 'الأيام',

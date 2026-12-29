@@ -4,6 +4,7 @@
  * Balances are worked out from these rules; approving leave beyond a balance is refused unless allowed here.
  */
 
+import { leaveTypeLabel } from '@waves/core';
 import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { randomUUID } from 'expo-crypto';
@@ -196,7 +197,10 @@ function TypeSheet({
                 disabled={suspended || remove.isPending}
                 onPress={async () => {
                   const ok = await confirm({
-                    title: t.calendar.leaveRemoveTitle.replace('{name}', type.name),
+                    title: t.calendar.leaveRemoveTitle.replace(
+                      '{name}',
+                      leaveTypeLabel(type.name, t.calendar.leaveTypeNames),
+                    ),
                     body: t.calendar.leaveRemoveBody,
                     confirmLabel: t.calendar.remove,
                     tone: 'danger',
@@ -292,7 +296,7 @@ export default function CompanyLeavePolicyScreen() {
                   />
                 </RowTile>
               }
-              title={x.name}
+              title={leaveTypeLabel(x.name, t.calendar.leaveTypeNames)}
               subtitle={summary(x)}
               subtitleLines={2}
               trailing={

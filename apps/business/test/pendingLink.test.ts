@@ -54,6 +54,9 @@ describe('parseResumableLink', () => {
   });
   it('ignores everything else', () => {
     expect(parseResumableLink('waves:///settings/lock')).toBeNull();
+    // An invite to a personal group, and one of ours.
+    expect(parseResumableLink('waves:///join?token=abc')).toBeNull();
+    expect(parseResumableLink('wavesbusiness:///join?token=abc')?.path).toBe('/join?token=abc');
     expect(parseResumableLink('waves://auth?code=1')).toBeNull();
     expect(parseResumableLink('')).toBeNull();
   });

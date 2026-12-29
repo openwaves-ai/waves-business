@@ -6,6 +6,8 @@ import {
   ltrText,
   money,
   renderCompanyDocHtml,
+  renderCompanyExportHtml,
+  renderOrderHtml,
   renderPayslipHtml,
   renderReceiptHtml,
   renderStatementHtml,
@@ -57,6 +59,83 @@ const print = (doc: MirrorCompanyDoc, locale: string, money = inr(locale)) =>
     locale,
   });
 
+const f = (locale: string) => ({ money: inr(locale), date: (d: string) => d, locale });
+const receipt = {
+  receiptNo: 7,
+  amount: 50125n,
+  advance: 9875n,
+  total: 60000n,
+  vendorName: 'V',
+  date: '2026-12-07',
+  method: 'upi',
+  reference: '4412/0099',
+  balanceAfter: 0n,
+  disputed: false,
+  disputeNote: null,
+};
+const payslip = {
+  companyName: 'C',
+  employeeName: 'E',
+  employeeId: null,
+  periodStart: '2026-12-01',
+  periodEnd: '2026-12-31',
+  paidOn: '2026-12-31',
+  days: '26',
+  wages: 160000n,
+  allowances: 0n,
+  gross: 160000n,
+  advanceCut: 0n,
+  deductions: 0n,
+  net: 160000n,
+  paidNow: 160000n,
+  stillDue: 0n,
+};
+const cells = (...minor: bigint[]) =>
+  minor.map((m) => [{ text: `Item ${m}` }, { text: inr('en-IN')(m), value: Number(m) / 100 }]);
+const summary = renderCompanyExportHtml(
+  {
+    title: 'Business summary',
+    subtitle: 'This month',
+    generatedOn: '2026-12-29',
+    headline: [],
+    sections: [
+      {
+        heading: 'Totals',
+        columns: ['Type', 'Amount'],
+        rows: cells(59800n, 128330n, 1585050n, 160000n, 111111n),
+      },
+      { heading: 'Expenses by category', columns: ['Category', 'Amount'], rows: [] },
+    ],
+    locale: 'en-IN',
+    footer: '',
+  },
+  'Nothing recorded',
+);
+const order = {
+  orderNo: 6,
+  items: [{ name: 'Cement', qty: '68', unit: 'bags', unitPrice: 6800n, position: 0 }],
+};
+const allPages = (): Record<string, string> => ({
+  bill: print(bill(0n, 1800), 'en-IN'),
+  payslip: renderPayslipHtml(payslip, labels, f('en-IN')),
+  receipt: renderReceiptHtml(receipt as never, 'C', labels, f('en-IN')),
+  statement: renderStatementHtml('V', 'C', [], 6800n, labels, f('en-IN')),
+  order: renderOrderHtml(order as never, 'V', 'C', labels, f('en-IN')),
+  summary,
+});
+
+describe('text of the PDF', () => {
+  it('asks for no font feature, which costs digits in the text of an Android PDF', () => {
+    for (const [name, html] of Object.entries(allPages()))
+      expect(html, name).not.toMatch(/font-variant|font-feature|tabular-nums/);
+  });
+
+  it('prints no column headings over an empty section', () => {
+    expect(summary).toContain('<h2>Expenses by category</h2><p class="muted">Nothing recorded</p>');
+    expect(summary.match(/<thead>/g)).toHaveLength(1);
+  });
+});
+
 describe('direction', () => {
   it.each([
     ['en-IN', 'ltr'],
@@ -64,31 +143,10 @@ describe('direction', () => {
     ['ta-IN', 'ltr'],
     ['ar-IN', 'rtl'],
   ])('%s pages are %s, whatever the device is set to', (locale, dir) => {
-    const f = { money: inr(locale), date: (d: string) => d, locale };
     const pages = [
       print(bill(0n, 1800), locale),
-      renderPayslipHtml(
-        {
-          companyName: 'C',
-          employeeName: 'E',
-          employeeId: null,
-          periodStart: '2026-12-01',
-          periodEnd: '2026-12-31',
-          paidOn: '2026-12-31',
-          days: '26',
-          wages: 1n,
-          allowances: 0n,
-          gross: 1n,
-          advanceCut: 0n,
-          deductions: 0n,
-          net: 1n,
-          paidNow: 1n,
-          stillDue: 0n,
-        },
-        labels,
-        f,
-      ),
-      renderStatementHtml('V', 'C', [], 0n, labels, f),
+      renderPayslipHtml(payslip, labels, f(locale)),
+      renderStatementHtml('V', 'C', [], 0n, labels, f(locale)),
     ];
     for (const html of pages) {
       expect(html).toContain(`dir="${dir}"`);
@@ -121,24 +179,7 @@ describe('direction', () => {
   });
 
   it('isolates a receipt reference', () => {
-    const receipt = {
-      receiptNo: 7,
-      amount: 5n,
-      advance: 0n,
-      total: 5n,
-      vendorName: 'V',
-      date: '2026-12-07',
-      method: 'upi',
-      reference: '4412/0099',
-      balanceAfter: 0n,
-      disputed: false,
-      disputeNote: null,
-    };
-    const html = renderReceiptHtml(receipt as never, 'C', labels, {
-      money: inr('ar-IN'),
-      date: (d) => d,
-      locale: 'ar-IN',
-    });
+    const html = renderReceiptHtml(receipt as never, 'C', labels, f('ar-IN'));
     expect(html).toMatch(/<bdi[^>]*>4412\/0099<\/bdi>/);
   });
 });

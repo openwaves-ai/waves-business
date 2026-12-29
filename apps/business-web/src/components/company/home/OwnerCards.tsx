@@ -10,6 +10,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 
 import {
+  leaveTypeLabel,
   capUsages,
   companySpendItems,
   dashboardStats,
@@ -22,7 +23,6 @@ import { useMoney } from '@/components/company/Bits';
 import { fill, plural } from '@/i18n';
 import { useStrings } from '@/i18n-context';
 import { useCalendar } from '@/lib/company/calendar';
-import { leaveTypeLabel } from '@/lib/company/leaveTypeLabel';
 import {
   capitalPermille,
   dayBreakdown,
@@ -335,7 +335,7 @@ export function UpcomingTimeOff({
       {rows.map((l) => {
         const stored = cal.leaveTypes.find((x) => x.id === l.leaveTypeId)?.name;
         const type = stored
-          ? leaveTypeLabel(stored, cs)
+          ? leaveTypeLabel(stored, cs.leaveTypeNames)
           : l.kind === 'casual'
             ? cs.leaveCasual
             : l.kind === 'sick'

@@ -4,8 +4,6 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 
-import { materialiseVendors } from '@waves/core';
-
 import { AddPerson } from '@/components/company/AddPerson';
 import { departmentName, useDepartments } from '@/lib/company/departments';
 import { b58 } from '@/lib/company/b58Strings';
@@ -21,12 +19,13 @@ import {
   type Balance,
   type PeopleRow,
 } from '@/lib/company/people';
+import { linesOf } from '@/lib/company/pool';
 import { startStrings } from '@/lib/company/startStrings';
 import { useTeamStrings } from '@/lib/company/useCompanyStrings';
 import { memberName, todayIso, useCompanyView, type CompanyMember } from '@/lib/company/view';
 import { useAttendance, useWorkTasks } from '@/lib/company/workday';
+import { useSync } from '@/lib/sync';
 import { useStrings } from '@/i18n-context';
-import { NO_QUEUE, useSync } from '@/lib/sync';
 import { plural } from '@/i18n';
 
 const SETTLED: Balance = { kind: 'settled', amount: 0n };
@@ -38,6 +37,7 @@ export function TeamPeople({ groupId }: { groupId: string }) {
   const start = useLocalized(startStrings);
   const departments = useDepartments(groupId);
   const view = useCompanyView(groupId);
+  const { mirror } = useSync();
   const marks = useAttendance(groupId);
   const allTasks = useWorkTasks(groupId);
   const [query, setQuery] = useState('');
@@ -45,12 +45,6 @@ export function TeamPeople({ groupId }: { groupId: string }) {
   const [admins, setAdmins] = useState(false);
   const [former, setFormer] = useState(false);
   const today = todayIso();
-  const { mirror } = useSync();
-  const vendorLines = useMemo(
-    () =>
-      materialiseVendors(mirror, NO_QUEUE, { groupId, myMemberId: null, isVendor: false }).lines,
-    [mirror, groupId],
-  );
 
   const rows = useMemo(() => {
     const live = view.members.filter((m) => !m.left_at);
@@ -67,7 +61,7 @@ export function TeamPeople({ groupId }: { groupId: string }) {
     const pools = managerBalances(
       view.entries,
       [...managers, ...employeeRows].filter((m) => m.role === 'manager').map((m) => m.id),
-      vendorLines,
+      linesOf(mirror, groupId),
     );
     const tasks = openTasksToday(allTasks, today);
     return [
@@ -92,7 +86,7 @@ export function TeamPeople({ groupId }: { groupId: string }) {
             : (balances.get(m.id) ?? SETTLED),
       };
     });
-  }, [view, marks, allTasks, today, vendorLines]);
+  }, [view, marks, allTasks, today, mirror, groupId]);
 
   const shown = listPeople(rows, { byName, admins, notEmployed: former }, query);
   // Group by department only when the company has any; people with none sit last.

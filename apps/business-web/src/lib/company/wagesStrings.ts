@@ -73,6 +73,7 @@ export const wagesStrings = {
   wagesPresent: 'Present',
   wagesLeave: 'On leave',
   wagesAbsent: 'Absent',
+  wagesNotMarked: 'Not marked',
   wagesDailyTag: 'Daily',
   wagesFixedTag: 'Fixed',
   wagesDays: 'Days',

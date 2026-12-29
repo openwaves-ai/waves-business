@@ -93,7 +93,7 @@ export function attendanceToday(
 export function managerBalances(
   entries: readonly CompanyEntry[],
   managerIds: readonly string[],
-  /** Vendor payments come out of a manager's cash too. */
+  /** They pay vendors from the same cash. */
   vendorLines: readonly VendorLine[],
 ): ReadonlyMap<string, Balance> {
   const out = new Map<string, Balance>();

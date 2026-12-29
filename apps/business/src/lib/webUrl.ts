@@ -40,10 +40,13 @@ export const WEB_URL = (() => {
 })();
 
 /**
- * Hosts accepted on incoming links besides the configured one: the legacy
- * domain, whose old links must open the app forever.
+ * Hosts accepted on incoming links besides the configured one: those of Waves, which
+ * carried this app's invites before it had a host of its own. They stop counting by
+ * themselves once `link-host.json` is switched, because an invite there is then always
+ * one to a Waves group, which this app cannot open.
  */
-export const LEGACY_HOSTS = ['app.wavs.co.in', 'wavs.co.in', 'www.wavs.co.in'];
+export const LEGACY_HOSTS: readonly string[] =
+  linkHost.current === linkHost.intended ? [] : ['app.wavs.co.in', 'wavs.co.in', 'www.wavs.co.in'];
 
 /** Base of a group's durable join link — see `groupJoinLink`. */
 export const INVITE_BASE = `${WEB_URL}/join`;

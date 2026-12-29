@@ -1,4 +1,6 @@
 /** hi strings. Loaded on demand by `./index` (see `stringsFor`), so a phone reading another language never evaluates this table. */
+import { LEAVE_TYPE_NAMES } from '@waves/core';
+
 import { familyHi } from './family';
 import { claimHi } from './claim';
 import type { UiStrings } from './index';
@@ -43,8 +45,9 @@ export const hi: UiStrings = {
     nothingDue: 'कुछ बकाया नहीं',
     nothingOverdue: 'कुछ समय सीमा पार नहीं',
     nothingUpcoming: 'कुछ आने वाला नहीं',
-    leaveCasual: 'आकस्मिक',
-    leaveSick: 'बीमारी',
+    leaveTypeNames: LEAVE_TYPE_NAMES.hi,
+    leaveCasual: LEAVE_TYPE_NAMES.hi.casual,
+    leaveSick: LEAVE_TYPE_NAMES.hi.sick,
     leaveOther: 'अन्य',
     halfDay: 'आधा दिन',
     statusPending: 'लंबित',
@@ -1567,16 +1570,6 @@ export const hi: UiStrings = {
     companyPaidDirect: 'बिज़नेस (सीधा भुगतान)',
     companyPaidPoolHint: 'आपकी नकद राशि से भुगतान',
     companySpentMonth: 'इस महीने बिज़नेस का खर्च',
-    catMaterials: 'सामग्री',
-    catRepairs: 'मरम्मत',
-    catRent: 'किराया',
-    catUtilities: 'उपयोगिता सेवाएँ',
-    catEquipment: 'उपकरण',
-    catFuel: 'ईंधन',
-    catTransport: 'परिवहन',
-    catTravel: 'यात्रा',
-    catFood: 'खाना',
-    catOffice: 'दफ़्तर',
     catOther: 'अन्य',
     amountToPay: 'चुकाने की राशि',
     expensesPending: { one: '{n} खर्च बाकी', other: '{n} खर्च बाकी' },
@@ -1591,7 +1584,6 @@ export const hi: UiStrings = {
     tileSummary: 'कर्मचारी सारांश',
     detailPrivacyTitle: 'कर्मचारी केवल अपनी एंट्री देखते हैं।',
     detailPrivacyBody: 'वे खर्च जोड़ सकते हैं और अपने भुगतान की स्थिति देख सकते हैं।',
-    catStay: 'ठहरना',
     kindGive: 'पैसे दें',
     kindSubGive: 'अग्रिम / प्रतिपूर्ति',
     kindSubSpent: 'खर्च दर्ज करें',
@@ -2610,16 +2602,12 @@ export const hi: UiStrings = {
     pushSection: 'पुश',
     involvesMe: 'सिर्फ़ वही जिनसे मेरा वास्ता है',
     involvesMeBody: 'सूचना तब, जब आप पर या आपका कुछ बाकी हो या आपका ज़िक्र हो — हर एंट्री के लिए नहीं।',
-    digest: 'दैनिक सारांश',
-    digestBody: 'बाकी सब कुछ, लगातार की जगह दिन में एक सूचना में इकट्ठा।',
     companyUpdates: 'बिज़नेस अपडेट',
     companyUpdatesBody: 'आपके बिज़नेस में छुट्टी, खर्च, भुगतान, काम, कैलेंडर और शिकायतें।',
     emailSection: 'ईमेल से',
     emailAll: 'मुझे ईमेल भेजें',
     emailAllBody:
       'हिसाब, याद दिलाने वाले संदेश और साप्ताहिक सारांश। नए साइन-इन की सुरक्षा चेतावनी इससे परे हमेशा आएगी।',
-    weeklyEmail: 'साप्ताहिक ईमेल सारांश',
-    weeklyEmailBody: 'आपकी कुल बाकी और लंबित पुष्टियाँ, हफ़्ते में एक बार। डिफ़ॉल्ट रूप से बंद।',
     rowOn: 'चालू',
     rowOff: 'बंद',
     rowOffInPhone: 'फ़ोन सेटिंग्स में बंद',

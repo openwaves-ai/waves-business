@@ -1,10 +1,22 @@
 /**
- * The ready-made tags (core `INDUSTRY_PACKS`) and their units in the page's language, by their
- * English label. Only what is shown changes: a business stores the English label and the key.
+ * The ready-made tags (`INDUSTRY_PACKS`), their units and the starter leave types in every
+ * language, shared by the phone and the web. Only what is shown changes: a business stores the
+ * English name and the key.
  */
-import { INDUSTRY_PACKS, type CompanyTag } from '@waves/core';
+import { BUILTIN_COMPANY_TAGS, INDUSTRY_PACKS, type CompanyTag } from './tags';
+
+/** The everyday tags every business has without a pack: their keys never need storing. */
+export type BuiltinTagKey =
+  | (typeof BUILTIN_COMPANY_TAGS)[number]
+  | 'materials'
+  | 'repair'
+  | 'rent'
+  | 'utilities'
+  | 'equipment';
 
 export interface TagWords {
+  /** The everyday tags, by key. Older apps saved these words as names: never change one, only add. */
+  readonly builtin: Readonly<Record<BuiltinTagKey, string>>;
   readonly labels: Readonly<Record<string, string>>;
   readonly units: Readonly<Record<string, string>>;
 }
@@ -12,12 +24,40 @@ export interface TagWords {
 const packs = Object.values(INDUSTRY_PACKS).flat();
 const same = (words: readonly string[]) => Object.fromEntries(words.map((w) => [w, w]));
 
-export const tagWordsEn: TagWords = {
+const tagWordsEn: TagWords = {
+  builtin: {
+    materials: 'Materials',
+    repair: 'Repairs',
+    rent: 'Rent',
+    utilities: 'Utilities',
+    equipment: 'Equipment',
+    fuel: 'Fuel',
+    transport: 'Transport',
+    travel: 'Travel',
+    food: 'Food',
+    office: 'Office',
+    stay: 'Stay',
+    other: 'Other',
+  },
   labels: same(packs.map((p) => p.label)),
   units: same(packs.flatMap((p) => (p.unit ? [p.unit] : []))),
 };
 
-export const tagWordsHi: TagWords = {
+const tagWordsHi: TagWords = {
+  builtin: {
+    materials: 'सामग्री',
+    repair: 'मरम्मत',
+    rent: 'किराया',
+    utilities: 'उपयोगिता सेवाएँ',
+    equipment: 'उपकरण',
+    fuel: 'ईंधन',
+    transport: 'परिवहन',
+    travel: 'यात्रा',
+    food: 'खाना',
+    office: 'दफ़्तर',
+    stay: 'ठहरना',
+    other: 'अन्य',
+  },
   labels: {
     Diesel: 'डीज़ल',
     Petrol: 'पेट्रोल',
@@ -82,7 +122,21 @@ export const tagWordsHi: TagWords = {
   },
 };
 
-export const tagWordsTa: TagWords = {
+const tagWordsTa: TagWords = {
+  builtin: {
+    materials: 'பொருட்கள்',
+    repair: 'பழுதுபார்ப்பு',
+    rent: 'வாடகை',
+    utilities: 'அத்தியாவசிய சேவைகள்',
+    equipment: 'உபகரணங்கள்',
+    fuel: 'எரிபொருள்',
+    transport: 'போக்குவரத்து',
+    travel: 'பயணம்',
+    food: 'உணவு',
+    office: 'அலுவலகம்',
+    stay: 'தங்குமிடம்',
+    other: 'மற்றவை',
+  },
   labels: {
     Diesel: 'டீசல்',
     Petrol: 'பெட்ரோல்',
@@ -147,7 +201,21 @@ export const tagWordsTa: TagWords = {
   },
 };
 
-export const tagWordsAr: TagWords = {
+const tagWordsAr: TagWords = {
+  builtin: {
+    materials: 'مواد',
+    repair: 'إصلاحات',
+    rent: 'إيجار',
+    utilities: 'خدمات',
+    equipment: 'معدات',
+    fuel: 'وقود',
+    transport: 'نقل',
+    travel: 'سفر',
+    food: 'طعام',
+    office: 'مكتب',
+    stay: 'إقامة',
+    other: 'أخرى',
+  },
   labels: {
     Diesel: 'ديزل',
     Petrol: 'بنزين',
@@ -212,15 +280,59 @@ export const tagWordsAr: TagWords = {
   },
 };
 
+export const TAG_WORDS = {
+  en: tagWordsEn,
+  hi: tagWordsHi,
+  ta: tagWordsTa,
+  ar: tagWordsAr,
+} as const satisfies Record<string, TagWords>;
+
 const own = (map: Readonly<Record<string, string>>, word: string): string | undefined =>
   Object.hasOwn(map, word) ? map[word] : undefined;
 
-/** Is this still the ready-made name? A tag a person added carries `addedBy`; a renamed one no longer matches. */
-const isPreset = (tag: CompanyTag): boolean =>
-  !tag.addedBy && packs.some((p) => p.key === tag.key && p.label === tag.label);
+/** An everyday tag's name, or undefined for any other key. */
+export const builtinTagLabel = (words: TagWords, key: string): string | undefined =>
+  own(words.builtin, key);
 
-export const presetTagLabel = (words: TagWords, tag: CompanyTag): string =>
-  isPreset(tag) ? (own(words.labels, tag.label) ?? tag.label) : tag.label;
+/**
+ * The name to draw for a stored tag. A ready-made tag is recognised by its key together with its
+ * exact name in any language, because older apps saved the list in the language of whoever saved
+ * it. Every other name is somebody's own (one they added carries `addedBy`) and stays as typed.
+ */
+export function presetTagLabel(words: TagWords, tag: CompanyTag): string {
+  if (tag.addedBy) return tag.label;
+  const all = Object.values<TagWords>(TAG_WORDS);
+  if (all.some((w) => builtinTagLabel(w, tag.key) === tag.label))
+    return builtinTagLabel(words, tag.key) ?? tag.label;
+  const pack = packs.find(
+    (p) =>
+      p.key === tag.key &&
+      (p.label === tag.label || all.some((w) => own(w.labels, p.label) === tag.label)),
+  );
+  return pack ? (own(words.labels, pack.label) ?? tag.label) : tag.label;
+}
 
 export const tagUnitLabel = (words: TagWords, unit: string): string =>
   own(words.units, unit) ?? unit;
+
+export interface LeaveTypeNames {
+  readonly casual: string;
+  readonly sick: string;
+  readonly earned: string;
+}
+
+export const LEAVE_TYPE_NAMES = {
+  en: { casual: 'Casual', sick: 'Sick', earned: 'Earned' },
+  hi: { casual: 'आकस्मिक', sick: 'बीमारी', earned: 'अर्जित' },
+  ta: { casual: 'தற்செயல் விடுப்பு', sick: 'நோய் விடுப்பு', earned: 'ஈட்டிய விடுப்பு' },
+  ar: { casual: 'عارضة', sick: 'مرضية', earned: 'مكتسبة' },
+} as const satisfies Record<string, LeaveTypeNames>;
+
+/** A starter leave type in the reader's language; a name somebody typed stays as it is. */
+export function leaveTypeLabel(name: string, names: LeaveTypeNames): string {
+  const key = name
+    .trim()
+    .toLowerCase()
+    .replace(/ leave$/, '');
+  return key === 'casual' || key === 'sick' || key === 'earned' ? names[key] : name;
+}

@@ -1,5 +1,5 @@
 /** hi translation of the company space and the Me page (generated once, edit freely). */
-import { tagWordsHi } from './lib/company/tagWords';
+import { TAG_WORDS } from '@waves/core';
 import type { CompanyStrings } from './i18n-company';
 import { pagesHi } from './i18n-company-pages-hi';
 import type { MeStrings } from './i18n-me';
@@ -1024,18 +1024,7 @@ export const companyHi: CompanyStrings = {
       workExport: 'रिपोर्ट एक्सपोर्ट करें',
       workExportRange: 'समय अवधि',
       workReportType: 'रिपोर्ट का प्रकार',
-      tagWords: tagWordsHi,
-      catMaterials: 'सामान',
-      catRepairs: 'मरम्मत',
-      catRent: 'किराया',
-      catUtilities: 'बिजली-पानी वगैरह',
-      catEquipment: 'उपकरण',
-      catFuel: 'ईंधन',
-      catTransport: 'ढुलाई',
-      catTravel: 'सफ़र',
-      catFood: 'खाना',
-      catOffice: 'ऑफ़िस',
-      catStay: 'ठहरना',
+      tagWords: TAG_WORDS.hi,
       catOther: 'अन्य',
       kAdvance: 'एडवांस दिया',
       kWriteoff: 'अग्रिम माफ़',

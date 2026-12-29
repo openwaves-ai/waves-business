@@ -37,6 +37,8 @@ import type { ChangedThing } from '@/lib/refusedChange';
 import { getLocales } from 'expo-localization';
 
 import {
+  LEAVE_TYPE_NAMES,
+  type LeaveTypeNames,
   dialingCodeForCountry,
   railsFor,
   RailId,
@@ -227,6 +229,7 @@ export interface UiStrings {
     nothingDue: string;
     nothingOverdue: string;
     nothingUpcoming: string;
+    leaveTypeNames: LeaveTypeNames;
     leaveCasual: string;
     leaveSick: string;
     leaveOther: string;
@@ -1735,16 +1738,6 @@ export interface UiStrings {
     companyPaidDirect: string;
     companyPaidPoolHint: string;
     companySpentMonth: string;
-    catMaterials: string;
-    catRepairs: string;
-    catRent: string;
-    catUtilities: string;
-    catEquipment: string;
-    catFuel: string;
-    catTransport: string;
-    catTravel: string;
-    catFood: string;
-    catOffice: string;
     catOther: string;
     amountToPay: string;
     expensesPending: PluralForms;
@@ -1759,7 +1752,6 @@ export interface UiStrings {
     tileSummary: string;
     detailPrivacyTitle: string;
     detailPrivacyBody: string;
-    catStay: string;
     kindGive: string;
     kindSubGive: string;
     kindSubSpent: string;
@@ -2779,16 +2771,12 @@ export interface UiStrings {
     pushSection: string;
     involvesMe: string;
     involvesMeBody: string;
-    digest: string;
-    digestBody: string;
     companyUpdates: string;
     companyUpdatesBody: string;
     /** The weekly email is not a push notification, so it gets its own section. */
     emailSection: string;
     emailAll: string;
     emailAllBody: string;
-    weeklyEmail: string;
-    weeklyEmailBody: string;
     failDenied: string;
     /** Settings row status, from the phone's permission: on / not asked / refused. */
     rowOn: string;
@@ -4136,6 +4124,7 @@ const en: UiStrings = {
     nothingDue: 'Nothing due',
     nothingOverdue: 'Nothing overdue',
     nothingUpcoming: 'Nothing upcoming',
+    leaveTypeNames: LEAVE_TYPE_NAMES.en,
     leaveCasual: 'Casual',
     leaveSick: 'Sick',
     leaveOther: 'Other',
@@ -5683,16 +5672,6 @@ const en: UiStrings = {
     companyPaidDirect: 'Business (paid directly)',
     companyPaidPoolHint: 'Paid from your cash pool',
     companySpentMonth: 'Business spent this month',
-    catMaterials: 'Materials',
-    catRepairs: 'Repairs',
-    catRent: 'Rent',
-    catUtilities: 'Utilities',
-    catEquipment: 'Equipment',
-    catFuel: 'Fuel',
-    catTransport: 'Transport',
-    catTravel: 'Travel',
-    catFood: 'Food',
-    catOffice: 'Office',
     catOther: 'Other',
     amountToPay: 'Amount to pay',
     expensesPending: { one: '{n} expense pending', other: '{n} expenses pending' },
@@ -5707,7 +5686,6 @@ const en: UiStrings = {
     tileSummary: 'Employee summary',
     detailPrivacyTitle: 'Employees see only their own entries.',
     detailPrivacyBody: 'They can add expenses and see their payment status.',
-    catStay: 'Stay',
     kindGive: 'Give money',
     kindSubGive: 'Advance / Reimburse',
     kindSubSpent: 'Record expense',
@@ -6734,8 +6712,6 @@ const en: UiStrings = {
     pushSection: 'Push',
     involvesMe: 'Only what involves me',
     involvesMeBody: 'Push when you owe, are owed, or are mentioned — not for every entry.',
-    digest: 'Daily summary',
-    digestBody: 'Everything else, batched into one notification a day instead of a stream.',
     companyUpdates: 'Business updates',
     companyUpdatesBody:
       'Leave, expenses, payments, tasks, calendar and complaints in your business.',
@@ -6743,8 +6719,6 @@ const en: UiStrings = {
     emailAll: 'Email me at all',
     emailAllBody:
       'Settlements, reminders and the weekly summary. Security alerts about a new sign-in arrive whatever this says.',
-    weeklyEmail: 'Weekly email digest',
-    weeklyEmailBody: 'Your net balance and pending confirmations, once a week. Off by default.',
     rowOn: 'On',
     rowOff: 'Off',
     rowOffInPhone: 'Off in phone settings',

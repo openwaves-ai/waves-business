@@ -1,11 +1,11 @@
 'use client';
 
+import { leaveTypeLabel } from '@waves/core';
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
 
 import { CompanyPage } from '@/components/CompanyPage';
 import { useCalendarStrings } from '@/lib/company/useCompanyStrings';
-import { leaveTypeLabel } from '@/lib/company/leaveTypeLabel';
 import {
   daysText,
   parseLimit,
@@ -210,7 +210,7 @@ export default function LeavePolicyPage() {
             {types.map((x) => (
               <div key={x.id} className="page-head">
                 <span>
-                  <b>{leaveTypeLabel(x.name, s)}</b>
+                  <b>{leaveTypeLabel(x.name, s.leaveTypeNames)}</b>
                   <br />
                   <span className="faint">{summary(x)}</span>
                 </span>
