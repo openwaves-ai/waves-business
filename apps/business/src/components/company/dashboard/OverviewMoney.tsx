@@ -58,7 +58,7 @@ export function MoneyCards({ groupId }: { groupId: string }) {
       />
       <MoneyRow
         divided
-        label={t.company.ovPaidMonth}
+        label={t.company.ovPaidOut}
         value={fmt(m.paidMonth)}
         caption={paidCaption}
         captionInk={m.paidChange?.dir === 'down' ? ci.textRed : m.paidChange ? ci.green : undefined}

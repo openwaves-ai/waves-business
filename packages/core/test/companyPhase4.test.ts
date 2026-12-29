@@ -234,9 +234,10 @@ it('dashboard stats: owed, paid this month vs last, advances outstanding', () =>
     }),
   ];
   const s = dashboardStats(entries, ['emp'], '2026-11-10');
-  expect(s.paidThisMonth).toBe(300n);
+  // The wages and the advance: both were handed over.
+  expect(s.paidThisMonth).toBe(500n);
   expect(s.paidLastMonth).toBe(100n);
-  expect(s.paidChangePct).toBe(200);
+  expect(s.paidChangePct).toBe(400);
   expect(s.owes).toBe(500n - 200n - 100n);
   expect([s.advancesOutstanding, s.advanceHolders, s.pendingPayments]).toEqual([200n, 1, 1]);
 });

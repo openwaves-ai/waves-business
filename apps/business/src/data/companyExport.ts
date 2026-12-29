@@ -19,6 +19,7 @@ import {
   ledgerTotals,
   ledgerWords,
   ltrText,
+  paidOutTotal,
   sheetNames,
   toMajorString,
   withoutIsolates,
@@ -218,6 +219,7 @@ export function buildCompanyExport(
 
   const words = ledgerWords(locale);
   const summary = companySummary(input.entries, { from: input.from, to: input.to });
+  const paid = paidOutTotal(input.entries, input.ledger, input);
   const name = (id: string): string => input.names.get(id) ?? '';
   const live = input.entries
     .filter(
@@ -262,6 +264,7 @@ export function buildCompanyExport(
         rows: [
           ...labels.totalRows(totals).filter(([, value]) => value !== 0n),
           ...ledgerTotals(input.ledger, words),
+          ...(paid > 0n ? [[words.paidOut, paid] as const] : []),
         ].map(([label, value]) => [text(label), cell(value)]),
       },
       {

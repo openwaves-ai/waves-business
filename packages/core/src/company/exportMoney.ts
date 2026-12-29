@@ -4,6 +4,7 @@
  */
 import type { CompanyEntry } from './index';
 import type { CompanyCell, CompanyExportSection } from './printHtml';
+import { paidToStaff } from './phase4';
 import { vendorLineCounts, type Vendor, type VendorLine } from './vendors';
 import { docNumberLabel, type DocPayment } from './documents';
 
@@ -34,6 +35,8 @@ export function entryPayer(
 export interface LedgerWords {
   /** The first sheet and section: amounts added up by type. */
   readonly totals: string;
+  /** The last line there: the money handed over, the same figure as "Paid" on the screens. */
+  readonly paidOut: string;
   readonly vendors: string;
   readonly clients: string;
   readonly client: string;
@@ -51,6 +54,7 @@ export interface LedgerWords {
 const WORDS: Record<'en' | 'hi' | 'ta' | 'ar', LedgerWords> = {
   en: {
     totals: 'Totals by type',
+    paidOut: 'Total paid to staff and vendors, advances included',
     vendors: 'Vendor accounts',
     clients: 'Client bills and payments',
     client: 'Client',
@@ -62,11 +66,12 @@ const WORDS: Record<'en' | 'hi' | 'ta' | 'ar', LedgerWords> = {
     aboutSummary:
       'Staff entries and wages, vendor bills and payments, and client bills and payments that you can see. Estimates, orders and files are not in it.',
     aboutPayments:
-      'Advances, wages and repayments to staff, vendor payments, and client payments that you can see.',
+      'Advances, wages and repayments to staff, vendor payments and advances, and client payments that you can see.',
     aboutOwn: 'Your own entries in this business.',
   },
   hi: {
     totals: 'प्रकार के अनुसार कुल',
+    paidOut: 'कर्मचारियों और विक्रेताओं को कुल भुगतान, अग्रिम सहित',
     vendors: 'विक्रेता खाते',
     clients: 'क्लाइंट के बिल और भुगतान',
     client: 'क्लाइंट',
@@ -78,11 +83,12 @@ const WORDS: Record<'en' | 'hi' | 'ta' | 'ar', LedgerWords> = {
     aboutSummary:
       'कर्मचारियों की एंट्री और वेतन, विक्रेताओं के बिल और भुगतान, और क्लाइंट के बिल और भुगतान, जो आप देख सकते हैं। एस्टिमेट, ऑर्डर और फ़ाइलें इसमें नहीं हैं।',
     aboutPayments:
-      'कर्मचारियों को अग्रिम, वेतन और वापसी, विक्रेताओं को भुगतान, और क्लाइंट से मिले भुगतान, जो आप देख सकते हैं।',
+      'कर्मचारियों को अग्रिम, वेतन और वापसी, विक्रेताओं को भुगतान और अग्रिम, और क्लाइंट से मिले भुगतान, जो आप देख सकते हैं।',
     aboutOwn: 'इस बिज़नेस में आपकी अपनी एंट्री।',
   },
   ta: {
     totals: 'வகை வாரியான மொத்தம்',
+    paidOut: 'ஊழியர்கள், விற்பனையாளர்களுக்குச் செலுத்திய மொத்தம், முன்பணம் உட்பட',
     vendors: 'விற்பனையாளர் கணக்குகள்',
     clients: 'வாடிக்கையாளர் பில், கட்டணம்',
     client: 'வாடிக்கையாளர்',
@@ -94,11 +100,12 @@ const WORDS: Record<'en' | 'hi' | 'ta' | 'ar', LedgerWords> = {
     aboutSummary:
       'நீங்கள் பார்க்கக்கூடிய ஊழியர் பதிவுகள், சம்பளம், விற்பனையாளர் பில்கள், கட்டணங்கள், வாடிக்கையாளர் பில்கள், கட்டணங்கள். மதிப்பீடுகள், ஆர்டர்கள், கோப்புகள் இதில் இல்லை.',
     aboutPayments:
-      'நீங்கள் பார்க்கக்கூடிய ஊழியர் முன்பணம், சம்பளம், திருப்பிச் செலுத்தியவை, விற்பனையாளர் கட்டணங்கள், வாடிக்கையாளர் கட்டணங்கள்.',
+      'நீங்கள் பார்க்கக்கூடிய ஊழியர் முன்பணம், சம்பளம், திருப்பிச் செலுத்தியவை, விற்பனையாளர் கட்டணங்கள், முன்பணம், வாடிக்கையாளர் கட்டணங்கள்.',
     aboutOwn: 'இந்த வணிகத்தில் உங்கள் சொந்தப் பதிவுகள்.',
   },
   ar: {
     totals: 'الإجمالي حسب النوع',
+    paidOut: 'إجمالي المدفوع للموظفين والمورّدين، شاملًا السلف',
     vendors: 'حسابات المورّدين',
     clients: 'فواتير العملاء ودفعاتهم',
     client: 'العميل',
@@ -110,7 +117,7 @@ const WORDS: Record<'en' | 'hi' | 'ta' | 'ar', LedgerWords> = {
     aboutSummary:
       'قيود الموظفين والأجور، وفواتير المورّدين ودفعاتهم، وفواتير العملاء ودفعاتهم التي يمكنك رؤيتها. ولا يشمل التقديرات والطلبات والملفات.',
     aboutPayments:
-      'السلف والأجور والمبالغ المردودة للموظفين، ودفعات المورّدين، ودفعات العملاء التي يمكنك رؤيتها.',
+      'السلف والأجور والمبالغ المردودة للموظفين، ودفعات المورّدين وسلفهم، ودفعات العملاء التي يمكنك رؤيتها.',
     aboutOwn: 'قيودك أنت في هذه المنشأة.',
   },
 };
@@ -217,6 +224,23 @@ export function ledgerTotals(
         ] as const,
     )
     .filter(([, sum]) => sum !== 0n);
+}
+
+/**
+ * Money handed to staff and vendors in the period, advances included: "Paid" on the screens, for any dates. The
+ * types above it do not add up to it, because wages there are what was earned, before an advance was taken back.
+ */
+export function paidOutTotal(
+  entries: readonly CompanyEntry[],
+  ledger: readonly ExportMoneyRow[],
+  period: { readonly from: string; readonly to: string },
+): bigint {
+  let paid = 0n;
+  for (const e of entries)
+    if (e.occurredOn >= period.from && e.occurredOn <= period.to) paid += paidToStaff(e);
+  for (const r of ledger)
+    if (r.counts && (r.kind === 'vendorPayment' || r.kind === 'vendorAdvance')) paid += r.amount;
+  return paid;
 }
 
 export function ledgerSections(

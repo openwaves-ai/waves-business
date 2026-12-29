@@ -8,6 +8,7 @@ import {
   sortVendorLines,
   vendorBalance,
   vendorLineCounts,
+  vendorMoneyOut,
   type Vendor,
   type VendorLine,
   type VendorPayMethod,
@@ -82,7 +83,7 @@ export function vendorStatus(balance: bigint, overdue: bigint, toReview: number)
   return balance > 0n ? 'toPay' : 'settled';
 }
 
-/** Money recorded as paid to vendors this month and last, so "paid" totals can count it beside wages. */
+/** Money handed to vendors this month and last, advances included, so "paid" totals can count it beside staff. */
 export function paidToVendors(
   lines: readonly VendorLine[],
   today: string,
@@ -92,7 +93,7 @@ export function paidToVendors(
   let thisMonth = 0n;
   let lastMonth = 0n;
   for (const l of lines) {
-    if (l.deleted || l.kind !== 'payment' || !vendorLineCounts(l)) continue;
+    if (!vendorMoneyOut(l)) continue;
     if (l.occurredOn.startsWith(month)) thisMonth += l.amount;
     else if (l.occurredOn.startsWith(before)) lastMonth += l.amount;
   }
@@ -127,8 +128,7 @@ export function vendorDashboard(
     const ownReceipts = vendorReceiptCount(own, period, today);
     receipts += ownReceipts;
     for (const l of own)
-      if (vendorLineCounts(l) && l.kind === 'payment' && l.occurredOn.startsWith(month))
-        paidThisMonth += l.amount;
+      if (vendorMoneyOut(l) && l.occurredOn.startsWith(month)) paidThisMonth += l.amount;
     rows.push({
       vendor,
       balance,

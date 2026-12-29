@@ -68,6 +68,9 @@ export type VendorPayMethod = 'upi' | 'bank' | 'cash' | 'other';
 /** A line that moves the balance: a confirmed bill, or any recorded advance/payment. */
 export const vendorLineCounts = (l: VendorLine): boolean => !l.deleted && l.status === 'approved';
 
+/** Money handed to a vendor: a payment or an advance. An advance counts when it is given, never again when a bill uses it. */
+export const vendorMoneyOut = (l: VendorLine): boolean => vendorLineCounts(l) && l.kind !== 'bill';
+
 /** Positive: the company owes the vendor. Negative: the vendor holds an advance. Zero: settled. */
 export function vendorBalance(lines: readonly VendorLine[]): bigint {
   let owed = 0n;

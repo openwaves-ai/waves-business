@@ -42,6 +42,14 @@ describe.each(['en', 'hi', 'ta', 'ar'] as const)('the web Excel summary (%s)', (
     expect(book.SheetNames).toContain(e.entries);
   });
 
+  it('ends the totals with what was paid to staff and vendors', () => {
+    const totals = model.sections.find((s) => s.heading === ledgerWords(language).totals)!;
+    expect(totals.rows.at(-1)!.map((c) => c.exact ?? c.text)).toEqual([
+      ledgerWords(language).paidOut,
+      '650.50',
+    ]);
+  });
+
   it('says the business paid the wages', () => {
     const entries = model.sections.find((s) => s.heading === e.entries)!;
     expect(entries.rows[0]!.slice(1, 3).map((c) => c.text)).toEqual(['Meena', e.companyPayer]);

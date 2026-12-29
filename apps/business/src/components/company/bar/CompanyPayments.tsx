@@ -69,7 +69,7 @@ export function CompanyPayments({ groupId }: { groupId: string }) {
           headline={fmt(totalPending)}
           onHeadlinePress={() => router.push(`/group/${groupId}/company-upcoming`)}
           headlineActionLabel={t.company.viewPending}
-          footnote={`${t.companyVendors.paidThisMonth} ${fmt(totalPaid + paidVendors)}`}
+          footnote={`${view.isOwner ? t.company.ovPaidOut : t.company.statPaidMonth} ${fmt(totalPaid + paidVendors)}`}
         />
       )}
     >

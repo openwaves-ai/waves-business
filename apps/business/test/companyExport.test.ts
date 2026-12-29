@@ -279,6 +279,8 @@ describe('company export', () => {
           ['Client payment', 400.33],
         ]),
       );
+      // Wages, vendor payment and vendor advance: the "Paid" of the screens.
+      expect(texts('Totals by type').at(-1)).toEqual([ledgerWords('en').paidOut, 13650.5]);
       expect(texts('Vendor accounts')).toHaveLength(4);
       // The bill is from September, its payment from October.
       expect(texts('Client bills and payments')).toEqual([

@@ -1406,6 +1406,8 @@ export interface UiStrings {
     ovNoAdvancesOut: string;
     ovPayrollRun: string;
     ovPaidMonth: string;
+    /** The same total where there is room to say whom it covers; `statPaidMonth` is staff only. */
+    ovPaidOut: string;
     ovAdvances: string;
     ovCrore: string;
     ovAllClear: string;
@@ -5303,7 +5305,7 @@ const en: UiStrings = {
     ownersHint: 'Runs the company: pay, roles and settings',
     statOwes: 'Business owes employees',
     statPending: { one: '{n} pending payment', other: '{n} pending payments' },
-    statPaidMonth: 'Total paid this month',
+    statPaidMonth: 'Paid to staff this month',
     statVsLast: '{pct}% vs last month',
     statAdvances: 'Total advances outstanding',
     qaInvite: 'Invite employees',
@@ -5341,6 +5343,7 @@ const en: UiStrings = {
     ovNoAdvancesOut: 'No advances out',
     ovPayrollRun: 'Payroll run',
     ovPaidMonth: 'Paid this month',
+    ovPaidOut: 'Paid to staff and vendors this month',
     ovAdvances: 'Outstanding advances',
     ovCrore: '{n} Cr',
     ovAllClear: 'All clear',

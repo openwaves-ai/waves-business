@@ -117,7 +117,7 @@ function Payments({ groupId }: { groupId: string }) {
           <strong style={{ fontSize: 'var(--w-font-title, 1.5rem)' }}>{fmt(hero.pending)}</strong>
         </p>
         <p className="faint">
-          {s.paidThisMonth}: {fmt(hero.paid + paidVendors)}
+          {view.isOwner ? s.paidThisMonth : s.paidStaffMonth}: {fmt(hero.paid + paidVendors)}
         </p>
         <Link className="btn soft" href={`/c/${groupId}/upcoming`}>
           {s.viewPending}

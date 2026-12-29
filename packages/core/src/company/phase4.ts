@@ -630,6 +630,7 @@ export interface DashboardStats {
   readonly owes: bigint;
   /** Approved claims not yet paid. */
   readonly pendingPayments: number;
+  /** Handed to these people: wages, repaid claims and advances. Vendors are added by `paidToVendors`. */
   readonly paidThisMonth: bigint;
   readonly paidLastMonth: bigint;
   /** Percent change vs last month, whole number; null when last month had nothing. */
@@ -681,7 +682,21 @@ export function owedByMember(
   return net;
 }
 
-/** What the viewer's numbers say: money out this month (net payments, reimbursements, wages), owed, advances. */
+/**
+ * Money this entry handed to a person: wages, repaid claims and advances, once approved; else 0. An advance counts
+ * when it is given. A wage run or repayment that takes it back pays that much less, so nothing counts twice.
+ * Not in it: a manager's float, cash a person returned, and expenses the business paid directly.
+ */
+export function paidToStaff(e: CompanyEntry): bigint {
+  const payment =
+    e.kind === 'wage_payment' ||
+    e.kind === 'wages' ||
+    e.kind === 'advance' ||
+    (e.kind === 'reimbursement' && e.direction !== 'employee_to_company');
+  return payment && counted(e) ? e.amount : 0n;
+}
+
+/** What the viewer's numbers say: money out this month (`paidToStaff`), owed, advances. */
 export function dashboardStats(
   entries: readonly CompanyEntry[],
   memberIds: readonly string[],
@@ -716,14 +731,8 @@ export function dashboardStats(
       (e.kind === 'expense' && e.status === 'approved' && e.reimbursementId === null)
     )
       pending += 1;
-    const payment =
-      e.kind === 'wage_payment' ||
-      e.kind === 'wages' ||
-      (e.kind === 'reimbursement' && e.direction !== 'employee_to_company');
-    // A payment still waiting for approval, or rejected, is not money out yet.
-    if (!payment || !counted(e)) continue;
-    if (monthOf(e.occurredOn) === thisMonth) paid += e.amount;
-    else if (monthOf(e.occurredOn) === lastMonth) paidLast += e.amount;
+    if (monthOf(e.occurredOn) === thisMonth) paid += paidToStaff(e);
+    else if (monthOf(e.occurredOn) === lastMonth) paidLast += paidToStaff(e);
   }
   return {
     owes,

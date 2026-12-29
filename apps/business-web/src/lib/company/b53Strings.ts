@@ -48,7 +48,7 @@ export interface HomeCardStrings {
 
 const en: HomeCardStrings = {
   moneyTitle: 'Money',
-  paidMonth: 'Paid this month',
+  paidMonth: 'Paid to staff and vendors this month',
   advancesOut: 'Advances out',
   nothingToPay: 'Nothing to pay',
   paymentsPendingN: '{n} pending',
@@ -98,7 +98,7 @@ const en: HomeCardStrings = {
 
 const ta: HomeCardStrings = {
   moneyTitle: 'பணம்',
-  paidMonth: 'இந்த மாதம் கொடுத்தது',
+  paidMonth: 'இந்த மாதம் ஊழியர்கள், விற்பனையாளர்களுக்குச் செலுத்தியது',
   advancesOut: 'கொடுத்த முன்பணம்',
   nothingToPay: 'கொடுக்க எதுவுமில்லை',
   paymentsPendingN: '{n} நிலுவை',
@@ -142,7 +142,7 @@ const ta: HomeCardStrings = {
 
 const hi: HomeCardStrings = {
   moneyTitle: 'पैसा',
-  paidMonth: 'इस महीने दिया',
+  paidMonth: 'इस महीने कर्मचारियों और विक्रेताओं को दिया',
   advancesOut: 'दिए गए एडवांस',
   nothingToPay: 'देने को कुछ नहीं',
   paymentsPendingN: '{n} बाकी',
@@ -189,7 +189,7 @@ const hi: HomeCardStrings = {
 
 const ar: HomeCardStrings = {
   moneyTitle: 'المال',
-  paidMonth: 'المدفوع هذا الشهر',
+  paidMonth: 'المدفوع للموظفين والمورّدين هذا الشهر',
   advancesOut: 'السلف الممنوحة',
   nothingToPay: 'لا شيء للدفع',
   paymentsPendingN: '{n} معلقة',
