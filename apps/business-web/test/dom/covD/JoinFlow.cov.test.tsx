@@ -150,7 +150,7 @@ describe('JoinFlow', () => {
       preview({ group: { id: 'c1', name: 'Acme', type: 'company' } });
     await open();
     expect(await screen.findByText('Create an account to join')).toBeTruthy();
-    expect(document.body.textContent).toContain('You are using Waves as a guest');
+    expect(document.body.textContent).toContain('You are using Waves Business as a guest');
     expect(document.body.textContent).toContain('Your team on Waves Business');
   });
 

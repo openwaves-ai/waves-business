@@ -243,8 +243,8 @@ function MisconfiguredBuild() {
         This build isn’t configured
       </RNText>
       <RNText style={{ color: '#9aa4a0', fontSize: 15, lineHeight: 22, textAlign: 'center' }}>
-        Waves is missing the keys it needs to reach its servers. Please reinstall the app from the
-        store, or contact support if this keeps happening.
+        Waves Business is missing the keys it needs to reach its servers. Please reinstall the app
+        from the store, or contact support if this keeps happening.
       </RNText>
     </View>
   );

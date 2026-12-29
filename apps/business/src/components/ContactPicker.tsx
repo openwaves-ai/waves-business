@@ -1234,7 +1234,7 @@ function CompactConfirmBar({
           </Row>
         </Gradient>
       </Pressable>
-      <Text variant="micro" tone="muted" align="center" numberOfLines={1}>
+      <Text variant="micro" tone="muted" align="center" numberOfLines={2}>
         {t.pickers.onlyPickedAreSent}
       </Text>
     </View>

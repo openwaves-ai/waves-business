@@ -61,7 +61,7 @@ describe('auth callback', () => {
     api.handlers['from:company_entries'] = () => ({ count: 2, error: null });
     api.handlers['auth.signOut'] = () => ({ error: null });
     await open('?error=server_error&error_code=identity_already_exists');
-    await screen.findByText('This Google account already has Waves');
+    await screen.findByText('This Google account already has a Waves account');
     expect(document.body.textContent).toContain('The 2 expenses you added as a guest stay');
     fireEvent.click(screen.getByText('Switch to my account'));
     await waitFor(() => expect(called('signInWithGoogle').length).toBe(1));
@@ -78,7 +78,7 @@ describe('auth callback', () => {
     api.handlers['auth.getSession'] = () => ({ data: { session: null } });
     api.handlers['auth.signOut'] = () => ({ error: new Error('nope') });
     await open('?error=server_error&error_code=identity_already_exists');
-    await screen.findByText(/This (Apple|Google) account already has Waves/);
+    await screen.findByText(/This (Apple|Google) account already has a Waves account/);
     fireEvent.click(screen.getByText('Switch to my account'));
     await screen.findByText(/./, { selector: 'p.error' });
     expect(called('signInWithGoogle').length + called('signInWithApple').length).toBe(0);

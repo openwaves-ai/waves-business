@@ -87,7 +87,7 @@ const en: MarketStrings = {
   accept: 'Accept quote',
   acceptAsk: 'Order from {name}?',
   acceptBody:
-    'cnote tells the seller you accepted {amount}. You pay the seller yourself; Waves does not move money.',
+    'cnote tells the seller you accepted {amount}. You pay the seller yourself; Waves Business does not move money.',
   accepted: 'Accepted',
   saved: 'Order saved under Vendors.',
   saveOrder: 'Save under Vendors',
@@ -144,7 +144,7 @@ const ta: MarketStrings = {
   accept: 'விலையை ஏற்கவும்',
   acceptAsk: '{name}-இடம் ஆர்டர் செய்யவா?',
   acceptBody:
-    'நீங்கள் {amount}-ஐ ஏற்றதாக cnote விற்பனையாளருக்குச் சொல்லும். பணத்தை நீங்களே செலுத்த வேண்டும்; Waves பணம் அனுப்பாது.',
+    'நீங்கள் {amount}-ஐ ஏற்றதாக cnote விற்பனையாளருக்குச் சொல்லும். பணத்தை நீங்களே செலுத்த வேண்டும்; Waves Business பணம் அனுப்பாது.',
   accepted: 'ஏற்கப்பட்டது',
   saved: 'ஆர்டர் விற்பனையாளர்கள் பகுதியில் சேமிக்கப்பட்டது.',
   saveOrder: 'விற்பனையாளர்களில் சேமி',
@@ -201,7 +201,7 @@ const hi: MarketStrings = {
   accept: 'दाम स्वीकार करें',
   acceptAsk: '{name} से ऑर्डर करें?',
   acceptBody:
-    'cnote विक्रेता को बताएगा कि आपने {amount} स्वीकार किया। भुगतान आप खुद विक्रेता को करेंगे; Waves पैसे नहीं भेजता।',
+    'cnote विक्रेता को बताएगा कि आपने {amount} स्वीकार किया। भुगतान आप खुद विक्रेता को करेंगे; Waves Business पैसे नहीं भेजता।',
   accepted: 'स्वीकार किया',
   saved: 'ऑर्डर विक्रेताओं में सहेजा गया।',
   saveOrder: 'विक्रेताओं में सहेजें',
@@ -255,7 +255,8 @@ const ar: MarketStrings = {
   cannotSupply: 'لا يمكن توفيره',
   accept: 'قبول العرض',
   acceptAsk: 'الطلب من {name}؟',
-  acceptBody: 'سيخبر cnote البائع بأنك قبلت {amount}. تدفع للبائع بنفسك؛ Waves لا ينقل المال.',
+  acceptBody:
+    'سيخبر cnote البائع بأنك قبلت {amount}. تدفع للبائع بنفسك؛ Waves Business لا ينقل المال.',
   accepted: 'مقبول',
   saved: 'حُفظ الطلب ضمن الموردين.',
   saveOrder: 'حفظ ضمن الموردين',

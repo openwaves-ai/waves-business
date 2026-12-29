@@ -340,7 +340,7 @@ describe('call names', () => {
     ['abc.supabase.co', '/auth/v1/token', 'sign-in', 'Sign in'],
     ['abc.supabase.co', '/auth/v1/user/oauth/grants', 'sign-in', 'Connected apps'],
     ['abc.supabase.co', '/storage/v1/object/x', 'files', 'Upload a file'],
-    ['abc.supabase.co', '/functions/v1/brand-new', 'server-task', 'Waves server'],
+    ['abc.supabase.co', '/functions/v1/brand-new', 'server-task', 'Waves Business server'],
     ['abc.supabase.co', '/rest/v1/rpc/waves_track_event', 'analytics', 'Usage event'],
     ['api.revenuecat.com', '/v1/subscribers/…', 'purchases', 'Purchases'],
     ['o1.ingest.sentry.io', '/api/1/envelope/', 'crash-reports', 'Crash report'],

@@ -767,7 +767,7 @@ const en: WebStrings = {
       'Create a free account to join {group} so your expenses stay yours on every device.',
     guestUpgrade: 'Create an account to join',
     guestWhy:
-      'You are using Waves as a guest. Create a free account to join {group}. Everything you have so far comes with you.',
+      'You are using Waves Business as a guest. Create a free account to join {group}. Everything you have so far comes with you.',
     accountRequired:
       'You need an account to join this business. Sign up or log in, then open the link again.',
     removedFromGroup: 'You were removed from this business. Ask an owner for a new invite.',
@@ -776,7 +776,7 @@ const en: WebStrings = {
     vendorForMember:
       "You're already in this business with this account, so it can't also be the vendor's login. Ask the owner to send the vendor link to the vendor's own account.",
     backToLink: 'Back',
-    takenTitle: 'This {provider} account already has Waves',
+    takenTitle: 'This {provider} account already has a Waves account',
     takenBody: 'Switch to it and the groups you joined as a guest are joined again, as you.',
     takenLeftBehind: {
       one: 'The {n} expense you added as a guest stays with the guest.',
@@ -859,18 +859,19 @@ const en: WebStrings = {
     row: 'Connected apps',
     rowHint: 'AI assistants that can reach your account',
     intro:
-      'AI assistants you have allowed to use your Waves. Disconnect one and it loses access straight away.',
+      'AI assistants you have allowed to use your Waves account. Disconnect one and it loses access straight away.',
     connectedOn: 'Connected {when}',
     disconnect: 'Disconnect',
     viewOnly: 'View only',
     makeViewOnly: 'Make view only',
     allowChanges: 'Allow changes',
     confirmTitle: 'Disconnect {name}?',
-    confirmBody: 'It loses access to your Waves straight away. You can connect it again later.',
+    confirmBody:
+      'It loses access to your Waves account straight away. You can connect it again later.',
     disconnected: '{name} disconnected.',
     couldNotDisconnect: 'Could not disconnect. Please try again.',
     emptyTitle: 'No connected apps',
-    emptyBody: 'AI assistants you connect to Waves will show up here.',
+    emptyBody: 'AI assistants you connect to your Waves account will show up here.',
     emptyLink: 'How to connect an assistant',
     unnamed: 'Unnamed app',
   },
@@ -1061,7 +1062,8 @@ const en: WebStrings = {
     copied: 'Copied',
     copyFailed: 'Copy it by hand — the browser would not let the page do it for you.',
     permissions: 'Permissions',
-    signInAgain: 'Your Waves session has expired. Sign in again, then open this link once more.',
+    signInAgain:
+      'Your Waves Business session has expired. Sign in again, then open this link once more.',
     tokens: {
       title: 'Personal access tokens',
       body: 'A token acts as you, limited to the permissions you tick. Treat one like a password and keep it out of anything you publish.',
@@ -1082,7 +1084,7 @@ const en: WebStrings = {
       neverUsed: 'Never used',
       createdTitle: 'Your new token',
       onlyOnce:
-        'Copy it now. This is the only time it will ever be shown — Waves keeps a fingerprint of it and cannot show it to you again.',
+        'Copy it now. This is the only time it will ever be shown — Waves Business keeps a fingerprint of it and cannot show it to you again.',
     },
     apps: {
       title: 'Applications',
@@ -1094,7 +1096,7 @@ const en: WebStrings = {
       website: 'Website',
       redirects: 'Redirect addresses',
       redirectsBody:
-        'One per line. Waves will only ever send somebody back to an address listed here.',
+        'One per line. Waves Business will only ever send somebody back to an address listed here.',
       kind: 'Where does it run?',
       confidential: 'On a server, where it can keep a secret',
       publicClient: 'On a phone or in a browser, where it cannot',
@@ -1134,10 +1136,11 @@ const en: WebStrings = {
       approve: 'Approve',
       approving: 'Approving…',
       cancel: 'Cancel',
-      refused: 'Waves will not show this request.',
+      refused: 'Waves Business will not show this request.',
       refusedBody:
         'The application, the address it asked to be sent back to, or the permission it asked for is not what its developer registered. Nothing has been shared, and there is nothing here to approve.',
-      badRequest: 'This link is missing something Waves needs, so there is nothing to approve.',
+      badRequest:
+        'This link is missing something Waves Business needs, so there is nothing to approve.',
       back: 'Back to developers',
     },
     scope: {
@@ -1167,7 +1170,7 @@ const en: WebStrings = {
       'What it reads is received by the assistant\u2019s provider and handled under that provider\u2019s own privacy policy. You can disconnect it, or make it view only, under Connected apps in Settings.',
     deny: 'Deny',
     denying: 'Denying…',
-    unverified: 'Waves has not verified this application.',
+    unverified: 'Waves Business has not verified this application.',
     companyLabel: 'Business access',
     noCompany: 'No business (personal groups only)',
     companyHelp:
@@ -1281,7 +1284,7 @@ const ta: WebStrings = {
       '{group} குழுவில் சேர இலவசக் கணக்கை உருவாக்குங்கள்; உங்கள் செலவுகள் எல்லாச் சாதனங்களிலும் உங்களுடையதாகவே இருக்கும்.',
     guestUpgrade: 'கணக்கை உருவாக்கிச் சேர்',
     guestWhy:
-      'நீங்கள் Waves-ஐ விருந்தினராகப் பயன்படுத்துகிறீர்கள். {group} குழுவில் சேர இலவசக் கணக்கை உருவாக்குங்கள். இதுவரை உள்ள அனைத்தும் உங்களுடன் வரும்.',
+      'நீங்கள் Waves Business-ஐ விருந்தினராகப் பயன்படுத்துகிறீர்கள். {group} குழுவில் சேர இலவசக் கணக்கை உருவாக்குங்கள். இதுவரை உள்ள அனைத்தும் உங்களுடன் வரும்.',
     accountRequired:
       'இந்த வணிகத்தில் சேர கணக்கு தேவை. பதிவு செய்யுங்கள் அல்லது உள்நுழையுங்கள், பிறகு இணைப்பை மீண்டும் திறக்கவும்.',
     removedFromGroup: 'நீங்கள் இந்த வணிகத்திலிருந்து நீக்கப்பட்டீர்கள். புதிய அழைப்பிற்கு உரிமையாளரிடம் கேளுங்கள்.',
@@ -1292,7 +1295,7 @@ const ta: WebStrings = {
     vendorForMember:
       'நீங்கள் இந்தக் கணக்குடன் ஏற்கனவே இந்த வணிகத்தில் உள்ளீர்கள், எனவே இது விற்பனையாளரின் உள்நுழைவாகவும் இருக்க முடியாது. விற்பனையாளரின் சொந்தக் கணக்கிற்கு இணைப்பை அனுப்ப உரிமையாளரிடம் கேளுங்கள்.',
     backToLink: 'பின்செல்',
-    takenTitle: 'இந்த {provider} கணக்கில் ஏற்கெனவே Waves உள்ளது',
+    takenTitle: 'இந்த {provider} கணக்கில் ஏற்கெனவே Waves கணக்கு உள்ளது',
     takenBody: 'அதற்கு மாறினால், விருந்தினராகச் சேர்ந்த குழுக்களில் நீங்களாகவே மீண்டும் சேர்வீர்கள்.',
     takenLeftBehind: {
       one: 'விருந்தினராகச் சேர்த்த {n} செலவு விருந்தினரிடமே இருக்கும்.',
@@ -1378,18 +1381,18 @@ const ta: WebStrings = {
     row: 'இணைக்கப்பட்ட செயலிகள்',
     rowHint: 'உங்கள் கணக்கை அணுகக்கூடிய AI உதவியாளர்கள்',
     intro:
-      'உங்கள் Waves-ஐப் பயன்படுத்த நீங்கள் அனுமதித்த AI உதவியாளர்கள். ஒன்றைத் துண்டித்தால் அதன் அணுகல் உடனே நின்றுவிடும்.',
+      'உங்கள் Waves கணக்கைப் பயன்படுத்த நீங்கள் அனுமதித்த AI உதவியாளர்கள். ஒன்றைத் துண்டித்தால் அதன் அணுகல் உடனே நின்றுவிடும்.',
     connectedOn: 'இணைத்த நாள்: {when}',
     disconnect: 'துண்டி',
     viewOnly: 'பார்க்க மட்டும்',
     makeViewOnly: 'பார்க்க மட்டும் ஆக்கு',
     allowChanges: 'மாற்றங்களை அனுமதி',
     confirmTitle: '{name}-ஐத் துண்டிக்கவா?',
-    confirmBody: 'இது உங்கள் Waves-ஐ அணுகுவது உடனே நின்றுவிடும். பிறகு மீண்டும் இணைக்கலாம்.',
+    confirmBody: 'இது உங்கள் Waves கணக்கை அணுகுவது உடனே நின்றுவிடும். பிறகு மீண்டும் இணைக்கலாம்.',
     disconnected: '{name} துண்டிக்கப்பட்டது.',
     couldNotDisconnect: 'துண்டிக்க முடியவில்லை. மீண்டும் முயலவும்.',
     emptyTitle: 'இணைக்கப்பட்ட செயலிகள் இல்லை',
-    emptyBody: 'Waves-உடன் நீங்கள் இணைக்கும் AI உதவியாளர்கள் இங்கே தோன்றும்.',
+    emptyBody: 'உங்கள் Waves கணக்குடன் நீங்கள் இணைக்கும் AI உதவியாளர்கள் இங்கே தோன்றும்.',
     emptyLink: 'உதவியாளரை இணைப்பது எப்படி',
     unnamed: 'பெயரில்லாத செயலி',
   },
@@ -1580,7 +1583,7 @@ const ta: WebStrings = {
     copyFailed: 'கையால் நகலெடுக்கவும் — உலாவி இந்தப் பக்கத்தை அதைச் செய்ய அனுமதிக்கவில்லை.',
     permissions: 'அனுமதிகள்',
     signInAgain:
-      'உங்கள் Waves அமர்வு காலாவதியாகிவிட்டது. மீண்டும் உள்நுழைந்து, இந்த இணைப்பை மறுபடியும் திறக்கவும்.',
+      'உங்கள் Waves Business அமர்வு காலாவதியாகிவிட்டது. மீண்டும் உள்நுழைந்து, இந்த இணைப்பை மறுபடியும் திறக்கவும்.',
     tokens: {
       title: 'தனிப்பட்ட அணுகல் டோக்கன்கள்',
       body: 'ஒரு டோக்கன் உங்களைப் போலவே செயல்படும், நீங்கள் தேர்ந்தெடுத்த அனுமதிகளுக்கு மட்டும். அதைக் கடவுச்சொல்லாகக் கருதி, வெளியிடும் எதிலும் சேர்க்க வேண்டாம்.',
@@ -1601,7 +1604,7 @@ const ta: WebStrings = {
       neverUsed: 'பயன்படுத்தப்படவில்லை',
       createdTitle: 'உங்கள் புதிய டோக்கன்',
       onlyOnce:
-        'இப்போதே நகலெடுக்கவும். இது காட்டப்படும் ஒரே தருணம் இதுதான் — Waves அதன் கைரேகையை மட்டுமே வைத்திருப்பதால் மீண்டும் காட்ட முடியாது.',
+        'இப்போதே நகலெடுக்கவும். இது காட்டப்படும் ஒரே தருணம் இதுதான் — Waves Business அதன் கைரேகையை மட்டுமே வைத்திருப்பதால் மீண்டும் காட்ட முடியாது.',
     },
     apps: {
       title: 'செயலிகள்',
@@ -1613,7 +1616,7 @@ const ta: WebStrings = {
       website: 'இணையதளம்',
       redirects: 'திருப்பியனுப்பும் முகவரிகள்',
       redirectsBody:
-        'ஒரு வரிக்கு ஒன்று. இங்கே பட்டியலிடப்பட்ட முகவரிக்கு மட்டுமே Waves ஒருவரைத் திருப்பி அனுப்பும்.',
+        'ஒரு வரிக்கு ஒன்று. இங்கே பட்டியலிடப்பட்ட முகவரிக்கு மட்டுமே Waves Business ஒருவரைத் திருப்பி அனுப்பும்.',
       kind: 'இது எங்கே இயங்குகிறது?',
       confidential: 'ரகசியத்தைக் காக்கக்கூடிய ஒரு சேவையகத்தில்',
       publicClient: 'தொலைபேசியிலோ உலாவியிலோ, அங்கே காக்க முடியாது',
@@ -1653,10 +1656,10 @@ const ta: WebStrings = {
       approve: 'அனுமதி',
       approving: 'அனுமதிக்கிறது…',
       cancel: 'ரத்து',
-      refused: 'இந்தக் கோரிக்கையை Waves காட்டாது.',
+      refused: 'இந்தக் கோரிக்கையை Waves Business காட்டாது.',
       refusedBody:
         'செயலி, அது திரும்பக் கேட்ட முகவரி, அல்லது அது கேட்ட அனுமதி — இவற்றில் ஏதோ ஒன்று அதன் உருவாக்குநர் பதிவு செய்ததோடு ஒத்துப்போகவில்லை. எதுவும் பகிரப்படவில்லை; இங்கே அனுமதிக்க எதுவும் இல்லை.',
-      badRequest: 'இந்த இணைப்பில் Waves-க்குத் தேவையான ஒன்று இல்லை, எனவே அனுமதிக்க எதுவும் இல்லை.',
+      badRequest: 'இந்த இணைப்பில் Waves Business-க்குத் தேவையான ஒன்று இல்லை, எனவே அனுமதிக்க எதுவும் இல்லை.',
       back: 'உருவாக்குநர்கள் பக்கத்திற்குத் திரும்பு',
     },
     scope: {
@@ -1687,7 +1690,7 @@ const ta: WebStrings = {
       'இது படிப்பதை அந்த உதவியாளரின் வழங்குநர் பெறுகிறார்; அது அவர்களின் சொந்த தனியுரிமைக் கொள்கையின் கீழ் கையாளப்படும். அமைப்புகளில் இணைந்த செயலிகள் பகுதியில் இதைத் துண்டிக்கலாம் அல்லது பார்வை மட்டும் ஆக்கலாம்.',
     deny: 'மறு',
     denying: 'மறுக்கிறது…',
-    unverified: 'இந்தப் பயன்பாட்டை Waves சரிபார்க்கவில்லை.',
+    unverified: 'இந்தப் பயன்பாட்டை Waves Business சரிபார்க்கவில்லை.',
     companyLabel: 'வணிக அணுகல்',
     noCompany: 'வணிகம் வேண்டாம் (தனிப்பட்ட குழுக்கள் மட்டும்)',
     companyHelp:
@@ -1798,7 +1801,7 @@ const hi: WebStrings = {
     accountWhy: '{group} से जुड़ने के लिए मुफ़्त खाता बनाएँ, ताकि आपके खर्चे हर डिवाइस पर आपके ही रहें।',
     guestUpgrade: 'खाता बनाकर जुड़ें',
     guestWhy:
-      'आप Waves को मेहमान के तौर पर इस्तेमाल कर रहे हैं। {group} से जुड़ने के लिए मुफ़्त खाता बनाएँ। अब तक का सब कुछ आपके साथ रहेगा।',
+      'आप Waves Business को मेहमान के तौर पर इस्तेमाल कर रहे हैं। {group} से जुड़ने के लिए मुफ़्त खाता बनाएँ। अब तक का सब कुछ आपके साथ रहेगा।',
     accountRequired: 'इस बिज़नेस से जुड़ने के लिए खाता चाहिए। साइन अप या लॉग इन करें, फिर लिंक दोबारा खोलें।',
     removedFromGroup: 'आपको इस बिज़नेस से हटा दिया गया था। नए निमंत्रण के लिए मालिक से पूछें।',
     notEmployed: 'आप यहाँ काम करते हुए दर्ज नहीं हैं। मालिक से कहें कि आपको फिर से कार्यरत दर्ज करें।',
@@ -1806,7 +1809,7 @@ const hi: WebStrings = {
     vendorForMember:
       'आप इस खाते से पहले से इस बिज़नेस में हैं, इसलिए यह वेंडर का लॉगिन नहीं बन सकता। मालिक से कहें कि वेंडर लिंक वेंडर के अपने खाते पर भेजें।',
     backToLink: 'वापस',
-    takenTitle: 'इस {provider} खाते में पहले से Waves है',
+    takenTitle: 'इस {provider} खाते में पहले से Waves खाता है',
     takenBody: 'इस पर स्विच करें तो मेहमान के तौर पर जुड़े ग्रुप में आप अपने नाम से दोबारा जुड़ जाएँगे।',
     takenLeftBehind: {
       one: 'मेहमान के तौर पर जोड़ा गया {n} खर्च मेहमान के पास ही रहेगा।',
@@ -1887,18 +1890,18 @@ const hi: WebStrings = {
     row: 'जुड़े हुए ऐप',
     rowHint: 'वे AI असिस्टेंट जो आपके खाते तक पहुँच सकते हैं',
     intro:
-      'वे AI असिस्टेंट जिन्हें आपने अपना Waves इस्तेमाल करने की अनुमति दी है। किसी को डिस्कनेक्ट करते ही उसकी पहुँच तुरंत बंद हो जाती है।',
+      'वे AI असिस्टेंट जिन्हें आपने अपना Waves खाता इस्तेमाल करने की अनुमति दी है। किसी को डिस्कनेक्ट करते ही उसकी पहुँच तुरंत बंद हो जाती है।',
     connectedOn: 'जोड़ा गया: {when}',
     disconnect: 'डिस्कनेक्ट करें',
     viewOnly: 'सिर्फ़ देखने के लिए',
     makeViewOnly: 'सिर्फ़ देखने दें',
     allowChanges: 'बदलाव की अनुमति दें',
     confirmTitle: '{name} को डिस्कनेक्ट करें?',
-    confirmBody: 'इसकी पहुँच आपके Waves तक तुरंत बंद हो जाएगी। आप इसे बाद में फिर से जोड़ सकते हैं।',
+    confirmBody: 'इसकी पहुँच आपके Waves खाते तक तुरंत बंद हो जाएगी। आप इसे बाद में फिर से जोड़ सकते हैं।',
     disconnected: '{name} डिस्कनेक्ट हो गया।',
     couldNotDisconnect: 'डिस्कनेक्ट नहीं हो सका। कृपया फिर कोशिश करें।',
     emptyTitle: 'कोई ऐप जुड़ा हुआ नहीं है',
-    emptyBody: 'Waves से जोड़े गए AI असिस्टेंट यहाँ दिखेंगे।',
+    emptyBody: 'आपके Waves खाते से जोड़े गए AI असिस्टेंट यहाँ दिखेंगे।',
     emptyLink: 'असिस्टेंट कैसे जोड़ें',
     unnamed: 'बिना नाम का ऐप',
   },
@@ -2083,7 +2086,7 @@ const hi: WebStrings = {
     copied: 'कॉपी हो गया',
     copyFailed: 'इसे हाथ से कॉपी करें — ब्राउज़र ने पृष्ठ को ऐसा करने नहीं दिया।',
     permissions: 'अनुमतियाँ',
-    signInAgain: 'आपका Waves सत्र समाप्त हो गया है। फिर से साइन इन करें और यह लिंक दोबारा खोलें।',
+    signInAgain: 'आपका Waves Business सत्र समाप्त हो गया है। फिर से साइन इन करें और यह लिंक दोबारा खोलें।',
     tokens: {
       title: 'निजी एक्सेस टोकन',
       body: 'टोकन आपकी ओर से काम करता है, सिर्फ़ उन्हीं अनुमतियों तक जो आप चुनते हैं। इसे पासवर्ड मानिए और कहीं प्रकाशित मत कीजिए।',
@@ -2104,7 +2107,7 @@ const hi: WebStrings = {
       neverUsed: 'कभी इस्तेमाल नहीं हुआ',
       createdTitle: 'आपका नया टोकन',
       onlyOnce:
-        'इसे अभी कॉपी कर लें। यह इसे दिखाने का इकलौता मौक़ा है — Waves के पास सिर्फ़ इसका फ़िंगरप्रिंट रहता है, इसलिए यह दोबारा नहीं दिखाया जा सकता।',
+        'इसे अभी कॉपी कर लें। यह इसे दिखाने का इकलौता मौक़ा है — Waves Business के पास सिर्फ़ इसका फ़िंगरप्रिंट रहता है, इसलिए यह दोबारा नहीं दिखाया जा सकता।',
     },
     apps: {
       title: 'ऐप्लिकेशन',
@@ -2115,7 +2118,7 @@ const hi: WebStrings = {
       description: 'यह क्या करता है',
       website: 'वेबसाइट',
       redirects: 'वापसी पते',
-      redirectsBody: 'हर पंक्ति में एक। Waves किसी को सिर्फ़ यहाँ लिखे पते पर ही वापस भेजेगा।',
+      redirectsBody: 'हर पंक्ति में एक। Waves Business किसी को सिर्फ़ यहाँ लिखे पते पर ही वापस भेजेगा।',
       kind: 'यह कहाँ चलता है?',
       confidential: 'सर्वर पर, जहाँ राज़ छिपाया जा सकता है',
       publicClient: 'फ़ोन या ब्राउज़र में, जहाँ नहीं छिपाया जा सकता',
@@ -2155,10 +2158,11 @@ const hi: WebStrings = {
       approve: 'अनुमति दें',
       approving: 'अनुमति दी जा रही है…',
       cancel: 'रद्द करें',
-      refused: 'Waves यह अनुरोध नहीं दिखाएगा।',
+      refused: 'Waves Business यह अनुरोध नहीं दिखाएगा।',
       refusedBody:
         'ऐप्लिकेशन, जिस पते पर वापस भेजने को कहा गया, या जो अनुमति माँगी गई — इनमें से कुछ वैसा नहीं है जैसा उसके डेवलपर ने पंजीकृत किया था। कुछ भी साझा नहीं हुआ है और यहाँ अनुमति देने को कुछ नहीं है।',
-      badRequest: 'इस लिंक में वह चीज़ नहीं है जो Waves को चाहिए, इसलिए यहाँ अनुमति देने को कुछ नहीं है।',
+      badRequest:
+        'इस लिंक में वह चीज़ नहीं है जो Waves Business को चाहिए, इसलिए यहाँ अनुमति देने को कुछ नहीं है।',
       back: 'डेवलपर पृष्ठ पर लौटें',
     },
     scope: {
@@ -2187,7 +2191,7 @@ const hi: WebStrings = {
       'यह जो पढ़ता है उसे असिस्टेंट का प्रदाता प्राप्त करता है, और वह प्रदाता की अपनी गोपनीयता नीति के अनुसार संभाला जाता है। आप सेटिंग्स में जुड़े हुए ऐप्स से इसे डिस्कनेक्ट या केवल-देखने वाला बना सकते हैं।',
     deny: 'मना करें',
     denying: 'मना कर रहे हैं…',
-    unverified: 'Waves ने इस ऐप्लिकेशन की जाँच नहीं की है।',
+    unverified: 'Waves Business ने इस ऐप्लिकेशन की जाँच नहीं की है।',
     companyLabel: 'कंपनी की पहुँच',
     noCompany: 'कोई कंपनी नहीं (सिर्फ़ निजी ग्रुप)',
     companyHelp: 'यह सहायक सिर्फ़ एक कंपनी में काम करेगा। कंपनी का मालिक इसे कभी भी बंद कर सकता है।',
@@ -2295,7 +2299,7 @@ const ar: WebStrings = {
     accountWhy: 'أنشئ حسابًا مجانيًا للانضمام إلى {group} لتبقى مصاريفك لك على كل جهاز.',
     guestUpgrade: 'أنشئ حسابًا للانضمام',
     guestWhy:
-      'أنت تستخدم Waves كضيف. أنشئ حسابًا مجانيًا للانضمام إلى {group}. كل ما لديك حتى الآن سيبقى معك.',
+      'أنت تستخدم Waves Business كضيف. أنشئ حسابًا مجانيًا للانضمام إلى {group}. كل ما لديك حتى الآن سيبقى معك.',
     accountRequired:
       'تحتاج إلى حساب للانضمام إلى هذه الشركة. سجّل أو سجّل الدخول ثم افتح الرابط مرة أخرى.',
     removedFromGroup: 'تمت إزالتك من هذه الشركة. اطلب دعوة جديدة من أحد المالكين.',
@@ -2304,7 +2308,7 @@ const ar: WebStrings = {
     vendorForMember:
       'أنت عضو بالفعل في هذه المنشأة بهذا الحساب، لذا لا يمكن أن يكون أيضًا حساب دخول المورّد. اطلب من المالك إرسال رابط المورّد إلى حساب المورّد الخاص.',
     backToLink: 'رجوع',
-    takenTitle: 'حساب {provider} هذا لديه Waves بالفعل',
+    takenTitle: 'حساب {provider} هذا لديه حساب Waves بالفعل',
     takenBody: 'بدّل إليه وستنضم من جديد، باسمك، إلى المجموعات التي انضممت إليها كضيف.',
     takenLeftBehind: {
       one: 'المصروف الذي أضفته كضيف يبقى مع الضيف.',
@@ -2397,18 +2401,19 @@ const ar: WebStrings = {
     title: 'التطبيقات المتصلة',
     row: 'التطبيقات المتصلة',
     rowHint: 'مساعدو الذكاء الاصطناعي الذين يمكنهم الوصول إلى حسابك',
-    intro: 'مساعدو الذكاء الاصطناعي الذين سمحت لهم باستخدام Waves. عند فصل أحدهم يفقد وصوله فورًا.',
+    intro:
+      'مساعدو الذكاء الاصطناعي الذين سمحت لهم باستخدام حسابك في Waves. عند فصل أحدهم يفقد وصوله فورًا.',
     connectedOn: 'تاريخ الاتصال: {when}',
     disconnect: 'فصل',
     viewOnly: 'للعرض فقط',
     makeViewOnly: 'جعله للعرض فقط',
     allowChanges: 'السماح بالتعديل',
     confirmTitle: 'فصل {name}؟',
-    confirmBody: 'سيفقد وصوله إلى Waves فورًا. يمكنك ربطه مرة أخرى لاحقًا.',
+    confirmBody: 'سيفقد وصوله إلى حسابك في Waves فورًا. يمكنك ربطه مرة أخرى لاحقًا.',
     disconnected: 'تم فصل {name}.',
     couldNotDisconnect: 'تعذّر الفصل. حاول مرة أخرى.',
     emptyTitle: 'لا توجد تطبيقات متصلة',
-    emptyBody: 'سيظهر هنا مساعدو الذكاء الاصطناعي الذين تربطهم بـ Waves.',
+    emptyBody: 'سيظهر هنا مساعدو الذكاء الاصطناعي الذين تربطهم بحسابك في Waves.',
     emptyLink: 'كيفية ربط مساعد',
     unnamed: 'تطبيق بلا اسم',
   },
@@ -2609,7 +2614,7 @@ const ar: WebStrings = {
     copied: 'تم النسخ',
     copyFailed: 'انسخه يدويًا — لم يسمح المتصفّح للصفحة بفعل ذلك.',
     permissions: 'الأذونات',
-    signInAgain: 'انتهت جلستك في Waves. سجّل الدخول من جديد ثم افتح هذا الرابط مرة أخرى.',
+    signInAgain: 'انتهت جلستك في Waves Business. سجّل الدخول من جديد ثم افتح هذا الرابط مرة أخرى.',
     tokens: {
       title: 'رموز الوصول الشخصية',
       body: 'يتصرّف الرمز نيابةً عنك، ضمن الأذونات التي تختارها فقط. عامله ككلمة مرور ولا تضعه في أي شيء تنشره.',
@@ -2630,7 +2635,7 @@ const ar: WebStrings = {
       neverUsed: 'لم يُستخدم قط',
       createdTitle: 'رمزك الجديد',
       onlyOnce:
-        'انسخه الآن. هذه هي المرة الوحيدة التي يظهر فيها — إذ لا يحتفظ Waves إلا ببصمته ولا يمكنه عرضه ثانية.',
+        'انسخه الآن. هذه هي المرة الوحيدة التي يظهر فيها — إذ لا يحتفظ Waves Business إلا ببصمته ولا يمكنه عرضه ثانية.',
     },
     apps: {
       title: 'التطبيقات',
@@ -2641,7 +2646,7 @@ const ar: WebStrings = {
       description: 'ماذا يفعل',
       website: 'الموقع الإلكتروني',
       redirects: 'عناوين الإعادة',
-      redirectsBody: 'عنوان في كل سطر. لن يعيد Waves أحدًا إلا إلى عنوان مذكور هنا.',
+      redirectsBody: 'عنوان في كل سطر. لن يعيد Waves Business أحدًا إلا إلى عنوان مذكور هنا.',
       kind: 'أين يعمل؟',
       confidential: 'على خادم يستطيع حفظ السر',
       publicClient: 'على هاتف أو في متصفّح، حيث لا يستطيع',
@@ -2680,10 +2685,10 @@ const ar: WebStrings = {
       approve: 'موافقة',
       approving: 'جارٍ الموافقة…',
       cancel: 'إلغاء',
-      refused: 'لن يعرض Waves هذا الطلب.',
+      refused: 'لن يعرض Waves Business هذا الطلب.',
       refusedBody:
         'التطبيق، أو العنوان الذي طلب الإعادة إليه، أو الإذن الذي طلبه، لا يطابق ما سجّله مطوّره. لم تتم مشاركة أي شيء ولا يوجد هنا ما يُوافَق عليه.',
-      badRequest: 'ينقص هذا الرابط شيء يحتاجه Waves، فلا يوجد ما يُوافَق عليه.',
+      badRequest: 'ينقص هذا الرابط شيء يحتاجه Waves Business، فلا يوجد ما يُوافَق عليه.',
       back: 'العودة إلى صفحة المطوّرين',
     },
     scope: {
@@ -2712,7 +2717,7 @@ const ar: WebStrings = {
       'ما يقرؤه يستلمه مزوّد المساعد ويُعالَج وفق سياسة الخصوصية الخاصة بذلك المزوّد. يمكنك فصله أو جعله للعرض فقط من التطبيقات المتصلة في الإعدادات.',
     deny: 'رفض',
     denying: 'جارٍ الرفض…',
-    unverified: 'لم تتحقّق Waves من هذا التطبيق.',
+    unverified: 'لم تتحقّق Waves Business من هذا التطبيق.',
     companyLabel: 'الوصول إلى الشركة',
     noCompany: 'بدون شركة (المجموعات الشخصية فقط)',
     companyHelp: 'سيعمل هذا المساعد في شركة واحدة فقط. يمكن لمالك الشركة إيقافه في أي وقت.',

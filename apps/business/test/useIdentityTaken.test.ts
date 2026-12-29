@@ -52,7 +52,7 @@ vi.mock('@/i18n', () => ({
   useStrings: () => ({
     t: {
       signIn: {
-        accountTakenTitle: 'This {provider} account already has Waves',
+        accountTakenTitle: 'This {provider} account already has a Waves account',
         accountTakenBody: 'body',
         accountTakenNote: 'note',
         switchAccount: 'Switch account',
@@ -85,7 +85,7 @@ describe('a login that already has an account', () => {
 
     expect(world.confirm).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: 'This Apple account already has Waves',
+        title: 'This Apple account already has a Waves account',
         confirmLabel: 'Switch account',
         cancelLabel: 'Stay as guest',
       }),
