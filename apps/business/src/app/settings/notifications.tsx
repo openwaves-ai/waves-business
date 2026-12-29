@@ -67,13 +67,6 @@ function pushRows(t: UiStrings): PrefRow[] {
           } as const,
         ]
       : []),
-    {
-      key: 'groupActivityDigest',
-      title: t.notifications.digest,
-      body: t.notifications.digestBody,
-      icon: 'newspaper-outline',
-      tint: 'sky',
-    },
   ];
 }
 
@@ -81,9 +74,11 @@ function pushRows(t: UiStrings): PrefRow[] {
  * The email door, which is not the phone's.
  *
  * `email` is the master switch — `waves_claim_email_notifications` has read it
- * since M4 and suppressed every mail when it is false, and until now there was
- * no screen anywhere that could set it. It leads, because turning it off makes
- * the row under it moot.
+ * since M4 and suppresses every mail when it is false.
+ *
+ * The daily summary and the weekly email are personal Waves': Business never
+ * sends them, so they have no switch here. Their stored values are kept, since
+ * a save writes back the whole object it read.
  */
 function emailRows(t: UiStrings): PrefRow[] {
   return [
@@ -93,13 +88,6 @@ function emailRows(t: UiStrings): PrefRow[] {
       body: t.notifications.emailAllBody,
       icon: 'mail-outline',
       tint: 'sky',
-    },
-    {
-      key: 'weeklyEmail',
-      title: t.notifications.weeklyEmail,
-      body: t.notifications.weeklyEmailBody,
-      icon: 'document-text-outline',
-      tint: 'lilac',
     },
   ];
 }

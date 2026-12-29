@@ -2778,16 +2778,12 @@ export interface UiStrings {
     pushSection: string;
     involvesMe: string;
     involvesMeBody: string;
-    digest: string;
-    digestBody: string;
     companyUpdates: string;
     companyUpdatesBody: string;
     /** The weekly email is not a push notification, so it gets its own section. */
     emailSection: string;
     emailAll: string;
     emailAllBody: string;
-    weeklyEmail: string;
-    weeklyEmailBody: string;
     failDenied: string;
     /** Settings row status, from the phone's permission: on / not asked / refused. */
     rowOn: string;
@@ -6733,8 +6729,6 @@ const en: UiStrings = {
     pushSection: 'Push',
     involvesMe: 'Only what involves me',
     involvesMeBody: 'Push when you owe, are owed, or are mentioned — not for every entry.',
-    digest: 'Daily summary',
-    digestBody: 'Everything else, batched into one notification a day instead of a stream.',
     companyUpdates: 'Business updates',
     companyUpdatesBody:
       'Leave, expenses, payments, tasks, calendar and complaints in your business.',
@@ -6742,8 +6736,6 @@ const en: UiStrings = {
     emailAll: 'Email me at all',
     emailAllBody:
       'Settlements, reminders and the weekly summary. Security alerts about a new sign-in arrive whatever this says.',
-    weeklyEmail: 'Weekly email digest',
-    weeklyEmailBody: 'Your net balance and pending confirmations, once a week. Off by default.',
     rowOn: 'On',
     rowOff: 'Off',
     rowOffInPhone: 'Off in phone settings',
