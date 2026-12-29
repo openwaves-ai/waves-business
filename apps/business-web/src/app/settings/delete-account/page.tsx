@@ -36,7 +36,6 @@ import { plural } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { saveFile } from '@/lib/download';
 import { friendlyError } from '@/lib/errors';
-import { useSync } from '@/lib/sync';
 import { waves } from '@/lib/waves';
 
 export default function DeleteAccountPage() {
@@ -46,7 +45,6 @@ export default function DeleteAccountPage() {
 function DeleteAccount() {
   const { t, locale } = useStrings();
   const { signOut } = useAuth();
-  const { mirror } = useSync();
 
   const [businesses, setBusinesses] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
@@ -104,13 +102,13 @@ function DeleteAccount() {
     } catch (caught) {
       // The message of this one refusal is the business's id.
       const { code, message } = caught as { code?: string; message?: string };
-      const owned = code === 'LAST_OWNER_COMPANY' ? mirror.tables.groups[message ?? ''] : undefined;
+      const owned =
+        code === 'LAST_OWNER_COMPANY' && message
+          ? await waves.groupRow(message).catch(() => null)
+          : null;
       setError(
         code === 'LAST_OWNER_COMPANY'
-          ? t.privacy.deleteLastOwner.replace(
-              '{name}',
-              () => (owned as { name?: string } | undefined)?.name?.trim() || '…',
-            )
+          ? t.privacy.deleteLastOwner.replace('{name}', () => owned?.name?.trim() || '…')
           : friendlyError(caught, 'web.deleteAccount.delete', { fallback: t.errors.couldNotSave }),
       );
       setBusy(false);

@@ -168,6 +168,22 @@ describe('delete account', () => {
     expect(api.calls.find((c) => c.path === 'deleteMyAccount')?.args[0]).toBeNull();
     expect(screen.queryByText('Your account has been deleted.')).toBeNull();
   });
+
+  it('names the business that still needs an owner', async () => {
+    seedGroup();
+    api.handlers.businessCount = () => 1;
+    api.handlers.deleteMyAccount = () => {
+      throw Object.assign(new Error('g1'), { code: 'LAST_OWNER_COMPANY' });
+    };
+    await open();
+    await screen.findByText('You are in 1 business.');
+    fireEvent.change(screen.getByPlaceholderText('DELETE'), { target: { value: 'DELETE' } });
+    fireEvent.click(button(/^Delete account$/));
+    // The business's name, never the id or the placeholder.
+    expect((await screen.findByText(/You are the only owner of/)).textContent).toMatch(
+      /only owner of (?!g1|…)\S+/,
+    );
+  });
 });
 
 describe('paying', () => {
