@@ -39,6 +39,8 @@ export const companyHi: CompanyStrings = {
   create: {
     title: 'नई कंपनी',
     nameLabel: 'कंपनी का नाम',
+    yourName: 'आपका नाम (वैकल्पिक)',
+    yourNameHint: 'आपकी टीम को यह नाम दिखता है।',
     namePlaceholder: 'जैसे शर्मा ट्रेडर्स',
     currencyLabel: 'करेंसी',
     logoLabel: 'लोगो (वैकल्पिक)',

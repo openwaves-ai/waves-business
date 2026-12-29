@@ -1403,6 +1403,8 @@ export const hi: UiStrings = {
     ownerCount: { one: '{n} मालिक', other: '{n} मालिक' },
     createCompanyNew: 'नई बनाएँ',
     newTitle: 'नया बिज़नेस',
+    yourNameOptional: 'आपका नाम (वैकल्पिक)',
+    yourNameHint: 'आपकी टीम को यह नाम दिखता है।',
     createCompany: 'बिज़नेस बनाएँ',
     nameLabel: 'बिज़नेस का नाम',
     editBusiness: 'बिज़नेस बदलें',

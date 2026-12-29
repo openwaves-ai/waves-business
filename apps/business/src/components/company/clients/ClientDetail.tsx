@@ -703,6 +703,32 @@ export function ClientDetail({ groupId, clientId }: { groupId: string; clientId:
                 </StandardCard>
               ) : (
                 <StandardCard style={{ paddingVertical: theme.spacing.xs }}>
+                  {docsAllowed ? (
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        flexWrap: 'wrap',
+                        gap: theme.spacing.sm,
+                        paddingVertical: theme.spacing.sm,
+                      }}
+                    >
+                      {(['estimate', 'bill'] as const).map((type) => (
+                        <Button
+                          key={type}
+                          size="sm"
+                          variant="secondary"
+                          label={
+                            type === 'bill' ? t.companyDocs.newBill : t.companyDocs.newEstimate
+                          }
+                          onPress={() =>
+                            router.push(
+                              `/group/${groupId}/company-bill-form?type=${type}&clientId=${clientId}`,
+                            )
+                          }
+                        />
+                      ))}
+                    </View>
+                  ) : null}
                   {(tab === 'bills' ? bills : docs).length === 0 ? (
                     <Text tone="muted" style={{ paddingVertical: theme.spacing.md }}>
                       {tab === 'bills' ? s.billsEmpty : s.docsEmpty}

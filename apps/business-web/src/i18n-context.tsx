@@ -17,6 +17,7 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 
 import { stringsFor, type Language, type WebStrings } from '@/i18n';
 import { setErrorLanguage } from '@/lib/errorLanguage';
+import { setYouLabel } from '@/lib/viewerLabel';
 
 interface Value {
   language: Language;
@@ -36,6 +37,7 @@ export function StringsProvider({
   children: ReactNode;
 }) {
   setErrorLanguage(language);
+  setYouLabel(stringsFor(language).account.you);
   const value = useMemo<Value>(
     () => ({ language, locale, t: stringsFor(language) }),
     [language, locale],

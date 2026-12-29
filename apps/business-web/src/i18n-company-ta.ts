@@ -40,6 +40,8 @@ export const companyTa: CompanyStrings = {
   create: {
     title: 'புதிய வணிகம்',
     nameLabel: 'வணிகத்தின் பெயர்',
+    yourName: 'உங்கள் பெயர் (விருப்பம்)',
+    yourNameHint: 'உங்கள் குழுவுக்கு இந்தப் பெயர் தெரியும்.',
     namePlaceholder: 'எ.கா. சர்மா டிரேடர்ஸ்',
     currencyLabel: 'நாணயம்',
     logoLabel: 'லோகோ (விருப்பம்)',

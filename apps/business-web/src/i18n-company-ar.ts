@@ -57,6 +57,8 @@ export const companyAr: CompanyStrings = {
   create: {
     title: 'شركة جديدة',
     nameLabel: 'اسم الشركة',
+    yourName: 'اسمك (اختياري)',
+    yourNameHint: 'يرى فريقك هذا الاسم.',
     namePlaceholder: 'مثال: شركة الشريف للتجارة',
     currencyLabel: 'العملة',
     logoLabel: 'الشعار (اختياري)',

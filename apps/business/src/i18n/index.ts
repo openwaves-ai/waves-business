@@ -1574,6 +1574,8 @@ export interface UiStrings {
     ownerCount: PluralForms;
     createCompanyNew: string;
     newTitle: string;
+    yourNameOptional: string;
+    yourNameHint: string;
     createCompany: string;
     nameLabel: string;
     /** The settings edit sheet, for a business. */
@@ -5515,6 +5517,8 @@ const en: UiStrings = {
     ownerCount: { one: '{n} owner', other: '{n} owners' },
     createCompanyNew: 'Create new',
     newTitle: 'New business',
+    yourNameOptional: 'Your name (optional)',
+    yourNameHint: 'Your team sees this name.',
     createCompany: 'Create business',
     nameLabel: 'Business name',
     editBusiness: 'Edit business',
@@ -8090,13 +8094,14 @@ export function deviceCountry(): string | null {
  * one to show a zero in before any group exists.
  *
  * The new-group form derives its currency the same way (`currencyForCountry`
- * of the device country, USD only as a last resort), so the home
+ * of the device country, rupees only when the phone names no region), so the home
  * screen's empty state and a group made a moment later agree instead of the
  * home showing 0 in one currency and the group then counting in another. An unrecognised
  * country gets a neutral default, never India.
  */
 export function deviceDefaultCurrency(): CurrencyCode {
-  return resolveCurrency(null, deviceCountry(), 'USD'); // shortcut: last resort when region unknown
+  const country = deviceCountry();
+  return resolveCurrency(null, country, country ? 'USD' : 'INR');
 }
 
 // Inject the device defaults into core once, at startup.
