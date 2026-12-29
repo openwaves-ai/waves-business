@@ -188,20 +188,26 @@ pages meanwhile, and **every store build stops**, in `app.config.ts` and at the 
 ## Switching the link host
 
 Invite links should live on `business.openwaves.ai`. That site did not answer on 2026-12-29, so
-`apps/business/link-host.json` still says `"current": "app.wavs.co.in"`, which opens Waves. Do these in order:
+`apps/business/link-host.json` still says `"current": "app.wavs.co.in"`, which opens Waves: an
+invite to a business would land on a site that knows no business. So **every store build stops** until `current`
+is `business.openwaves.ai`, in `app.config.ts` and at the start of both release workflows. Do these in order:
 
 1. Deploy `apps/business-web` and point `business.openwaves.ai` at it.
 2. Set `ANDROID_APP_CERT_SHA256` there: the Play app-signing SHA-256, then the upload key's, separated by a
    comma. Play Console > App integrity shows both. Set `NEXT_PUBLIC_APP_STORE_ID` once it exists.
-3. Check `https://business.openwaves.ai/.well-known/assetlinks.json` and
-   `/.well-known/apple-app-site-association`: both must answer 200, without a redirect, and name
-   `app.waves.business`.
-4. Set `current` to `business.openwaves.ai` in `link-host.json`. The app's links, the iOS associated
-   domain and the Android intent filter all follow it.
+3. Set `current` to `business.openwaves.ai` in `link-host.json`. The app's links, the iOS associated
+   domain and the Android intent filter all follow it, so the app no longer claims any `wavs.co.in` address
+   and leaves the invites of Waves alone.
+4. Run `node scripts/check-link-host.mjs`. `/.well-known/assetlinks.json`,
+   `/.well-known/apple-app-site-association` and `/join` must answer 200 there without a redirect, and the two
+   files must name `app.waves.business` with a certificate and the invite paths. The workflows run the same
+   check, and later look for a leftover `wavs.co.in` in the built app. Merge the change when it passes.
 5. Add the host to the redirect addresses in Supabase, make a new store build, and open an invite link on
    a phone of each kind. Android checks the file when the app is installed.
 
-`EXPO_PUBLIC_WEB_URL` overrides the file for one build, for testing.
+`EXPO_PUBLIC_WEB_URL` overrides the file for one build, for testing. Leave it out of `BUSINESS_BUILD_ENV`, or set
+it to `https://business.openwaves.ai`: a store build stops on any other host, and on a Waves host in
+`EXPO_PUBLIC_EXTRA_LINK_HOSTS`.
 
 ## Before each submission
 

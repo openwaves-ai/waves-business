@@ -18,9 +18,10 @@ async function evaluate(env: Record<string, string>) {
   vi.stubEnv('EAS_BUILD_PLATFORM', '');
   vi.stubEnv('WAVES_STORE_BUILD', '');
   for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v);
-  // Another guard's business: here the policy pages count as published.
+  // Other guards' business: here the policy pages and the link host are ready.
   const { default: linkHost } = await import('../link-host.json');
   linkHost.legal.published = true;
+  linkHost.current = linkHost.intended;
   const { default: makeConfig } = await import('../app.config');
   return makeConfig({ config: appJson.expo, projectRoot: '.' } as never);
 }

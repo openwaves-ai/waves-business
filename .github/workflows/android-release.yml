@@ -85,6 +85,8 @@ jobs:
           cache: pnpm
       - name: Check the policy and deletion pages
         run: node scripts/check-legal-pages.mjs
+      - name: Check that invite links open this app
+        run: node scripts/check-link-host.mjs
       # The default JDK breaks the react-native-worklets CMake step; 17 works.
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -180,6 +182,9 @@ jobs:
           test -n "$manifests" || { echo "::error::no merged manifest to check"; exit 1; }
           if printf '%s\n' "$manifests" | xargs grep -nE 'permission\.[A-Z_]*(SMS|MMS|WAP_PUSH|CALL_LOG)"'; then
             echo "::error::Waves Business must not hold a text message or call log permission"; exit 1
+          fi
+          if printf '%s\n' "$manifests" | xargs grep -n 'wavs\.co\.in'; then
+            echo "::error::Waves Business must not claim the links of Waves"; exit 1
           fi
 
       - name: Verify the AAB signature

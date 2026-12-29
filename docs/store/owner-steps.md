@@ -57,7 +57,9 @@ These change live systems, so each needs your clear yes. Others can carry them o
 
 - [ ] Approve the Waves repo change that brings the business tables and functions live, including the job that erases
       deleted businesses.
-- [ ] Put `business.openwaves.ai` online, then change the link host ("Switching the link host" in release.md).
+- [ ] Put `business.openwaves.ai` online, with the Android certificate set there, and tell us. **No store build can be
+      made before that**: until then every invite link opens Waves, which cannot know a business. One setting then
+      switches the app over ("Switching the link host" in release.md).
 - [ ] Supabase > Authentication > URL Configuration: add `wavesbusiness://auth`.
 - [ ] Say whether nightly backups run, and in which region the database is. The policy needs both.
 

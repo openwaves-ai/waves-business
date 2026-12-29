@@ -16,9 +16,11 @@ const read = (path: string) => JSON.parse(readFileSync(join(__dirname, '..', pat
 const appJson = read('app.json') as { expo: ExpoConfig };
 const evaluate = () => makeConfig({ config: appJson.expo, projectRoot: '.' } as never);
 
+const { current } = linkHost;
 const { published } = linkHost.legal;
 afterEach(() => {
   vi.unstubAllEnvs();
+  linkHost.current = current;
   linkHost.legal.published = published;
 });
 
@@ -42,6 +44,7 @@ describe('ads in a store build', () => {
 
   it('lets the app through as it is: no ad SDK', () => {
     linkHost.legal.published = true;
+    linkHost.current = linkHost.intended;
     vi.stubEnv('WAVES_STORE_BUILD', '1');
     // Any file that exists: a store build may also refuse a missing Firebase file.
     vi.stubEnv('GOOGLE_SERVICES_JSON', join(__dirname, '../app.json'));
@@ -129,6 +132,51 @@ describe('the link host', () => {
       ios: ['applinks:business.openwaves.ai'],
       android: ['business.openwaves.ai'],
     });
+  });
+
+  it('leaves no Waves address in the app after the switch', () => {
+    linkHost.current = linkHost.intended;
+    const config = evaluate();
+    expect(claimed(config)).toEqual({
+      ios: [`applinks:${linkHost.intended}`],
+      android: [linkHost.intended],
+    });
+    expect(JSON.stringify(config)).not.toContain('wavs.co.in');
+  });
+});
+
+describe('the link host in a store build', () => {
+  const store = (ready = true) => {
+    linkHost.legal.published = true;
+    linkHost.current = ready ? linkHost.intended : 'app.wavs.co.in';
+    vi.stubEnv('GOOGLE_SERVICES_JSON', join(__dirname, '../app.json'));
+    vi.stubEnv('WAVES_STORE_BUILD', '1');
+  };
+
+  it('stops the build until the links have moved, and says what to do', () => {
+    store(false);
+    expect(evaluate).toThrow(/Put business\.openwaves\.ai online, then set current .*link-host/);
+    // Pointing one build at the new host is for testing, not a way round.
+    vi.stubEnv('EXPO_PUBLIC_WEB_URL', 'https://business.openwaves.ai');
+    expect(evaluate).toThrow(/set current/);
+    vi.stubEnv('WAVES_STORE_BUILD', '');
+    expect(evaluate).not.toThrow();
+  });
+
+  it('lets the build through once they have', () => {
+    store();
+    expect(evaluate).not.toThrow();
+    vi.stubEnv('EXPO_PUBLIC_EXTRA_LINK_HOSTS', 'links.example.com');
+    expect(evaluate).not.toThrow();
+  });
+
+  it.each([
+    ['EXPO_PUBLIC_WEB_URL', 'https://app.wavs.co.in'],
+    ['EXPO_PUBLIC_EXTRA_LINK_HOSTS', 'links.example.com, app.wavs.co.in'],
+  ])('stops when %s still names Waves', (name, value) => {
+    store();
+    vi.stubEnv(name, value);
+    expect(evaluate).toThrow(/would claim the links of .*app\.wavs\.co\.in/);
   });
 });
 

@@ -86,6 +86,8 @@ jobs:
           cache: pnpm
       - name: Check the policy and deletion pages
         run: node scripts/check-legal-pages.mjs
+      - name: Check that invite links open this app
+        run: node scripts/check-link-host.mjs
 
       # pnpm 11 ignores .npmrc's node-linker; the native build needs the hoisted layout.
       - name: Install dependencies
@@ -195,6 +197,9 @@ jobs:
           fi
           codesign -d --entitlements - --xml "$app" 2>/dev/null | plutil -convert xml1 -o "$RUNNER_TEMP/entitlements.plist" -
           test "$(/usr/libexec/PlistBuddy -c 'Print :aps-environment' "$RUNNER_TEMP/entitlements.plist")" = production
+          if grep 'wavs\.co\.in' "$RUNNER_TEMP/entitlements.plist"; then
+            echo "::error::Waves Business must not claim the links of Waves"; exit 1
+          fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

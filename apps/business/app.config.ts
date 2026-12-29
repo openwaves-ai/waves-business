@@ -264,6 +264,35 @@ function linkHost(): string {
   }
 }
 
+/**
+ * Stop a store build whose invite links would open Waves instead of this app.
+ *
+ * Until `current` is `intended`, every invite leads to the personal Waves site, which
+ * knows no business. And a build that claims a `wavs.co.in` address, through a leftover
+ * environment variable, would catch the invites of Waves. Whether the host really
+ * answers needs the network: `scripts/check-link-host.mjs` checks that in the release
+ * workflows. See docs/release.md.
+ */
+function assertLinkHost(): void {
+  if (!isStoreBuild()) return;
+  const { current, intended } = linkHostSetting;
+  if (current !== intended) {
+    throw new Error(
+      `Store build stopped: invite links point to ${current}, the site of Waves, not to ${intended}. ` +
+        `Put ${intended} online, then set current to ${intended} in link-host.json. ` +
+        'See docs/release.md, "Switching the link host".',
+    );
+  }
+  const waves = extraLinkHosts().filter((host) => /(^|\.)wavs\.co\.in$/.test(host));
+  if (linkHost() !== intended || waves.length > 0) {
+    throw new Error(
+      `Store build stopped: this build would claim the links of ${[linkHost(), ...waves].join(', ')}. ` +
+        `A store build claims ${intended} and no Waves address: remove ` +
+        'EXPO_PUBLIC_WEB_URL, and the Waves host from EXPO_PUBLIC_EXTRA_LINK_HOSTS.',
+    );
+  }
+}
+
 /** `app.json` names the built-in host in several places; point all of them at `linkHost()`. */
 function withLinkHost(config: ExpoConfig): ExpoConfig {
   const host = linkHost();
@@ -410,6 +439,7 @@ export default ({ config: fromAppJson }: ConfigContext): ExpoConfig => {
   const organization = process.env.SENTRY_ORG;
   const project = process.env.SENTRY_PROJECT;
   assertLegalPagesPublished();
+  assertLinkHost();
   if (!organization || !project) return withGoogleSignIn;
 
   return {
