@@ -1,3 +1,6 @@
 # Dummy webhook secrets in a unit test: Svix's published test vector, and a made-up wrong one.
 bebf4561c0ee12ef2ef18307ef69ca2077b92e57:packages/core/test/email.test.ts:generic-api-key:246
 bebf4561c0ee12ef2ef18307ef69ca2077b92e57:packages/core/test/email.test.ts:generic-api-key:272
+# A made-up invite token: the privacy tests prove that a token never reaches an error report.
+3cbf89e62b30ab3bcdbc3cf6d631c28a53d877d5:apps/business/test/observabilityWire.test.ts:generic-api-key:18
+3cbf89e62b30ab3bcdbc3cf6d631c28a53d877d5:packages/core/test/scrub.test.ts:generic-api-key:140
