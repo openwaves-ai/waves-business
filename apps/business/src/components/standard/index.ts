@@ -8,6 +8,7 @@ export { SCENIC_OVERLAP, ScenicBody, ScenicHeader } from './ScenicHeader';
 export { PlainHeader } from './PlainHeader';
 export { LargeTitle, useCollapsingTitle, type TitleCollapse } from './CollapsingTitle';
 export { EmptyCard } from './EmptyCard';
+export { FitButtons, FitRow, useFitButton } from './FitRow';
 export { RowTile } from './RowTile';
 export { Checkbox } from './Checkbox';
 export { SummaryCard } from './SummaryCard';

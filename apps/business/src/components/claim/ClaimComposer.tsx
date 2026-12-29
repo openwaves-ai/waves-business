@@ -9,7 +9,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
-import { format, money, weekStartForRegion, type CurrencyCode } from '@waves/core';
+import { weekStartForRegion, type CurrencyCode } from '@waves/core';
 import {
   Button,
   IconButton,
@@ -57,6 +57,7 @@ import { router } from '@/lib/navigation';
 import { useBottomClearance } from '@/lib/clearance';
 import { useOverflowAnchor } from '@/lib/useOverflowAnchor';
 import { useToast } from '@/lib/toast';
+import { moneyText } from '@/lib/moneyText';
 
 /** One entry that can go on a claim, in the shape both spaces share. */
 export interface ClaimCandidate {
@@ -488,5 +489,5 @@ export function ClaimComposer({
 }
 
 function fmt(x: ClaimCandidate, locale: string): string {
-  return format(money(x.amount, x.currency), { locale, trimZeros: true });
+  return moneyText(x.amount, x.currency, locale, { trimZeros: true });
 }

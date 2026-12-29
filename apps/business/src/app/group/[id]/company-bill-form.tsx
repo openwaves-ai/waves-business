@@ -15,11 +15,9 @@ import {
   computeDocTotals,
   DOC_TAX_LABEL_MAX,
   docNumberLabel,
-  format,
   formatQty,
   formatTaxBp,
   lineAmount,
-  money,
   parseQtyMilli,
   parseTaxBp,
   contactPhoneError,
@@ -51,6 +49,7 @@ import { percentToMinor } from '@/lib/discount';
 import { dateFrom, isoDate, printDate, showDate } from '@/lib/expenseDay';
 import { router } from '@/lib/navigation';
 import { printAvailable, printHtml } from '@/lib/print';
+import { moneyText } from '@/lib/moneyText';
 
 export default function CompanyBillFormScreen() {
   const { id = '' } = useLocalSearchParams<{ id: string }>();
@@ -211,7 +210,7 @@ function DocumentForm({
   const tax = taxOn ? { label: taxLabel, bp: parseTaxBp(taxRate) ?? 0 } : null;
   const totals = computeDocTotals(parsed, discount, tax);
   const total = totals.totalMinor;
-  const fmt = (v: bigint) => format(money(v, currency), { locale });
+  const fmt = (v: bigint) => moneyText(v, currency, locale);
   const input = {
     color: theme.color.text,
     borderBottomColor: theme.color.border,

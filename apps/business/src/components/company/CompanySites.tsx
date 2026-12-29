@@ -9,14 +9,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 
-import {
-  format,
-  money,
-  parseMinorInput,
-  formatMinorInput,
-  projectSpend,
-  type CurrencyCode,
-} from '@waves/core';
+import { parseMinorInput, formatMinorInput, projectSpend, type CurrencyCode } from '@waves/core';
 import { useTheme } from '@waves/ui';
 
 import { EditTextSheet } from '@/components/EditTextSheet';
@@ -29,6 +22,7 @@ import {
   type CompanyView,
 } from '@/data/companyEntries';
 import { fill, useStrings } from '@/i18n';
+import { moneyText } from '@/lib/moneyText';
 
 export function useAddSiteSheet(groupId: string) {
   const [open, setOpen] = useState(false);
@@ -60,7 +54,7 @@ export function CompanySites({ groupId, view }: { groupId: string; view: Company
   const [budgetFor, setBudgetFor] = useState<string | null>(null);
   if (!view.isOwner || projects.length === 0) return null;
   const currency = view.currency as CurrencyCode;
-  const fmt = (minor: bigint): string => format(money(minor, currency), { locale });
+  const fmt = (minor: bigint): string => moneyText(minor, currency, locale);
   const spend = projectSpend(view.entries, splits, vendorLines);
   const editing = projects.find((p) => p.id === budgetFor) ?? null;
 

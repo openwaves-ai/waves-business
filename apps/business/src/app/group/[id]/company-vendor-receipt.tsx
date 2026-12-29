@@ -7,7 +7,7 @@ import { Button, Screen, Text, useTheme } from '@waves/ui';
 
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import { Pill, useMethodLabels, useVendorFormat } from '@/components/company/vendors/parts';
-import { PlainHeader, ScenicBody, StandardCard } from '@/components/standard';
+import { FitRow, PlainHeader, ScenicBody, StandardCard } from '@/components/standard';
 import { StalledSyncBanner } from '@/components/SyncBanner';
 import { useCompanyEntries } from '@/data/companyEntries';
 import { useCompanyVendors } from '@/data/companyVendors';
@@ -15,6 +15,7 @@ import { fill, useStrings } from '@/i18n';
 import { router } from '@/lib/navigation';
 import { reminderUrls } from '@/lib/paymentProof';
 import { renderReceiptHtml, shareHtmlAsPdf } from '@/lib/vendorPdf';
+import { textRoom } from '@/lib/textRoom';
 
 export default function CompanyVendorReceiptScreen() {
   const { id = '', entryId = '' } = useLocalSearchParams<{ id: string; entryId?: string }>();
@@ -112,23 +113,20 @@ export default function CompanyVendorReceiptScreen() {
         <LargeTitle collapse={collapse} title={s.receiptTitle} padded />
         <ScenicBody flush>
           <StandardCard style={{ gap: theme.spacing.md }}>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                gap: theme.spacing.sm,
-              }}
+            <FitRow
+              align="flex-start"
+              gap={theme.spacing.sm}
+              room={textRoom([company.name])}
+              side={
+                <Text tone="muted">
+                  {s.receipt} {receiptLabel(r.receiptNo)}
+                </Text>
+              }
             >
-              <Text
-                numberOfLines={2}
-                style={{ color: theme.color.brand, fontWeight: '800', flexShrink: 1 }}
-              >
+              <Text numberOfLines={2} style={{ color: theme.color.brand, fontWeight: '800' }}>
                 {company.name}
               </Text>
-              <Text tone="muted">
-                {s.receipt} {receiptLabel(r.receiptNo)}
-              </Text>
-            </View>
+            </FitRow>
             <Text tabular style={{ fontSize: 30, fontWeight: '800' }}>
               {f.money(r.total)}
             </Text>

@@ -4,8 +4,6 @@ import { useRef, useState } from 'react';
 import {
   EMPLOYEE_ID_MAX,
   normaliseEmployeeId,
-  format,
-  money,
   type CurrencyCode,
   formatMinorInput,
   parseMinorInput,
@@ -71,6 +69,7 @@ import { showDate } from '@/lib/expenseDay';
 import { measureAnchor } from '@/lib/measureAnchor';
 import { router, useGoBack } from '@/lib/navigation';
 import type { CompanyPeriod } from '@/lib/companyPeriod';
+import { moneyText } from '@/lib/moneyText';
 import { StatusScrollView } from '@/components/standard/StatusScrollView';
 
 export default function CompanyStatementScreen() {
@@ -149,9 +148,7 @@ export default function CompanyStatementScreen() {
     (member && departmentName(departments, member.department_id)) ?? t.company.departmentNone;
   const rate = (minor: string | null | undefined, fallback: bigint | null): string => {
     const value = minor ? BigInt(minor) : fallback;
-    return value === null
-      ? notSet
-      : format(money(value, view.currency as CurrencyCode), { locale });
+    return value === null ? notSet : moneyText(value, view.currency, locale);
   };
   const manager = member?.manager_id
     ? view.members.find((m) => m.id === member.manager_id)

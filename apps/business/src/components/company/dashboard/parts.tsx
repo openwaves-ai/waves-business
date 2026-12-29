@@ -10,14 +10,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  isolateIn,
-  format,
-  money,
-  type CompanyEntry,
-  type CurrencyCode,
-  type DashboardStats,
-} from '@waves/core';
+import { isolateIn, type CompanyEntry, type DashboardStats } from '@waves/core';
 import { Text, directionalIcon, iconSize, useTheme, type TintName } from '@waves/ui';
 
 import { CompanyStorageBanner } from '@/components/company/CompanyStorageBanner';
@@ -40,15 +33,13 @@ import { fill, plural, useStrings } from '@/i18n';
 import { useCompanyActivityUnread } from '@/data/companyActivity';
 import { showDate } from '@/lib/expenseDay';
 import { router } from '@/lib/navigation';
+import { moneyText } from '@/lib/moneyText';
 import { companyInk } from '@/components/company/ink';
 
 export function useMoney(currency: string): (minor: bigint) => string {
   const { locale } = useStrings();
   // Stable per (locale, currency) so memoised rows that take it as a prop keep their bail-out.
-  return useMemo(
-    () => (minor: bigint) => format(money(minor, currency as CurrencyCode), { locale }),
-    [locale, currency],
-  );
+  return useMemo(() => (minor: bigint) => moneyText(minor, currency, locale), [locale, currency]);
 }
 
 export function RolePill({ label }: { label: string }) {

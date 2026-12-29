@@ -16,10 +16,8 @@ import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import {
   attendanceHoursText,
   buildWageRun,
-  format,
   formatParts,
   minorUnitScale,
-  money,
   nextWagePeriod,
   outstandingAdvance,
   payToSave,
@@ -90,6 +88,7 @@ import { router } from '@/lib/navigation';
 import { useToast } from '@/lib/toast';
 import { StatusScrollView } from '@/components/standard/StatusScrollView';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
+import { moneyText } from '@/lib/moneyText';
 
 type Span = 'week' | 'last' | 'month';
 type Filter = 'all' | WageStatus;
@@ -180,7 +179,7 @@ function CompanyWagesScreenInner() {
   const [rateFor, setRateFor] = useState<string | null>(null);
   const [rateError, setRateError] = useState<string | null>(null);
   const currency = view.currency as CurrencyCode;
-  const fmt = (minor: bigint): string => format(money(minor, currency), { locale });
+  const fmt = (minor: bigint): string => moneyText(minor, currency, locale);
 
   const [span, setSpan] = useState<Span>('week');
   const { start, end } = spanRange(span, todayIso());

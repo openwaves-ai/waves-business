@@ -17,7 +17,7 @@ import { InquirySheet, InquiryStatusPill } from '@/components/company/clients/In
 import { useWhen } from '@/components/company/clients/parts';
 import { OverflowMenu, type OverflowMenuItem } from '@/components/OverflowMenu';
 import { useOverflowAnchor } from '@/lib/useOverflowAnchor';
-import { ListRow, ScenicBody, ScenicHeader, StandardCard } from '@/components/standard';
+import { FitRow, ListRow, ScenicBody, ScenicHeader, StandardCard } from '@/components/standard';
 import {
   useClientMoney,
   useCompanyClients,
@@ -30,6 +30,7 @@ import { fill, useStrings } from '@/i18n';
 import { useBottomClearance } from '@/lib/clearance';
 import { useDialog } from '@/lib/dialog';
 import { router, useGoBack } from '@/lib/navigation';
+import { textRoom } from '@/lib/textRoom';
 import { StatusScrollView } from '@/components/standard/StatusScrollView';
 
 /** One inquiry of a client: its status, amount and details, the estimates and bills behind it, and what can be done next. */
@@ -142,8 +143,12 @@ export function InquiryDetail({ groupId, inquiryId }: { groupId: string; inquiry
           {inquiry ? (
             <>
               <StandardCard style={{ gap: theme.spacing.sm }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
-                  <View style={{ flex: 1 }}>
+                <FitRow
+                  gap={theme.spacing.md}
+                  room={textRoom([inquiry.title], 20)}
+                  side={<InquiryStatusPill status={status} />}
+                >
+                  <View>
                     <Text style={{ fontSize: 20, lineHeight: 26, fontWeight: '800' }}>
                       {inquiry.title}
                     </Text>
@@ -151,8 +156,7 @@ export function InquiryDetail({ groupId, inquiryId }: { groupId: string; inquiry
                       {`${inquiryLabel(inquiry.number)} · ${isolateIn(locale, when(inquiry.inquiryDate, today))}`}
                     </Text>
                   </View>
-                  <InquiryStatusPill status={status} />
-                </View>
+                </FitRow>
                 {amount != null ? (
                   <View>
                     <Text variant="caption" tone="muted">

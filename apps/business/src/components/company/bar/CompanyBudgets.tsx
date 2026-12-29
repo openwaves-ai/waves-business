@@ -66,7 +66,7 @@ export function CompanyBudgets({ groupId }: { groupId: string }) {
               <Text variant="body" style={{ fontWeight: '700' }}>
                 {t.company.addSite}
               </Text>
-              <Text variant="caption" tone="muted" numberOfLines={2}>
+              <Text variant="caption" tone="muted">
                 {t.company.addSiteBody}
               </Text>
             </View>

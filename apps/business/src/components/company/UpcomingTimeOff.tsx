@@ -9,7 +9,7 @@ import { Pressable, View } from 'react-native';
 import { leaveTypeLabel, leaveDays } from '@waves/core';
 import { Text, useTheme } from '@waves/ui';
 
-import { StandardCard } from '@/components/standard';
+import { FitRow, StandardCard } from '@/components/standard';
 import { Pill } from '@/components/company/vendors/parts';
 import { useCalendar } from '@/data/companyCalendar';
 import { useLeaveTypes } from '@/data/companyLeave';
@@ -20,6 +20,7 @@ import { plural, useStrings } from '@/i18n';
 import { router } from '@/lib/navigation';
 import { upcomingLeave } from '@/lib/leaveRange';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
+import { COMFORT } from '@/lib/textRoom';
 
 export function UpcomingTimeOff({
   groupId,
@@ -80,31 +81,35 @@ export function UpcomingTimeOff({
         const range =
           l.startDay === l.endDay ? date(l.startDay) : `${date(l.startDay)} – ${date(l.endDay)}`;
         return (
-          <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontWeight: '600' }} numberOfLines={1}>
-                {who ? `${displayName(who)} · ${name}` : name}
+          <FitRow
+            key={l.id}
+            gap={8}
+            room={COMFORT}
+            side={
+              <Pill
+                label={
+                  l.status === 'approved'
+                    ? t.calendar.statusApproved
+                    : l.status === 'rejected'
+                      ? t.calendar.statusRejected
+                      : t.calendar.statusPending
+                }
+                tone={l.status === 'approved' ? 'good' : l.status === 'rejected' ? 'bad' : 'warn'}
+              />
+            }
+          >
+            <Text style={{ fontWeight: '600' }} numberOfLines={1}>
+              {who ? `${displayName(who)} · ${name}` : name}
+            </Text>
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {`${range} · ${plural(locale, Math.round(leaveDays(l) * 100) / 100, t.calendar.leaveDayCount)}`}
+            </Text>
+            {l.status === 'rejected' && l.decisionNote ? (
+              <Text variant="caption" tone="muted" numberOfLines={3}>
+                {`“${l.decisionNote}”`}
               </Text>
-              <Text variant="caption" tone="muted" numberOfLines={1}>
-                {`${range} · ${plural(locale, Math.round(leaveDays(l) * 100) / 100, t.calendar.leaveDayCount)}`}
-              </Text>
-              {l.status === 'rejected' && l.decisionNote ? (
-                <Text variant="caption" tone="muted" numberOfLines={3}>
-                  {`“${l.decisionNote}”`}
-                </Text>
-              ) : null}
-            </View>
-            <Pill
-              label={
-                l.status === 'approved'
-                  ? t.calendar.statusApproved
-                  : l.status === 'rejected'
-                    ? t.calendar.statusRejected
-                    : t.calendar.statusPending
-              }
-              tone={l.status === 'approved' ? 'good' : l.status === 'rejected' ? 'bad' : 'warn'}
-            />
-          </View>
+            ) : null}
+          </FitRow>
         );
       })}
     </StandardCard>

@@ -10,8 +10,6 @@ import { Pressable, TextInput, View } from 'react-native';
 
 import {
   capUsages,
-  format,
-  money,
   parseMinorInput,
   workingCapital,
   type CompanyPolicyRule,
@@ -26,6 +24,7 @@ import { useCompanySpend } from '@/data/companyCapital';
 import { todayIso } from '@/data/personal';
 import { fill, useStrings } from '@/i18n';
 import { friendlyError } from '@/lib/errors';
+import { moneyText } from '@/lib/moneyText';
 
 export function WorkingCapitalCard({ groupId }: { groupId: string }) {
   const theme = useTheme();
@@ -34,8 +33,7 @@ export function WorkingCapitalCard({ groupId }: { groupId: string }) {
   const spend = useCompanySpend(groupId);
   const [open, setOpen] = useState(false);
   if (!view.isOwner || !view.ready) return null;
-  const fmt = (minor: bigint): string =>
-    format(money(minor, view.currency as CurrencyCode), { locale });
+  const fmt = (minor: bigint): string => moneyText(minor, view.currency, locale);
   const cap = workingCapital(view.policies, spend);
   const usages = capUsages(view.policies, spend, todayIso());
   const low = cap.left < 0n;

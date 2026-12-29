@@ -12,13 +12,16 @@ import {
   AnimatedPressable,
   directionalIcon,
   iconSize,
-  Row,
   Text,
   usePressScale,
   usePressWash,
   useTheme,
   type TextTone,
 } from '@waves/ui';
+
+import { COMFORT, textRoom } from '@/lib/textRoom';
+
+import { FitRow } from './FitRow';
 
 /** Leading tile / avatar size of every list row. Build avatars and icon tiles at this size. */
 export const LIST_TILE = 44;
@@ -237,10 +240,15 @@ export function ListItem({
   );
   // The wrapping row is only for a tag beside the title; most rows have none.
   const titleNode = titleAccessory ? (
-    <Row style={{ alignItems: 'center', gap: theme.spacing.xs }}>
+    <FitRow
+      grow={false}
+      gap={theme.spacing.xs}
+      stackGap={2}
+      room={Math.min(COMFORT, textRoom([title]))}
+      side={titleAccessory}
+    >
       {titleText}
-      {titleAccessory}
-    </Row>
+    </FitRow>
   ) : (
     titleText
   );
@@ -288,44 +296,41 @@ export function ListItem({
   );
   if (trailing) {
     return (
-      <View
-        style={stackTrailing ? { ...frame, flexDirection: 'column', alignItems: 'stretch' } : frame}
-        testID={testID}
-      >
-        <Pressable
-          accessibilityRole={onPress ? (accessibilityRole ?? 'button') : undefined}
-          accessibilityState={accessibilityState}
-          accessibilityLabel={spoken}
-          accessibilityHint={accessibilityHint}
-          disabled={!onPress || disabled}
-          onPress={onPress}
-          onLongPress={onLongPress}
-          {...handlers}
-          style={{
-            flex: 1,
-            minWidth: 0,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: theme.spacing.md,
-          }}
+      <View style={frame} testID={testID}>
+        <FitRow
+          style={{ flex: 1 }}
+          gap={theme.spacing.md}
+          stackGap={theme.spacing.sm}
+          sideAlign="flex-end"
+          stacked={stackTrailing}
+          // The leading tile and its gap come out of the text's room.
+          room={Math.min(COMFORT, textRoom([title])) + (leading ? LIST_TILE + theme.spacing.md : 0)}
+          side={
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs }}>
+              {trailing}
+            </View>
+          }
         >
-          {wash}
-          {body}
-        </Pressable>
-        {stackTrailing ? (
-          <View
+          <Pressable
+            accessibilityRole={onPress ? (accessibilityRole ?? 'button') : undefined}
+            accessibilityState={accessibilityState}
+            accessibilityLabel={spoken}
+            accessibilityHint={accessibilityHint}
+            disabled={!onPress || disabled}
+            onPress={onPress}
+            onLongPress={onLongPress}
+            {...handlers}
             style={{
+              minWidth: 0,
               flexDirection: 'row',
-              justifyContent: 'flex-end',
               alignItems: 'center',
-              gap: theme.spacing.xs,
+              gap: theme.spacing.md,
             }}
           >
-            {trailing}
-          </View>
-        ) : (
-          trailing
-        )}
+            {wash}
+            {body}
+          </Pressable>
+        </FitRow>
         {chevronNode ? (
           <Pressable
             accessible={false}

@@ -180,7 +180,7 @@ export default function LockSettingsScreen() {
               title={t.lock.allowScreenshots}
               subtitle={t.lock.allowScreenshotsHint}
               titleLines={2}
-              subtitleLines={3}
+              subtitleLines={0}
               trailing={
                 <Toggle
                   value={screenshotsAllowed}

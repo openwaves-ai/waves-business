@@ -3,14 +3,7 @@ import { useRef, useState } from 'react';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
-import {
-  docTotals,
-  docNumberLabel,
-  format,
-  isOverdueBill,
-  money,
-  type CurrencyCode,
-} from '@waves/core';
+import { docTotals, docNumberLabel, isOverdueBill } from '@waves/core';
 import { iconSize, Row, Screen, Text, useTheme } from '@waves/ui';
 
 import { OverflowMenu } from '@/components/OverflowMenu';
@@ -32,6 +25,7 @@ import { useBottomClearance } from '@/lib/clearance';
 import { showDate } from '@/lib/expenseDay';
 import { measureAnchor } from '@/lib/measureAnchor';
 import { router } from '@/lib/navigation';
+import { moneyText } from '@/lib/moneyText';
 import { BillsStatCard } from '@/components/company/BillsStatCard';
 import { companyInk } from '@/components/company/ink';
 
@@ -52,7 +46,7 @@ export default function CompanyBillsScreen() {
   const [collapseRef, collapse] = useCollapsingTitle();
   const create = (type: 'estimate' | 'bill') =>
     router.push(`/group/${id}/company-bill-form?type=${type}`);
-  const fmt = (v: bigint) => format(money(v, view.currency as CurrencyCode), { locale });
+  const fmt = (v: bigint) => moneyText(v, view.currency, locale);
   const live = view.docs.filter((d) => !d.deleted);
   const today = todayIso();
   const docs = searchDocs(filterDocs(live, filter, today), query, fmt);
