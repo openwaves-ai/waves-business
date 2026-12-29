@@ -39,6 +39,8 @@ export const SERVER_FUNCTIONS = {
   /** Changing one's own profile photo, which is the account's file. */
   accountFiles: 'r2-sign',
   contactUnlink: 'contact-unlink',
+  /** Stops the emails of both apps to an address. Its right is the signature in the emailed link. */
+  emailUnsubscribe: 'email-unsubscribe',
   fxRate: 'fx-rate',
   phoneVerify: 'phone-verify',
   twoStepVerify: 'two-step-verify',

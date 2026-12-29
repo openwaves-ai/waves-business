@@ -6,6 +6,8 @@
  * is also why this does not use `friendlyError` (it reports) or the Supabase client (it adds the
  * reader's session, which has nothing to do with the address in the link).
  */
+import { SERVER_FUNCTIONS } from '@waves/core';
+
 export interface UnsubscribeLink {
   readonly address: string;
   readonly sig: string;
@@ -36,7 +38,7 @@ export async function unsubscribe(
   baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL,
 ): Promise<UnsubscribeResult> {
   try {
-    const response = await fetch(`${baseUrl}/functions/v1/email-unsubscribe`, {
+    const response = await fetch(`${baseUrl}/functions/v1/${SERVER_FUNCTIONS.emailUnsubscribe}`, {
       method: 'POST',
       body: new URLSearchParams({ address: link.address, sig: link.sig }),
       credentials: 'omit',

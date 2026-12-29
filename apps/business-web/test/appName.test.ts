@@ -29,6 +29,8 @@ const ALLOWED: Readonly<Record<string, string>> = {
   'developers.intro': 'the data of the shared account, through the Waves API',
   'developers.notConfiguredBody': 'the Waves API',
   'notifications.footnote': 'names both apps on purpose',
+  'unsubscribe.body': 'one address list for both apps: the button stops the emails of both',
+  'unsubscribe.doneBody': 'one address list for both apps: the emails of both have stopped',
 };
 
 function leaves(node: unknown, path = ''): [path: string, text: string][] {

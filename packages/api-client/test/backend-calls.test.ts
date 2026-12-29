@@ -51,6 +51,8 @@ const KEYS = new Set([
 const ADDRESSES = new Set([
   // Picks the calls that get a time limit.
   'apps/business/src/lib/fetchWithTimeout.ts /rest/v1/',
+  // Called without the client on purpose: the client would add the reader's session to somebody's link.
+  'apps/business-web/src/lib/unsubscribe.ts functions/v1/${SERVER_FUNCTIONS.emailUnsubscribe}',
 ]);
 
 /** Calls whose name is worked out at run time. The names themselves are checked as strings. */
