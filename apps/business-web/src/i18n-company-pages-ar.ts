@@ -507,7 +507,8 @@ export const pagesAr: Pick<
     rejected: 'مرفوض',
     awaiting: 'بانتظار الموافقة',
     paidWages: 'أجور مدفوعة',
-    gaveMoney: 'مال مُعطى',
+    given: 'مُعطى {amount}',
+    claimed: 'مُطالَب به {amount}',
     wageFormula: 'الإجمالي {gross}، سلفة مخصومة {cut}، الصافي {net}',
     daysAt: {
       one: 'يوم واحد بسعر {rate}',

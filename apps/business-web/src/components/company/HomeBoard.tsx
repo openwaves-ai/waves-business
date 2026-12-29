@@ -3,7 +3,7 @@
 /** The owner/manager Home body, as on the phone: stat tiles, quick actions, task filter chips and cards, coming up. */
 
 import { useMemo, useState } from 'react';
-import { paidToVendors } from '@waves/core';
+import { homeTasks, paidToVendors } from '@waves/core';
 import Link from 'next/link';
 
 import { useMoney } from '@/components/company/Bits';
@@ -21,7 +21,7 @@ import {
   type MirrorWorkTask,
 } from '@/lib/company/workday';
 import { useWorkStrings } from '@/lib/company/useCompanyStrings';
-import { taskPayload } from '@/lib/company/workTasks';
+import { isOwnTask, taskPayload } from '@/lib/company/workTasks';
 
 type Bucket = 'overdue' | 'today' | 'week' | 'later';
 type Chip = 'all' | 'overdue' | 'today' | 'upcoming';
@@ -76,8 +76,9 @@ export function HomeTop({
   // Salaries, advances and vendors together: the same figure as the card below.
   const paidAll =
     paidMonth + (view.isOwner ? paidToVendors(vendors.vendors.lines, todayIso()).thisMonth : 0n);
-  const ids = new Set(access.assignees.map((m) => m.id));
-  const open = tasks.filter((x) => ids.has(x.memberId) && x.status !== 'done').length;
+  const open = homeTasks(tasks, access.assignees, access.meId).filter(
+    (x) => x.status !== 'done',
+  ).length;
   const hour = new Date().getHours();
   const greet = hour < 12 ? h.greetMorning : hour < 17 ? h.greetAfternoon : h.greetEvening;
   const members = view.members.filter((m) => !m.left_at).length;
@@ -154,11 +155,7 @@ export function TaskBoard({ groupId }: { groupId: string }) {
   const { setTask } = useWorkdayActions(groupId);
   const [chip, setChip] = useState<Chip>('all');
   const today = todayIso();
-  const ids = new Set(access.assignees.map((m) => m.id));
-  const buckets = bucketTasks(
-    tasks.filter((x) => ids.has(x.memberId)),
-    today,
-  );
+  const buckets = bucketTasks(homeTasks(tasks, access.assignees, access.meId), today);
   const n = (b: Bucket) => buckets[b].length;
   const upcoming = n('week') + n('later');
   const chips: [Chip, string, number][] = [
@@ -175,7 +172,10 @@ export function TaskBoard({ groupId }: { groupId: string }) {
   ];
   const visible = sections.filter(([b]) => SHOWN[chip].includes(b) && n(b) > 0);
   const may = (x: MirrorWorkTask) =>
-    !view.suspended && access.canManage && access.people.some((p) => p.id === x.memberId);
+    !view.suspended &&
+    // As in the Tasks list: the viewer's own task is theirs to tick off.
+    ((access.enabled && isOwnTask(x, access.meId)) ||
+      (access.canManage && access.people.some((p) => p.id === x.memberId)));
   const status = (x: MirrorWorkTask) =>
     x.day < today
       ? { label: h.overdue, cls: 'warn' }

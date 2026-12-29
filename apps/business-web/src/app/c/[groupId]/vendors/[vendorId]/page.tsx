@@ -215,7 +215,7 @@ function Inner({ groupId, vendorId }: { groupId: string; vendorId: string }) {
         </p>
         {last ? (
           <p className="faint">
-            {s.lastPaymentLabel}: {f.money(last.total)} · {f.date(last.line.occurredOn)}
+            {s.lastPaymentLabel}: {f.money(last.total)} · <bdi>{f.date(last.line.occurredOn)}</bdi>
             {last.line.method ? ` · ${f.methods[last.line.method]}` : ''}
           </p>
         ) : null}

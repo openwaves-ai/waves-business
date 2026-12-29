@@ -446,7 +446,7 @@ export default function ClientPage() {
       ) : (
         docs.map((d) => (
           <p key={d.id}>
-            {docNumberLabel(d.docType, d.number)} · {formatDay(d.docDate, locale)} ·{' '}
+            {docNumberLabel(d.docType, d.number)} · <bdi>{formatDay(d.docDate, locale)}</bdi> ·{' '}
             {fmt(d.totalMinor)}
           </p>
         ))

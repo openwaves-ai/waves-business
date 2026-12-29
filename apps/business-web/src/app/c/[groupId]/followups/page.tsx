@@ -56,7 +56,7 @@ export default function FollowUpsPage() {
                   const client = byId.get(task.clientId ?? '')!;
                   return (
                     <div key={task.id}>
-                      <div className="item">
+                      <div className="item wraps">
                         <Link className="grow" href={`/c/${groupId}/clients/${client.id}`}>
                           <strong>{client.name}</strong>
                           <br />

@@ -876,13 +876,7 @@ export const companyAr: CompanyStrings = {
     searchLabel: 'بحث',
     searchPlaceholder: 'ابحث بالرقم أو الاسم أو العنوان',
     addLabel: 'جديد',
-    docsCount: {
-      one: 'مستند واحد',
-      two: 'مستندان',
-      few: '{n} مستندات',
-      many: '{n} مستنداً',
-      other: '{n} مستند',
-    },
+    estimatesOpenTotal: 'تقديرات لم تُحوَّل إلى فواتير بعد: {amount} ({n})',
     billsCount: {
       one: 'فاتورة واحدة',
       two: 'فاتورتان',

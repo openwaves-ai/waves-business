@@ -109,7 +109,7 @@ export const docsEn = {
   searchLabel: 'Search',
   searchPlaceholder: 'Search by number, name or title',
   addLabel: 'New',
-  docsCount: { one: '{n} document', other: '{n} documents' },
+  estimatesOpenTotal: 'Estimates not billed yet: {amount} ({n})',
   billsCount: { one: '{n} bill', other: '{n} bills' },
   noDocsTitle: 'No estimates or bills yet',
   noDocsBody: 'Create estimates, add bills, and track payments in one place.',

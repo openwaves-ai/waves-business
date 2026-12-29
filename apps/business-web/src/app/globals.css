@@ -126,6 +126,16 @@
     margin: 0;
     color: var(--w-text-muted);
   }
+  /* A field under its bare label: room for the focus ring, which else runs through the words. */
+  :where(label:not([class])):has(
+    > :is(input:not([type='checkbox']):not([type='radio']), select, textarea)
+  ) {
+    display: block;
+  }
+  :where(label:not([class]))
+    > :where(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+    margin-top: 6px;
+  }
 
   /* A button gets no appearance from its tag. `.btn` and friends decide what a
      button looks like, and a button with no class is a button somebody meant to
@@ -254,6 +264,65 @@
 }
 
 @layer components {
+  /* Arabic letters join: tightening them breaks the joins. */
+  [dir='rtl'] :is(h1, h2, .brand) {
+    letter-spacing: normal;
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     One spacing rule: blocks that follow each other never touch. It holds for a page's
+     blocks, also inside a bare wrapper, and for buttons, boxes and fields in a panel.
+     Neighbouring margins collapse, so a class with a larger margin of its own keeps it and
+     no gap doubles. `:where` gives it no weight: any class wins.
+     ───────────────────────────────────────────────────────────── */
+  :where(:root) {
+    --block-gap: 14px;
+  }
+  :where(
+      .app-main,
+      .app-main > :is(div, section, form):not([class], [style*='gap'], :has(> .btn + .btn)),
+      :is(.panel, .card) > :is(form, details):not([class], [style*='gap'])
+    )
+    > :where(* + *),
+  :where(.panel)
+    > :where(
+      *
+        + :is(
+          .btn,
+          .card,
+          .field,
+          .tag-row,
+          .quick-row,
+          .row-field,
+          form,
+          label,
+          input,
+          select,
+          textarea
+        )
+    ),
+  :where(.panel) > :where(* + :is(p, div:not([class])):has(> .btn)),
+  :where(.panel) > :where(:is(p, div:not([class])):has(> .btn) + *) {
+    margin-top: var(--block-gap);
+  }
+  /* An inline button's or field's margin does not collapse with the one above it: that one is enough. */
+  :where(.app-main, .app-main > *, .panel)
+    > :where(
+      :is(.panel, .tabs, .page-head, .field, [style*='margin-bottom'])
+        + :is(.btn, input, select, textarea)
+    ),
+  :where(.app-main) > :where(input[style*='margin-bottom'] + *),
+  :where(.panel, .panel > form) > :where(.btn + .btn) {
+    margin-top: 0;
+  }
+  /* A row of nothing but buttons keeps its gap when it wraps. */
+  :where(p, div:not([class])):where(:has(> .btn + .btn)):where(:not(:has(> :not(.btn)))) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
   /* ─────────────────────────────────────────────────────────────
      The shell: a rail, a top bar, a canvas, and on a narrow screen
      a bottom bar in the rail's place.
@@ -1169,6 +1238,19 @@
   .item + .item {
     border-top: 1px solid var(--w-border);
   }
+  /* A row with several actions: on a phone the name takes the first line, the actions the next. */
+  @media (max-width: 480px) {
+    .item.wraps {
+      flex-wrap: wrap;
+    }
+    .item.wraps > .grow {
+      flex-basis: 100%;
+    }
+  }
+  /* Entries as text lines, a line of space between each. */
+  .lines > li + li {
+    margin-top: 10px;
+  }
   .item-pair {
     display: flex;
     flex-wrap: wrap;
@@ -1194,6 +1276,10 @@
     min-width: 0;
     flex: 1;
     flex-direction: column;
+  }
+  /* The column breaks the lines already; a line break in it would add an empty one. */
+  .item .grow > br {
+    display: none;
   }
   .item .title {
     overflow: hidden;
@@ -3004,6 +3090,8 @@
   /* The one action a page exists for, when it should carry the brand rather
      than disappear into the ink — the top bar's Add, chiefly. */
   .btn.brand {
+    /* `.brand` alone is the wordmark, set tight; a button's words are not. */
+    letter-spacing: normal;
     border-color: var(--w-brand-solid);
     background: var(--w-brand-solid);
     color: var(--w-on-brand);

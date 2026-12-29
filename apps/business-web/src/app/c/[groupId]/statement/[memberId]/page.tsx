@@ -28,6 +28,7 @@ import { parseCompanyTags } from '@/lib/company/settings';
 import { employeeDue } from '@/lib/company/employee';
 import {
   kindLabel,
+  moneySide,
   periodRange,
   saveText,
   statementCsv,
@@ -40,8 +41,6 @@ import { useWagesStrings } from '@/lib/company/useCompanyStrings';
 import { money } from '@/lib/money';
 import { friendlyError } from '@/lib/errors';
 import { formatDay } from '@/lib/company/dates';
-
-const GIVEN = new Set(['advance', 'wages', 'wage_payment', 'allocation']);
 
 export default function CompanyStatementPage() {
   const { locale, t } = useStrings();
@@ -270,7 +269,7 @@ export default function CompanyStatementPage() {
                       </label>
                     </>
                   ) : null}
-                  <ul>
+                  <ul className="lines">
                     {due.map((e) => (
                       <li key={e.id}>
                         {selecting ? (
@@ -282,8 +281,8 @@ export default function CompanyStatementPage() {
                           />
                         ) : null}{' '}
                         <Link href={`/c/${groupId}/entry/${e.id}`}>
-                          {kindLabel(s, e, category)} · {formatDay(e.occurredOn, locale)} ·{' '}
-                          {fmt(e.amount)}
+                          <bdi>{kindLabel(s, e, category)}</bdi> ·{' '}
+                          <bdi>{formatDay(e.occurredOn, locale)}</bdi> · {fmt(e.amount)}
                           {view.receiptEntryIds.has(e.id) ? ` · ${s.receipt}` : ''}
                         </Link>
                       </li>
@@ -321,9 +320,9 @@ export default function CompanyStatementPage() {
               {bubbles.length === 0 ? (
                 <p>{s.threadEmpty}</p>
               ) : (
-                <ul>
+                <ul className="lines">
                   {bubbles.map((e) => {
-                    const gave = GIVEN.has(e.kind);
+                    const side = moneySide(e);
                     const wage = e.kind === 'wages' || e.kind === 'wage_payment';
                     const waiting = e.status === 'submitted' || e.status === 'rejected';
                     const formula =
@@ -341,10 +340,20 @@ export default function CompanyStatementPage() {
                     return (
                       <li key={e.id} style={{ opacity: waiting ? 0.7 : 1 }}>
                         <Link href={`/c/${groupId}/entry/${e.id}`}>
-                          {fmt(e.amount)} ·{' '}
-                          {wage ? s.paidWages : gave ? s.gaveMoney : kindLabel(s, e, category)}
+                          {side
+                            ? fillText(side === 'given' ? s.given : s.claimed, {
+                                amount: fmt(e.amount),
+                              })
+                            : fmt(e.amount)}{' '}
+                          · <bdi>{wage ? s.paidWages : kindLabel(s, e, category)}</bdi>
                           {formula ? ` · ${formula}` : ''}
-                          {e.note ? ` · ${e.note}` : ''} · {formatDay(e.occurredOn, locale)}
+                          {e.note ? (
+                            <>
+                              {' '}
+                              · <bdi>{e.note}</bdi>
+                            </>
+                          ) : null}{' '}
+                          · <bdi>{formatDay(e.occurredOn, locale)}</bdi>
                           {waiting ? ` · ${e.status === 'rejected' ? s.rejected : s.awaiting}` : ''}
                           {view.receiptEntryIds.has(e.id) ? ` · ${s.receipt}` : ''}
                           {runningById.has(e.id)
