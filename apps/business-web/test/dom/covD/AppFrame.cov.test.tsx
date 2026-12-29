@@ -11,7 +11,6 @@ const auth = {
     access_token: 't',
   } as unknown,
   profileId: 'p1' as string | null,
-  isGuest: false,
   loading: false,
   signInWithGoogle: vi.fn(async () => {}),
 };
@@ -34,7 +33,6 @@ beforeAll(async () => {
 });
 beforeEach(() => {
   auth.profileId = 'p1';
-  auth.isGuest = false;
   auth.loading = false;
   auth.signInWithGoogle.mockClear();
 });
@@ -62,12 +60,10 @@ describe('AppFrame', () => {
     expect(document.querySelector('main, form, .door, .guest')).toBeTruthy();
   });
 
-  it('renders the page with the guest banner for a guest', async () => {
-    auth.isGuest = true;
+  it('renders the page for an account, with no guest banner', async () => {
     await open();
     expect(screen.getByText('Body for p1')).toBeTruthy();
-    fireEvent.click(document.querySelector('.guest-banner button')!);
-    expect(auth.signInWithGoogle).toHaveBeenCalledTimes(1);
+    expect(document.body.textContent).not.toMatch(/guest/i);
   });
 
   it('shows a flash, holds it while hovered, and runs undo', async () => {

@@ -15,7 +15,7 @@ import { createWavesClient } from '@waves/api-client';
 import { isRemovedFromGroup, JoinGate, joinGate, shouldAutoJoin } from '@waves/core';
 
 import { fill, LANGUAGES, STRINGS_BY_LANGUAGE } from '../src/i18n';
-import { queueJoinAfterSignIn, takeAfterSignIn, type KeyValue } from '../src/lib/guestSwitch';
+import { queueJoinAfterSignIn, takeAfterSignIn, type KeyValue } from '../src/lib/afterSignIn';
 
 function memory(): KeyValue {
   const map = new Map<string, string>();
@@ -33,7 +33,6 @@ describe('web join: strings', () => {
       for (const key of [
         'signUpToJoin',
         'logIn',
-        'guestUpgrade',
         'accountRequired',
         'removedFromGroup',
         'leftGroup',
@@ -42,7 +41,6 @@ describe('web join: strings', () => {
       }
       // The reason names the group, so it must carry the placeholder.
       expect(join.accountWhy, language).toContain('{group}');
-      expect(join.guestWhy, language).toContain('{group}');
       expect(fill(join.accountWhy, { group: 'Goa' })).toContain('Goa');
     }
   });

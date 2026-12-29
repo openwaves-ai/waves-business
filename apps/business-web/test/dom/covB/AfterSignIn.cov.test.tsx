@@ -27,23 +27,15 @@ describe('AfterSignIn', () => {
     await waitFor(() => expect(api.router.replace).toHaveBeenCalledWith('/join?resume=1#a%20b'));
   });
 
-  it('rejoins queued groups, goes to the first, and requeues the failure', async () => {
+  it('drops a list of groups an old guest session queued', async () => {
     const { AfterSignIn } = await import('../../../src/components/AfterSignIn');
     window.localStorage.setItem(
       KEY,
-      JSON.stringify({ kind: 'rejoin', tokens: ['t1', 't2'], at: Date.now(), attempts: 0 }),
+      JSON.stringify({ kind: 'rejoin', tokens: ['t1'], at: Date.now(), attempts: 0 }),
     );
-    api.handlers.acceptInvite = (arg: unknown) => {
-      if ((arg as { token: string }).token === 't2') throw new Error('revoked');
-      return { group: { id: 'g7' } };
-    };
     mount(<AfterSignIn />);
-    await waitFor(() => expect(api.router.replace).toHaveBeenCalledWith('/g/g7'));
-    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toMatchObject({
-      kind: 'rejoin',
-      tokens: ['t2'],
-      attempts: 1,
-    });
-    window.localStorage.removeItem(KEY);
+    await waitFor(() => expect(window.localStorage.getItem(KEY)).toBeNull());
+    expect(api.calls.filter((c) => c.path === 'acceptInvite')).toHaveLength(0);
+    expect(api.router.replace).not.toHaveBeenCalled();
   });
 });

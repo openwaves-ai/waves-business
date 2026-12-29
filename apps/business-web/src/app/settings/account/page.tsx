@@ -25,15 +25,13 @@
  * portability promise (ADR-012) is that what you put in comes back out, and a
  * field only one client can fill is a field the other client silently loses.
  *
- * Signing in is the guest-upgrade seam (ADR-006), and the page is careful about
- * it: it says which ways in already exist and offers only the doors that
+ * The page is careful about signing in: it says which ways in already exist and offers only the doors that
  * provably link to the account already signed in rather than minting a second
  * one. `planAuth` makes that decision inside the client — Google and Apple go
  * through `linkIdentity` for anybody with a session — and nothing here may work
  * around it. The magic link is not offered for the same reason, and the note
  * beside the provider rows says so: `signInWithOtp` signs into whichever account
- * owns the address, which for a guest is the wrong one, and the anonymous
- * session was the only way back to the right one.
+ * owns the address, which may not be the one signed in here.
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -68,7 +66,7 @@ export default function AccountPage() {
 
 function Account() {
   const { t } = useStrings();
-  const { session, isGuest, signInWithGoogle, signInWithApple } = useAuth();
+  const { session, signInWithGoogle, signInWithApple } = useAuth();
 
   const [profile, setProfile] = useState<ProfileRow | null>(null);
   const [name, setName] = useState('');
@@ -180,15 +178,6 @@ function Account() {
           {signedInAs ? <div className="sub">{signedInAs}</div> : null}
         </div>
       </div>
-
-      {isGuest ? (
-        <section className="panel">
-          <div className="panel-head">
-            <h2>{t.account.guestTitle}</h2>
-          </div>
-          <p className="meta">{t.account.guestBody}</p>
-        </section>
-      ) : null}
 
       <section className="panel">
         <div className="panel-head">
@@ -318,9 +307,8 @@ function Account() {
         {/* There is deliberately no "add an email" field here, and it is worth
             saying why rather than leaving a gap somebody helpfully fills in.
             `signInWithEmail` is a plain `signInWithOtp`, which signs into
-            whichever account owns that address — for a guest that is a
-            *different* account, and the anonymous session was the only way back
-            to the first one. That is the exact damage ADR-006 exists to prevent.
+            whichever account owns that address, and that may be a
+            *different* account from the one signed in here.
             Linking an address in place is `updateUser({ email })` plus its own
             confirmation, which the app has on the phone and the browser does not
             yet. Until it does, the two doors above are the ones that provably

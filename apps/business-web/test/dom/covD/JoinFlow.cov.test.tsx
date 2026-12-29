@@ -17,7 +17,6 @@ beforeAll(async () => {
     useAuth: () => ({
       session: auth.session,
       profileId: auth.session ? 'p1' : null,
-      isGuest: false,
       loading: false,
       signInWithGoogle: async () => {},
       signInWithGoogleCredential: async () => {},
@@ -142,16 +141,6 @@ describe('JoinFlow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(await screen.findByText('Sign up to join')).toBeTruthy();
     expect(accepts()).toHaveLength(0);
-  });
-
-  it('asks a guest to upgrade, and uses the company wording', async () => {
-    asUser({ is_anonymous: true, user_metadata: {} });
-    api.handlers.previewInvite = () =>
-      preview({ group: { id: 'c1', name: 'Acme', type: 'company' } });
-    await open();
-    expect(await screen.findByText('Create an account to join')).toBeTruthy();
-    expect(document.body.textContent).toContain('You are using Waves Business as a guest');
-    expect(document.body.textContent).toContain('Your team on Waves Business');
   });
 
   it('uses the company reason for a signed-out visitor', async () => {

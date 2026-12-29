@@ -8,9 +8,8 @@
  * `onAuthChange`, so signing in on the callback route or out from the avatar
  * menu re-renders the whole app without a reload.
  *
- * `isGuest` is the ceiling that matters (ADR-006): a bare anonymous session
- * may read everything it joined but its writes are gated. The UI reads this to
- * decide whether to prompt the upgrade; the server enforces it regardless.
+ * Waves Business has no guests: a session here is always a real account. An
+ * anonymous one left by an older version is signed out and never shown.
  */
 
 import {
@@ -19,20 +18,21 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import * as Sentry from '@sentry/nextjs';
 
 import { waves } from '@/lib/waves';
-import { rememberProvider } from '@/lib/guestSwitch';
+import { forgetGuestJoins, rememberProvider } from '@/lib/afterSignIn';
 import { markSignedIn } from '@/lib/signedInHint';
 import { setViewerProfileId } from '@/lib/viewerLabel';
 
 interface AuthValue {
   session: Session | null;
   profileId: string | null;
-  isGuest: boolean;
   loading: boolean;
   signInWithGoogle: () => Promise<void>;
   /** Exchange an identity token from Google's own sheet; never navigates. */
@@ -49,11 +49,43 @@ interface AuthValue {
   signOut: () => Promise<void>;
 }
 
+/** The longest the page waits for an old guest session to be signed out before it opens the door. */
+const END_GUEST_HOLD_MS = 10_000;
+
 const AuthContext = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [endingGuest, setEndingGuest] = useState(false);
+  const endedGuests = useRef(new Set<string>());
+
+  /**
+   * The one way a session gets in. An anonymous one is never shown to a page: it
+   * is signed out and the sign-in door follows. Once per guest per page load, so
+   * a sign-out that fails cannot turn into a loop; the session stays hidden.
+   */
+  const takeSession = useCallback((next: Session | null) => {
+    if (next?.user.is_anonymous !== true) {
+      setSession(next);
+      return;
+    }
+    const guestId = next.user.id;
+    setSession(null);
+    if (endedGuests.current.has(guestId)) return;
+    endedGuests.current.add(guestId);
+    // The door waits, so this sign-out cannot land on top of somebody signing in.
+    setEndingGuest(true);
+    forgetGuestJoins();
+    void Promise.race([
+      waves.signOut(),
+      new Promise((resolve) => setTimeout(resolve, END_GUEST_HOLD_MS)),
+    ])
+      .catch((caught: unknown) =>
+        Sentry.captureException(caught, { tags: { where: 'web.auth.endGuest' } }),
+      )
+      .finally(() => setEndingGuest(false));
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -62,19 +94,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let fromSubscription = false;
     void waves.session().then((next) => {
       if (!active || fromSubscription) return;
-      setSession(next);
+      takeSession(next);
       setLoading(false);
     });
     const unsubscribe = waves.onAuthChange((next) => {
       fromSubscription = true;
-      setSession(next);
+      takeSession(next);
       setLoading(false);
     });
     return () => {
       active = false;
       unsubscribe();
     };
-  }, []);
+  }, [takeSession]);
 
   useEffect(() => {
     if (!loading) markSignedIn(session !== null);
@@ -114,7 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const withPassword = useCallback(
     async (email: string, password: string, intent: 'sign_in' | 'sign_up') => {
-      // The one correct call (sign up, sign in, or upgrade-in-place) is chosen
+      // The one correct call (sign up or sign in) is chosen
       // by @waves/core inside the client — never guessed here.
       return waves.withPassword(email, password, intent);
     },
@@ -131,8 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       session,
       profileId: session?.user.id ?? null,
-      isGuest: session?.user.is_anonymous === true,
-      loading,
+      loading: loading || endingGuest,
       signInWithGoogle,
       signInWithGoogleCredential,
       signInWithApple,
@@ -144,6 +175,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [
       session,
       loading,
+      endingGuest,
       signInWithGoogle,
       signInWithGoogleCredential,
       signInWithApple,
@@ -165,17 +197,17 @@ export function useAuth(): AuthValue {
 
 /**
  * What to call the person and which photo to show — the name Google gave,
- * else the email, else "Guest". Derived here so the shell and every page agree
+ * else the email. Derived here so the shell and every page agree
  * rather than each digging through `user_metadata` its own way.
  */
-export function useAccount(guestLabel: string): { userName: string; avatarUrl: string | null } {
-  const { session, isGuest } = useAuth();
+export function useAccount(): { userName: string; avatarUrl: string | null } {
+  const { session } = useAuth();
   const meta = (session?.user.user_metadata ?? {}) as Record<string, unknown>;
   const userName =
     (typeof meta.full_name === 'string' && meta.full_name) ||
     (typeof meta.name === 'string' && meta.name) ||
     (typeof session?.user.email === 'string' && session.user.email) ||
-    (isGuest ? guestLabel : 'You');
+    'You';
   const avatarUrl =
     (typeof meta.avatar_url === 'string' && meta.avatar_url) ||
     (typeof meta.picture === 'string' && meta.picture) ||

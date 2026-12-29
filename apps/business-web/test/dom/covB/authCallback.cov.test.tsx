@@ -46,52 +46,15 @@ describe('auth callback', () => {
     expect(api.router.replace).not.toHaveBeenCalled();
   });
 
-  it('offers a guest whose login is taken a switch, counting what stays behind', async () => {
-    window.localStorage.setItem(
-      'waves.guestJoins',
-      JSON.stringify({ guestId: 'g', tokens: ['t1'] }),
-    );
-    api.handlers['auth.getSession'] = () => ({
-      data: { session: { user: { id: 'g', is_anonymous: true } } },
-    });
-    api.handlers['from:group_members'] = () => ({
-      data: [{ id: 'gm1', joined_via: 'invite' }],
-      error: null,
-    });
-    api.handlers['from:company_entries'] = () => ({ count: 2, error: null });
-    api.handlers['auth.signOut'] = () => ({ error: null });
-    await open('?error=server_error&error_code=identity_already_exists');
-    await screen.findByText('This Google account already has a Waves account');
-    expect(document.body.textContent).toContain('The 2 expenses you added as a guest stay');
-    fireEvent.click(screen.getByText('Switch to my account'));
-    await waitFor(() => expect(called('signInWithGoogle').length).toBe(1));
-    expect(called('auth.signOut')[0]!.args[0]).toEqual({ scope: 'local' });
-    expect(JSON.parse(window.localStorage.getItem('waves.afterSignIn')!)).toMatchObject({
-      kind: 'rejoin',
-      tokens: ['t1'],
-    });
-    window.localStorage.removeItem('waves.afterSignIn');
-  });
-
-  it('stops the switch when the guest cannot be signed out, and can stay', async () => {
+  it('says so when the login being linked is another account’s, and leads back', async () => {
     window.localStorage.setItem('waves.oauthProvider', JSON.stringify('apple'));
-    api.handlers['auth.getSession'] = () => ({ data: { session: null } });
-    api.handlers['auth.signOut'] = () => ({ error: new Error('nope') });
     await open('?error=server_error&error_code=identity_already_exists');
-    await screen.findByText(/This (Apple|Google) account already has a Waves account/);
-    fireEvent.click(screen.getByText('Switch to my account'));
-    await screen.findByText(/./, { selector: 'p.error' });
-    expect(called('signInWithGoogle').length + called('signInWithApple').length).toBe(0);
-    fireEvent.click(screen.getByText('Stay as a guest'));
-    expect(api.router.replace).toHaveBeenCalledWith('/');
-  });
-
-  it('says it cannot count when the guest read fails', async () => {
-    api.handlers['auth.getSession'] = () => ({
-      data: { session: { user: { id: 'g', is_anonymous: true } } },
-    });
-    api.handlers['from:group_members'] = () => ({ data: null, error: new Error('x') });
-    await open('?error=server_error&error_code=identity_already_exists');
-    await screen.findByText('Anything you added as a guest stays with the guest.');
+    await screen.findByText('This Apple account already has a Waves account');
+    expect(document.body.textContent).not.toMatch(/guest/i);
+    // The account signed in here is left as it is.
+    expect(called('auth.signOut')).toHaveLength(0);
+    fireEvent.click(screen.getByText('Back'));
+    expect(api.router.replace).toHaveBeenCalledWith('/settings/account');
+    window.localStorage.removeItem('waves.oauthProvider');
   });
 });

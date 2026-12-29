@@ -35,7 +35,7 @@ import {
 
 import { SignIn } from '@/components/SignIn';
 import { useAuth } from '@/lib/auth';
-import { clearAfterSignIn, queueJoinAfterSignIn } from '@/lib/guestSwitch';
+import { clearAfterSignIn, queueJoinAfterSignIn } from '@/lib/afterSignIn';
 import { waves } from '@/lib/waves';
 import { fill, plural } from '@/i18n';
 import { useStrings } from '@/i18n-context';
@@ -59,13 +59,9 @@ export function JoinFlow({ token, resume = false }: { token: string; resume?: bo
   const { t, locale } = useStrings();
   const { session } = useAuth();
   // Joining a shared group needs an account (ADR-006 amendment, 2026-10-11).
-  // There is no guest way in: a signed-out visitor signs up or logs in, and a
-  // guest session is asked to create an account (upgrading the identity they
-  // have, so what they already hold is kept). `gate` is the one decision.
-  const gate = joinGate({
-    signedIn: Boolean(session),
-    anonymous: session?.user.is_anonymous === true,
-  });
+  // There is no guest way in: a signed-out visitor signs up or logs in, and
+  // `lib/auth` never shows an anonymous session. `gate` is the one decision.
+  const gate = joinGate({ signedIn: Boolean(session), anonymous: false });
   /** Which door the person chose on this page; null while they are reading the invite. */
   const [authMode, setAuthMode] = useState<null | 'sign_in' | 'sign_up'>(null);
   const [cameBack] = useState(() => signingInFor === token);
@@ -331,16 +327,7 @@ export function JoinFlow({ token, resume = false }: { token: string; resume?: bo
       return (
         <SignIn
           initialMode={authMode}
-          note={fill(
-            gate === JoinGate.UpgradeGuest
-              ? t.join.guestWhy
-              : isCompany
-                ? t.join.companyWhy
-                : t.join.accountWhy,
-            {
-              group: groupName,
-            },
-          )}
+          note={fill(isCompany ? t.join.companyWhy : t.join.accountWhy, { group: groupName })}
           onBack={{
             label: t.join.backToLink,
             run: () => {
@@ -366,18 +353,11 @@ export function JoinFlow({ token, resume = false }: { token: string; resume?: bo
           </h1>
           <p>{peopleLine}</p>
           <p className="faint" data-testid="join-account-why">
-            {fill(
-              gate === JoinGate.UpgradeGuest
-                ? t.join.guestWhy
-                : isCompany
-                  ? t.join.companyWhy
-                  : t.join.accountWhy,
-              { group: groupName },
-            )}
+            {fill(isCompany ? t.join.companyWhy : t.join.accountWhy, { group: groupName })}
           </p>
         </div>
         <button type="button" className="btn block lg" onClick={() => choose('sign_up')}>
-          {gate === JoinGate.UpgradeGuest ? t.join.guestUpgrade : t.join.signUpToJoin}
+          {t.join.signUpToJoin}
         </button>
         <button type="button" className="btn soft block" onClick={() => choose('sign_in')}>
           {t.join.logIn}

@@ -1,5 +1,5 @@
 /**
- * The words on the four pages a guest sees, in the four languages the app
+ * The words on the four pages a visitor sees, in the four languages the app
  * speaks.
  *
  * Separate from `apps/business/src/i18n` on purpose and not shared through a
@@ -10,7 +10,7 @@
  *
  * The language is decided on the server from `Accept-Language`, which is what
  * lets `<html lang>` and `dir` be right in the first paint rather than
- * corrected a frame later. A guest arriving on an Arabic phone should not watch
+ * corrected a frame later. Somebody arriving on an Arabic phone should not watch
  * the page turn around.
  */
 
@@ -179,9 +179,6 @@ export interface WebStrings {
     logIn: string;
     /** Why joining needs an account; `{group}` is the group's name. */
     accountWhy: string;
-    /** A guest on the link: upgrade the account they have, then join. */
-    guestUpgrade: string;
-    guestWhy: string;
     /** The server refused the join for want of an account. */
     accountRequired: string;
     removedFromGroup: string;
@@ -190,13 +187,8 @@ export interface WebStrings {
     /** A vendor link opened by an account already in that business. */
     vendorForMember: string;
     backToLink: string;
-    /** A guest's Google/Apple login already belongs to another Waves account. */
+    /** Linking a Google/Apple login that already belongs to another Waves account. */
     takenTitle: string;
-    takenBody: string;
-    takenLeftBehind: PluralForms;
-    takenLeftBehindUnknown: string;
-    takenSwitch: string;
-    takenStay: string;
   };
   /** Where to get the app, on the join page. */
   stores: {
@@ -443,12 +435,8 @@ export interface WebStrings {
     codeOtherEmail: string;
     notAnEmail: string;
     signingIn: string;
-    guestInstead: string;
+    orInvite: string;
     signOut: string;
-    guestLabel: string;
-    guestTitle: string;
-    guestBody: string;
-    guestCta: string;
     loading: string;
   };
   invite: {
@@ -492,8 +480,6 @@ export interface WebStrings {
     saved: string;
     language: string;
     languageBody: string;
-    guestTitle: string;
-    guestBody: string;
     signOut: string;
     onlyInApp: string;
     onlyInAppBody: string;
@@ -692,8 +678,6 @@ export interface WebStrings {
     nameSkip: string;
     yourAccount: string;
     yourAccountHint: string;
-    guestTitle: string;
-    guestBody: string;
     detailsTitle: string;
     displayNameHint: string;
     countryNotSet: string;
@@ -778,9 +762,6 @@ const en: WebStrings = {
     logIn: 'Log in',
     accountWhy:
       'Create a free account to join {group} so your expenses stay yours on every device.',
-    guestUpgrade: 'Create an account to join',
-    guestWhy:
-      'You are using Waves Business as a guest. Create a free account to join {group}. Everything you have so far comes with you.',
     accountRequired:
       'You need an account to join this business. Sign up or log in, then open the link again.',
     removedFromGroup: 'You were removed from this business. Ask an owner for a new invite.',
@@ -790,14 +771,6 @@ const en: WebStrings = {
       "You're already in this business with this account, so it can't also be the vendor's login. Ask the owner to send the vendor link to the vendor's own account.",
     backToLink: 'Back',
     takenTitle: 'This {provider} account already has a Waves account',
-    takenBody: 'Switch to it and the groups you joined as a guest are joined again, as you.',
-    takenLeftBehind: {
-      one: 'The {n} expense you added as a guest stays with the guest.',
-      other: 'The {n} expenses you added as a guest stay with the guest.',
-    },
-    takenLeftBehindUnknown: 'Anything you added as a guest stays with the guest.',
-    takenSwitch: 'Switch to my account',
-    takenStay: 'Stay as a guest',
   },
   stores: {
     googlePlay: 'Get it on Google Play',
@@ -985,12 +958,8 @@ const en: WebStrings = {
     codeOtherEmail: 'Use a different email',
     notAnEmail: 'That does not look like an email address.',
     signingIn: 'Signing in…',
-    guestInstead: 'Or open an invite link someone shared with you.',
+    orInvite: 'Or open an invite link someone shared with you.',
     signOut: 'Sign out',
-    guestLabel: 'Guest',
-    guestTitle: "You're browsing as a guest",
-    guestBody: 'Sign in to keep your groups and add across more than one.',
-    guestCta: 'Sign in',
     loading: 'Loading…',
   },
   invite: {
@@ -1031,8 +1000,6 @@ const en: WebStrings = {
     saved: 'Saved',
     language: 'Language',
     languageBody: 'Changing this reloads the page.',
-    guestTitle: 'You are a guest',
-    guestBody: 'Add an email so this account can be opened on another device.',
     signOut: 'Sign out',
     onlyInApp: 'In the app',
     onlyInAppBody:
@@ -1223,9 +1190,6 @@ const en: WebStrings = {
     nameSkip: 'Skip for now',
     yourAccount: 'Your account',
     yourAccountHint: 'Your name, where you are, and the ways in',
-    guestTitle: 'Guest account',
-    guestBody:
-      'Everything you have entered is already saved and yours. Link a Google or Apple account whenever you want to reach it from another device — it keeps this account rather than starting a new one.',
     detailsTitle: 'Your details',
     displayNameHint: 'Everyone in your businesses sees this.',
     countryNotSet: 'Not set',
@@ -1309,9 +1273,6 @@ const ta: WebStrings = {
     logIn: 'உள்நுழை',
     accountWhy:
       '{group} குழுவில் சேர இலவசக் கணக்கை உருவாக்குங்கள்; உங்கள் செலவுகள் எல்லாச் சாதனங்களிலும் உங்களுடையதாகவே இருக்கும்.',
-    guestUpgrade: 'கணக்கை உருவாக்கிச் சேர்',
-    guestWhy:
-      'நீங்கள் Waves Business-ஐ விருந்தினராகப் பயன்படுத்துகிறீர்கள். {group} குழுவில் சேர இலவசக் கணக்கை உருவாக்குங்கள். இதுவரை உள்ள அனைத்தும் உங்களுடன் வரும்.',
     accountRequired:
       'இந்த வணிகத்தில் சேர கணக்கு தேவை. பதிவு செய்யுங்கள் அல்லது உள்நுழையுங்கள், பிறகு இணைப்பை மீண்டும் திறக்கவும்.',
     removedFromGroup: 'நீங்கள் இந்த வணிகத்திலிருந்து நீக்கப்பட்டீர்கள். புதிய அழைப்பிற்கு உரிமையாளரிடம் கேளுங்கள்.',
@@ -1323,14 +1284,6 @@ const ta: WebStrings = {
       'நீங்கள் இந்தக் கணக்குடன் ஏற்கனவே இந்த வணிகத்தில் உள்ளீர்கள், எனவே இது விற்பனையாளரின் உள்நுழைவாகவும் இருக்க முடியாது. விற்பனையாளரின் சொந்தக் கணக்கிற்கு இணைப்பை அனுப்ப உரிமையாளரிடம் கேளுங்கள்.',
     backToLink: 'பின்செல்',
     takenTitle: 'இந்த {provider} கணக்கில் ஏற்கெனவே Waves கணக்கு உள்ளது',
-    takenBody: 'அதற்கு மாறினால், விருந்தினராகச் சேர்ந்த குழுக்களில் நீங்களாகவே மீண்டும் சேர்வீர்கள்.',
-    takenLeftBehind: {
-      one: 'விருந்தினராகச் சேர்த்த {n} செலவு விருந்தினரிடமே இருக்கும்.',
-      other: 'விருந்தினராகச் சேர்த்த {n} செலவுகள் விருந்தினரிடமே இருக்கும்.',
-    },
-    takenLeftBehindUnknown: 'விருந்தினராகச் சேர்த்தவை விருந்தினரிடமே இருக்கும்.',
-    takenSwitch: 'என் கணக்கிற்கு மாறு',
-    takenStay: 'விருந்தினராகவே தொடர்',
   },
   stores: {
     googlePlay: 'Google Play-இல் பெறுங்கள்',
@@ -1520,12 +1473,8 @@ const ta: WebStrings = {
     codeOtherEmail: 'வேறு மின்னஞ்சலைப் பயன்படுத்து',
     notAnEmail: 'அது மின்னஞ்சல் முகவரி போலத் தெரியவில்லை.',
     signingIn: 'உள்நுழைகிறது…',
-    guestInstead: 'அல்லது யாராவது பகிர்ந்த அழைப்புச் சுட்டியைத் திறக்கவும்.',
+    orInvite: 'அல்லது யாராவது பகிர்ந்த அழைப்புச் சுட்டியைத் திறக்கவும்.',
     signOut: 'வெளியேறு',
-    guestLabel: 'விருந்தினர்',
-    guestTitle: 'நீங்கள் விருந்தினராக உலாவுகிறீர்கள்',
-    guestBody: 'உங்கள் குழுக்களை வைத்திருக்கவும், ஒன்றுக்கு மேற்பட்டவற்றில் சேர்க்கவும் உள்நுழையவும்.',
-    guestCta: 'உள்நுழை',
     loading: 'ஏற்றுகிறது…',
   },
   invite: {
@@ -1566,8 +1515,6 @@ const ta: WebStrings = {
     saved: 'சேமிக்கப்பட்டது',
     language: 'மொழி',
     languageBody: 'இதை மாற்றினால் பக்கம் மீண்டும் ஏற்றப்படும்.',
-    guestTitle: 'நீங்கள் விருந்தினர்',
-    guestBody: 'மற்றொரு சாதனத்தில் திறக்க மின்னஞ்சலைச் சேர்க்கவும்.',
     signOut: 'வெளியேறு',
     onlyInApp: 'செயலியில்',
     onlyInAppBody: 'ரசீது ஸ்கேன், குரலில் செலவு, இணையம் இல்லாமல் வேலை — இவை போன் செயலியில்.',
@@ -1757,9 +1704,6 @@ const ta: WebStrings = {
     nameSkip: 'இப்போது வேண்டாம்',
     yourAccount: 'உங்கள் கணக்கு',
     yourAccountHint: 'உங்கள் பெயர், நீங்கள் இருக்கும் இடம், உள்ளே வரும் வழிகள்',
-    guestTitle: 'விருந்தினர் கணக்கு',
-    guestBody:
-      'நீங்கள் சேர்த்தவை அனைத்தும் ஏற்கனவே சேமிக்கப்பட்டு உங்களுடையவை. வேறு சாதனத்திலிருந்து அணுக விரும்பும்போது Google அல்லது Apple கணக்கை இணைக்கவும் — புதிய கணக்கு தொடங்காமல் இதே கணக்கு தொடரும்.',
     detailsTitle: 'உங்கள் விவரங்கள்',
     displayNameHint: 'உங்கள் வணிகங்களில் உள்ள அனைவரும் இதைப் பார்ப்பார்கள்.',
     countryNotSet: 'அமைக்கப்படவில்லை',
@@ -1840,9 +1784,6 @@ const hi: WebStrings = {
     signUpToJoin: 'जुड़ने के लिए साइन अप करें',
     logIn: 'लॉग इन करें',
     accountWhy: '{group} से जुड़ने के लिए मुफ़्त खाता बनाएँ, ताकि आपके खर्चे हर डिवाइस पर आपके ही रहें।',
-    guestUpgrade: 'खाता बनाकर जुड़ें',
-    guestWhy:
-      'आप Waves Business को मेहमान के तौर पर इस्तेमाल कर रहे हैं। {group} से जुड़ने के लिए मुफ़्त खाता बनाएँ। अब तक का सब कुछ आपके साथ रहेगा।',
     accountRequired: 'इस बिज़नेस से जुड़ने के लिए खाता चाहिए। साइन अप या लॉग इन करें, फिर लिंक दोबारा खोलें।',
     removedFromGroup: 'आपको इस बिज़नेस से हटा दिया गया था। नए निमंत्रण के लिए मालिक से पूछें।',
     notEmployed: 'आप यहाँ काम करते हुए दर्ज नहीं हैं। मालिक से कहें कि आपको फिर से कार्यरत दर्ज करें।',
@@ -1851,14 +1792,6 @@ const hi: WebStrings = {
       'आप इस खाते से पहले से इस बिज़नेस में हैं, इसलिए यह वेंडर का लॉगिन नहीं बन सकता। मालिक से कहें कि वेंडर लिंक वेंडर के अपने खाते पर भेजें।',
     backToLink: 'वापस',
     takenTitle: 'इस {provider} खाते में पहले से Waves खाता है',
-    takenBody: 'इस पर स्विच करें तो मेहमान के तौर पर जुड़े ग्रुप में आप अपने नाम से दोबारा जुड़ जाएँगे।',
-    takenLeftBehind: {
-      one: 'मेहमान के तौर पर जोड़ा गया {n} खर्च मेहमान के पास ही रहेगा।',
-      other: 'मेहमान के तौर पर जोड़े गए {n} खर्च मेहमान के पास ही रहेंगे।',
-    },
-    takenLeftBehindUnknown: 'मेहमान के तौर पर जो जोड़ा, वह मेहमान के पास ही रहेगा।',
-    takenSwitch: 'मेरे खाते पर स्विच करें',
-    takenStay: 'मेहमान बने रहें',
   },
   stores: {
     googlePlay: 'Google Play पर पाएँ',
@@ -2038,12 +1971,8 @@ const hi: WebStrings = {
     codeOtherEmail: 'दूसरा ईमेल इस्तेमाल करें',
     notAnEmail: 'यह ईमेल पते जैसा नहीं लगता।',
     signingIn: 'साइन इन हो रहा है…',
-    guestInstead: 'या किसी के साझा किए न्योते का लिंक खोलें।',
+    orInvite: 'या किसी के साझा किए न्योते का लिंक खोलें।',
     signOut: 'साइन आउट',
-    guestLabel: 'मेहमान',
-    guestTitle: 'आप मेहमान के रूप में देख रहे हैं',
-    guestBody: 'अपने समूह बनाए रखने और एक से ज़्यादा में जोड़ने के लिए साइन इन करें।',
-    guestCta: 'साइन इन करें',
     loading: 'लोड हो रहा है…',
   },
   invite: {
@@ -2084,8 +2013,6 @@ const hi: WebStrings = {
     saved: 'सहेजा गया',
     language: 'भाषा',
     languageBody: 'इसे बदलने पर पेज फिर से लोड होगा.',
-    guestTitle: 'आप अतिथि हैं',
-    guestBody: 'दूसरे डिवाइस पर खोलने के लिए ईमेल जोड़ें.',
     signOut: 'साइन आउट',
     onlyInApp: 'ऐप में',
     onlyInAppBody: 'रसीद स्कैन, बोलकर ख़र्च और बिना नेट के काम — ये फ़ोन ऐप में हैं।',
@@ -2270,9 +2197,6 @@ const hi: WebStrings = {
     nameSkip: 'अभी छोड़ें',
     yourAccount: 'आपका खाता',
     yourAccountHint: 'आपका नाम, आप कहाँ हैं, और अंदर आने के रास्ते',
-    guestTitle: 'मेहमान खाता',
-    guestBody:
-      'आपने जो कुछ जोड़ा है वह पहले ही सेव है और आपका है। जब भी किसी दूसरे डिवाइस से पहुँचना हो, Google या Apple खाता जोड़ लें — इससे नया खाता नहीं बनता, यही खाता बना रहता है।',
     detailsTitle: 'आपकी जानकारी',
     displayNameHint: 'आपके बिज़नेस में सब यही देखते हैं।',
     countryNotSet: 'तय नहीं',
@@ -2351,9 +2275,6 @@ const ar: WebStrings = {
     signUpToJoin: 'سجّل للانضمام',
     logIn: 'تسجيل الدخول',
     accountWhy: 'أنشئ حسابًا مجانيًا للانضمام إلى {group} لتبقى مصاريفك لك على كل جهاز.',
-    guestUpgrade: 'أنشئ حسابًا للانضمام',
-    guestWhy:
-      'أنت تستخدم Waves Business كضيف. أنشئ حسابًا مجانيًا للانضمام إلى {group}. كل ما لديك حتى الآن سيبقى معك.',
     accountRequired:
       'تحتاج إلى حساب للانضمام إلى هذه الشركة. سجّل أو سجّل الدخول ثم افتح الرابط مرة أخرى.',
     removedFromGroup: 'تمت إزالتك من هذه الشركة. اطلب دعوة جديدة من أحد المالكين.',
@@ -2363,17 +2284,6 @@ const ar: WebStrings = {
       'أنت عضو بالفعل في هذه المنشأة بهذا الحساب، لذا لا يمكن أن يكون أيضًا حساب دخول المورّد. اطلب من المالك إرسال رابط المورّد إلى حساب المورّد الخاص.',
     backToLink: 'رجوع',
     takenTitle: 'حساب {provider} هذا لديه حساب Waves بالفعل',
-    takenBody: 'بدّل إليه وستنضم من جديد، باسمك، إلى المجموعات التي انضممت إليها كضيف.',
-    takenLeftBehind: {
-      one: 'المصروف الذي أضفته كضيف يبقى مع الضيف.',
-      two: 'المصروفان اللذان أضفتهما كضيف يبقيان مع الضيف.',
-      few: '{n} مصروفات أضفتها كضيف تبقى مع الضيف.',
-      many: '{n} مصروفًا أضفتها كضيف تبقى مع الضيف.',
-      other: '{n} مصروف أضفتها كضيف تبقى مع الضيف.',
-    },
-    takenLeftBehindUnknown: 'كل ما أضفته كضيف يبقى مع الضيف.',
-    takenSwitch: 'بدّل إلى حسابي',
-    takenStay: 'ابقَ كضيف',
   },
   stores: {
     googlePlay: 'احصل عليه من Google Play',
@@ -2572,12 +2482,8 @@ const ar: WebStrings = {
     codeOtherEmail: 'استخدم بريدًا آخر',
     notAnEmail: 'لا يبدو هذا عنوان بريد إلكتروني.',
     signingIn: 'جارٍ تسجيل الدخول…',
-    guestInstead: 'أو افتح رابط دعوة شاركه أحدهم معك.',
+    orInvite: 'أو افتح رابط دعوة شاركه أحدهم معك.',
     signOut: 'تسجيل الخروج',
-    guestLabel: 'ضيف',
-    guestTitle: 'أنت تتصفّح كضيف',
-    guestBody: 'سجّل الدخول للاحتفاظ بمجموعاتك وللإضافة في أكثر من واحدة.',
-    guestCta: 'تسجيل الدخول',
     loading: 'جارٍ التحميل…',
   },
   invite: {
@@ -2625,8 +2531,6 @@ const ar: WebStrings = {
     saved: 'تم الحفظ',
     language: 'اللغة',
     languageBody: 'تغيير هذا يعيد تحميل الصفحة.',
-    guestTitle: 'أنت ضيف',
-    guestBody: 'أضف بريدًا ليمكن فتح هذا الحساب على جهاز آخر.',
     signOut: 'تسجيل الخروج',
     onlyInApp: 'في التطبيق',
     onlyInAppBody: 'مسح الإيصالات وقول المصروف صوتًا والعمل دون إنترنت — كلها في تطبيق الهاتف.',
@@ -2809,9 +2713,6 @@ const ar: WebStrings = {
     nameSkip: 'تخطَّ الآن',
     yourAccount: 'حسابك',
     yourAccountHint: 'اسمك، وأين أنت، والطرق إلى حسابك',
-    guestTitle: 'حساب ضيف',
-    guestBody:
-      'كل ما أدخلته محفوظ بالفعل وهو ملكك. اربط حساب Google أو Apple متى أردت الوصول إليه من جهاز آخر — سيحتفظ بهذا الحساب بدل أن يبدأ حسابًا جديدًا.',
     detailsTitle: 'بياناتك',
     displayNameHint: 'يراه كل من في شركاتك.',
     countryNotSet: 'غير محدد',

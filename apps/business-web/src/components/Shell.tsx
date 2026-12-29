@@ -97,7 +97,6 @@ export function Shell({
   profileId,
   userName,
   avatarUrl,
-  isGuest,
   onSignOut,
   children,
 }: {
@@ -105,7 +104,6 @@ export function Shell({
   profileId: string;
   userName: string;
   avatarUrl: string | null;
-  isGuest: boolean;
   onSignOut: () => void;
   children: ReactNode;
 }) {
@@ -329,12 +327,7 @@ export function Shell({
                 <Keyboard size={BAR_ICON} strokeWidth={1.75} aria-hidden />
               </button>
 
-              <Account
-                userName={userName}
-                avatarUrl={avatarUrl}
-                isGuest={isGuest}
-                onSignOut={onSignOut}
-              />
+              <Account userName={userName} avatarUrl={avatarUrl} onSignOut={onSignOut} />
             </div>
           </header>
 
@@ -449,12 +442,10 @@ function ThemeSwitch() {
 function Account({
   userName,
   avatarUrl,
-  isGuest,
   onSignOut,
 }: {
   userName: string;
   avatarUrl: string | null;
-  isGuest: boolean;
   onSignOut: () => void;
 }) {
   const { t } = useStrings();
@@ -505,7 +496,6 @@ function Account({
         <div role="menu" className="acct-menu">
           <div className="acct-who">
             <span className="acct-name">{userName}</span>
-            {isGuest ? <span className="acct-role">{t.dash.guestLabel}</span> : null}
           </div>
 
           <Link

@@ -85,7 +85,7 @@ function ShortcutsToggle() {
 
 function Settings() {
   const { t, language } = useStrings();
-  const { isGuest, signOut, signInWithGoogle } = useAuth();
+  const { signOut } = useAuth();
   const { choice } = useTheme();
   const twoStepStatus = useTwoStepStatus();
   const showTwoStep = useFlagEnabled('company_two_step') || !!twoStepStatus?.requiring.length;
@@ -174,16 +174,6 @@ function Settings() {
           <h1>{t.settings.title}</h1>
         </div>
 
-        {isGuest ? (
-          <section className="panel">
-            <h2>{t.settings.guestTitle}</h2>
-            <p className="faint">{t.settings.guestBody}</p>
-            <button type="button" className="btn" onClick={() => void signInWithGoogle()}>
-              {t.dash.guestCta}
-            </button>
-          </section>
-        ) : null}
-
         {groups.map((group) => (
           <section key={group.title} className="panel">
             <div className="panel-head">
@@ -215,9 +205,7 @@ function Settings() {
         {/* Ending the session, and ending the account. Each alone on its own
             card at the very bottom, split from every group and from each other,
             because burying an irreversible act in a list is how it gets clicked
-            by reflex. Deletion is offered to guests on the same terms as
-            anybody else: an automatically created account is still an account
-            somebody may want gone. */}
+            by reflex. */}
         <section className="panel">
           <div className="list">
             <button type="button" className="item" onClick={() => void signOut()}>

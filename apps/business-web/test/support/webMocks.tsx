@@ -23,7 +23,6 @@ export const auth = {
         ? { user: { id: 'u1', email: 'ana@example.com', user_metadata: { full_name: 'Ana' } } }
         : null,
       profileId: this.signedIn ? 'p1' : null,
-      isGuest: false,
       loading: false,
       signInWithGoogle: async () => {},
       signInWithGoogleCredential: async () => {},
