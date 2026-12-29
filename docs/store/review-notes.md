@@ -36,7 +36,7 @@ FIVE MINUTES (owner login)
 5. Sign out and sign in as the employee: a smaller app, with this person's own attendance, leave, tasks and pay.
 
 DELETE AN ACCOUNT
-Settings > Delete my data. Please use a new account for this: the demo owner is the only owner of the demo business, so the app asks them to hand it over or delete it first.
+Settings > Delete account. Please use a new account for this: the demo owner is the only owner of the demo business, so the app asks them to hand it over or delete it first.
 
 NO MONEY MOVES IN THIS APP
 It is a record book. Wages, bills and vendor payments are written down after they are paid somewhere else. There is no wallet, transfer, loan, wage advance from us, card or bank connection. A bill can show the business's own UPI code (an Indian payment code), so a client can pay for real-world work with their own bank app. We are not part of that payment and take no fee.

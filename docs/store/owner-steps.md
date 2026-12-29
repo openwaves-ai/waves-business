@@ -45,7 +45,8 @@ little. Times marked "store" are the stores' own; the others are left out.
 - [ ] Publish it as a normal web page that anyone can open, in the four languages of the app:
       `openwaves.ai/en/business/privacy`, and the same under `/hi/`, `/ta/` and `/ar/`.
 - [ ] Publish a deletion page for Waves Business the same way, at `openwaves.ai/en/business/delete-account`. It must name
-      the app, show both ways to delete, explain deleting a business, and say what stays.
+      the app, show both ways to delete (in the app: Settings > Delete account), explain deleting a business, and
+      say what stays.
       [Google's rule](https://support.google.com/googleplay/android-developer/answer/13327111).
 - [ ] Tell us when both are live. **No store build can be made before that**; one setting then switches the app over
       ("The policy and deletion pages" in release.md).

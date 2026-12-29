@@ -149,7 +149,7 @@ it in both.**
 
 #### Deleting your account
 
-In the app: **Settings > Delete my data**. Without the app: `<DELETION PAGE>`, or write to `<PRIVACY EMAIL>` from
+In the app: **Settings > Delete account**. Without the app: `<DELETION PAGE>`, or write to `<PRIVACY EMAIL>` from
 the address of the account.
 
 This removes your name, photo, contact details, payment ID, settings, devices, notifications, purchases record
