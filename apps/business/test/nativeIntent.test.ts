@@ -38,12 +38,23 @@ describe("Firebase's phone check returning from reCAPTCHA", () => {
 });
 
 describe('an invite arriving as an App Link', () => {
-  it('carries the token from a custom-scheme link (iOS, waves:// and exp+waves://)', () => {
-    expect(go('waves://join#abc123')).toBe('/join?token=abc123');
-    expect(go('waves://join/abc123')).toBe('/join?token=abc123');
-    expect(go('waves:///join#abc123')).toBe('/join?token=abc123');
-    expect(go('exp+waves://join#abc123')).toBe('/join?token=abc123');
-    expect(go('waves://evil/join#abc123')).not.toBe('/join?token=abc123');
+  it('carries the token from a custom-scheme link (iOS)', () => {
+    expect(go('wavesbusiness://join#abc123')).toBe('/join?token=abc123');
+    expect(go('wavesbusiness://join/abc123')).toBe('/join?token=abc123');
+    expect(go('wavesbusiness:///join#abc123')).toBe('/join?token=abc123');
+    expect(go('exp+waves-business://join#abc123')).toBe('/join?token=abc123');
+    expect(go('wavesbusiness://evil/join#abc123')).not.toBe('/join?token=abc123');
+  });
+
+  it('does not open an invite on the scheme of the personal app', () => {
+    for (const link of [
+      'waves://join#a',
+      'waves:///join/a',
+      'waves://join?token=a',
+      'exp+waves://join#a',
+    ])
+      expect(go(link)).toBe('/');
+    expect(go('waves://joined')).toBe('waves://joined');
   });
 
   it('carries the fragment token through to the join screen', () => {
@@ -88,7 +99,7 @@ describe('the links that were already rewritten', () => {
 describe('stripResumeParam', () => {
   it('removes resume when it is the only query param', () => {
     expect(stripResumeParam('/join?resume=1')).toBe('/join');
-    expect(stripResumeParam('waves://join?resume=1')).toBe('waves://join');
+    expect(stripResumeParam('wavesbusiness://join?resume=1')).toBe('wavesbusiness://join');
   });
 
   it('removes resume when it is the first param, preserving the rest', () => {
@@ -137,7 +148,7 @@ describe('stripResumeParam', () => {
 describe('redirectSystemPath strips externally supplied resume param', () => {
   it('strips resume from a custom-scheme join link', () => {
     // An attacker-crafted link must not reach join.tsx with resume=1 set.
-    expect(go('waves://join?token=X&resume=1')).toBe('waves://join?token=X');
+    expect(go('wavesbusiness://join?token=X&resume=1')).toBe('wavesbusiness://join?token=X');
   });
 
   it('strips resume from a schemeless join path', () => {
@@ -145,11 +156,13 @@ describe('redirectSystemPath strips externally supplied resume param', () => {
   });
 
   it('preserves all other params after stripping resume', () => {
-    expect(go('waves://join?token=X&resume=1&other=2')).toBe('waves://join?token=X&other=2');
+    expect(go('wavesbusiness://join?token=X&resume=1&other=2')).toBe(
+      'wavesbusiness://join?token=X&other=2',
+    );
   });
 
   it('leaves a link with no resume param unchanged (pass-through)', () => {
-    expect(go('waves://join?token=X')).toBe('waves://join?token=X');
+    expect(go('wavesbusiness://join?token=X')).toBe('wavesbusiness://join?token=X');
   });
 
   it('https invite rewrite is unaffected by resume stripping', () => {

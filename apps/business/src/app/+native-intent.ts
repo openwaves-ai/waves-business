@@ -75,13 +75,14 @@ function rewriteSystemPath({ path, initial }: { path: string; initial: boolean }
     //
     // A non-invite https link that the OS handed over anyway falls through to
     // the rewrites below and then out unchanged.
-    // The custom schemes too: on iOS `waves://join#abc` reaches the router with the fragment
+    // An invite on the scheme of Waves is one to a personal group: not ours to open.
+    if (/^(waves|exp\+waves):\/\/\/?join([/?#]|$)/i.test(path)) return '/';
+    // The custom schemes too: on iOS `wavesbusiness://join#abc` reaches the router with the fragment
     // stripped (no token), and Android hands the same URL over, so both are rewritten here.
     // (A `?token=` query already reaches the screen as a param, so it passes through untouched.)
     if (
       /^https?:\/\//i.test(path) ||
-      (/^(waves|wavesbusiness|exp\+waves(?:-business)?):\/\//i.test(path) &&
-        !/[?&]token=/.test(path))
+      (/^(wavesbusiness|exp\+waves-business):\/\//i.test(path) && !/[?&]token=/.test(path))
     ) {
       const token = tokenFromScan(path);
       if (token !== null) return `/join?token=${encodeURIComponent(token)}`;

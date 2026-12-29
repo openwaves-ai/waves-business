@@ -8,4 +8,10 @@ describe('extractJoinToken', () => {
     expect(extractJoinToken('  raw-code  ')).toBe('raw-code');
     expect(extractJoinToken('')).toBeNull();
   });
+
+  it('refuses an invite on the scheme of the personal app', () => {
+    for (const link of ['waves://join#abc', 'waves:///join/abc', 'exp+waves://join#abc'])
+      expect(extractJoinToken(link)).toBeNull();
+    expect(extractJoinToken('wavesbusiness:///join#abc')).toBe('abc');
+  });
 });
