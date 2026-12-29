@@ -18,7 +18,7 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { COMPANY_EXPENSE_CATEGORIES, format, money, type CurrencyCode } from '@waves/core';
+import { COMPANY_EXPENSE_CATEGORIES } from '@waves/core';
 import { Callout, Screen, Text, useTheme } from '@waves/ui';
 
 import { AssistantComposer } from '@/components/AssistantComposer';
@@ -51,6 +51,7 @@ import {
   type CompanyVoicePlan,
 } from '@/lib/voiceCompanyAction';
 import { ownExpenseDrafts, type OwnExpenseDraft } from '@/lib/voiceOwnExpense';
+import { moneyText } from '@/lib/moneyText';
 
 /** What the sentence came to. `text` is a finished line; the others wait for Confirm. */
 type Outcome =
@@ -106,8 +107,7 @@ function CompanyVoice({ groupId }: { groupId: string }) {
     pushToTalk.take({ seq: cancelledHold, mode: 'cancel' });
   }, [cancelledHold]);
 
-  const amountText = (minor: bigint): string =>
-    format(money(minor, company.currency as CurrencyCode), { locale });
+  const amountText = (minor: bigint): string => moneyText(minor, company.currency, locale);
 
   const planLine = (plan: CompanyVoicePlan): string =>
     companyVoiceLine(plan, {

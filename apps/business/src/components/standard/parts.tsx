@@ -32,6 +32,9 @@ import {
 
 import { Sparkline } from '@/components/SpendingCharts';
 
+import { COMFORT, textRoom } from '@/lib/textRoom';
+
+import { FitRow } from './FitRow';
 import { MIN_TEXT_SCALE, segmentFit } from './segmentFit';
 
 /** The fill of an unselected control on the page: the plain surface. */
@@ -448,6 +451,9 @@ export function StatCard({
   );
 }
 
+/** About the width of a row's leading glyph or avatar with its gap. */
+const LEADING_ROOM = 48;
+
 /**
  * One line of a list: a leading glyph (a 28dp tinted circle), a title in
  * regular weight with an optional muted subtitle, the amount semibold on the
@@ -516,9 +522,9 @@ export function ListRow({
     [title, subtitle, amount, percent !== undefined ? `${percent}%` : null]
       .filter(Boolean)
       .join(', ');
-  const rowStyle = {
-    alignItems: 'center',
-    gap: theme.spacing.md,
+  // A row's texts are cut rather than broken, so one long word (an email) asks for no more.
+  const room = Math.min(COMFORT, Math.max(textRoom([title]), textRoom([subtitle], 13)));
+  const frame = {
     paddingVertical: compact ? 0 : theme.spacing.sm,
     ...(compact ? { minHeight: 44 } : null),
     ...(highlight
@@ -529,12 +535,25 @@ export function ListRow({
         }
       : null),
   } as const;
+  const rowStyle = { alignItems: 'center', gap: theme.spacing.md, ...frame } as const;
   const main = (
     <>
       {leading}
       <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-        <Row style={{ alignItems: 'center', gap: theme.spacing.sm }}>
-          <View style={{ flex: 1, minWidth: 0 }}>
+        {/* A long amount ("50,000 of 1,00,000") goes under the title rather than cutting it. */}
+        <FitRow
+          gap={theme.spacing.sm}
+          stackGap={2}
+          room={room}
+          side={
+            amount ? (
+              <Text tabular style={{ fontWeight: '600' }}>
+                {amount}
+              </Text>
+            ) : null
+          }
+        >
+          <View style={{ minWidth: 0 }}>
             <Row style={{ alignItems: 'center', gap: theme.spacing.sm }}>
               <Text
                 numberOfLines={titleLines}
@@ -559,12 +578,7 @@ export function ListRow({
               </Text>
             ) : null}
           </View>
-          {amount ? (
-            <Text tabular style={{ fontWeight: '600' }}>
-              {amount}
-            </Text>
-          ) : null}
-        </Row>
+        </FitRow>
         {footer}
       </View>
       {percent !== undefined ? (
@@ -600,7 +614,15 @@ export function ListRow({
         </Row>
       </Pressable>
     ) : trailing ? (
-      <Row style={rowStyle}>
+      // A wide control ("Undo payment" in Tamil) goes under the text it belongs to.
+      <FitRow
+        gap={theme.spacing.md}
+        // The leading glyph and its gap come out of the text's room.
+        room={room + (leading ? LEADING_ROOM : 0)}
+        sideAlign="flex-end"
+        style={frame}
+        side={trailing}
+      >
         {onPress ? (
           <Pressable
             accessibilityRole={accessibilityRole}
@@ -609,7 +631,6 @@ export function ListRow({
             onPress={press}
             {...handlers}
             style={{
-              flex: 1,
               ...(compact ? { minHeight: 44 } : null),
               minWidth: 0,
               flexDirection: 'row',
@@ -626,7 +647,6 @@ export function ListRow({
           // and the control beside them carries its own label.
           <View
             style={{
-              flex: 1,
               minWidth: 0,
               flexDirection: 'row',
               alignItems: 'center',
@@ -636,8 +656,7 @@ export function ListRow({
             {main}
           </View>
         )}
-        {trailing}
-      </Row>
+      </FitRow>
     ) : onPress ? (
       <Pressable
         accessibilityRole={accessibilityRole}

@@ -4,15 +4,18 @@
  */
 
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { Row, Text, useTheme } from '@waves/ui';
 
 import { ACTION_COLORS, TILE_TINT } from '@/lib/actionPalette';
 import type { ActionColor } from '@/lib/actionColor';
+import { tileLabelSize } from '@/lib/fitRow';
 
 export const ACTION_GAP = 8;
 export const ACTION_PAD = 16;
+const LABEL = 11.5;
+const TILE_PAD = 4;
 /**
  * Four tiles a row, edge to edge inside the page padding; three once the system font is
  * enlarged, so a single word ("Departments") still fits a tile without splitting.
@@ -76,6 +79,8 @@ export function ActionTileButton({
   onPress: () => void;
 }) {
   const theme = useTheme();
+  const { fontScale } = useWindowDimensions();
+  const fontSize = tileLabelSize(label, (width - 2 * TILE_PAD - 2) / fontScale, LABEL);
   return (
     <Pressable
       accessibilityRole="button"
@@ -101,10 +106,10 @@ export function ActionTileButton({
       <Text
         variant="micro"
         numberOfLines={2}
-        // A long single word shrinks to fit rather than breaking mid-word.
+        // The words are sized to fit first: with two lines free, this alone breaks a word instead.
         adjustsFontSizeToFit
         minimumFontScale={0.8}
-        style={styles.label}
+        style={[styles.label, { fontSize }]}
       >
         {label}
       </Text>
@@ -144,12 +149,12 @@ const styles = StyleSheet.create({
     // the one-line tiles beside it.
     justifyContent: 'flex-start',
     gap: 6,
-    paddingHorizontal: 4,
+    paddingHorizontal: TILE_PAD,
     paddingTop: 14,
     paddingBottom: 6,
   },
   disc: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  label: { fontSize: 11.5, lineHeight: 14, fontWeight: '600', textAlign: 'center' },
+  label: { fontSize: LABEL, lineHeight: 14, fontWeight: '600', textAlign: 'center' },
   badge: {
     position: 'absolute',
     top: 4,

@@ -3,7 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, View } from 'react-native';
 import { Button, iconSize, Text, useTheme } from '@waves/ui';
 import { withAlpha } from '@/components/company/dashboard/overviewKit';
-import { StandardCard } from '@/components/standard';
+import { FitRow, StandardCard } from '@/components/standard';
 import type { MenuAnchor } from '@/components/SortMenu';
 import type { MemberRow } from '@/data/types';
 import { displayName } from '@/data/types';
@@ -16,6 +16,7 @@ import {
   type WorkMode,
   type WorkSection,
 } from '@/lib/companyWork';
+import { textRoom } from '@/lib/textRoom';
 import { plural, useStrings } from '@/i18n';
 import { companyInk } from '@/components/company/ink';
 
@@ -107,70 +108,77 @@ function TaskRow({
       >
         <Ionicons name={tile.icon} size={22} color={tile.color} />
       </View>
-      <Pressable
-        accessibilityRole="button"
-        disabled={busy}
-        onPress={() => onOpen(task)}
-        style={{ flex: 1, minWidth: 0, gap: 2 }}
+      <FitRow
+        style={{ flex: 1 }}
+        room={textRoom([task.title])}
+        side={
+          <Pressable
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            disabled={!canChange || busy}
+            onPress={() => onOpen(task)}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 4,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
+              borderRadius: 14,
+              backgroundColor: withAlpha(ink, 0.12),
+            }}
+          >
+            <Ionicons name={statusIcon[task.status]} size={14} color={ink} />
+            <Text variant="micro" style={{ color: ink, fontWeight: '700' }}>
+              {label}
+            </Text>
+          </Pressable>
+        }
       >
-        <Text variant="body" numberOfLines={1} style={{ fontWeight: '700' }}>
-          {mark ? (
+        <Pressable
+          accessibilityRole="button"
+          disabled={busy}
+          onPress={() => onOpen(task)}
+          style={{ minWidth: 0, gap: 2 }}
+        >
+          <Text variant="body" numberOfLines={2} style={{ fontWeight: '700' }}>
+            {mark ? (
+              <Text
+                style={{
+                  color: task.priority === 'very_urgent' ? ci.textRed : ci.amber,
+                  fontWeight: '800',
+                }}
+              >
+                {`${mark} `}
+              </Text>
+            ) : null}
+            {task.title}
+          </Text>
+          {who ? (
             <Text
-              style={{
-                color: task.priority === 'very_urgent' ? ci.textRed : ci.amber,
-                fontWeight: '800',
-              }}
+              variant="caption"
+              tone="muted"
+              numberOfLines={1}
+              accessibilityLabel={
+                helpers.length > 0
+                  ? `${who}. ${t.company.workAlsoOn.replace(
+                      '{names}',
+                      helpers.map(names).filter(Boolean).join(', ') || String(helpers.length),
+                    )}`
+                  : undefined
+              }
             >
-              {`${mark} `}
+              {who}
             </Text>
           ) : null}
-          {task.title}
-        </Text>
-        {who ? (
-          <Text
-            variant="caption"
-            tone="muted"
-            numberOfLines={1}
-            accessibilityLabel={
-              helpers.length > 0
-                ? `${who}. ${t.company.workAlsoOn.replace(
-                    '{names}',
-                    helpers.map(names).filter(Boolean).join(', ') || String(helpers.length),
-                  )}`
-                : undefined
-            }
-          >
-            {who}
-          </Text>
-        ) : null}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Ionicons name="time-outline" size={iconSize.sm} color={theme.color.textMuted} />
-          <Text variant="caption" numberOfLines={1} tone="muted" style={{ flexShrink: 1 }}>
-            {workDueText(task, today, locale, t.company.workToday, t.company.workLateOn)}
-          </Text>
-        </View>
-      </Pressable>
-      <Pressable
-        hitSlop={10}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        disabled={!canChange || busy}
-        onPress={() => onOpen(task)}
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 4,
-          paddingHorizontal: 8,
-          paddingVertical: 4,
-          borderRadius: 14,
-          backgroundColor: withAlpha(ink, 0.12),
-        }}
-      >
-        <Ionicons name={statusIcon[task.status]} size={14} color={ink} />
-        <Text variant="micro" style={{ color: ink, fontWeight: '700' }}>
-          {label}
-        </Text>
-      </Pressable>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Ionicons name="time-outline" size={iconSize.sm} color={theme.color.textMuted} />
+            <Text variant="caption" numberOfLines={1} tone="muted" style={{ flexShrink: 1 }}>
+              {workDueText(task, today, locale, t.company.workToday, t.company.workLateOn)}
+            </Text>
+          </View>
+        </Pressable>
+      </FitRow>
       {canManage ? (
         <View ref={menuRef} collapsable={false}>
           <Pressable

@@ -40,7 +40,7 @@ import {
   useSourceLabel,
 } from '@/components/company/clients/parts';
 import { PersonAvatar } from '@/components/PersonAvatar';
-import { PlainHeader, StandardCard } from '@/components/standard';
+import { FitRow, PlainHeader, StandardCard } from '@/components/standard';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import {
   useAddClientNote,
@@ -63,6 +63,7 @@ import { errorLanguage } from '@/lib/errorLanguage';
 import { useToast } from '@/lib/toast';
 import { dateFrom, isoDate, showDate } from '@/lib/expenseDay';
 import { router } from '@/lib/navigation';
+import { textRoom } from '@/lib/textRoom';
 
 const PRIORITIES: readonly ClientPriority[] = ['normal', 'high', 'urgent'];
 
@@ -162,8 +163,12 @@ function ExistingCustomers({
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
               <PersonAvatar name={c.name} size={32} />
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontWeight: '700' }} numberOfLines={1}>
+              <FitRow
+                style={{ flex: 1 }}
+                room={textRoom([c.name, c.phone])}
+                side={<StageChip stage={c.stage} />}
+              >
+                <Text style={{ fontWeight: '700' }} numberOfLines={2}>
                   {c.name}
                 </Text>
                 {c.phone ? (
@@ -171,8 +176,7 @@ function ExistingCustomers({
                     {c.phone}
                   </Text>
                 ) : null}
-              </View>
-              <StageChip stage={c.stage} />
+              </FitRow>
             </View>
             {last ? <Text variant="caption">{fill(s.lastActivity, { item: last })}</Text> : null}
             <Text variant="caption" tone="muted">

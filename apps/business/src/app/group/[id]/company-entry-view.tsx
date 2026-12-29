@@ -16,8 +16,6 @@ import {
   isolateIn,
   advanceRecovered,
   flagsForEntry,
-  format,
-  money,
   reimbursedOn,
   type CompanyEntry,
   type CurrencyCode,
@@ -32,7 +30,7 @@ import { distanceLabels } from '@/lib/distanceUnit';
 import { kindLabel } from '@/components/company/CompanyStatementView';
 import { EditTextSheet } from '@/components/EditTextSheet';
 import { MoveToSheet } from '@/components/MoveToSheet';
-import { ListRow, ScenicBody, ScenicHeader, StandardCard } from '@/components/standard';
+import { FitRow, ListRow, ScenicBody, ScenicHeader, StandardCard } from '@/components/standard';
 import {
   useCompanyEntries,
   useCompanyPhotos,
@@ -51,6 +49,8 @@ import { router, useGoBack } from '@/lib/navigation';
 import { restrictedImageUrl } from '@/lib/storage';
 import { useToast } from '@/lib/toast';
 import { useVoiceAdded } from '@/lib/voiceSpaceStore';
+import { textRoom } from '@/lib/textRoom';
+import { moneyText } from '@/lib/moneyText';
 import { StatusScrollView } from '@/components/standard/StatusScrollView';
 
 export default function CompanyEntryViewScreen() {
@@ -81,7 +81,7 @@ export default function CompanyEntryViewScreen() {
     view.entries.find((row) => row.id === entryParam && !row.deleted) ?? null;
   const owner = entry ? view.members.find((m) => m.id === entry.memberId) : null;
   const currency = view.currency as CurrencyCode;
-  const fmt = (minor: bigint): string => format(money(minor, currency), { locale });
+  const fmt = (minor: bigint): string => moneyText(minor, currency, locale);
   const mine = !!entry && entry.memberId === view.me?.id;
   const ownKind = entry?.kind === 'expense' || entry?.kind === 'allowance';
   // A paid claim (or the payment itself, or the credits it netted in) is frozen.
@@ -174,8 +174,26 @@ export default function CompanyEntryViewScreen() {
                   >
                     <Ionicons name="cash-outline" size={iconSize.lg} color={theme.color.brand} />
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text variant="subheading" numberOfLines={1}>
+                  <FitRow
+                    style={{ flex: 1 }}
+                    gap={theme.spacing.md}
+                    room={textRoom([kindLabel(t, entry, tagLabel)], 17)}
+                    side={
+                      <View
+                        style={{
+                          paddingHorizontal: theme.spacing.md,
+                          paddingVertical: theme.spacing.sm,
+                          borderRadius: theme.radius.md,
+                          backgroundColor: theme.color.brandSoft,
+                        }}
+                      >
+                        <Text variant="heading" tone="brand" tabular>
+                          {fmt(entry.amount)}
+                        </Text>
+                      </View>
+                    }
+                  >
+                    <Text variant="subheading" numberOfLines={2}>
                       {kindLabel(t, entry, tagLabel)}
                     </Text>
                     <Text variant="caption" tone="muted" numberOfLines={2}>
@@ -208,19 +226,7 @@ export default function CompanyEntryViewScreen() {
 
                         .join(' • ')}
                     </Text>
-                  </View>
-                  <View
-                    style={{
-                      paddingHorizontal: theme.spacing.md,
-                      paddingVertical: theme.spacing.sm,
-                      borderRadius: theme.radius.md,
-                      backgroundColor: theme.color.brandSoft,
-                    }}
-                  >
-                    <Text variant="heading" tone="brand" tabular>
-                      {fmt(entry.amount)}
-                    </Text>
-                  </View>
+                  </FitRow>
                 </View>
                 <View
                   style={{

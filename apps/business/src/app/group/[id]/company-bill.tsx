@@ -13,11 +13,9 @@ import {
   docNumberLabel,
   docTaxLabel,
   docTitle,
-  format,
   formatQty,
   isOverdueBill,
   lineAmount,
-  money,
   validatePayment,
   type CurrencyCode,
   type MirrorCompanyDoc,
@@ -30,7 +28,14 @@ import { useGroupPhotoUrl } from '@/components/GroupPhoto';
 import { OverflowMenu, type OverflowMenuItem } from '@/components/OverflowMenu';
 import { useOverflowAnchor } from '@/lib/useOverflowAnchor';
 import { PersonAvatar } from '@/components/PersonAvatar';
-import { ListRow, PlainHeader, StandardCard } from '@/components/standard';
+import {
+  FitButtons,
+  FitRow,
+  ListRow,
+  PlainHeader,
+  StandardCard,
+  useFitButton,
+} from '@/components/standard';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import { stageChange, useCompanyClients, useSetClient } from '@/data/companyClients';
 import {
@@ -58,6 +63,8 @@ import { router, useGoBack } from '@/lib/navigation';
 import { printAvailable, printHtml } from '@/lib/print';
 import { shareHtmlAsPdf } from '@/lib/vendorPdf';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
+import { textRoom } from '@/lib/textRoom';
+import { moneyText } from '@/lib/moneyText';
 
 export async function shareCompanyDocPdf(
   doc: MirrorCompanyDoc,
@@ -124,7 +131,7 @@ export default function CompanyBillScreen() {
     remove.isPending ||
     sharing ||
     suspended; // read-only while suspended
-  const fmt = (v: bigint) => format(money(v, view.currency as CurrencyCode), { locale });
+  const fmt = (v: bigint) => moneyText(v, view.currency, locale);
   const run = async (work: () => Promise<unknown>) => {
     setError('');
     try {
@@ -217,7 +224,11 @@ export default function CompanyBillScreen() {
       <Screen edges={[]}>
         <PlainHeader title={c.title} />
         {/* The delete removes the doc from the mirror at once; go back rather than flash "not found". */}
-        {view.ready && !remove.isPending && !remove.isSuccess ? <Text>{c.notFound}</Text> : null}
+        {view.ready && !remove.isPending && !remove.isSuccess ? (
+          <Text style={{ paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.md }}>
+            {c.notFound}
+          </Text>
+        ) : null}
       </Screen>
     );
   const due = billDueMinor(doc.totalMinor, doc.paidMinor);
@@ -363,41 +374,51 @@ export default function CompanyBillScreen() {
         <StandardCard>
           <View style={{ flexDirection: 'row', gap: theme.spacing.md, alignItems: 'flex-start' }}>
             <Tile icon="storefront-outline" />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text variant="heading" numberOfLines={2}>
-                {doc.customerName}
-              </Text>
-              {doc.customerPhone ? (
-                <Pressable
-                  accessibilityRole="link"
-                  onPress={() => void Linking.openURL(`tel:${doc.customerPhone}`).catch(() => {})}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}
+            <FitRow
+              style={{ flex: 1 }}
+              align="flex-start"
+              room={Math.max(
+                textRoom([doc.customerName], 20),
+                // The icon and its gap stand before both.
+                textRoom([doc.customerPhone, showDate(doc.docDate, locale)]) + 22,
+              )}
+              side={
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 4,
+                    paddingHorizontal: theme.spacing.md,
+                    height: 32,
+                    borderRadius: theme.radius.sm,
+                    backgroundColor: tone.bg,
+                  }}
                 >
-                  <Ionicons name="call-outline" size={16} color={theme.color.textMuted} />
-                  <Text tone="muted">{doc.customerPhone}</Text>
-                </Pressable>
-              ) : null}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Ionicons name="calendar-outline" size={16} color={theme.color.textMuted} />
-                <Text tone="muted">{showDate(doc.docDate, locale)}</Text>
-              </View>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 4,
-                paddingHorizontal: theme.spacing.md,
-                height: 32,
-                borderRadius: theme.radius.sm,
-                backgroundColor: tone.bg,
-              }}
+                  <Ionicons name={tone.icon} size={16} color={tone.ink} />
+                  <Text variant="caption" style={{ color: tone.ink, fontWeight: '700' }}>
+                    {doc.number === null ? c.syncing : c[doc.status]}
+                  </Text>
+                </View>
+              }
             >
-              <Ionicons name={tone.icon} size={16} color={tone.ink} />
-              <Text variant="caption" style={{ color: tone.ink, fontWeight: '700' }}>
-                {doc.number === null ? c.syncing : c[doc.status]}
-              </Text>
-            </View>
+              <View style={{ gap: 2 }}>
+                <Text variant="heading">{doc.customerName}</Text>
+                {doc.customerPhone ? (
+                  <Pressable
+                    accessibilityRole="link"
+                    onPress={() => void Linking.openURL(`tel:${doc.customerPhone}`).catch(() => {})}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}
+                  >
+                    <Ionicons name="call-outline" size={16} color={theme.color.textMuted} />
+                    <Text tone="muted">{doc.customerPhone}</Text>
+                  </Pressable>
+                ) : null}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Ionicons name="calendar-outline" size={16} color={theme.color.textMuted} />
+                  <Text tone="muted">{showDate(doc.docDate, locale)}</Text>
+                </View>
+              </View>
+            </FitRow>
           </View>
           {doc.createdAt || closed ? (
             <View
@@ -564,13 +585,7 @@ export default function CompanyBillScreen() {
                 <Ionicons name="flash-outline" size={20} color={theme.color.brand} />
                 <Text variant="heading">{c.nextAction}</Text>
               </View>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  gap: theme.spacing.sm,
-                }}
-              >
+              <FitButtons gap={theme.spacing.sm}>
                 {estimateActions.map((s) => (
                   <ActionButton
                     key={s}
@@ -646,7 +661,7 @@ export default function CompanyBillScreen() {
                     onPress={() => router.push(`/group/${id}/company-bill?docId=${linked}`)}
                   />
                 ) : null}
-              </View>
+              </FitButtons>
             </View>
           </StandardCard>
         ) : null}
@@ -979,16 +994,16 @@ function ActionButton({
   onPress: () => void;
 }) {
   const theme = useTheme();
+  // Beside the label: the padding, the icon, the gap and the border.
+  const { width, onLabelLayout } = useFitButton(label, 2 * theme.spacing.sm + 18 + 6 + 2);
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
       style={{
-        flexGrow: 1,
-        flexBasis: 0,
-        minWidth: 100,
-        height: 44,
+        width,
+        minHeight: 44,
         borderRadius: theme.radius.md,
         flexDirection: 'row',
         alignItems: 'center',
@@ -1002,7 +1017,12 @@ function ActionButton({
       }}
     >
       <Ionicons name={icon} size={18} color={ink} />
-      <Text variant="caption" numberOfLines={1} style={{ color: ink, fontWeight: '700' }}>
+      <Text
+        variant="caption"
+        numberOfLines={1}
+        onLayout={onLabelLayout}
+        style={{ color: ink, fontWeight: '700' }}
+      >
         {label}
       </Text>
     </Pressable>

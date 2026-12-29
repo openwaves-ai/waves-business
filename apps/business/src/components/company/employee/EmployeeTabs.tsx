@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, View, useWindowDimensions } from 'react-native';
 
-import { format, money, type CurrencyCode, type MirrorMemberDates } from '@waves/core';
+import { type MirrorMemberDates } from '@waves/core';
 import { directionalIcon, iconSize, Text, useTheme } from '@waves/ui';
 
 import { AttendanceMonth } from '@/components/company/AttendanceMonth';
@@ -14,6 +14,7 @@ import { useAttendance } from '@/data/companyWorkday';
 import { fill, plural, useStrings } from '@/i18n';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
 import { usePageWidth } from '@/lib/usePageWidth';
+import { moneyText } from '@/lib/moneyText';
 
 export type EmployeeTab = 'overview' | 'attendance' | 'tasks' | 'expenses' | 'details';
 
@@ -298,7 +299,7 @@ export function OverviewTab({
     month: 'short',
     timeZone: 'UTC',
   }).format(new Date(`${month}-01T00:00:00Z`));
-  const amount = format(money(dueTotal, currency as CurrencyCode), { locale });
+  const amount = moneyText(dueTotal, currency, locale);
   const brand = theme.color.brand;
   // Three tiles in a row only where their labels fit: at phone widths (390-430dp)
   // "Attendance (Dec)", "Amount to pay" and "0 expenses pending" were all cut off.

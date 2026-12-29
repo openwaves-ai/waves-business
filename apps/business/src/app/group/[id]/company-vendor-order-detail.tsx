@@ -13,7 +13,13 @@ import { Button, Screen, Text, useTheme } from '@waves/ui';
 
 import { OrderStatusChip, useOrderLabels } from '@/components/company/vendors/orderParts';
 import { useVendorFormat } from '@/components/company/vendors/parts';
-import { PlainHeader, ScenicBody, SectionHeader, StandardCard } from '@/components/standard';
+import {
+  FitRow,
+  PlainHeader,
+  ScenicBody,
+  SectionHeader,
+  StandardCard,
+} from '@/components/standard';
 import { useCompanyEntries, useCompanySuspended } from '@/data/companyEntries';
 import { useCompanyVendors } from '@/data/companyVendors';
 import { useVendorOrders, useVendorOrderStatus } from '@/data/companyVendorOrders';
@@ -24,6 +30,7 @@ import { renderOrderHtml, shareHtmlAsPdf } from '@/lib/vendorPdf';
 import { StatusScrollView } from '@/components/standard/StatusScrollView';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import { formatDateTime } from '@/lib/dates/format';
+import { textRoom } from '@/lib/textRoom';
 
 export default function CompanyVendorOrderDetailScreen() {
   const { id = '', orderId = '' } = useLocalSearchParams<{ id: string; orderId?: string }>();
@@ -99,16 +106,9 @@ export default function CompanyVendorOrderDetailScreen() {
         <LargeTitle collapse={collapse} title={title} padded />
         <ScenicBody flush>
           <StandardCard style={{ gap: theme.spacing.md }}>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
+            <FitRow room={textRoom([vendor?.name])} side={<OrderStatusChip order={order} />}>
               <Text style={{ fontWeight: '700' }}>{vendor?.name ?? ''}</Text>
-              <OrderStatusChip order={order} />
-            </View>
+            </FitRow>
             {order.expectedOn ? (
               <Text variant="caption" tone="muted">
                 {fill(s.expectedOn, { date: f.date(order.expectedOn) })}

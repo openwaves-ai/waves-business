@@ -17,10 +17,8 @@ import {
   buildReimbursementPreview,
   companyStatement,
   reimbursementOutcome,
-  format,
   formatCompanyStatement,
   formatParts,
-  money,
   type CompanyEntry,
   type CurrencyCode,
   exportPersonName,
@@ -48,6 +46,7 @@ import { useCompanyTags } from '@/data/companyTags';
 import { friendlyError } from '@/lib/errors';
 import { dateFrom, isoDate, showDate } from '@/lib/expenseDay';
 import { router } from '@/lib/navigation';
+import { moneyText } from '@/lib/moneyText';
 
 export function kindLabel(
   t: UiStrings,
@@ -139,7 +138,7 @@ export function CompanyStatementView({
     return companyStatement(view.entries, { memberId: member.id, from, to });
   }, [view.entries, member.id, period]);
 
-  const fmt = (minor: bigint): string => format(money(minor, currency), { locale });
+  const fmt = (minor: bigint): string => moneyText(minor, currency, locale);
   const abs = statement.closing < 0n ? -statement.closing : statement.closing;
   const parts = formatParts({ minor: abs, currency }, { locale });
   const who = displayName(member, null, null, t.misc.someone);

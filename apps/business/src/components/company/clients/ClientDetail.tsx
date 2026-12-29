@@ -34,6 +34,7 @@ import { OverflowMenu, type OverflowMenuItem } from '@/components/OverflowMenu';
 import { useOverflowAnchor } from '@/lib/useOverflowAnchor';
 import { PersonAvatar } from '@/components/PersonAvatar';
 import {
+  FitRow,
   ListRow,
   ScenicBody,
   ScenicHeader,
@@ -67,6 +68,7 @@ import { companyInk } from '@/components/company/ink';
 import { StatusScrollView } from '@/components/standard/StatusScrollView';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
 import { usePageWidth } from '@/lib/usePageWidth';
+import { textRoom } from '@/lib/textRoom';
 
 type Tab = 'activity' | 'bills' | 'docs';
 interface Event {
@@ -579,8 +581,13 @@ export function ClientDetail({ groupId, clientId }: { groupId: string; clientId:
                           }}
                         >
                           <InquiryTile inquiry={i} status={status} />
-                          <View style={{ flex: 1, minWidth: 0 }}>
-                            <Text numberOfLines={1} style={{ fontSize: 17, fontWeight: '800' }}>
+                          <FitRow
+                            style={{ flex: 1 }}
+                            gap={theme.spacing.md}
+                            room={textRoom([i.title, amount != null ? fmt(amount) : null], 18)}
+                            side={<InquiryStatusPill status={status} />}
+                          >
+                            <Text numberOfLines={2} style={{ fontSize: 17, fontWeight: '800' }}>
                               {i.title}
                             </Text>
                             <Text variant="caption" tone="muted">
@@ -591,8 +598,7 @@ export function ClientDetail({ groupId, clientId }: { groupId: string; clientId:
                                 {fmt(amount)}
                               </Text>
                             ) : null}
-                          </View>
-                          <InquiryStatusPill status={status} />
+                          </FitRow>
                           <Ionicons
                             name={directionalIcon('chevron-forward')}
                             size={18}

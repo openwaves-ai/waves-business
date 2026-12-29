@@ -17,7 +17,7 @@ import {} from '@/components/company/dashboard/parts';
 import { OverflowMenu } from '@/components/OverflowMenu';
 import { PersonAvatar } from '@/components/PersonAvatar';
 import type { MenuAnchor } from '@/components/SortMenu';
-import { StandardCard } from '@/components/standard';
+import { FitRow, StandardCard } from '@/components/standard';
 import { useCompanyEntries, useCompanyProjects } from '@/data/companyEntries';
 import {
   useSetWorkTask,
@@ -30,6 +30,7 @@ import { displayName, isGhost } from '@/data/types';
 import { fill, plural, useStrings } from '@/i18n';
 import { bucketOverviewTasks, canChangeTask, formatWorkTime } from '@/lib/companyWork';
 import { router } from '@/lib/navigation';
+import { textRoom } from '@/lib/textRoom';
 import { companyInk } from '@/components/company/ink';
 import { SECTION_GAP } from '@/components/standard/sectionGap';
 
@@ -291,10 +292,49 @@ export function TaskBoard({ groupId }: { groupId: string }) {
                     <IconDisc ink={s.ink} size={34}>
                       <Ionicons name="checkbox-outline" size={iconSize.sm} color={s.ink} />
                     </IconDisc>
-                    <View style={{ flex: 1, minWidth: 0 }}>
+                    <FitRow
+                      style={{ flex: 1, paddingVertical: 6 }}
+                      gap={8}
+                      stackGap={4}
+                      room={textRoom([x.title], 14)}
+                      side={
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                            {crew.slice(0, 2).map((m, k) => (
+                              <View key={m.id} style={{ marginStart: k === 0 ? 0 : -8 }}>
+                                <PersonAvatar
+                                  member={m}
+                                  name={displayName(m)}
+                                  ghost={isGhost(m)}
+                                  size={24}
+                                  tint={TINTS[k % 6]}
+                                />
+                              </View>
+                            ))}
+                            {crew.length > 2 ? (
+                              <Text variant="micro" tone="muted" style={{ marginStart: 4 }}>
+                                {fill(c.tkMore, { n: crew.length - 2 })}
+                              </Text>
+                            ) : null}
+                          </View>
+                          <View style={{ alignItems: 'flex-end', gap: 2 }}>
+                            <Pillbox label={st.label} ink={st.ink} />
+                            <Text variant="micro" tone="muted">
+                              {formatWorkTime(
+                                x.day,
+                                x.dueTime ?? null,
+                                today,
+                                locale,
+                                t.calendar.today,
+                              )}
+                            </Text>
+                          </View>
+                        </View>
+                      }
+                    >
                       <Text
                         variant="body"
-                        numberOfLines={1}
+                        numberOfLines={2}
                         style={{ fontSize: 14, fontWeight: '700' }}
                       >
                         {x.title}
@@ -302,31 +342,7 @@ export function TaskBoard({ groupId }: { groupId: string }) {
                       <Text variant="micro" tone="muted" numberOfLines={1}>
                         {site ?? (owner ? displayName(owner) : '')}
                       </Text>
-                    </View>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                      {crew.slice(0, 2).map((m, k) => (
-                        <View key={m.id} style={{ marginStart: k === 0 ? 0 : -8 }}>
-                          <PersonAvatar
-                            member={m}
-                            name={displayName(m)}
-                            ghost={isGhost(m)}
-                            size={24}
-                            tint={TINTS[k % 6]}
-                          />
-                        </View>
-                      ))}
-                      {crew.length > 2 ? (
-                        <Text variant="micro" tone="muted" style={{ marginStart: 4 }}>
-                          {fill(c.tkMore, { n: crew.length - 2 })}
-                        </Text>
-                      ) : null}
-                    </View>
-                    <View style={{ alignItems: 'flex-end', gap: 2 }}>
-                      <Pillbox label={st.label} ink={st.ink} />
-                      <Text variant="micro" tone="muted">
-                        {formatWorkTime(x.day, x.dueTime ?? null, today, locale, t.calendar.today)}
-                      </Text>
-                    </View>
+                    </FitRow>
                   </Pressable>
                   {may ? (
                     <Pressable

@@ -27,10 +27,8 @@ import {
   allowanceAmount,
   evaluateCompanyPolicies,
   findDuplicateEntry,
-  format,
   gstFromInclusive,
   mileageAmount,
-  money,
   normaliseDecimalInput,
   normaliseGstin,
   packTags,
@@ -84,6 +82,7 @@ import { entryDayLimits } from '@/lib/companyEntryDays';
 import { router } from '@/lib/navigation';
 import { StatusScrollView } from '@/components/standard/StatusScrollView';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
+import { moneyText } from '@/lib/moneyText';
 
 type Direction = 'company_to_employee' | 'employee_to_company';
 
@@ -278,7 +277,7 @@ function CompanyEntryScreenInner() {
             period: periodLabel(flag.period),
             limit: fmt(flag.limitMinor),
           });
-  const fmt = (minor: bigint): string => format(money(minor, currency), { locale });
+  const fmt = (minor: bigint): string => moneyText(minor, currency, locale);
 
   const industryLabel = (industry: CompanyIndustry): string =>
     industry === 'construction'

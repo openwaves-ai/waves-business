@@ -14,7 +14,7 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { Text, directionalIcon, iconSize, useTheme } from '@waves/ui';
 
-import { EmptyCard, ListCard } from '@/components/standard';
+import { EmptyCard, FitRow, ListCard } from '@/components/standard';
 
 import { RolePill } from '@/components/company/dashboard/parts';
 import { PersonAvatar } from '@/components/PersonAvatar';
@@ -48,6 +48,7 @@ import { fill, plural, useStrings } from '@/i18n';
 import { showDate } from '@/lib/expenseDay';
 import { useBottomClearance } from '@/lib/clearance';
 import { router } from '@/lib/navigation';
+import { COMFORT, textRoom } from '@/lib/textRoom';
 
 const SETTLED: Balance = { kind: 'settled', amount: 0n };
 
@@ -357,7 +358,13 @@ export function CompanyPeople({
                   }}
                 >
                   <PersonAvatar member={m} name={name} ghost={isAwaited(m)} size={36} />
-                  <View style={{ flexShrink: 1 }}>
+                  <FitRow
+                    grow={false}
+                    stackGap={2}
+                    style={{ flex: 1 }}
+                    room={Math.min(COMFORT, textRoom([name]))}
+                    side={pill ? <RolePill label={pill} /> : null}
+                  >
                     <Text numberOfLines={1} style={{ fontWeight: '600' }}>
                       {name}
                     </Text>
@@ -366,8 +373,7 @@ export function CompanyPeople({
                         {plural(locale, reports, t.company.employeeCount)}
                       </Text>
                     ) : null}
-                  </View>
-                  {pill ? <RolePill label={pill} /> : null}
+                  </FitRow>
                   {expandable ? (
                     <Pressable
                       accessibilityRole="button"

@@ -9,14 +9,7 @@ import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 
 import { AmountField, Button, ChipRow, Row, Sheet, Text, useTheme } from '@waves/ui';
-import {
-  cashManagers,
-  format,
-  money,
-  poolBalance,
-  validPoolReason,
-  type CurrencyCode,
-} from '@waves/core';
+import { cashManagers, poolBalance, validPoolReason, type CurrencyCode } from '@waves/core';
 
 import { PersonAvatar } from '@/components/PersonAvatar';
 import { ListRow, SectionHeader, StandardCard } from '@/components/standard';
@@ -29,6 +22,7 @@ import {
 import { todayIso } from '@/data/personal';
 import { displayName, isAwaited, type MemberRow } from '@/data/types';
 import { useStrings } from '@/i18n';
+import { moneyText } from '@/lib/moneyText';
 
 type Action = 'allocation' | 'pool_return' | 'pool_adjustment';
 
@@ -61,13 +55,11 @@ function ManagerRow({
         manager.employee_id,
         spent === 0n
           ? t.company.cashLeft
-          : `${t.company.cashLeft} · ${t.company.companyPayer}: ${format(money(spent, view.currency as CurrencyCode), { locale })}`,
+          : `${t.company.cashLeft} · ${t.company.companyPayer}: ${moneyText(spent, view.currency, locale)}`,
       ]
         .filter(Boolean)
         .join(' · ')}
-      amount={
-        balance === null ? '' : format(money(balance, view.currency as CurrencyCode), { locale })
-      }
+      amount={balance === null ? '' : moneyText(balance, view.currency, locale)}
       onPress={onPress}
       divider
     />

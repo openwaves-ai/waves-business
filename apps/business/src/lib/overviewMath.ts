@@ -1,6 +1,6 @@
 /** Pure rules behind the company Overview: percentages, short money, vs last month, escalations, absence streaks, upcoming cards. */
 
-import { formatParts, money, type CurrencyCode } from '@waves/core';
+import { formatParts, isolateIn, money, type CurrencyCode } from '@waves/core';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
 
 const CRORE_MINOR = 1_000_000_000n; // 1 crore rupees in paise
@@ -22,11 +22,18 @@ export function compactMoney(
     const symbol = (p.lead + p.trail).replace(/[\p{Nd}.,\s\u00a0\u066b\u066c\u200f\u200e-]/gu, '');
     const text = crore.replace('{n}', n);
     // Arabic puts the symbol after the number, the rest before it.
-    return p.trail.includes(symbol) && !p.lead.includes(symbol)
-      ? `${text} ${symbol}`
-      : `${symbol}${text}`;
+    return isolateIn(
+      locale,
+      p.trail.includes(symbol) && !p.lead.includes(symbol)
+        ? `${text} ${symbol}`
+        : `${symbol}${text}`,
+    );
   }
-  return /^[^\p{Nd}]*[0\u0660\u0966\u0be6]+$/u.test(p.fraction) ? p.lead + p.trail : p.text;
+  // Kept in its own order in an Arabic sentence, as in `moneyText`.
+  return isolateIn(
+    locale,
+    /^[^\p{Nd}]*[0\u0660\u0966\u0be6]+$/u.test(p.fraction) ? p.lead + p.trail : p.text,
+  );
 }
 
 /** Paid this month against last month: direction and whole percent; null (line hidden) when there is no base or no change. */
