@@ -36,6 +36,18 @@ The owner's checklist, in order and with links: [store/owner-steps.md](store/own
 - A vendor receipt keeps its balance when an earlier entry is deleted. Today the balance on every later receipt
   of that vendor changes; adding or confirming an entry later does not change it.
 - The account screens store no name when the name is left blank. Today they store the word "You"; the apps hide it.
+- Website, small things seen on the photos of every page (2026-12-29):
+  - On a phone the row of quick actions on Home is cut at the edge with no sign that it scrolls.
+  - The field for a new department has no visible label, on Team and in the settings.
+  - Money and Work have almost the same blue dot in the calendar.
+  - Some titles end in "…" where the full text would fit.
+  - The browser writes the file chooser's own words, so they follow the browser's language, not the app's.
+
+## For the native reader
+
+- Arabic, website: "assigned to you" uses the subject form (`youObj: 'أنت'`). Check the sentences it goes into.
+- New on 2026-12-29, in Hindi, Tamil and Arabic: "Estimates not billed yet", "Given" and "Claimed" on a statement
+  line, and the first sentence of the delete-account page.
 
 ## Fixed in the code since 2026-12-26
 

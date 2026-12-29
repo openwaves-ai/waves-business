@@ -217,7 +217,7 @@ export default function CompanyFilesScreen() {
     const base =
       file.kind === 'link'
         ? `${file.url?.replace(/^https?:\/\//i, '').split('/')[0] ?? ''} · ${isolateIn(locale, date(file.createdAt))}`
-        : `${formatBytes(file.sizeBytes, locale)} · ${isolateIn(locale, date(file.createdAt))}`;
+        : `${isolateIn(locale, formatBytes(file.sizeBytes, locale))} · ${isolateIn(locale, date(file.createdAt))}`;
     // Say who can see it when it is not everyone.
     if (file.visibility === 'managers') return `${base} · ${s.visManagers}`;
     if (file.visibility === 'owners') return `${base} · ${s.visOwners}`;

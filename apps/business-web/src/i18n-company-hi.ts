@@ -821,7 +821,7 @@ export const companyHi: CompanyStrings = {
     searchLabel: 'खोजें',
     searchPlaceholder: 'नंबर, नाम या शीर्षक से खोजें',
     addLabel: 'नया',
-    docsCount: { other: '{n} दस्तावेज़' },
+    estimatesOpenTotal: 'अनुमान जिनका बिल अभी नहीं बना: {amount} ({n})',
     billsCount: { other: '{n} बिल' },
     noDocsTitle: 'अभी कोई एस्टिमेट या बिल नहीं',
     noDocsBody: 'एस्टिमेट बनाएँ, बिल जोड़ें और भुगतान एक ही जगह ट्रैक करें।',

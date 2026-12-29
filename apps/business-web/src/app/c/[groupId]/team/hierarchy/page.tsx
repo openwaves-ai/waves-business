@@ -49,16 +49,23 @@ function Tree({ groupId }: { groupId: string }) {
   const row = (m: CompanyMember, pill?: string, sub?: string) => (
     <div
       key={m.id}
-      style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}
+      // Side by side where both fit; on a phone the choice takes its own line and is read in full.
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 8,
+        alignItems: 'center',
+        justifyContent: 'space-between',
+      }}
     >
-      <div style={{ flex: '1 1 50%', minWidth: 0 }}>
+      <div style={{ flex: '1 1 160px', minWidth: 0 }}>
         <Link href={`/c/${groupId}/statement/${m.id}`}>{memberName(m, s.someone)}</Link>
         {pill ? <span className="faint"> · {pill}</span> : null}
         <div className="faint">{[m.employee_id, sub].filter(Boolean).join(' · ')}</div>
       </div>
       {m.role === 'member' ? (
         <select
-          style={{ flex: '1 1 50%', minWidth: 0 }}
+          style={{ flex: '1 1 220px', minWidth: 0 }}
           aria-label={s.reportsTo}
           value={m.manager_id ?? ''}
           onChange={(e) => void move(m, e.target.value)}

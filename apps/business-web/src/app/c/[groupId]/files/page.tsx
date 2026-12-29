@@ -372,10 +372,12 @@ export default function CompanyFilesPage() {
                 <span className="title">{f.name}</span>
                 <span className="meta">
                   {typeLabel[companyFileType(f)]} ·{' '}
-                  {f.kind === 'link'
-                    ? (f.url?.replace(/^https?:\/\//i, '').split('/')[0] ?? '')
-                    : formatBytes(f.sizeBytes, locale)}{' '}
-                  · {date(f.createdAt)}
+                  <bdi>
+                    {f.kind === 'link'
+                      ? (f.url?.replace(/^https?:\/\//i, '').split('/')[0] ?? '')
+                      : formatBytes(f.sizeBytes, locale)}
+                  </bdi>{' '}
+                  · <bdi>{date(f.createdAt)}</bdi>
                   {f.visibility === 'everyone' ? '' : ` · ${visLabel[f.visibility]}`}
                 </span>
               </button>

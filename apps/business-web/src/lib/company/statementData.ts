@@ -62,6 +62,23 @@ export function kindLabel(
   }
 }
 
+const GIVEN = new Set<CompanyEntry['kind']>(['advance', 'wages', 'wage_payment', 'allocation']);
+
+/**
+ * Which way a line's money went, said in words beside the amount: the business gave it, or the person
+ * claims it. Null when the kind says it already (cash returned) or nobody is owed (the business paid).
+ */
+export function moneySide(
+  entry: Pick<CompanyEntry, 'kind' | 'direction' | 'paidByCompany'>,
+): 'given' | 'claimed' | null {
+  if (GIVEN.has(entry.kind)) return 'given';
+  if (entry.kind === 'reimbursement')
+    return entry.direction === 'employee_to_company' ? null : 'given';
+  return (entry.kind === 'expense' || entry.kind === 'allowance') && !entry.paidByCompany
+    ? 'claimed'
+    : null;
+}
+
 export function statementText(
   statement: CompanyStatement,
   company: string,

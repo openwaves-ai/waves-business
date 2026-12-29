@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { type MirrorCompanyDoc } from '@waves/core';
+import { docTotals, type MirrorCompanyDoc } from '@waves/core';
 
 import {
   docPaymentPayload,
   docSavePayload,
-  docStats,
   estimateActions,
   filterDocs,
 } from '@/lib/company/documents';
@@ -85,7 +84,9 @@ describe('company documents', () => {
     expect(filterDocs(docs, 'all', '', label).map((d) => d.id)).toEqual(['a', 'b']);
     expect(filterDocs(docs, 'estimate', '', label).map((d) => d.id)).toEqual(['b']);
     expect(filterDocs(docs, 'unpaid', 'acme', label).map((d) => d.id)).toEqual(['a']);
-    expect(docStats(docs).count).toBe(2);
+    // Bills only: the estimate is its own figure, never part of the bills' total.
+    expect(docTotals(docs).total.count).toBe(1);
+    expect(docTotals(docs).estimates.count).toBe(1);
   });
 
   it('offers estimate next steps', () => {

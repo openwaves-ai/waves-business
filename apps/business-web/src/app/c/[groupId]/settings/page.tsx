@@ -818,7 +818,7 @@ export default function CompanySettingsPage() {
                             ? fill(s.siteOver, { amount: fmt(spent - budget) })
                             : fill(s.siteLeft, { amount: fmt(budget - spent) })
                       }
-                      hint={s.siteBudget}
+                      hint={budget === null ? s.siteBudget : undefined}
                       initial={budget === null ? '' : formatMinorInput(budget, currency)}
                       {...rowProps}
                       onSave={(text) => {
@@ -1007,7 +1007,7 @@ export default function CompanySettingsPage() {
 
           {owner ? <AgentAccess groupId={groupId} /> : null}
 
-          <Section title={s.leaveCompany}>
+          <Section title={owner ? s.deleteCompany : s.leaveCompany}>
             {!owner ? (
               <button
                 type="button"
