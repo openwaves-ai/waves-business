@@ -63,6 +63,12 @@ and `main` as the only allowed branch. Put everything below in it, not on the re
 
 The Supabase address and publishable key are public and are in `apps/business/public-build-values.txt`.
 
+### The website's setting for crash reports
+
+`NEXT_PUBLIC_SENTRY_DSN` belongs in the hosting of `apps/business-web`, not in `BUSINESS_BUILD_ENV`. It is optional and
+public: the key of this app's project in Sentry. With it the website reports crashes, and timings for 1 in 10 page loads
+and requests; without it, nothing. It is read when the site is built, so a change needs a new web build.
+
 ### The iOS certificate and profile
 
 One team can hold only a few distribution certificates, and Waves uses one too. Never revoke one to make

@@ -48,15 +48,17 @@ The owner does these; [owner-steps.md](store/owner-steps.md) has them as a check
    copy in a safe place. If it is lost, phones can only be reached by a new store build with a new certificate. Check the
    pair, from `apps/business`: `node scripts/ota-keys.mjs check`.
 2. **Bucket.** Cloudflare > R2 > create `waves-business-ota`, with a public custom domain.
-3. **Bucket key.** An R2 API token, Object Read & Write, for this bucket only.
+3. **Two bucket keys.** Cloudflare > R2 > API tokens, both for this bucket only. No Waves token changes.
+   - The **publishing key**, Object Read & Write. It goes to GitHub, step 4.
+   - The **reading key**, Object Read only. It goes to Supabase, step 6. Never put the publishing key there.
 4. **GitHub environments** (Settings > Environments) `ota-production` and `ota-preview`. Only the branch `main`; the owner
    as required reviewer on `ota-production`. In both:
 
    | Name                                | Kind     | Value                                            |
    | ----------------------------------- | -------- | ------------------------------------------------ |
    | `BUSINESS_OTA_R2_ACCOUNT_ID`        | Secret   | Cloudflare account id                            |
-   | `BUSINESS_OTA_R2_ACCESS_KEY_ID`     | Secret   | From step 3                                      |
-   | `BUSINESS_OTA_R2_SECRET_ACCESS_KEY` | Secret   | From step 3                                      |
+   | `BUSINESS_OTA_R2_ACCESS_KEY_ID`     | Secret   | The publishing key                               |
+   | `BUSINESS_OTA_R2_SECRET_ACCESS_KEY` | Secret   | The publishing key                               |
    | `BUSINESS_OTA_PRIVATE_KEY`          | Secret   | The whole text of the key file                   |
    | `BUSINESS_OTA_R2_BUCKET`            | Variable | `waves-business-ota`                             |
    | `BUSINESS_OTA_ASSET_BASE_URL`       | Variable | The bucket's public address, starting `https://` |
@@ -64,10 +66,23 @@ The owner does these; [owner-steps.md](store/owner-steps.md) has them as a check
 5. **A repository variable** `BUSINESS_PUBLIC_ENV`: only the `EXPO_PUBLIC_…` lines of `BUSINESS_BUILD_ENV`
    ([release.md](release.md)). Everybody can read a variable, and every copy of the app holds these values. The bundle
    needs the same ones as the store build, or an update would switch off Google sign-in, purchases or crash reports.
-6. **Server** (Waves repo): set `BUSINESS_OTA_R2_BUCKET` for the function, let the server's R2 key read the new bucket, and
-   deploy `business-ota`. See `docs/ota.md` there.
-7. **Fingerprint.** When the store build is made, run `ota-fingerprint.yml` on the same commit and put both values in
-   `apps/business/native-fingerprint.json`. Until then every publish stops.
+6. **Server.** Supabase > Edge Functions > Secrets, then deploy `business-ota` from the Waves repo:
+
+   | Name                                  | Value                 |
+   | ------------------------------------- | --------------------- |
+   | `BUSINESS_OTA_R2_ACCOUNT_ID`          | The same as on GitHub |
+   | `BUSINESS_OTA_R2_BUCKET`              | The same as on GitHub |
+   | `BUSINESS_OTA_READ_ACCESS_KEY_ID`     | The reading key       |
+   | `BUSINESS_OTA_READ_SECRET_ACCESS_KEY` | The reading key       |
+
+   While one is missing the function answers "no update".
+
+7. **Fingerprint.** `apps/business/native-fingerprint.json` is still empty, and every publish stops until it is filled.
+   After the release code and the variable of step 5 are in place on `main`, and **before the store build**:
+   1. Run `ota-fingerprint.yml` from `main`. It prints one value for Android and one for iOS, and fails because they are
+      not recorded. That is expected.
+   2. Put both in the file, merge that, and run the workflow again. It must pass.
+   3. Make the store build from that commit. If anything native changes before it, start again at 1.
 
 Only a build that already has the certificate and this address can take updates, so all this has to be in the **first**
 store version.

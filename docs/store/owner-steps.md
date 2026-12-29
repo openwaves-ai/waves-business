@@ -62,9 +62,11 @@ These change live systems, so each needs your clear yes. Others can carry them o
       switches the app over ("Switching the link host" in release.md).
 - [ ] Supabase > Authentication > URL Configuration: add `wavesbusiness://auth`.
 - [ ] Create the update bucket: Cloudflare > R2 > `waves-business-ota`, with a public address of its own (Settings >
-      Custom domains), and an API token with Object Read & Write for this bucket only. Never use a Waves bucket.
-- [ ] Approve deploying the function `business-ota`, with `BUSINESS_OTA_R2_BUCKET` set, and let the server's own R2 key read
-      the new bucket.
+      Custom domains). Never use a Waves bucket.
+- [ ] Make the **publishing key**: an R2 API token, Object Read & Write, for this bucket only. It goes to GitHub (part 6).
+- [ ] Make the **reading key**: a second token, Object Read only, for this bucket only. Put it in Supabase > Edge Functions >
+      Secrets with the account id and the bucket name: four names, in [ota.md](../ota.md), step 6.
+- [ ] Approve deploying the function `business-ota`.
 - [ ] Say whether nightly backups run, and in which region the database is. The policy needs both.
 
 ## 5. Create the app in both stores
@@ -122,13 +124,13 @@ Skip this for a first release without purchases, but then the buying screens and
 
 ## 9. First builds
 
+- [ ] Before the store build, say yes to the `ota-fingerprint.yml` workflow on `main`, and have its two values recorded
+      ([ota.md](../ota.md), step 7). Without them no update can be published for that version.
 - [ ] Say yes to a store build of each kind (they run on GitHub).
 - [ ] **Upload the first Android bundle by hand**: Play Console > Test and release > Testing > Internal testing > Create
       new release.
 - [ ] Personal Google account only: start the closed test with 12 people, keep them in it for 14 days without a gap, then
       Dashboard > Apply for production access (store).
-- [ ] For each store build, have the update fingerprint recorded ([ota.md](../ota.md), step 7). Without it no update can be
-      published for that version.
 - [ ] Try the TestFlight build and the Play test build on real phones: sign in, mark attendance, pay wages, share a bill,
       open an invite link, delete a test account.
 
