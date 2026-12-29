@@ -350,14 +350,17 @@ function looksLikeUrl(value: string): boolean {
 /**
  * One timed step (a request, a screen) on its way out.
  *
- * Its `description` is a name the SDK made ("GET https://…", a route), so unlike
- * a description anywhere else it is cut down rather than blanked: without it the
- * timing says nothing.
+ * Its `description` (`name` where the SDK streams spans, as on the web) is made by
+ * the SDK ("GET https://…", a route), so unlike a description anywhere else it is
+ * cut down rather than blanked: without it the timing says nothing.
  */
 export function scrubSpan<T extends object>(span: T): T {
-  const { description } = span as { description?: unknown };
-  const out = scrub(span);
-  return typeof description === 'string' ? { ...out, description: redactText(description) } : out;
+  const out = scrub(span) as Record<string, unknown>;
+  for (const key of ['description', 'name']) {
+    const title = (span as Record<string, unknown>)[key];
+    if (typeof title === 'string') out[key] = redactText(title);
+  }
+  return out as T;
 }
 
 /** A whole timing report. The SDK does not send these through `beforeSend`. */
