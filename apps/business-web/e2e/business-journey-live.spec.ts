@@ -11,6 +11,8 @@ import {
   type Page,
 } from '@playwright/test';
 
+import { sendToStandIn } from './support/storage';
+
 /**
  * One business from sign-up to deletion, through the screens only, against a real local Supabase
  * stack: owner in one browser, an employee who joins by the invite in another. After each money
@@ -220,33 +222,7 @@ for (const view of [
       staffPage = await staffCtx.newPage();
       if (signer)
         for (const context of [ownerCtx, staffCtx, extraCtx]) {
-          await context.route('**/functions/v1/business-r2-sign', (route) =>
-            route.continue({ url: signer }),
-          );
-          await context.route('https://*.r2.cloudflarestorage.com/**', async (route) => {
-            const request = route.request();
-            const { pathname } = new URL(request.url());
-            const cors = {
-              'access-control-allow-origin': '*',
-              'access-control-allow-headers': '*',
-            };
-            if (request.method() === 'OPTIONS')
-              return route.fulfill({ status: 204, headers: cors });
-            const answer = await fetch(`${signer}${pathname}`, {
-              method: request.method(),
-              headers: {
-                'x-standin-object': '1',
-                'content-type': request.headers()['content-type'] ?? '',
-              },
-              body:
-                request.method() === 'PUT' ? new Uint8Array(request.postDataBuffer()!) : undefined,
-            });
-            return route.fulfill({
-              status: answer.status,
-              headers: { ...cors, 'content-type': answer.headers.get('content-type') ?? '' },
-              body: Buffer.from(await answer.arrayBuffer()),
-            });
-          });
+          await sendToStandIn(context, signer);
         }
     });
     test.afterAll(async () => {

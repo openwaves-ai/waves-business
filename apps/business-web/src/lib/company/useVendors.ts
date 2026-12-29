@@ -6,6 +6,7 @@ import { SERVER_FUNCTIONS } from '@waves/core';
 
 import { useCompanyView } from '@/lib/company/view';
 import { deriveCompanyCard, deriveVendorCard } from '@/lib/company/details';
+import { companyPhotoPath } from '@/lib/company/photoPath';
 import { accessOf } from '@/lib/company/vendorAccess';
 import { deriveOrders } from '@/lib/company/vendorOrders';
 import { deriveVendors } from '@/lib/company/vendors';
@@ -96,8 +97,7 @@ export async function attachVendorPhoto(
   file: File,
 ): Promise<void> {
   const attachmentId = crypto.randomUUID();
-  const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-  const path = `${entryId}/${attachmentId}/${crypto.randomUUID()}.${ext}`;
+  const path = companyPhotoPath(entryId, attachmentId);
   await putImage({
     bucket: 'company-entry-images',
     path,

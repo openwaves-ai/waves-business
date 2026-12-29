@@ -8,6 +8,7 @@ import {
 } from '@playwright/test';
 
 import { removeTestData } from './support/cleanup';
+import { sendToStandIn } from './support/storage';
 
 // `next dev` compiles each route on first visit, which can take well over the default 5 s.
 const expect = baseExpect.configure({ timeout: 30_000 });
@@ -59,6 +60,8 @@ const inr = (n: number) => new RegExp(`₹\\s?${n.toLocaleString('en-IN')}(\\.00
 
 // Photo storage (R2) is configured on production only; set E2E_PHOTOS=1 when the target has it.
 const photos = process.env.E2E_PHOTOS === '1';
+// A local stack has none: E2E_R2_SIGN_URL may name the stand-in (support/r2-standin.mjs).
+const signer = process.env.E2E_R2_SIGN_URL;
 
 // A 1x1 transparent PNG.
 const PNG = Buffer.from(
@@ -102,6 +105,7 @@ async function makePerson(label: string, name: string): Promise<Person> {
 
 async function signInForm(browser: Browser, who: Person): Promise<BrowserContext> {
   const context = await browser.newContext();
+  if (photos && signer) await sendToStandIn(context, signer);
   const page = await context.newPage();
   await page.goto('/');
   await page.getByPlaceholder('you@email.com').fill(who.email);
@@ -481,11 +485,12 @@ test.describe.serial('company as an employee, one browser per person', () => {
     });
     await expect
       .poll(async () => {
-        const { data } = await admin
-          .from('company_task_photos')
+        const { data, error } = await admin
+          .from('company_work_task_attachments')
           .select('id')
-          .eq('task_id', (await taskRow(TASK_A))[0]!.id)
+          .eq('entry_id', (await taskRow(TASK_A))[0]!.id)
           .eq('uploader_member_id', memberA);
+        expect(error).toBeNull();
         return data?.length ?? 0;
       })
       .toBeGreaterThan(0);
