@@ -38,4 +38,17 @@ describe('saving the Add client form', () => {
     expect(newClientPlan({ ...form, name: ' ' }).ready).toBe(false);
     expect(newClientPlan({ ...form, editing: true, need: 'Doors' }).withInquiry).toBe(false);
   });
+
+  // The server lets an employee create a client only at "inquiry"; owners and managers either way.
+  it.each([
+    ['owner', true, '', 'client'],
+    ['owner', true, 'Paint', 'inquiry'],
+    ['manager', true, '', 'client'],
+    ['manager', true, 'Paint', 'inquiry'],
+    ['employee', false, '', 'inquiry'],
+    ['employee', false, 'Paint', 'inquiry'],
+  ] as const)('%s (can manage: %s) with need "%s" saves at %s', (_role, canManage, need, stage) => {
+    const plan = newClientPlan({ ...form, canManage, need });
+    expect(plan).toEqual({ withInquiry: need !== '', ready: true, stage });
+  });
 });

@@ -97,11 +97,19 @@ function DeleteAccount() {
     setBusy(true);
     setError(null);
     try {
-      const result = await waves.deleteMyAccount(reason.trim() || null);
-      setDone(result.memberships_anonymised ?? 0);
+      await waves.deleteMyAccount(reason.trim() || null);
+      setDone(businesses ?? 0);
     } catch (caught) {
+      // The message of this one refusal is the business's id.
+      const { code, message } = caught as { code?: string; message?: string };
+      const owned =
+        code === 'LAST_OWNER_COMPANY' && message
+          ? await waves.groupRow(message).catch(() => null)
+          : null;
       setError(
-        friendlyError(caught, 'web.deleteAccount.delete', { fallback: t.errors.couldNotSave }),
+        code === 'LAST_OWNER_COMPANY'
+          ? t.privacy.deleteLastOwner.replace('{name}', () => owned?.name?.trim() || '…')
+          : friendlyError(caught, 'web.deleteAccount.delete', { fallback: t.errors.couldNotSave }),
       );
       setBusy(false);
       return;
@@ -123,7 +131,7 @@ function DeleteAccount() {
     return (
       <section className="panel">
         <h2>{t.privacy.deleteDone}</h2>
-        <p className="meta">{plural(locale, done, t.privacy.deleteSummary)}</p>
+        {done > 0 ? <p className="meta">{plural(locale, done, t.privacy.deleteSummary)}</p> : null}
       </section>
     );
   }

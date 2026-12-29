@@ -215,7 +215,7 @@ const PROFILE_COLUMNS =
   'id, display_name, avatar_url, default_vpa, payment_rail, payment_handle, country_code, address, default_currency, locale';
 
 /** The name an OAuth provider sent, under whichever key it chose. */
-function metadataName(user: Session['user']): string | null {
+export function metadataName(user: Session['user']): string | null {
   const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
   for (const key of ['display_name', 'full_name', 'name'] as const) {
     const value = meta[key];

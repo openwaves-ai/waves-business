@@ -361,7 +361,16 @@
         }
       ],
       "expo-sharing",
-      "@react-native-community/datetimepicker",
+      [
+        "@react-native-community/datetimepicker",
+        {
+          "android": {
+            "datePicker": {
+              "colorAccent": { "light": "#0A66C2", "dark": "#0A66C2" }
+            }
+          }
+        }
+      ],
       "expo-notifications"
     ],
     "experiments": {

@@ -3,6 +3,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, View } from 'react-native';
 
+import { cashManagers } from '@waves/core';
 import { Text, directionalIcon, iconSize, useTheme } from '@waves/ui';
 
 import { OwnerCashList } from '@/components/company/CompanyCash';
@@ -10,7 +11,7 @@ import { CompanySites, useAddSiteSheet } from '@/components/company/CompanySites
 import { useMoney } from '@/components/company/dashboard/parts';
 import { SectionShell } from '@/components/company/bar/SectionShell';
 import { EmptyCard, ListRow, PlainHeader, StandardCard } from '@/components/standard';
-import { useCompanyEntries, useCompanyProjects } from '@/data/companyEntries';
+import { useCompanyEntries, useCompanyProjects, usePoolVendorLines } from '@/data/companyEntries';
 import { displayName } from '@/data/types';
 import { useStrings } from '@/i18n';
 
@@ -21,8 +22,8 @@ export function CompanyBudgets({ groupId }: { groupId: string }) {
   const fmt = useMoney(view.currency);
   const addSite = useAddSiteSheet(groupId);
   const sites = useCompanyProjects(groupId).filter((p) => !p.archived_at);
-  const live = view.members.filter((m) => !m.left_at);
-  const managers = live.filter((m) => m.role === 'manager');
+  const vendorLines = usePoolVendorLines(groupId);
+  const managers = cashManagers(view.members, view.entries, vendorLines);
   const requests = view.entries
     .filter((e) => e.kind === 'pool_request' && !e.deleted)
     .sort((a, b) => b.occurredOn.localeCompare(a.occurredOn));
@@ -91,7 +92,7 @@ export function CompanyBudgets({ groupId }: { groupId: string }) {
                 <Text variant="title">{t.company.budgetRequests}</Text>
                 <StandardCard>
                   {requests.map((r, i) => {
-                    const m = live.find((x) => x.id === r.memberId);
+                    const m = view.members.find((x) => x.id === r.memberId);
                     return (
                       <ListRow
                         key={r.id}

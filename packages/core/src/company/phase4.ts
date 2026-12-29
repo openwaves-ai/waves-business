@@ -539,6 +539,28 @@ export function evenSplit(base: bigint, count: number): bigint[] {
 }
 
 /**
+ * The managers whose cash an owner sees: everyone still here, and anyone who left holding money
+ * (or owed it), so what is with them never drops out of sight.
+ */
+export function cashManagers<
+  M extends {
+    readonly id: string;
+    readonly role?: string | null;
+    readonly left_at?: string | null;
+  },
+>(
+  members: readonly M[],
+  entries: readonly CompanyEntry[],
+  vendorLines: readonly VendorLine[],
+): M[] {
+  return members.filter(
+    (m) =>
+      m.role === 'manager' &&
+      (!m.left_at || poolBalance(entries, m.id, vendorLines).balance !== 0n),
+  );
+}
+
+/**
  * Where a wage base goes: one site -> that site; several -> an even split with zero parts dropped
  * (the server needs every part positive); a base too small for the sites collapses to fewer sites.
  */

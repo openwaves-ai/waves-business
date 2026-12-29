@@ -4,6 +4,7 @@
  */
 
 import {
+  chosenName,
   clientsToReceive,
   groupFollowUps,
   materialiseClients,
@@ -56,7 +57,7 @@ export function clientMembers(
     role: m.role ?? 'member',
     managerId: m.manager_id ?? null,
     left: !!m.left_at,
-    name: (m.profile?.display_name ?? m.ghost_name ?? dir.get(m.id) ?? '').trim() || someone,
+    name: chosenName(m.profile?.display_name ?? m.ghost_name) || dir.get(m.id) || someone,
   }));
   const have = new Set(out.map((m) => m.id));
   for (const p of directory)

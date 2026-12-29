@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
-  ltrText,
+  exportPersonName,
   buildReimbursementPreview,
   companyStatement,
   reimbursementOutcome,
@@ -64,6 +64,8 @@ export default function CompanyStatementPage() {
   const member = view.members.find((m) => m.id === memberId) ?? null;
   const mine = !!member && view.me?.id === member.id;
   const who = memberName(member ?? undefined, 'Someone');
+  /** The same person in a file or a message, which other people read. */
+  const fileWho = exportPersonName(member, { company: view.name, locale, someone: 'Someone' });
   const fmt = (minor: bigint): string => money(minor, view.currency, locale);
 
   const statement = useMemo(() => {
@@ -160,7 +162,7 @@ export default function CompanyStatementPage() {
 
   const runningById = new Map(statement.rows.map((r) => [r.entry.id, r.running]));
   const category = (key: string): string => categoryName(t.company, view, key);
-  const text = (): string => statementText(statement, view.name, who, fmt);
+  const text = (): string => statementText(statement, view.name, fileWho, fmt);
   const share = async (): Promise<void> => {
     try {
       if (navigator.share) await navigator.share({ text: text() });
@@ -180,7 +182,7 @@ export default function CompanyStatementPage() {
     const model = buildCompanyExport({
       scope: 'employee',
       memberId,
-      employeeName: who,
+      employeeName: fileWho,
       entries: view.entries,
       company: view.name,
       currency: view.currency,
@@ -191,17 +193,9 @@ export default function CompanyStatementPage() {
       periodLabel: { month: s.periodMonth, last: s.periodLast, all: s.periodAll }[period],
       labels: companyExportLabels(e, exportTagLabel(e, tags), locale),
     });
-    // "The business owes you" is only true for the person themselves.
-    printHtml(
-      renderCompanyExportHtml(
-        mine
-          ? model
-          : { ...model, headline: [[s.balance, sideText.replace(fmt(abs), ltrText(fmt(abs)))]] },
-        e.none,
-      ),
-    );
+    printHtml(renderCompanyExportHtml(model, e.none));
   };
-  const slug = who.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
+  const slug = fileWho.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
 
   return (
     <CompanyFrame groupId={groupId}>

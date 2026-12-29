@@ -81,7 +81,7 @@ export const entryStrings = {
   photos: 'Photos',
   addPhotos: 'Add photos',
   removePhoto: 'Remove photo',
-  photoPrivacy: 'Only you and the business owners can see these photos.',
+  photoPrivacy: 'Only you, the owner and your manager can see these photos.',
   photoMax: 'You can add up to 10 photos.',
   photoFailed: 'Entry saved, but a photo could not be uploaded.',
   // view
@@ -110,7 +110,7 @@ export const entryStrings = {
   removeConfirm: 'Remove this entry? It will no longer count.',
   needsOtherOwner: 'Another owner has to approve this entry.',
   privacyAdmin: 'Only owners and the person it belongs to can see this entry.',
-  privacyEmployee: 'Only you and the business owners can see this entry.',
+  privacyEmployee: 'Only you, the owner and your manager can see this entry.',
   none: 'This entry was not found.',
   back: 'Back',
   edit: 'Edit',

@@ -83,7 +83,7 @@ export const companyEn = {
     members: { one: '{n} member', other: '{n} members' },
     tilePayments: 'Payments due',
     tileTasks: 'Open tasks',
-    tileAdvances: 'Advances outstanding',
+    tileAdvances: 'Staff advances',
     tilePaidMonth: 'Paid this month',
     tilePresent: 'Present today',
     quick: 'Quick actions',

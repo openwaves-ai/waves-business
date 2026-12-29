@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { advanceLeft } from '../src/lib/advanceLeftPure';
-import { teamWorkingDays, wageStatus } from '../src/lib/wageStatusPure';
+import { wageStatus } from '@waves/core';
+import { teamWorkingDays } from '../src/lib/wageStatusPure';
 
 describe('advanceLeft', () => {
   it('exact recovery is 0, over-recovery floors at 0, nothing taken leaves it all', () => {

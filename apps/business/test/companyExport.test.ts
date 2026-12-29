@@ -33,8 +33,6 @@ const labels: CompanyExportLabels = {
   balance: 'Balance',
   companyOwesAll: 'Company owes',
   employeesOweAll: (a) => `Employees owe ${a}`,
-  companyOwesYou: 'Company owes you',
-  youOweCompany: 'You owe',
   settled: 'Settled',
   totals: 'Totals',
   byCategory: 'By category',

@@ -44,7 +44,7 @@ export const wagesStrings = {
   downloadCsv: 'Download CSV',
   print: 'Print',
   privacyAdmin: 'You see only the people and entries you manage.',
-  privacyEmployee: 'Only you and your managers see this statement.',
+  privacyEmployee: 'Only you, the owner and your manager see this statement.',
   kExpense: 'Expense',
   kOther: 'Other',
   kBata: 'Daily allowance',

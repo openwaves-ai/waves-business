@@ -17,7 +17,7 @@ import {
 import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { useViewerIdentity } from '@/lib/viewerIdentity';
 import { SettingsSection } from '@/components/SettingsSection';
-import { DOLLAR_ASK } from '@waves/core';
+import { chosenName, DOLLAR_ASK } from '@waves/core';
 import { useDollarMeans } from '@/lib/dollarMeansStore';
 import { SignOutSheet } from '@/components/SignOutSheet';
 import { SkeletonList } from '@/components/Skeletons';
@@ -265,7 +265,7 @@ function ProfileForm() {
             are the page's title, and a title does not sit in a box. */}
         <View style={{ alignItems: 'center', gap: theme.spacing.md }}>
           <ProfileAvatar
-            name={profile?.display_name ?? t.account.you}
+            name={chosenName(profile?.display_name) || t.account.you}
             avatarUrl={shownAvatar}
             size={72}
             onPress={profile ? photo.open : undefined}
@@ -274,12 +274,12 @@ function ProfileForm() {
           <View style={{ alignItems: 'center', gap: theme.spacing.sm }}>
             <Row style={{ gap: theme.spacing.sm }}>
               <Text variant="title" accessibilityRole="header">
-                {profile?.display_name ?? t.account.you}
+                {chosenName(profile?.display_name) || t.account.you}
               </Text>
               {/* The badge says the account has no email or phone on it. When
                   somebody has not renamed themselves it repeats the name they
                   were given, which reads as a bug rather than a fact. */}
-              {isGuest && profile?.display_name !== 'Guest' ? (
+              {isGuest && chosenName(profile?.display_name) ? (
                 <Badge label={t.common.guest} />
               ) : null}
             </Row>
@@ -458,12 +458,17 @@ function ProfileForm() {
               label: t.privacy.licensesRow,
               route: '/settings/licenses',
             },
-            {
-              icon: 'cloud-download-outline',
-              label: t.otaUpdates.row,
-              value: updateSource(t.otaUpdates),
-              route: '/settings/app-updates',
-            },
+            // Nothing to see there while over-the-air updates are off.
+            ...(loadUpdates()?.isEnabled
+              ? [
+                  {
+                    icon: 'cloud-download-outline' as const,
+                    label: t.otaUpdates.row,
+                    value: updateSource(t.otaUpdates),
+                    route: '/settings/app-updates' as const,
+                  },
+                ]
+              : []),
           ]}
         />
 

@@ -4,6 +4,8 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
   tags: [] as unknown[],
+  industry: 'construction' as string | null,
+  language: 'hi',
   queue: [] as unknown[],
   mutate: vi.fn(),
 }));
@@ -12,9 +14,9 @@ vi.mock('react', () => ({
   useState: (v: unknown) => [typeof v === 'function' ? (v as () => unknown)() : v, vi.fn()],
 }));
 vi.mock('@/data/hooks', () => ({
-  useGroup: () => ({ group: { data: { company_tags: h.tags, company_industry: 'construction' } } }),
+  useGroup: () => ({ group: { data: { company_tags: h.tags, company_industry: h.industry } } }),
 }));
-vi.mock('@/i18n', () => ({ useStrings: () => ({ t: { company: {} }, language: 'hi' }) }));
+vi.mock('@/i18n', () => ({ useStrings: () => ({ language: h.language }) }));
 vi.mock('@/sync', () => ({ useSync: () => ({ queue: h.queue, mutate: h.mutate }) }));
 
 const { useCompanyTags } = await import('../src/data/companyTags');
@@ -23,6 +25,8 @@ const useRead = () => useCompanyTags('g', { entries: [], me: { id: 'me' } } as n
 beforeEach(() => {
   h.mutate.mockReset();
   h.queue = [];
+  h.industry = 'construction';
+  h.language = 'hi';
   h.tags = [
     { key: 'cement', label: 'Cement', unit: 'bag' },
     { key: 'sand', label: 'River sand' },
@@ -65,4 +69,34 @@ it('keeps a tag somebody typed as typed while it waits to be sent', () => {
     },
   ];
   expect(useRead().label('cement')).toBe('Cement');
+});
+
+it('saves the built-in tags in English whatever language the admin reads', () => {
+  h.tags = [];
+  h.industry = null;
+  const tags = useRead();
+  expect(tags.label('fuel')).toBe('ईंधन');
+  expect(tags.label('materials')).toBe('सामग्री');
+  tags.setTags(tags.all, null);
+  const saved = (h.mutate.mock.calls[0]![2] as { tags: { key: string; label: string }[] }).tags;
+  expect(saved.find((x) => x.key === 'fuel')?.label).toBe('Fuel');
+  expect(saved.find((x) => x.key === 'materials')?.label).toBe('Materials');
+  expect(saved.every((x) => /^[ -~]+$/.test(x.label))).toBe(true);
+});
+
+it('shows a list saved in Hindi in the language of the reader, and does not rewrite it', () => {
+  h.language = 'ta';
+  h.tags = [
+    { key: 'fuel', label: 'ईंधन' },
+    { key: 'food', label: 'खाना', addedBy: 'somebody' },
+    { key: 'rent', label: 'दुकान का किराया' },
+  ];
+  const tags = useRead();
+  expect(tags.label('fuel')).toBe('எரிபொருள்');
+  expect(tags.label('food')).toBe('खाना');
+  expect(tags.label('rent')).toBe('दुकान का किराया');
+  expect(h.mutate).not.toHaveBeenCalled();
+  tags.setTags(tags.all, null);
+  const saved = (h.mutate.mock.calls[0]![2] as { tags: unknown[] }).tags;
+  expect(saved.slice(0, 3)).toEqual(h.tags);
 });

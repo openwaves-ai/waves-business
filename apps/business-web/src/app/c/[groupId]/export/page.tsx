@@ -13,6 +13,7 @@ import {
   materialiseCompanyProjects,
   materialiseVendors,
   materialiseWorkTasks,
+  exportPersonName,
 } from '@waves/core';
 
 import { CompanyPage, useCompanyText } from '@/components/CompanyPage';
@@ -28,7 +29,7 @@ import { printHtml, downloadText } from '@/lib/company/print';
 import { periodRange, type CompanyPeriod } from '@/lib/company/period';
 import { parseCompanyTags } from '@/lib/company/settings';
 import { buildAttendanceReport, buildWorkReport } from '@/lib/company/workExport';
-import { memberName, todayIso, useCompanyView } from '@/lib/company/view';
+import { todayIso, useCompanyView } from '@/lib/company/view';
 import { NO_QUEUE, useSync } from '@/lib/sync';
 import { formatDay } from '@/lib/company/dates';
 
@@ -92,9 +93,9 @@ export default function CompanyExportPage() {
         labels,
       };
       const nameOfId = (id: string) =>
-        memberName(
+        exportPersonName(
           view.members.find((m) => m.id === id),
-          t.company.common.someone,
+          { company: view.name, locale, someone: t.company.common.someone },
         );
       const visible = (memberId: string) => view.isAdmin || memberId === view.me?.id;
       const myId = view.me.id;

@@ -14,7 +14,13 @@ import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { ActivityIndicator, Platform, Pressable, ScrollView, View } from 'react-native';
 
-import { ledgerPayments, ledgerRows, ledgerWords, reimbursedOn } from '@waves/core';
+import {
+  exportPersonName,
+  ledgerPayments,
+  ledgerRows,
+  ledgerWords,
+  reimbursedOn,
+} from '@waves/core';
 import { Button, Callout, iconSize, Screen, Sheet, Text, useTheme } from '@waves/ui';
 
 import { kindLabel } from '@/components/company/CompanyStatementView';
@@ -33,7 +39,7 @@ import { buildAttendanceReport, buildWorkReport } from '@/data/companyWorkExport
 import { useAttendance, useWorkTasks } from '@/data/companyWorkday';
 import { workbookToBase64 } from '@/data/groupExportXlsx';
 import { todayIso } from '@/data/personal';
-import { displayName } from '@/data/types';
+import type { MemberRow } from '@/data/types';
 import { fill, useStrings } from '@/i18n';
 import { useBottomClearance } from '@/lib/clearance';
 import { periodRange, type CompanyPeriod } from '@/lib/companyPeriod';
@@ -90,8 +96,6 @@ export function CompanyExport({ groupId }: { groupId: string }) {
     balance: c.balance,
     companyOwesAll: c.companyOwesAll,
     employeesOweAll: (amount) => fill(c.employeesOweAll, { amount }),
-    companyOwesYou: c.companyOwesYou,
-    youOweCompany: c.youOweCompany,
     settled: c.settled,
     totals: words.totals,
     byCategory: c.byCategory,
@@ -183,9 +187,11 @@ export function CompanyExport({ groupId }: { groupId: string }) {
         periodLabel,
         labels,
       };
+      const fileName = (m: MemberRow) =>
+        exportPersonName(m, { company: view.name, locale, someone: t.misc.someone });
       const personName = (memberId: string) => {
         const m = view.members.find((member) => member.id === memberId);
-        return m ? displayName(m, null, null, t.misc.someone) : '';
+        return m ? fileName(m) : '';
       };
       // The server already limits what an owner or manager can read, so former employees stay in history.
       const visible = (memberId: string) => view.isAdmin || memberId === view.me?.id;
@@ -205,9 +211,7 @@ export function CompanyExport({ groupId }: { groupId: string }) {
             scope: 'admin',
             ledger: report === 'payments' ? ledgerPayments(ledger) : ledger,
             employeeIds: new Map(view.members.map((m) => [m.id, m.employee_id])),
-            names: new Map(
-              view.members.map((m) => [m.id, displayName(m, null, null, t.misc.someone)]),
-            ),
+            names: new Map(view.members.map((m) => [m.id, fileName(m)])),
           })
         : buildCompanyExport({
             ...base,
@@ -217,7 +221,7 @@ export function CompanyExport({ groupId }: { groupId: string }) {
                 : view.entries,
             scope: 'employee',
             memberId: view.me.id,
-            employeeName: displayName(view.me, null, null, t.misc.someone),
+            employeeName: fileName(view.me),
           });
       // Only the entries list: balances over some kinds alone would mislead.
       const paymentsModel = (m: typeof companyModel) => {

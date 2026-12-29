@@ -40,11 +40,14 @@ import {
   type WageMode,
   type WageRow,
   type WageTerms,
+  exportPersonName,
+  wageStatus,
+  type WageStatus,
 } from '@waves/core';
 import { WageRowEditor } from '@/components/company/WageRowEditor';
 import { usePayRule, workedDaysText } from '@/data/companyCalendar';
 import { Button, Chip, Screen, Text, directionalIcon, iconSize, useTheme } from '@waves/ui';
-import { teamWorkingDays, wageStatus, type WageStatus } from '@/lib/wageStatusPure';
+import { teamWorkingDays } from '@/lib/wageStatusPure';
 
 import { PersonAvatar } from '@/components/PersonAvatar';
 import {
@@ -329,7 +332,11 @@ function CompanyWagesScreenInner() {
         {
           companyName: view.name,
           logoUrl,
-          employeeName: displayName(m, null, null, t.misc.someone),
+          employeeName: exportPersonName(m, {
+            company: view.name,
+            locale,
+            someone: t.misc.someone,
+          }),
           employeeId: m.employee_id,
           periodStart: slip.start,
           periodEnd: slip.end,

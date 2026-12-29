@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 
 import { inquiryAmount, inquiryLabel, inquiryStatus, sortInquiries } from '@waves/core';
 
+import { formatDay } from '@/lib/company/dates';
 import { useStrings } from '@/i18n-context';
 import { b56 } from '@/lib/company/b56Strings';
 import { CompanyPage } from '@/lib/company/ClientParts';
@@ -87,7 +88,13 @@ export default function InquiriesPage() {
                       <strong>{i.title}</strong>
                       <br />
                       <span className="faint">
-                        {[inquiryLabel(i.number), name, i.inquiryDate].filter(Boolean).join(' · ')}
+                        {[
+                          inquiryLabel(i.number),
+                          name,
+                          i.inquiryDate && formatDay(i.inquiryDate, locale),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </span>
                     </span>
                     <span>{label[status] ?? status}</span>{' '}

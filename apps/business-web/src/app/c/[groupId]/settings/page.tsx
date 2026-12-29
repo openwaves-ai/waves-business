@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 
 import {
+  deviceTimeZone,
   presetTagLabel,
   tagUnitLabel,
   formatMinorInput,
@@ -104,6 +105,13 @@ function Toggle({
       </span>
     </label>
   );
+}
+
+/** Every zone the browser knows, with the stored one: browsers differ on old and new names. */
+function timeZones(stored: string): string[] {
+  const known =
+    typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+  return [...new Set([...known, deviceTimeZone(), stored])].sort();
 }
 
 /** A label, the current text, and an inline editor: blank saves null where the setting allows it. */
@@ -548,6 +556,27 @@ export default function CompanySettingsPage() {
                       );
                   }}
                 />
+                {view.group?.time_zone ? (
+                  <label className="row-field" style={{ display: 'grid', gap: 4 }}>
+                    <span>
+                      <b>{s.timeZone}</b>
+                      <span className="faint"> · {s.timeZoneHint}</span>
+                    </span>
+                    <select
+                      value={view.group.time_zone}
+                      disabled={rowProps.disabled}
+                      onChange={(e) =>
+                        void send(MutationKind.GroupUpdate, { time_zone: e.target.value })
+                      }
+                    >
+                      {timeZones(view.group.time_zone).map((zone) => (
+                        <option key={zone} value={zone}>
+                          {zone}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
                 <label className="row-field" style={{ display: 'grid', gap: 4 }}>
                   <span>
                     <b>{s.distanceUnit}</b>
@@ -917,7 +946,13 @@ export default function CompanySettingsPage() {
                       disabled={busy || readOnly || !tagName.trim()}
                       onClick={() => {
                         const label = tagName.trim().slice(0, 40);
-                        if (tags.some((x) => x.label.toLowerCase() === label.toLowerCase()))
+                        if (
+                          tags.some((x) =>
+                            [x.label, presetTagLabel(tagWords, x)].some(
+                              (n) => n.toLowerCase() === label.toLowerCase(),
+                            ),
+                          )
+                        )
                           return setTagName('');
                         // The server owns key validity; this slug stays inside the key pattern.
                         let key =

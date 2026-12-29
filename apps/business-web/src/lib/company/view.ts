@@ -10,6 +10,9 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import {
+  chosenName,
+  namedPeople,
+  roleWord,
   companyEntryFromRow,
   gstFieldsApply,
   materialiseCompanyEntries,
@@ -27,6 +30,7 @@ import {
   localDay,
 } from '@waves/core';
 
+import { errorLanguage } from '@/lib/errorLanguage';
 import { useAuth } from '@/lib/auth';
 import { friendlyError } from '@/lib/errors';
 import { NO_QUEUE, useSync } from '@/lib/sync';
@@ -121,7 +125,11 @@ function useDirectory(
       if (error) {
         friendlyError(error, 'web.company.directory', { fallback: '' });
         setState((s) => ({ ...s, failed: true }));
-      } else setState({ people: (data ?? []) as DirectoryPerson[], failed: false });
+      } else
+        setState({
+          people: namedPeople((data ?? []) as DirectoryPerson[], errorLanguage()),
+          failed: false,
+        });
     });
     return () => {
       active = false;
@@ -263,10 +271,10 @@ export function useCompanyView(groupId: string): CompanyView {
 
 /** A member's name for the page: the profile's, else the ghost's, else a stand-in. */
 export function memberName(member: CompanyMember | undefined, someone: string): string {
-  const name = (member?.profile?.display_name ?? member?.ghost_name ?? '')
-    .replace(/[-]/g, '')
-    .trim();
-  return name || (viewerLabel(member?.profile_id) ?? someone);
+  const name = chosenName(member?.profile?.display_name ?? member?.ghost_name);
+  // An empty label is a caller asking whether there is a name at all.
+  const role = someone === '' ? null : roleWord(member?.role, errorLanguage());
+  return name || (viewerLabel(member?.profile_id) ?? role ?? someone);
 }
 
 /** Claims this viewer can act on now: an owner sees all, a manager their team's (never their own). */

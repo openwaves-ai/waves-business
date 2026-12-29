@@ -2,8 +2,7 @@
  * A meter for how much image storage this account has used (A44).
  *
  * Free accounts hold up to a ceiling (`app_config.free_storage_cap_bytes`, 10 MB)
- * of photos and receipts; this shows how close to it they are. A paid account is uncapped, so it gets a plain
- * "Unlimited" statement rather than a bar that would always read empty.
+ * of photos and receipts, paid ones up to a larger one; this shows how close to it they are.
  *
  * The figure is a live server read (`waves_my_storage_usage`), not the local
  * mirror: byte accounting lives only server-side, where the cap is enforced, so
@@ -31,50 +30,25 @@ export default function StorageUsageScreen() {
   const clearance = useTabBarClearance();
   const [collapseRef, collapse] = useCollapsingTitle();
   const { t, locale } = useStrings();
-  const { ink, muted, accent } = useStorageInks();
+  const { accent } = useStorageInks();
 
   // "Am I paid" over the same SECURITY DEFINER path the photo gate uses
-  // (`canUploadGroupPhoto(null)`, A39) — a paid account is uncapped, so the meter
-  // becomes an "Unlimited" statement instead of a bar. `undefined` while loading.
+  // (`canUploadGroupPhoto(null)`, A39): it only picks the sentence under the bar.
   const paid = useQuery({
     queryKey: ['is-paid-storage'],
     queryFn: () => canUploadGroupPhoto(null),
   });
-  // If the paid-status read fails outright (no cached answer), fall back to
-  // "free" so the screen resolves — otherwise `isPaid` stays undefined forever,
-  // the skeleton never exits, and the usage query below is left disabled. Free is
-  // the safe default: the meter shows, and the cap is enforced server-side anyway.
+  // A failed read falls back to the free wording, so the screen still resolves.
   const isPaid = paid.data ?? (paid.isError ? false : undefined);
 
-  // Pointless for a paid account, which is never charged bytes, so the query only
-  // runs for a free one.
-  const shouldMeasure = isPaid === false;
   const usage = useQuery({
     queryKey: ['storage-usage'],
     queryFn: myStorageUsage,
-    enabled: shouldMeasure,
   });
 
   const header = <PlainHeader title={t.storage.title} collapse={collapse} />;
 
   const body = () => {
-    // Paid: no ceiling applies, so state it plainly rather
-    // than drawing an empty bar. Still a skeleton's business to stand in for —
-    // `isPaid === undefined` falls through to the meter-shaped skeleton below
-    // instead of a card of its own, because the common case (a free account)
-    // ends on that shape and a skeleton is for what is *likely* coming, not a
-    // third shape nobody else on the screen ever shows.
-    if (isPaid) {
-      return (
-        <MeterCard>
-          <Text style={{ fontSize: 20, fontWeight: '800', color: ink }}>{t.storage.unlimited}</Text>
-          <Text style={{ fontSize: 12, lineHeight: 16, color: muted }}>
-            {t.storage.unlimitedBody}
-          </Text>
-        </MeterCard>
-      );
-    }
-
     // A failed read must not sit as a skeleton forever — offer a retry. But a
     // refetch that fails while an earlier read still holds data keeps showing the
     // (stale) meter rather than blanking it: only a failure with nothing cached
@@ -92,10 +66,10 @@ export default function StorageUsageScreen() {
     }
 
     // `isPaid === undefined` (still checking who pays) and `usage.isLoading`
-    // (checking the bytes) both land here, in the exact shape the free loaded
+    // (checking the bytes) both land here, in the exact shape the loaded
     // screen below renders, so there is nothing
     // to swap when either resolves, only values inside that shape to reveal.
-    const ready = isPaid === false && !usage.isLoading && !!usage.data;
+    const ready = isPaid !== undefined && !usage.isLoading && !!usage.data;
     const data = usage.data;
     const fraction = data && data.capBytes > 0 ? data.usedBytes / data.capBytes : 0;
     const percent = Math.min(100, Math.round(fraction * 100));
@@ -109,7 +83,10 @@ export default function StorageUsageScreen() {
             full ? (
               t.storage.full
             ) : (
-              t.storage.freeBody.replace('{cap}', formatBytes(data.capBytes, locale))
+              (isPaid ? t.storage.paidBody : t.storage.freeBody).replace(
+                '{cap}',
+                formatBytes(data.capBytes, locale),
+              )
             )
           ) : (
             <Skeleton width="70%" height={12} />

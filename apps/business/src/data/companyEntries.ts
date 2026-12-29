@@ -12,6 +12,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 
 import {
+  namedPeople,
   employeeIdTaken,
   normaliseDistanceUnit,
   normaliseEmployeeId,
@@ -44,6 +45,7 @@ import {
   fallbackCurrency,
 } from '@waves/core';
 
+import { errorLanguage } from '@/lib/errorLanguage';
 import { useGroup } from '@/data/hooks';
 import { isViewer, type MemberRow } from '@/data/types';
 import { useAuth, useViewerId } from '@/lib/auth';
@@ -745,6 +747,15 @@ export function usePayWages(groupId: string) {
   });
 }
 
+/** Every vendor line the viewer can read: the part of a manager's cash that went to vendors. */
+export function usePoolVendorLines(groupId: string) {
+  const { queue, mirror } = useSync();
+  return useMemo(
+    () => materialiseVendors(mirror, queue, { groupId, myMemberId: null, isVendor: false }).lines,
+    [mirror, queue, groupId],
+  );
+}
+
 /**
  * The pool figure: the server's (it also counts employees who have since moved
  * teams) unless this phone has queued money entries it has not seen yet, then the
@@ -803,6 +814,7 @@ export function useCompanyPeople(groupId: string, groupType: string | undefined)
     refetchInterval: 5 * 60_000,
     refetchOnMount: 'always',
     retry: shouldRetryCompanyPeople,
+    select: (people) => namedPeople(people, errorLanguage()),
     queryFn: async () => {
       const { data, error } = await backend.rpc('waves_company_people', { p_group_id: groupId });
       if (error) throw new Error(error.message);

@@ -65,7 +65,7 @@ export default function DeleteAccountScreen() {
   const [error, setError] = useState<string | null>(null);
   /** The company that blocks deletion: the caller is its only owner and other people are still in it. */
   const [ownedCompany, setOwnedCompany] = useState<string | null>(null);
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
 
   const ownerId = session?.user.id;
   const preview = useQuery({
@@ -88,9 +88,8 @@ export default function DeleteAccountScreen() {
     setBusy(true);
     setError(null);
     setOwnedCompany(null);
-    let result: Awaited<ReturnType<typeof deleteMyAccount>>;
     try {
-      result = await deleteMyAccount(reason.trim() || null);
+      await deleteMyAccount(reason.trim() || null);
     } catch (caught) {
       const blocked = lastOwnerCompany(caught);
       if (blocked) setOwnedCompany(blocked);
@@ -100,7 +99,7 @@ export default function DeleteAccountScreen() {
     }
     // The account is gone. From here nothing may put the form back or offer the
     // delete again — a retry would run against an account that no longer exists.
-    setDone(plural(locale, result.memberships_anonymised ?? 0, t.privacy.deleteSummary));
+    setDone(true);
     try {
       // The device's own note of which tours this account had seen. Erasure is
       // the one moment it is meaningless — there is no account left to have
@@ -131,9 +130,11 @@ export default function DeleteAccountScreen() {
           <Text variant="title" align="center">
             {t.privacy.deleteDone}
           </Text>
-          <Text variant="caption" tone="muted" align="center">
-            {done}
-          </Text>
+          {preview.data ? (
+            <Text variant="caption" tone="muted" align="center">
+              {plural(locale, preview.data, t.privacy.deleteSummary)}
+            </Text>
+          ) : null}
           <Button label={t.common.done} onPress={() => router.replace('/welcome')} />
         </View>
       </Screen>
@@ -324,26 +325,31 @@ export default function DeleteAccountScreen() {
               onPress={() => router.push('/settings/export')}
             />
 
-            <TextInput
-              value={reason}
-              onChangeText={setReason}
-              placeholder={t.privacy.deleteWhyPlaceholder}
-              placeholderTextColor={theme.color.textFaint}
-              accessibilityLabel={t.privacy.deleteWhyLabel}
-              multiline
-              maxLength={4000}
-              style={{
-                minHeight: 64,
-                fontSize: 15,
-                color: theme.color.text,
-                textAlignVertical: 'top',
-                padding: theme.spacing.md,
-                borderRadius: 12,
-                borderWidth: 1,
-                borderColor: theme.color.border,
-                backgroundColor: theme.color.surface,
-              }}
-            />
+            <View style={{ gap: theme.spacing.xs }}>
+              <Text variant="caption" tone="muted">
+                {t.privacy.deleteWhyLabel}
+              </Text>
+              <TextInput
+                value={reason}
+                onChangeText={setReason}
+                placeholder={t.privacy.deleteWhyPlaceholder}
+                placeholderTextColor={theme.color.textFaint}
+                accessibilityLabel={t.privacy.deleteWhyLabel}
+                multiline
+                maxLength={4000}
+                style={{
+                  minHeight: 64,
+                  fontSize: 15,
+                  color: theme.color.text,
+                  textAlignVertical: 'top',
+                  padding: theme.spacing.md,
+                  borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: theme.color.border,
+                  backgroundColor: theme.color.surface,
+                }}
+              />
+            </View>
 
             {/* The typed word stays: one tap must never erase an account. */}
             <View style={{ gap: theme.spacing.xs }}>

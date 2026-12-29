@@ -12,7 +12,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 
-import { materialiseVendors } from '@waves/core';
 import { Text, directionalIcon, iconSize, useTheme } from '@waves/ui';
 
 import { EmptyCard, ListCard } from '@/components/standard';
@@ -24,7 +23,7 @@ import { PersonCard, type PersonStatus } from '@/components/company/bar/PersonCa
 import { OverflowMenu } from '@/components/OverflowMenu';
 import { TwoStepPeople } from '@/components/company/twoStep/TwoStepPeople';
 import type { MenuAnchor } from '@/components/SortMenu';
-import { useCompanyEntries } from '@/data/companyEntries';
+import { useCompanyEntries, usePoolVendorLines } from '@/data/companyEntries';
 import { useActiveToday } from '@/data/companyOverview';
 import {
   DEFAULT_PEOPLE_VIEW,
@@ -44,7 +43,6 @@ import { useCalendar } from '@/data/companyCalendar';
 import { useAttendance, useWorkTasks } from '@/data/companyWorkday';
 import { employmentPeople, isNotEmployed } from '@/data/companyEmployment';
 import { todayIso } from '@/data/personal';
-import { useSync } from '@/sync';
 import { displayName, isAwaited, type MemberRow } from '@/data/types';
 import { fill, plural, useStrings } from '@/i18n';
 import { showDate } from '@/lib/expenseDay';
@@ -123,7 +121,6 @@ export function CompanyPeople({
   const managers = live.filter((m) => m.role === 'manager' && m.id !== view.me?.id);
   const owners = view.isOwner ? live.filter((m) => m.role === 'admin') : [];
 
-  const { mirror, queue } = useSync();
   // Maps built once; rows only look up.
   const balances = useMemo(
     () =>
@@ -135,15 +132,16 @@ export function CompanyPeople({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- members change identity every render; ids are what matter
     [view.entries, view.members, today],
   );
+  const vendorLines = usePoolVendorLines(groupId);
   const poolBalances = useMemo(
     () =>
       managerBalances(
         view.entries,
         [...managers, ...employeeRows].filter((m) => m.role === 'manager').map((m) => m.id),
-        materialiseVendors(mirror, queue, { groupId, myMemberId: null, isVendor: false }).lines,
+        vendorLines,
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- ids are what matter
-    [view.entries, view.members, mirror, queue, groupId],
+    [view.entries, view.members, vendorLines],
   );
   const tasks = useMemo(() => openTasksToday(allTasks, today), [allTasks, today]);
 

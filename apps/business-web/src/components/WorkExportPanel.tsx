@@ -3,14 +3,14 @@
 /** Team > Work > Export: a period, one of the phone's four task reports, PDF (print) or Excel. Only the tasks the viewer already sees. */
 import { useState } from 'react';
 import * as XLSX from 'xlsx';
-import { materialiseCompanyProjects, type MirrorWorkTask } from '@waves/core';
+import { exportPersonName, materialiseCompanyProjects, type MirrorWorkTask } from '@waves/core';
 
 import { useStrings } from '@/i18n-context';
 import { b513 } from '@/lib/company/b513Strings';
 import { companyExportSheets, renderCompanyExportHtml } from '@/lib/company/export';
 import { useLocalized } from '@/lib/company/localized';
 import { printHtml } from '@/lib/company/print';
-import { memberName, todayIso, type CompanyMember } from '@/lib/company/view';
+import { todayIso, type CompanyMember } from '@/lib/company/view';
 import { buildWorkReport, workRange, type WorkReport } from '@/lib/company/workExport';
 import { NO_QUEUE, useSync } from '@/lib/sync';
 
@@ -58,9 +58,9 @@ export function WorkExportPanel({
         generatedOn: today,
         locale,
         personName: (id) =>
-          memberName(
+          exportPersonName(
             people.find((p) => p.id === id),
-            '',
+            { company, locale, someone: '' },
           ),
         siteName: (id) => projects.find((p) => p.id === id)?.name ?? '',
         labels: {

@@ -53,6 +53,15 @@ export default function DataScreen() {
               subtitleLines={3}
               onPress={() => router.push('/settings/export')}
             />
+            <ListRow
+              leading={
+                <RowTile tint={theme.color.brandSoft}>
+                  <Ionicons name="time-outline" size={iconSize.lg} color={theme.color.brand} />
+                </RowTile>
+              }
+              title={t.pendingChanges.row}
+              onPress={() => router.push('/settings/pending-changes')}
+            />
           </StandardCard>
         </View>
       </ScrollView>

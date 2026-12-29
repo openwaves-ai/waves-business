@@ -235,6 +235,8 @@ export interface WebStrings {
     deleteDone: string;
     /** How many groups they are now a former member of. `{n}` is the count. */
     deleteSummary: PluralForms;
+    /** Refused: the only owner of a business that still has people. `{name}` is the business. */
+    deleteLastOwner: string;
     /** What erasure would leave behind, counted. */
     previewGroups: PluralForms;
     /** `{list}` is the currencies still unsettled. */
@@ -789,9 +791,9 @@ const en: WebStrings = {
     appStore: 'Download on the App Store',
   },
   privacy: {
-    deleteRow: 'Delete my data',
+    deleteRow: 'Delete account',
     deleteRowHint: 'Remove your account and personal details',
-    deleteTitle: 'Delete my data',
+    deleteTitle: 'Delete account',
     deleteIntro:
       'This cannot be undone. Please read what it does and does not remove — the second part is the one that surprises people.',
     deleteGoesTitle: 'What is removed',
@@ -807,9 +809,11 @@ const en: WebStrings = {
     deleteWhyPlaceholder: 'It helps to know, and it is kept after your account is gone',
     deleteConfirmLabel: 'Type DELETE to confirm',
     deleteConfirmWord: 'DELETE',
-    deleteButton: 'Delete my data',
+    deleteButton: 'Delete account',
     deleteWorking: 'Deleting…',
-    deleteDone: 'Your data has been deleted.',
+    deleteDone: 'Your account has been deleted.',
+    deleteLastOwner:
+      'You are the only owner of {name}, and other people are still in it. Make someone else an owner, or delete the business, then delete your account.',
     deleteSummary: {
       one: 'You are now a former member of {n} business.',
       other: 'You are now a former member of {n} businesses.',
@@ -1303,9 +1307,9 @@ const ta: WebStrings = {
     appStore: 'App Store-இல் பதிவிறக்குங்கள்',
   },
   privacy: {
-    deleteRow: 'என் தரவை நீக்கு',
+    deleteRow: 'கணக்கை நீக்கு',
     deleteRowHint: 'உங்கள் கணக்கையும் தனிப்பட்ட விவரங்களையும் நீக்கு',
-    deleteTitle: 'என் தரவை நீக்கு',
+    deleteTitle: 'கணக்கை நீக்கு',
     deleteIntro:
       'இதை மீட்டெடுக்க முடியாது. என்ன நீக்கப்படும், என்ன நீக்கப்படாது என்பதைப் படியுங்கள் — இரண்டாவது பகுதிதான் பலரை ஆச்சரியப்படுத்துகிறது.',
     deleteGoesTitle: 'என்ன நீக்கப்படும்',
@@ -1321,9 +1325,11 @@ const ta: WebStrings = {
     deleteWhyPlaceholder: 'தெரிந்தால் உதவும்; கணக்கு போன பிறகும் இது வைக்கப்படும்',
     deleteConfirmLabel: 'உறுதிப்படுத்த DELETE என தட்டச்சு செய்யுங்கள்',
     deleteConfirmWord: 'DELETE',
-    deleteButton: 'என் தரவை நீக்கு',
+    deleteButton: 'கணக்கை நீக்கு',
     deleteWorking: 'நீக்கப்படுகிறது…',
-    deleteDone: 'உங்கள் தரவு நீக்கப்பட்டது.',
+    deleteDone: 'உங்கள் கணக்கு நீக்கப்பட்டது.',
+    deleteLastOwner:
+      '{name} நிறுவனத்தின் ஒரே உரிமையாளர் நீங்கள், அதில் இன்னும் மற்றவர்கள் உள்ளனர். வேறு ஒருவரை உரிமையாளராக்குங்கள் அல்லது நிறுவனத்தை நீக்குங்கள், பிறகு உங்கள் கணக்கை நீக்குங்கள்.',
     deleteSummary: {
       one: 'நீங்கள் இப்போது {n} வணிகத்தின் முன்னாள் உறுப்பினர்.',
       other: 'நீங்கள் இப்போது {n} வணிகங்களின் முன்னாள் உறுப்பினர்.',
@@ -1815,9 +1821,9 @@ const hi: WebStrings = {
     appStore: 'App Store से डाउनलोड करें',
   },
   privacy: {
-    deleteRow: 'मेरा डेटा मिटाएँ',
+    deleteRow: 'खाता मिटाएँ',
     deleteRowHint: 'अपना खाता और निजी विवरण हटाएँ',
-    deleteTitle: 'मेरा डेटा मिटाएँ',
+    deleteTitle: 'खाता मिटाएँ',
     deleteIntro:
       'यह वापस नहीं हो सकता। पढ़िए कि क्या हटता है और क्या नहीं — दूसरा हिस्सा ही लोगों को चौंकाता है।',
     deleteGoesTitle: 'क्या हटता है',
@@ -1833,9 +1839,11 @@ const hi: WebStrings = {
     deleteWhyPlaceholder: 'जानना मददगार है; खाता जाने के बाद भी यह रखा जाता है',
     deleteConfirmLabel: 'पुष्टि के लिए DELETE लिखें',
     deleteConfirmWord: 'DELETE',
-    deleteButton: 'मेरा डेटा मिटाएँ',
+    deleteButton: 'खाता मिटाएँ',
     deleteWorking: 'मिटाया जा रहा है…',
-    deleteDone: 'आपका डेटा मिटा दिया गया।',
+    deleteDone: 'आपका खाता मिटा दिया गया।',
+    deleteLastOwner:
+      'आप {name} के अकेले मालिक हैं, और उसमें अभी दूसरे लोग हैं। पहले किसी और को मालिक बनाएँ या कंपनी हटाएँ, फिर अपना खाता हटाएँ।',
     deleteSummary: {
       one: 'अब आप {n} बिज़नेस के पूर्व-सदस्य हैं।',
       other: 'अब आप {n} बिज़नेस के पूर्व-सदस्य हैं।',
@@ -2314,9 +2322,9 @@ const ar: WebStrings = {
     appStore: 'نزّله من App Store',
   },
   privacy: {
-    deleteRow: 'احذف بياناتي',
+    deleteRow: 'حذف الحساب',
     deleteRowHint: 'إزالة حسابك وتفاصيلك الشخصية',
-    deleteTitle: 'احذف بياناتي',
+    deleteTitle: 'حذف الحساب',
     deleteIntro:
       'لا يمكن التراجع عن هذا. اقرأ ما يُحذف وما لا يُحذف — والجزء الثاني هو ما يفاجئ الناس.',
     deleteGoesTitle: 'ما الذي يُحذف',
@@ -2332,9 +2340,11 @@ const ar: WebStrings = {
     deleteWhyPlaceholder: 'معرفة السبب تفيدنا، ويُحتفظ بها بعد زوال الحساب',
     deleteConfirmLabel: 'اكتب DELETE للتأكيد',
     deleteConfirmWord: 'DELETE',
-    deleteButton: 'احذف بياناتي',
+    deleteButton: 'حذف الحساب',
     deleteWorking: 'جارٍ الحذف…',
-    deleteDone: 'تم حذف بياناتك.',
+    deleteDone: 'تم حذف حسابك.',
+    deleteLastOwner:
+      'أنت المالك الوحيد لـ {name}، وما زال فيها أشخاص آخرون. اجعل شخصًا آخر مالكًا أو احذف الشركة، ثم احذف حسابك.',
     deleteSummary: {
       zero: 'أنت الآن عضو سابق في {n} شركة.',
       one: 'أنت الآن عضو سابق في شركة واحدة.',
