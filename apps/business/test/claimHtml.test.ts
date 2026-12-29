@@ -141,5 +141,7 @@ describe('claimToHtml', () => {
     expect(make('compact')).not.toContain('class="bill-page"');
     expect(make('classic')).toContain('class="bill-page"');
     expect(make('modern')).toContain('class="bill-page"');
+    for (const template of ['classic', 'compact', 'modern'] as const)
+      expect(make(template)).not.toMatch(/font-variant|font-feature|tabular-nums/);
   });
 });

@@ -56,13 +56,17 @@ export const ltrText = (text: string): string => `\u2066${text}\u2069`;
 /** The text without isolation marks, for a spreadsheet cell. */
 export const withoutIsolates = (text: string): string => text.replace(/[\u2066-\u2069]/g, '');
 
+/**
+ * No tabular-nums or other font feature here: Android's PDF writer gives the swapped digits no text value, so
+ * a copied or imported 598.00 loses its 8. The digits of Roboto and Arial have one width as they are.
+ */
 const CSS = `@page{size:A4;margin:16mm}*{box-sizing:border-box}
 body{font:13px/1.45 -apple-system,Roboto,Arial,"Noto Sans",sans-serif;color:#242238;margin:0;text-align:start;overflow-wrap:anywhere}
 h1{font-size:22px;line-height:1.3;margin:0}h2{font-size:15px;margin:18px 0 6px;break-after:avoid}p{margin:4px 0}
 header{display:flex;align-items:center;gap:16px;margin-bottom:12px}header img{width:64px;height:64px;object-fit:contain}
 table{width:100%;border-collapse:collapse;margin:10px 0}thead{display:table-header-group}tr{break-inside:avoid}
 th,td{padding:7px 6px;border-bottom:1px solid #ddd;text-align:start;vertical-align:top}th{color:#55536a;overflow-wrap:normal}
-.num{direction:ltr;unicode-bidi:isolate;text-align:right;white-space:nowrap;width:1%;font-variant-numeric:tabular-nums}
+.num{direction:ltr;unicode-bidi:isolate;text-align:right;white-space:nowrap;width:1%}
 th.num{direction:inherit;white-space:normal}.date{white-space:nowrap;width:1%}
 .summary{width:60%;margin-inline-start:auto;break-inside:avoid}.strong td{font-weight:700}
 .brand{color:#0a66c2;font-weight:800;font-size:18px}.big{font-size:22px;font-weight:800;color:#0a66c2;break-inside:avoid}
@@ -376,28 +380,28 @@ export function renderCompanyExportHtml(model: CompanyExportModel, noneLabel: st
   const wide = model.sections.some((x) => x.columns.length > 10) ? '@page{size:A4 landscape}' : '';
   // A column is numeric when every row's cell there carries a number.
   const numeric = (s: CompanyExportSection, i: number) =>
-    s.rows.length > 0 && s.rows.every((r) => r[i]?.value !== undefined);
+    s.rows.every((r) => r[i]?.value !== undefined);
   // Dates, GST numbers and staff ids stay on one line.
   const isCode = (text: string) => /^(?=.*\d)[A-Z0-9-]{4,20}$/.test(text);
   const body = model.sections
     .map((s) => {
+      // Headings over nothing line up with nothing.
+      if (!s.rows.length) return `<h2>${esc(s.heading)}</h2><p class="muted">${esc(noneLabel)}</p>`;
       const head = s.columns
         .map((c, i) => `<th${numeric(s, i) ? ' class="num"' : ''}>${label(c)}</th>`)
         .join('');
-      const rows = s.rows.length
-        ? s.rows
-            .map(
-              (r) =>
-                `<tr>${r
-                  .map((c) =>
-                    c.value !== undefined
-                      ? `<td class="num">${esc(c.text)}</td>`
-                      : `<td${isCode(c.text) ? ' class="date"' : ''}>${own(c.text)}</td>`,
-                  )
-                  .join('')}</tr>`,
-            )
-            .join('')
-        : `<tr><td class="muted" colspan="${s.columns.length}">${esc(noneLabel)}</td></tr>`;
+      const rows = s.rows
+        .map(
+          (r) =>
+            `<tr>${r
+              .map((c) =>
+                c.value !== undefined
+                  ? `<td class="num">${esc(c.text)}</td>`
+                  : `<td${isCode(c.text) ? ' class="date"' : ''}>${own(c.text)}</td>`,
+              )
+              .join('')}</tr>`,
+        )
+        .join('');
       return `<h2>${esc(s.heading)}</h2><table${s.columns.length > 8 ? ' class="wide"' : ''}><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
     })
     .join('');
