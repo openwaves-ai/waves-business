@@ -1,6 +1,7 @@
 export * from './tags';
 export * from './capital';
 export * from './phase4';
+export * from './managerBudget';
 export * from './memberSites';
 export * from './vendors';
 export * from './clients';

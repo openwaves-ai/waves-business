@@ -8,6 +8,7 @@ import Link from 'next/link';
 import {
   companyStatement,
   dashboardStats,
+  managerBudget,
   MutationKind,
   poolBalance,
   RequestIds,
@@ -109,8 +110,7 @@ function AdminHome({ groupId, manager = false }: { groupId: string; manager?: bo
     () => (manager && me ? poolBalance(view.entries, me.id) : null),
     [manager, view.entries, me],
   );
-  const given = pool ? pool.advances + pool.reimbursed + pool.wages + pool.companySpend : 0n;
-  const budget = pool ? pool.allocated + pool.adjusted - pool.returned : 0n;
+  const { budget, given } = pool ? managerBudget(pool, left) : { budget: 0n, given: 0n };
   const awaiting = awaitingApprovals(view);
   // Nobody added and nothing recorded: every figure would be a zero.
   const fresh = !manager && team.length === 0 && view.entries.length === 0;
