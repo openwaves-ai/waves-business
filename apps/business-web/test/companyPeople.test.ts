@@ -5,7 +5,12 @@ import {
   employeeIdHolder,
   isEmploymentDate,
 } from '../src/lib/company/employment';
-import { asEmploymentType, listPeople, DEFAULT_PEOPLE_VIEW } from '../src/lib/company/people';
+import {
+  asEmploymentType,
+  listPeople,
+  managerBalances,
+  DEFAULT_PEOPLE_VIEW,
+} from '../src/lib/company/people';
 
 const m = (o: object) =>
   ({ id: 'a', role: 'member', manager_id: null, left_at: null, ...o }) as never;
@@ -31,5 +36,31 @@ describe('company ports', () => {
     ] as never;
     expect(listPeople(rows, DEFAULT_PEOPLE_VIEW, '').map((r) => r.name)).toEqual(['A', 'B']);
     expect(asEmploymentType('x')).toBeNull();
+  });
+});
+
+describe('managerBalances', () => {
+  it('takes what was paid to vendors out of the cash a manager holds', () => {
+    const entries = [
+      { id: 'a', memberId: 'm', kind: 'allocation', amount: 100000n, status: 'approved' },
+      { id: 'b', memberId: 'n', kind: 'allocation', amount: 50000n, status: 'approved' },
+    ] as never;
+    const line = (id: string, kind: string, amount: bigint, fundingManagerId: string | null) => ({
+      id,
+      kind,
+      amount,
+      fundingManagerId,
+      status: 'approved',
+    });
+    const lines = [
+      line('1', 'payment', 50125n, 'm'),
+      line('2', 'advance', 9875n, 'm'),
+      line('3', 'payment', 60000n, 'n'),
+      line('4', 'payment', 700n, null),
+    ] as never;
+    const map = managerBalances(entries, ['m', 'n', 'x'], lines);
+    expect(map.get('m')).toEqual({ kind: 'owesCompany', amount: 40000n });
+    expect(map.get('n')).toEqual({ kind: 'companyOwes', amount: 10000n });
+    expect(map.get('x')).toEqual({ kind: 'settled', amount: 0n });
   });
 });
