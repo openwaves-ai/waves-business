@@ -35,6 +35,7 @@ export function claimFileName(
   to: string,
 ): string {
   const what = name?.trim() || (from === to ? from : `${from} to ${to}`);
-  const safe = `${prefix} - ${what}`.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').slice(0, 100);
+  // A file name holds 255 bytes, and a Tamil or Hindi letter takes three.
+  const safe = `${prefix} - ${what}`.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').slice(0, 80);
   return `${safe}.pdf`;
 }

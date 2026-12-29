@@ -3,8 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker, { DateTimePickerAndroid } from '@/components/standard/DatePicker';
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import * as FileSystem from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
 import { Linking, Platform, Pressable, ScrollView, Share, View } from 'react-native';
 import {
   ltrText,
@@ -57,32 +55,18 @@ import { useDialog } from '@/lib/dialog';
 import { closingStamp, docTimeline } from '@/lib/docTimeline';
 import { dateFrom, isoDate, printDate, showDate, showTime } from '@/lib/expenseDay';
 import { router, useGoBack } from '@/lib/navigation';
-import { printAvailable, printHtml, printHtmlToFile } from '@/lib/print';
+import { printAvailable, printHtml } from '@/lib/print';
+import { shareHtmlAsPdf } from '@/lib/vendorPdf';
 import { dateTimeFormat } from '@/lib/dateTimeFormat';
 
 export async function shareCompanyDocPdf(
   doc: MirrorCompanyDoc,
   options: CompanyDocPdfOptions,
 ): Promise<boolean> {
-  if (!printAvailable()) return false;
-  const uri = await printHtmlToFile(renderCompanyDocHtml(doc, options));
-  if (!uri) return false;
-  const file = new FileSystem.File(uri);
-  try {
-    if (!(await Sharing.isAvailableAsync())) return false;
-    await Sharing.shareAsync(uri, {
-      mimeType: 'application/pdf',
-      UTI: 'com.adobe.pdf',
-      dialogTitle: docNumberLabel(doc.docType, doc.number),
-    });
-    return true;
-  } finally {
-    try {
-      if (file.exists) file.delete();
-    } catch {
-      /* Best-effort privacy cleanup. */
-    }
-  }
+  const typeName = doc.docType === 'estimate' ? options.labels.estimate : options.labels.bill;
+  const title = docTitle(typeName, doc.docType, doc.number);
+  // The client receives this name: "Bill BILL-0001 Lead Builders.pdf".
+  return shareHtmlAsPdf(renderCompanyDocHtml(doc, options), `${title} ${options.companyName}`);
 }
 
 export default function CompanyBillScreen() {
