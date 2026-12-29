@@ -5,8 +5,13 @@ import { useParams } from 'next/navigation';
 import * as XLSX from 'xlsx';
 
 import {
+  ledgerPayments,
+  ledgerRows,
+  ledgerWords,
   materialiseAttendance,
+  materialiseCompanyDocs,
   materialiseCompanyProjects,
+  materialiseVendors,
   materialiseWorkTasks,
 } from '@waves/core';
 
@@ -49,7 +54,8 @@ export default function CompanyExportPage() {
     [view.group],
   );
   const tagLabel = exportTagLabel(e, tags);
-  const labels = companyExportLabels(e, tagLabel);
+  const words = ledgerWords(locale);
+  const labels = companyExportLabels(e, tagLabel, locale);
 
   const run = () => {
     if (!view.me || !view.ready) return;
@@ -91,10 +97,32 @@ export default function CompanyExportPage() {
           t.company.common.someone,
         );
       const visible = (memberId: string) => view.isAdmin || memberId === view.me?.id;
+      const myId = view.me.id;
+      // The same limits as the vendor and bill screens: a manager has only their own.
+      const all = materialiseVendors(mirror, NO_QUEUE, {
+        groupId,
+        myMemberId: myId,
+        isVendor: view.isVendor,
+        isManager: view.isManager,
+      });
+      const vendors = all.vendors.filter((v) => view.isOwner || v.addedBy === myId);
+      const vendorIds = new Set(vendors.map((v) => v.id));
+      const ledger = ledgerRows({
+        vendors,
+        lines: all.lines.filter((l) => vendorIds.has(l.vendorId)),
+        docs: materialiseCompanyDocs(mirror, NO_QUEUE, {
+          groupId,
+          currency: view.currency,
+          viewerMemberId: myId,
+        }).filter((d) => view.isOwner || d.createdBy === myId),
+        from,
+        to,
+      });
       const companyModel = view.isAdmin
         ? buildCompanyExport({
             ...base,
             scope: 'admin',
+            ledger: report === 'payments' ? ledgerPayments(ledger) : ledger,
             employeeIds: new Map(
               view.members.map((m) => [m.id, (m as { employee_id?: string | null }).employee_id]),
             ),
@@ -122,6 +150,9 @@ export default function CompanyExportPage() {
                   columns: sec.columns.filter((_, i) => i !== drop),
                   rows: sec.rows.map((r) => r.filter((_, i) => i !== drop)),
                 },
+                ...companyModel.sections.filter(
+                  (x) => x.heading === words.vendors || x.heading === words.clients,
+                ),
               ]
             : [],
         };
@@ -216,6 +247,14 @@ export default function CompanyExportPage() {
     ['payments', e.exportPayments],
     ['tasks', e.exportTasks],
   ];
+  const about =
+    report === 'attendance' || report === 'tasks'
+      ? reports.find(([key]) => key === report)![1]
+      : !view.isAdmin
+        ? words.aboutOwn
+        : report === 'summary'
+          ? words.aboutSummary
+          : words.aboutPayments;
   const ranges: [Range, string][] = [
     ['month', e.periodMonth],
     ['last', e.periodLast],
@@ -250,7 +289,7 @@ export default function CompanyExportPage() {
         <p className="muted">{e.noAccess}</p>
       ) : (
         <section className="panel">
-          <p className="muted">{e.g_subtitle}</p>
+          <p className="muted">{about}</p>
           <p>
             <b>{view.name}</b> · {view.isAdmin ? e.summary : e.myStatement}
           </p>

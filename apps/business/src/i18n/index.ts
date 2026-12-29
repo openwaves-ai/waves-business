@@ -1184,8 +1184,6 @@ export interface UiStrings {
     workRepSite: string;
     workRepOverdue: string;
     workExportSub: string;
-    /** Under the title of the business statement export. */
-    exportStatementSub: string;
     exportPayments: string;
     exportTasks: string;
     workFileFormat: string;
@@ -4319,11 +4317,11 @@ const en: UiStrings = {
     exportFailed: 'Could not export your data. Please try again.',
     title: 'Export your data',
     format: 'Format',
-    json: 'JSON (lossless)',
+    json: 'JSON (most detail)',
     csv: 'CSV (spreadsheet)',
     pdf: 'PDF (printable)',
     whatToExport: 'What to export',
-    allMyGroups: 'All my groups',
+    allMyGroups: 'All my businesses',
     preparing: 'Preparing…',
     ready: 'Export ready',
     webNote: 'On web the file is written to the app cache; use a device to share it onward.',
@@ -4532,7 +4530,7 @@ const en: UiStrings = {
     subtitle: 'Keep your information private and your account safe.',
     requireShort: 'App lock',
     requireHint: 'Use Face ID, fingerprint or device PIN to open the app.',
-    footnoteShort: 'Your data is encrypted in transit and at rest on our servers.',
+    footnoteShort: 'Your data is encrypted in transit and at rest.',
     title: 'Security',
     appLock: 'App lock',
     unlockPrompt: 'Unlock Waves',
@@ -5120,7 +5118,6 @@ const en: UiStrings = {
     workRepSite: 'Per site',
     workRepOverdue: 'Overdue & completion',
     workExportSub: 'Get a report of your tasks in PDF or Excel.',
-    exportStatementSub: 'Get a complete statement of this business',
     exportPayments: 'Payments',
     exportTasks: 'Tasks',
     workFileFormat: 'File format',
@@ -6986,15 +6983,15 @@ const en: UiStrings = {
   },
   exportForm: {
     freeBadge: 'Exports are free.',
-    jsonSub: '(lossless)',
+    jsonSub: '(most detail)',
     csvSub: '(spreadsheet)',
     pdfSub: '(print friendly)',
-    everythingSub: 'Every business and group you are in, with all entries',
+    everythingSub: 'Every business you are in',
     oneGroup: 'One business',
     oneGroupSub: 'Only the one you select',
     includedTitle: 'What’s included?',
     includedBody:
-      'All expenses, who paid, who owed, settlements with their per-expense allocations, and the full activity trail.',
+      'JSON has your profile and, for each business, the entries, people, vendor accounts, leave and calendar you can see. CSV and PDF have the entries and vendor accounts only. Not in any of them yet: attendance, clients, estimates and client bills, orders, tasks, photos and files.',
     exportAction: 'Export data',
     pickGroup: 'Which business?',
   },
@@ -7744,17 +7741,17 @@ const en: UiStrings = {
       'Every table is behind row-level security in the database, so a request can only ever read rows your own account is entitled to — not a filter applied by the app, but a rule the database enforces. Receipt images sit in a private bucket reached through short-lived signed links. Crash reports are scrubbed of addresses, phone numbers, payment handles and keys before they leave the phone. In a business, what a member can see depends on the role they are given. You can require your fingerprint or face to open the app.',
     choicesTitle: 'What you can do',
     choicesBody:
-      'Export everything you have entered, at any time, in full fidelity and for free. Turn off any notification. Delete your account and the personal data in it. Export and deletion both live in Settings, and the export is offered again on the way out. Write to us with anything you want changed.',
+      'Export your profile and the entries, people, leave, calendar and vendor accounts you can see, at any time and for free. Attendance, clients, bills, tasks and files are not in that export yet. Turn off any notification. Delete your account and the personal data in it. Export and deletion both live in Settings, and the export is offered again on the way out. Write to us with anything you want changed.',
     couldNotSave: 'That did not save. Please try again in a moment.',
     analyticsTitle: 'How the app is used',
     analyticsBody:
       'If you agree, Waves Business counts how the app is used, so we can see what works and what does not. Nothing is counted before you agree. The switch on this page changes your answer at any time, and it takes effect at once.\n\nWhat is counted: the install, and on Android the campaign tag of the link it came from; the start of a sign-up; the name of each screen you open and the one before it, never which business or person it showed; that a business was created, an entry was saved by voice, or you moved to another business; and for each voice entry the speech service, its language, any error code, the time to the first word, and the maker and system version of the phone. Never what you typed, said or recorded.\n\nEach count carries a random install ID, your account, the kind of phone (Android or iPhone) and the app version. To stop abuse, the server also keeps a scrambled form of your internet address for about two days. The counts stay in our own database. They are not sold or sent to advertisers. Switching off stops new counts; earlier ones lose their link to you when you delete your account. The app shows no ads and does not read the advertising ID.\n\nCrash reports are separate from this switch. When the app crashes or a step fails, a report goes to Sentry with the error and where in the code it happened, the last screens and requests, the phone model and system version, the app version and your account ID. A sample of speed measurements is sent too. Emails, phone numbers, payment addresses and keys are removed on the phone first, and no picture of your screen is taken.',
     servicesTitle: 'Who else touches your data',
     servicesBody:
-      "Waves Business runs on Supabase — the database and sign-in, on servers we control. It shares its account system with the Waves app, so one sign-in works in both. Receipts, photos and files sit in Cloudflare R2. Crash reports go to Sentry, scrubbed of your details before they leave the phone. Phone sign-in codes are sent through Google Firebase or Twilio, email through Resend, push notifications through Expo, and subscriptions through RevenueCat. The app shows no ads. Your data is never sold. Voice: your phone's own speech service, from Google or Apple, turns what you say into text. Waves Business gets the text and never the recording. A photo of a receipt or a bill is stored and attached; it is not sent to an AI service.",
+      "Waves Business runs on Supabase, which holds the database and sign-in. It shares its account system with the Waves app, so one sign-in works in both. Receipts, photos and files sit in Cloudflare R2. Crash reports go to Sentry, scrubbed of your details before they leave the phone. Phone sign-in codes are sent through Google Firebase or Twilio, email through Resend, push notifications through Expo, and subscriptions through RevenueCat. The app shows no ads. Your data is never sold. Voice: your phone's own speech service, from Google or Apple, turns what you say into text. Waves Business gets the text and never the recording. A photo of a receipt or a bill is stored and attached; it is not sent to an AI service.",
     retentionTitle: 'How long we keep it',
     retentionBody:
-      "Your data stays while your account is open. Export or delete everything yourself, any time, from Settings. Some of what you leave behind survives deleting your account, and you should know it before you do. What you added to a business stays with that business — entries, bills, payments, attendance, notes and comments, and the images and files you added — because it is also that business's own record. Your profile name, photo, contact details and payment handles are removed, and you become an unnamed former member. A staff record the business typed about you stays with the business, and notifications and activity already written to other people can still carry the name you had at the time. And if you write an answer into the box asking why you are leaving, that answer is kept exactly as you typed it, with the link back to you removed. We also keep scrambled codes made from your email, phone number and device, so that free trials and limits cannot be restarted with a new account, and the app store's record of your subscriptions. Encrypted backups can hold deleted data for up to about 12 months. Nothing is kept for advertising.",
+      "Your data stays while your account is open. You can export records or delete your account yourself, any time, from Settings. Some of what you leave behind survives deleting your account, and you should know it before you do. What you added to a business stays with that business — entries, bills, payments, attendance, notes and comments, and the images and files you added — because it is also that business's own record. Your profile name, photo, contact details and payment handles are removed, and you become an unnamed former member. A staff record the business typed about you stays with the business, and notifications and activity already written to other people can still carry the name you had at the time. And if you write an answer into the box asking why you are leaving, that answer is kept exactly as you typed it, with the link back to you removed. We also keep scrambled codes made from your email, phone number and device, so that free trials and limits cannot be restarted with a new account, and the app store's record of your subscriptions. Encrypted backups can hold deleted data for up to about 12 months. Nothing is kept for advertising.",
     controlsSection: 'Your controls',
     blockedNone: 'None',
     policySection: 'How Waves protects you',
@@ -7770,7 +7767,7 @@ const en: UiStrings = {
       'No ads. App use is counted only if you agree, and you can stop at any time. Nothing records your screen.',
     retentionSummary:
       'Kept while your account is open. Business records stay on without your profile.',
-    choicesSummary: 'Export everything, mute anything, or delete your account.',
+    choicesSummary: 'Export your records, mute anything, or delete your account.',
     deviceTitle: 'On this phone',
     deviceSummary:
       'The ledger is sealed with a device key; settings and pending uploads are not. All cleared on sign-out.',

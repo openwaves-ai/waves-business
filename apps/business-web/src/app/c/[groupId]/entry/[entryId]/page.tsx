@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
   advanceRecovered,
+  entryPayer,
   flagsForEntry,
   materialiseCompanyProjects,
   reimbursedOn,
@@ -56,6 +57,7 @@ function Inner({ groupId, entryId }: { groupId: string; entryId: string }) {
   const paidOn = reimbursedOn(entry, view.entries);
   const flags = flagsForEntry(entry, view.entries, view.policies, view.receiptEntryIds);
   const blockFlag = flags.find((f) => f.effect === 'block');
+  const payer = entryPayer(entry);
   const ownerName = entry.paidByCompany ? s.companyPayer : memberName(owner, 'Someone');
   const status =
     entry.status === 'submitted'
@@ -95,7 +97,8 @@ function Inner({ groupId, entryId }: { groupId: string; entryId: string }) {
     ],
     [s.amount, fmt(entry.amount)],
     [s.date, entry.occurredOn],
-    [s.paidBy, entry.paidByCompany ? s.companyPayer : view.isAdmin ? ownerName : null],
+    [s.paidBy, payer === 'business' ? s.companyPayer : payer && view.isAdmin ? ownerName : null],
+    [s.employee, payer !== 'member' && !entry.paidByCompany && view.isAdmin ? ownerName : null],
     [s.site, projectName],
     [
       s.days,

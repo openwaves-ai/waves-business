@@ -11,8 +11,13 @@
 import {
   companyStatement,
   companySummary,
+  entryPayer,
   format,
+  ledgerSections,
+  ledgerTotals,
+  ledgerWords,
   ltrText,
+  sheetNames,
   toMajorString,
   withoutIsolates,
   type CompanyCell,
@@ -20,6 +25,7 @@ import {
   type CompanyExportModel,
   type CompanyStatementTotals,
   type CurrencyCode,
+  type ExportMoneyRow,
 } from '@waves/core';
 
 export {
@@ -67,7 +73,7 @@ export interface CompanyExportLabels {
   /** Entry kind (and expense category) as printed. */
   readonly kind: (entry: CompanyEntry) => string;
   readonly category: (key: string) => string;
-  readonly status: (entry: CompanyEntry) => string;
+  readonly status: (entry: Pick<CompanyEntry, 'status'>) => string;
   /** Totals rows in print order. */
   readonly totalRows: (totals: CompanyStatementTotals) => readonly (readonly [string, bigint])[];
   /** Sentence for a closing balance (employee statement). */
@@ -83,6 +89,8 @@ export type CompanyExportInput =
       readonly scope: 'admin';
       readonly names: ReadonlyMap<string, string>;
       readonly employeeIds?: ReadonlyMap<string, string | null | undefined>;
+      /** Vendor and client money in the period (`ledgerRows`), already limited to what the viewer may see. */
+      readonly ledger: readonly ExportMoneyRow[];
     };
 
 export function buildCompanyExport(
@@ -207,6 +215,7 @@ export function buildCompanyExport(
     };
   }
 
+  const words = ledgerWords(locale);
   const summary = companySummary(input.entries, { from: input.from, to: input.to });
   const name = (id: string): string => input.names.get(id) ?? '';
   const live = input.entries
@@ -249,10 +258,10 @@ export function buildCompanyExport(
       {
         heading: labels.totals,
         columns: ['', labels.colAmount],
-        rows: labels
-          .totalRows(totals)
-          .filter(([, value]) => value !== 0n)
-          .map(([label, value]) => [text(label), cell(value)]),
+        rows: [
+          ...labels.totalRows(totals).filter(([, value]) => value !== 0n),
+          ...ledgerTotals(input.ledger, words),
+        ].map(([label, value]) => [text(label), cell(value)]),
       },
       {
         heading: labels.byCategory,
@@ -287,7 +296,11 @@ export function buildCompanyExport(
         rows: live.map((entry) => [
           text(entry.occurredOn),
           text(entry.paidByCompany ? '' : name(entry.memberId)),
-          text(entry.paidByCompany ? labels.companyPayer : name(entry.memberId)),
+          text(
+            { business: labels.companyPayer, member: name(entry.memberId), none: '' }[
+              entryPayer(entry) ?? 'none'
+            ],
+          ),
           text(labels.kind(entry)),
           text(labels.status(entry)),
           cell(entry.amount),
@@ -296,6 +309,21 @@ export function buildCompanyExport(
           text(entry.paidByCompany ? '' : input.employeeIds?.get(entry.memberId)),
         ]),
       },
+      ...ledgerSections(
+        input.ledger,
+        words,
+        {
+          date: labels.colDate,
+          vendor: labels.colVendor,
+          type: labels.colType,
+          status: labels.colStatus,
+          number: labels.colInvoice,
+          amount: labels.colAmount,
+          statusOf: (status) =>
+            labels.status({ status: status === 'pending' ? 'submitted' : status }),
+        },
+        cell,
+      ),
     ],
   };
 }
@@ -347,9 +375,10 @@ export function companyExportSheets(
       ],
     },
   ];
-  for (const section of model.sections) {
+  const names = sheetNames(['Summary', ...model.sections.map((x) => x.heading)]);
+  for (const [i, section] of model.sections.entries()) {
     sheets.push({
-      name: (section.heading.replace(/[\\/?*:[\]]/g, ' ').trim() || 'Report').slice(0, 31),
+      name: names[i + 1]!,
       rows: [
         [section.heading],
         [...section.columns],
