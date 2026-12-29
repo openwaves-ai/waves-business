@@ -1,8 +1,9 @@
 /**
- * The ready-made tags (core `INDUSTRY_PACKS`) and their units in the page's language, by their
- * English label. Only what is shown changes: a business stores the English label and the key.
+ * The ready-made tags (`INDUSTRY_PACKS`), their units and the starter leave types in every
+ * language, shared by the phone and the web. Only what is shown changes: a business stores the
+ * English name and the key.
  */
-import { INDUSTRY_PACKS, type CompanyTag } from '@waves/core';
+import { INDUSTRY_PACKS, type CompanyTag } from './tags';
 
 export interface TagWords {
   readonly labels: Readonly<Record<string, string>>;
@@ -12,12 +13,12 @@ export interface TagWords {
 const packs = Object.values(INDUSTRY_PACKS).flat();
 const same = (words: readonly string[]) => Object.fromEntries(words.map((w) => [w, w]));
 
-export const tagWordsEn: TagWords = {
+const tagWordsEn: TagWords = {
   labels: same(packs.map((p) => p.label)),
   units: same(packs.flatMap((p) => (p.unit ? [p.unit] : []))),
 };
 
-export const tagWordsHi: TagWords = {
+const tagWordsHi: TagWords = {
   labels: {
     Diesel: 'डीज़ल',
     Petrol: 'पेट्रोल',
@@ -82,7 +83,7 @@ export const tagWordsHi: TagWords = {
   },
 };
 
-export const tagWordsTa: TagWords = {
+const tagWordsTa: TagWords = {
   labels: {
     Diesel: 'டீசல்',
     Petrol: 'பெட்ரோல்',
@@ -147,7 +148,7 @@ export const tagWordsTa: TagWords = {
   },
 };
 
-export const tagWordsAr: TagWords = {
+const tagWordsAr: TagWords = {
   labels: {
     Diesel: 'ديزل',
     Petrol: 'بنزين',
@@ -212,6 +213,13 @@ export const tagWordsAr: TagWords = {
   },
 };
 
+export const TAG_WORDS = {
+  en: tagWordsEn,
+  hi: tagWordsHi,
+  ta: tagWordsTa,
+  ar: tagWordsAr,
+} as const satisfies Record<string, TagWords>;
+
 const own = (map: Readonly<Record<string, string>>, word: string): string | undefined =>
   Object.hasOwn(map, word) ? map[word] : undefined;
 
@@ -224,3 +232,25 @@ export const presetTagLabel = (words: TagWords, tag: CompanyTag): string =>
 
 export const tagUnitLabel = (words: TagWords, unit: string): string =>
   own(words.units, unit) ?? unit;
+
+export interface LeaveTypeNames {
+  readonly casual: string;
+  readonly sick: string;
+  readonly earned: string;
+}
+
+export const LEAVE_TYPE_NAMES = {
+  en: { casual: 'Casual', sick: 'Sick', earned: 'Earned' },
+  hi: { casual: 'आकस्मिक', sick: 'बीमारी', earned: 'अर्जित' },
+  ta: { casual: 'தற்செயல் விடுப்பு', sick: 'நோய் விடுப்பு', earned: 'ஈட்டிய விடுப்பு' },
+  ar: { casual: 'عارضة', sick: 'مرضية', earned: 'مكتسبة' },
+} as const satisfies Record<string, LeaveTypeNames>;
+
+/** A starter leave type in the reader's language; a name somebody typed stays as it is. */
+export function leaveTypeLabel(name: string, names: LeaveTypeNames): string {
+  const key = name
+    .trim()
+    .toLowerCase()
+    .replace(/ leave$/, '');
+  return key === 'casual' || key === 'sick' || key === 'earned' ? names[key] : name;
+}

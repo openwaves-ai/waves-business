@@ -1,10 +1,10 @@
 'use client';
 
 /** Inline panels for the calendar's forms (the phone's sheets). Each remounts per open via `key`. */
+import { leaveTypeLabel } from '@waves/core';
 import { useState } from 'react';
 
 import type { MirrorEvent, MirrorHoliday, MirrorLeave } from '@/lib/company/calendar';
-import { leaveTypeLabel } from '@/lib/company/leaveTypeLabel';
 import { useCalendar, useCalendarAccess, useCalendarActions } from '@/lib/company/calendar';
 import { useCalendarStrings } from '@/lib/company/useCompanyStrings';
 import { memberName, todayIso, useCompanyView } from '@/lib/company/view';
@@ -350,7 +350,7 @@ export function LeaveForm({
               : check && !check.ok
                 ? s.leaveOverBalance
                     .replace('{n}', daysText(Math.max(0, check.available)))
-                    .replace('{type}', check.type.name)
+                    .replace('{type}', leaveTypeLabel(check.type.name, s.leaveTypeNames))
                 : null;
   return (
     <Panel
@@ -401,8 +401,8 @@ export function LeaveForm({
             return (
               <option key={x.id} value={x.id}>
                 {left === undefined
-                  ? leaveTypeLabel(x.name, s)
-                  : `${leaveTypeLabel(x.name, s)} · ${s.leaveLeft.replace('{n}', daysText(left))}`}
+                  ? leaveTypeLabel(x.name, s.leaveTypeNames)
+                  : `${leaveTypeLabel(x.name, s.leaveTypeNames)} · ${s.leaveLeft.replace('{n}', daysText(left))}`}
               </option>
             );
           })}

@@ -3,7 +3,7 @@ import { randomUUID } from 'expo-crypto';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker, { DateTimePickerAndroid } from '@/components/standard/DatePicker';
 import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { leaveDays } from '@waves/core';
+import { leaveTypeLabel, leaveDays } from '@waves/core';
 import { Button, Callout, Chip, iconSize, Row, Sheet, Text, Toggle, useTheme } from '@waves/ui';
 import { FieldLabel, SelectField } from '@/components/company/EntryForm';
 import { birthdayToDate, dateToBirthday, formatBirthday, type Birthday } from '@/lib/birthday';
@@ -36,7 +36,6 @@ import { todayIso } from '@/data/personal';
 import { displayName, isGhost } from '@/data/types';
 import { fill, plural, useStrings } from '@/i18n';
 import { useToast } from '@/lib/toast';
-import { leaveTypeLabel } from '@/lib/leaveTypeLabel';
 
 type Kind = 'holiday' | 'event' | 'leave-request' | 'leave-record' | 'dates';
 type Props = { groupId: string; visible: boolean; onClose: () => void };
@@ -688,7 +687,7 @@ function LeaveFormSheetInner({
                         t.calendar.leaveDayCount,
                       ),
                     )
-                    .replace('{type}', leaveTypeLabel(check.type.name, t))
+                    .replace('{type}', leaveTypeLabel(check.type.name, t.calendar.leaveTypeNames))
                 : null;
   return (
     <FormSheet visible={visible} onClose={onClose}>
@@ -765,8 +764,8 @@ function LeaveFormSheetInner({
               key={x.id}
               label={
                 left === undefined
-                  ? x.name
-                  : `${x.name} · ${t.calendar.leaveLeft.replace('{n}', daysText(left))}`
+                  ? leaveTypeLabel(x.name, t.calendar.leaveTypeNames)
+                  : `${leaveTypeLabel(x.name, t.calendar.leaveTypeNames)} · ${t.calendar.leaveLeft.replace('{n}', daysText(left))}`
               }
               selected={typeId === x.id}
               onPress={() => setType(x.id)}
@@ -873,12 +872,13 @@ function LeaveDecisionSheetInner({
           : `${showDate(leave.startDay, locale)} – ${showDate(leave.endDay, locale)}`}
       </Text>
       <Text>
-        {typeName ??
-          (leave.kind === 'casual'
+        {typeName !== undefined
+          ? leaveTypeLabel(typeName, t.calendar.leaveTypeNames)
+          : leave.kind === 'casual'
             ? t.calendar.leaveCasual
             : leave.kind === 'sick'
               ? t.calendar.leaveSick
-              : t.calendar.leaveOther)}
+              : t.calendar.leaveOther}
         {leave.halfDay ? ` · ${t.calendar.halfDay}` : ''}
         {` · ${plural(locale, Math.round(leaveDays(leave) * 100) / 100, t.calendar.leaveDayCount)}`}
       </Text>
@@ -893,7 +893,7 @@ function LeaveDecisionSheetInner({
                 t.calendar.leaveDayCount,
               ),
             )
-            .replace('{type}', leaveTypeLabel(check.type.name, t))}
+            .replace('{type}', leaveTypeLabel(check.type.name, t.calendar.leaveTypeNames))}
         </Callout>
       ) : null}
       {leave.reason ? <Text>{leave.reason}</Text> : null}

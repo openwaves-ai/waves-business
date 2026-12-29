@@ -6,7 +6,7 @@
 
 import { Pressable, View } from 'react-native';
 
-import { leaveDays } from '@waves/core';
+import { leaveTypeLabel, leaveDays } from '@waves/core';
 import { Text, useTheme } from '@waves/ui';
 
 import { StandardCard } from '@/components/standard';
@@ -70,12 +70,13 @@ export function UpcomingTimeOff({
         const type = types.find((x) => x.id === l.leaveTypeId)?.name;
         const who = company ? members.find((m) => m.id === l.memberId) : null;
         const name =
-          type ??
-          (l.kind === 'casual'
-            ? t.calendar.leaveCasual
-            : l.kind === 'sick'
-              ? t.calendar.leaveSick
-              : t.calendar.leaveOther);
+          type !== undefined
+            ? leaveTypeLabel(type, t.calendar.leaveTypeNames)
+            : l.kind === 'casual'
+              ? t.calendar.leaveCasual
+              : l.kind === 'sick'
+                ? t.calendar.leaveSick
+                : t.calendar.leaveOther;
         const range =
           l.startDay === l.endDay ? date(l.startDay) : `${date(l.startDay)} – ${date(l.endDay)}`;
         return (

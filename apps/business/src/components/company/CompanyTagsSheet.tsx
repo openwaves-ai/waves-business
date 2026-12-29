@@ -17,7 +17,10 @@ import { useRowAnchors } from '@/lib/useOverflowAnchor';
 
 export interface TagRow {
   readonly key: string;
+  /** The name as drawn, in the reader's language. */
   readonly label: string;
+  /** The name as stored: what renaming starts from, so a translation is never saved. */
+  readonly storedLabel: string;
   readonly unit?: string | null;
   readonly hidden: boolean;
   /** Who added it, already resolved to a name. */
@@ -67,7 +70,7 @@ export function CompanyTagsSheet({
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? rows.filter((r) => r.label.toLowerCase().includes(q)) : rows;
+    return q ? rows.filter((r) => `${r.label} ${r.storedLabel}`.toLowerCase().includes(q)) : rows;
   }, [rows, query]);
 
   const input = {
@@ -216,7 +219,7 @@ export function CompanyTagsSheet({
                   label: t.company.tagRename,
                   onPress: () => {
                     setEditing(menuRow.key);
-                    setEditText(menuRow.label);
+                    setEditText(menuRow.storedLabel);
                   },
                 },
                 {

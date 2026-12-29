@@ -1,5 +1,5 @@
 /** ta translation of the company space and the Me page (generated once, edit freely). */
-import { tagWordsTa } from './lib/company/tagWords';
+import { TAG_WORDS } from '@waves/core';
 import type { CompanyStrings } from './i18n-company';
 import { pagesTa } from './i18n-company-pages-ta';
 import type { MeStrings } from './i18n-me';
@@ -1030,7 +1030,7 @@ export const companyTa: CompanyStrings = {
       workExport: 'அறிக்கை ஏற்றுமதி',
       workExportRange: 'காலம்',
       workReportType: 'அறிக்கை வகை',
-      tagWords: tagWordsTa,
+      tagWords: TAG_WORDS.ta,
       catMaterials: 'பொருட்கள்',
       catRepairs: 'பழுதுபார்ப்பு',
       catRent: 'வாடகை',

@@ -2,6 +2,7 @@
 import {
   companyTagLabel,
   ledgerWords,
+  presetTagLabel,
   reimbursedOn,
   type CompanyEntry,
   type CompanyTag,
@@ -9,7 +10,6 @@ import {
 
 import { fill, type STRINGS_BY_LANGUAGE } from '@/i18n';
 import type { CompanyExportLabels } from '@/lib/company/export';
-import { presetTagLabel } from '@/lib/company/tagWords';
 
 type ExportStrings = (typeof STRINGS_BY_LANGUAGE)['en']['company']['docs']['export'];
 

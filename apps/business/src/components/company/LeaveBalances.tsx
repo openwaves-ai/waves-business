@@ -3,6 +3,7 @@
  * still available. The employee sees their own on their home; the owner sees a member's on that member's profile.
  */
 
+import { leaveTypeLabel } from '@waves/core';
 import { View } from 'react-native';
 
 import { useTheme } from '@waves/ui';
@@ -10,7 +11,6 @@ import { useTheme } from '@waves/ui';
 import { ListCard, ListItem, SectionHeader } from '@/components/standard';
 import { daysText, useLeaveBalances } from '@/data/companyLeave';
 import { plural, useStrings } from '@/i18n';
-import { leaveTypeLabel } from '@/lib/leaveTypeLabel';
 
 export function LeaveBalanceCard({
   groupId,
@@ -35,7 +35,7 @@ export function LeaveBalanceCard({
             <ListItem
               key={type.id}
               divider={i > 0}
-              title={leaveTypeLabel(type.name, t)}
+              title={leaveTypeLabel(type.name, t.calendar.leaveTypeNames)}
               subtitle={[
                 `${t.calendar.leaveEarned} ${daysText(earned)}`,
                 `${t.calendar.leaveTaken} ${daysText(balance.used)}`,

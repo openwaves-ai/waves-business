@@ -8,8 +8,8 @@ import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { groupDistanceUnit } from '@/lib/company/distanceUnit';
 import { categoryName } from '@/lib/company/labels';
-import { tagUnitLabel } from '@/lib/company/tagWords';
 import {
+  tagUnitLabel,
   allowanceAmount,
   BUILTIN_COMPANY_TAGS,
   evaluateCompanyPolicies,
