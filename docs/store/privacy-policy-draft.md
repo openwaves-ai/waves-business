@@ -117,7 +117,7 @@ data when it is needed to run or repair the service, or to act on a complaint ab
 | Twilio                                    | Sign-in codes by text message or WhatsApp                                             |
 | Resend                                    | Email, such as sign-in codes                                                          |
 | Google and Apple sign-in                  | If you choose to sign in with them                                                    |
-| `<EXPO, IF USED>`, Google and Apple push  | Notifications                                                                         |
+| Expo, Google and Apple push               | Notifications                                                                         |
 | Google Play, App Store and RevenueCat     | Purchases. RevenueCat receives your account ID and the ID of the business you buy for |
 | Sentry                                    | Crash and performance reports                                                         |
 | Google Maps, Apple Maps and OpenStreetMap | The map, only when you add a place to a claim                                         |
@@ -236,7 +236,7 @@ The owner or the consoles must answer these before the policy is published.
 5. The region and settings of Cloudflare, Sentry, Resend, Twilio, Firebase and RevenueCat, and whether a data
    processing agreement is signed with each. Also that each one stores the data encrypted, as the draft says.
 6. Crash reports for 90 days and email logs for up to a year. Both come from the Waves policy, not from code.
-7. Whether push will use Expo (open decision), and where the web app will be hosted.
+7. Where the web app will be hosted. (Push goes through Expo: decided on 2026-12-29.)
 8. Whether the phone's speech service sends sound to Google or Apple. It depends on the phone and its settings;
    the app does not force on-phone recognition.
 9. Who in the team can open live data, and whether that is logged.

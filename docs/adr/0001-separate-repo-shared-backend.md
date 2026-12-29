@@ -22,8 +22,10 @@ from `dmadan86/waves`.
    lands there first. Two repos migrating one database would break both apps.
 4. **The app has its own identity**: `app.waves.business`, URL scheme `wavesbusiness`. It still
    understands `waves://` links, because the shared backend sends those in pushes.
-5. **Over-the-air updates are off.** The snapshot pointed at the Waves update server, which
-   would have replaced this app with Waves. Turn updates on only with a channel of its own.
+5. **Business has its own over-the-air updates** (owner decision, 2026-12-29; they were off before,
+   because the snapshot pointed at the Waves update server, which would have replaced this app with
+   Waves). Self-hosted and signed like those of Waves, but with its own function `business-ota`,
+   bucket, signing key, runtime names and secrets. See [ota.md](../ota.md).
 
 6. **Business only.** The app opens on the company list. Groups, personal money, family, rentals,
    vehicles, Ask Waves, encrypted backup and statement import were removed. The web app keeps
@@ -53,7 +55,8 @@ from `dmadan86/waves`.
 - Supabase: allow `wavesbusiness://auth` as a redirect URL, or browser sign-in cannot return.
 - Firebase: register `app.waves.business` (and `.preview`, `.debug`) and add the config files.
 - Apple and Google: register the app id, its app group, iCloud container and extension ids.
-- EAS: not used. Store builds run on GitHub Actions; see [release.md](../release.md).
+- EAS: no builds and no updates there. The Expo project `waves-business` is for notifications only.
+  Store builds run on GitHub Actions; see [release.md](../release.md).
 - Links: `app.json` and `lib/webUrl.ts` still use `app.wavs.co.in`, so company invites open the
   Waves site. Switch both when `business.openwaves.ai` is live.
 - Web: create the hosting project for `apps/business-web` with the same Supabase variables.

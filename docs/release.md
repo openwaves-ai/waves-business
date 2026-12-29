@@ -7,16 +7,19 @@ Waves Business (`app.waves.business`) is a separate app from Waves (`app.waves.m
 signing keys, store entries and ids. Never copy a Waves value into this repo or its secrets. The database
 and the Apple team are shared.
 
-Store builds run on GitHub Actions. **EAS is not used and there is no Expo project** (owner decision,
-2026-12-29).
+Store builds run on GitHub Actions. **EAS builds and EAS Update are not used.** There is an Expo project of our own, for
+notifications only (owner decision, 2026-12-29).
 
 | Workflow              | Makes, as an artifact kept 7 days | Uploads only when ticked                                              |
 | --------------------- | --------------------------------- | --------------------------------------------------------------------- |
 | `android-release.yml` | Signed bundle (AAB)               | `upload_to_play`: Play internal testing, as a draft unless you choose |
 | `ios-build.yml`       | Signed IPA                        | `upload_to_testflight`: App Store Connect. Review is started by hand  |
 
-Both start by hand only (`workflow_dispatch`), and an upload runs from `main` only. There is no OTA
-workflow, and `updates.enabled` is `false` in `app.json`: OTA stays off until the owner turns it on.
+Both start by hand only (`workflow_dispatch`), and an upload runs from `main` only.
+
+Small repairs can later reach phones without a store build: [ota.md](ota.md). Business has its own update server,
+bucket and signing key for that. The address and the certificate are part of the app, so they must be right in the
+**first** store version. A store build stops when the update settings are not those of Waves Business.
 
 The repository is public, so anybody signed in to GitHub can download an artifact. The files hold no
 private key: only what every installed copy of the app holds too, such as the Firebase file and the Maps
@@ -156,21 +159,25 @@ An App Store IPA cannot be installed from the file; TestFlight is the way to try
 
 ## Push notifications
 
-**Without an Expo project the server cannot send notifications to this app.** The app itself is fine: it
-sees that it has no `extra.eas.projectId`, registers no push token, and the notifications screen says push is
-not set up in this build. Reminders the phone makes itself and the Activity list keep working. The server
-sends through Expo's push service, which needs a token that names an Expo project.
+The server sends through Expo's push service, which passes a message on to Google or Apple. The free Expo project for
+that is `waves-business`, owner `dmadan86`; its id is in `app.json`. Nothing is built or updated there. Never use the
+Waves project: its tokens and keys belong to Waves.
 
-Two ways to get push:
+**No notification arrives until the project has the keys below.** The app stays quiet meanwhile. An Android build
+without the Firebase file sees that it cannot get a token, does not ask for permission, and says in Settings >
+Notifications that push is not set up. Reminders the phone makes itself and the Activity list keep working.
 
-1. **An Expo project used for push only (smallest, no code).** Free, and no build ever runs there. Create the
-   project, put its id in `app.json` under `extra.eas.projectId`, and give it the FCM service account and an
-   APNs key. Never use the Waves project id: its tokens and keys belong to Waves.
-2. **No Expo at all.** The app sends its FCM or APNs token instead (`getDevicePushTokenAsync`), and the server
-   function that sends notifications, in the Waves repo, learns to talk to FCM and Apple directly. That is
-   new server code, a place for the keys, and a way to tell the two kinds of token apart.
+At expo.dev, open the project > Project settings > Credentials:
 
-The owner decides. Do not promise notifications in the store text before one of them is done.
+1. **Android**: add the application identifier `app.waves.business`, then Service credentials > FCM V1 service account
+   key. Make the key in Google Cloud for the Firebase project that has `app.waves.business`: IAM > Service accounts, an
+   account of its own with the role "Firebase Cloud Messaging API Admin", then Keys > JSON.
+2. **iOS**: add the bundle identifier `app.waves.business`, then a push key: the `.p8` from developer.apple.com > Keys > new
+   key with Apple Push Notifications service, with its Key ID and the Team ID. A team can have two such keys. If both exist,
+   one can serve both apps; never revoke one.
+3. Test with one phone of each kind before the store text or the review notes promise notifications.
+
+Neither file belongs in the repository or on GitHub.
 
 ## The policy and deletion pages
 
