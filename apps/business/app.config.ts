@@ -37,11 +37,12 @@
  */
 
 import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 import linkHostSetting from './link-host.json';
+import ota from './ota-identity.json';
 
 /** The FCM config for this build, or nothing if this build has none. */
 function googleServicesFile(): string | undefined {
@@ -293,6 +294,66 @@ function assertLinkHost(): void {
   }
 }
 
+/** The update function on this computer, as a phone or the emulator reaches it. */
+const LOCAL_OTA_URL =
+  /^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2):\d{2,5}\/functions\/v1\/business-ota$/;
+
+/**
+ * Where this build looks for updates, and which updates it accepts.
+ *
+ * The channel is `production` for a store build and `preview` for every other one, so
+ * a test build never takes an update meant for the public. `OTA_CHANNEL` overrides it:
+ * the update workflow needs the production config without making a store build.
+ *
+ * `BUSINESS_OTA_URL` points one test build at the update function on this computer, and
+ * `BUSINESS_OTA_CERT` lets that build trust a throwaway certificate, so nobody needs the
+ * real signing key to try an update. A store build refuses both.
+ *
+ * The code started as a copy of Waves, so a merge could bring the Waves server, project or
+ * runtime back, and Waves would then replace this app on the phone. No build is made with
+ * any of them. See docs/ota.md.
+ */
+function withOwnUpdates(config: ExpoConfig): ExpoConfig {
+  const eas = (config.extra as { eas?: { projectId?: string } } | undefined)?.eas;
+  const wrong = Object.entries({
+    slug: [config.slug, ota.slug],
+    owner: [config.owner, ota.owner],
+    projectId: [eas?.projectId, ota.projectId],
+    'updates.url': [config.updates?.url, ota.url],
+  })
+    .filter(([, [actual, expected]]) => actual !== expected)
+    .map(([name, [actual]]) => `${name} is ${actual ?? 'missing'}`);
+  if (!/^business-[1-9]\d*$/.test(String(config.runtimeVersion)))
+    wrong.push(`runtimeVersion is ${String(config.runtimeVersion)}`);
+  const localUrl = process.env.BUSINESS_OTA_URL;
+  const localCert = process.env.BUSINESS_OTA_CERT;
+  const channel = process.env.OTA_CHANNEL || (isStoreBuild() ? 'production' : 'preview');
+  if (!ota.channels.includes(channel)) wrong.push(`the channel is ${channel}`);
+  if (localUrl && !LOCAL_OTA_URL.test(localUrl))
+    wrong.push('BUSINESS_OTA_URL is not the business-ota function on this computer');
+  if (localCert && !localUrl) wrong.push('BUSINESS_OTA_CERT is set without BUSINESS_OTA_URL');
+  if (isStoreBuild()) {
+    if (localUrl) wrong.push('a store build must not use BUSINESS_OTA_URL');
+    if (channel !== 'production') wrong.push('a store build must use the production channel');
+  }
+  if (wrong.length > 0) {
+    throw new Error(
+      `Build stopped: these are not the update settings of Waves Business: ${wrong.join(', ')}. ` +
+        'See docs/ota.md.',
+    );
+  }
+  return {
+    ...config,
+    updates: {
+      ...config.updates,
+      url: localUrl || ota.url,
+      requestHeaders: { ...config.updates?.requestHeaders, 'expo-channel-name': channel },
+      // Expo joins this to the project folder, so an absolute path has to become a relative one.
+      ...(localCert ? { codeSigningCertificate: relative(__dirname, resolve(localCert)) } : {}),
+    },
+  };
+}
+
 /** `app.json` names the built-in host in several places; point all of them at `linkHost()`. */
 function withLinkHost(config: ExpoConfig): ExpoConfig {
   const host = linkHost();
@@ -367,21 +428,7 @@ export default ({ config: fromAppJson }: ConfigContext): ExpoConfig => {
   const base = withLinkHost(fromAppJson as ExpoConfig);
   assertNoAds(base);
 
-  // Which OTA channel this binary asks for (`ota/<runtime>/<channel>/...` in the
-  // update bucket). EAS cloud builds name their profile, so a preview build and
-  // a store build get different updates; a local build keeps app.json's value.
-  const channel =
-    process.env.OTA_CHANNEL ||
-    process.env.EAS_BUILD_PROFILE ||
-    base.updates?.requestHeaders?.['expo-channel-name'] ||
-    'production';
-  const config: ExpoConfig = {
-    ...base,
-    updates: {
-      ...base.updates,
-      requestHeaders: { ...base.updates?.requestHeaders, 'expo-channel-name': channel },
-    },
-  };
+  const config = withOwnUpdates(base);
 
   const services = googleServicesFile();
   if (!services) reportMissingGoogleServices();

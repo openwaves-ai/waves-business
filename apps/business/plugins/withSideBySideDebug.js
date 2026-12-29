@@ -41,6 +41,10 @@
  * it. Build it with `./gradlew assemblePreview`. Purchases never work in it: Play
  * only bills the application id it publishes.
  *
+ * It always asks for the `preview` updates, never for the public ones. When it is built
+ * against a server on this computer (`EXPO_PUBLIC_SUPABASE_URL` or `BUSINESS_OTA_URL` starts
+ * with `http://`), it may use plain http; a store build is another build type and never can.
+ *
  * To give the debug build push as well: add an Android app for `<package>.debug`
  * in the Firebase console and download the regenerated `google-services.json`
  * (it carries both clients) — the file written here is then redundant, and this
@@ -106,6 +110,20 @@ function sourceGoogleServices(projectRoot) {
   return existsSync(local) ? local : undefined;
 }
 
+/** The preview build's own manifest, merged over the main one. */
+function previewManifest(localServer) {
+  // The channel is written here too because `main` is shared with the release build type.
+  const cleartext = localServer
+    ? ' android:usesCleartextTraffic="true" tools:replace="android:usesCleartextTraffic"'
+    : '';
+  return `<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <application${cleartext}>
+    <meta-data android:name="expo.modules.updates.UPDATES_CONFIGURATION_REQUEST_HEADERS_KEY" android:value="{&quot;expo-channel-name&quot;:&quot;preview&quot;}" tools:replace="android:value" />
+  </application>
+</manifest>
+`;
+}
+
 module.exports = function withSideBySideDebug(config) {
   const withGradle = withAppBuildGradle(config, (gradleConfig) => {
     const contents = gradleConfig.modResults.contents;
@@ -144,12 +162,14 @@ module.exports = function withSideBySideDebug(config) {
           'utf8',
         );
 
-        // The update request header is baked into the manifest from EAS_BUILD_PROFILE, which local
-        // Gradle builds never set; the preview build type always asks for the preview channel.
         if (variant === 'preview') {
           writeFileSync(
             join(src, 'AndroidManifest.xml'),
-            `<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">\n  <application>\n    <meta-data android:name="expo.modules.updates.UPDATES_CONFIGURATION_REQUEST_HEADERS_KEY" android:value="{&quot;expo-channel-name&quot;:&quot;preview&quot;}" tools:replace="android:value" />\n  </application>\n</manifest>\n`,
+            previewManifest(
+              [modConfig.updates?.url, process.env.EXPO_PUBLIC_SUPABASE_URL].some((url) =>
+                /^http:/.test(url ?? ''),
+              ),
+            ),
             'utf8',
           );
         }
@@ -181,3 +201,4 @@ module.exports = function withSideBySideDebug(config) {
     },
   ]);
 };
+module.exports._internals = { previewManifest };
