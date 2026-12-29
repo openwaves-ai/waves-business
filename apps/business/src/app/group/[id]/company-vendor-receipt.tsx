@@ -88,7 +88,9 @@ export default function CompanyVendorReceiptScreen() {
       f.print,
     );
     try {
-      if (!(await shareHtmlAsPdf(html, `${s.receipt} ${receiptLabel(r.receiptNo)}`)))
+      if (
+        !(await shareHtmlAsPdf(html, `${s.receipt} ${receiptLabel(r.receiptNo)} ${company.name}`))
+      )
         setError(true);
     } catch {
       setError(true);

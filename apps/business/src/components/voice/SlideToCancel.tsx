@@ -83,7 +83,7 @@ export function SlideToCancel({ label, onCancel }: { label: string; onCancel: ()
       <Animated.View
         style={{
           position: 'absolute',
-          [rtl ? 'left' : 'right']: 4,
+          end: 4,
           width: KNOB,
           height: KNOB,
           borderRadius: KNOB / 2,

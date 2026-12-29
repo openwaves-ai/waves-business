@@ -1,7 +1,7 @@
 import { PlainHeader } from '@/components/standard/PlainHeader';
 import { LargeTitle, useCollapsingTitle } from '@/components/standard/CollapsingTitle';
 import { useEffect, useState } from 'react';
-import { AppState, Linking, ScrollView, View } from 'react-native';
+import { AppState, Linking, ScrollView, View, Platform } from 'react-native';
 
 import {
   Badge,
@@ -192,7 +192,9 @@ function ProfileForm() {
   const lockSummary = !lockReady
     ? undefined
     : !lockSupported
-      ? t.account.lockNoBiometrics
+      ? Platform.OS === 'ios'
+        ? t.lock.unsupported
+        : t.lock.unsupportedAndroid
       : lockEnabled
         ? t.account.lockOn.replace('{when}', describeGrace(graceSeconds, t, locale).toLowerCase())
         : t.account.lockOff;

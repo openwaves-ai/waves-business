@@ -183,7 +183,8 @@ export function VendorLedger({ groupId, vendorId }: { groupId: string; vendorId:
       f.print,
     );
     try {
-      if (!(await shareHtmlAsPdf(html, `${s.statementTitle} ${vendor.name}`))) setPdfError(true);
+      if (!(await shareHtmlAsPdf(html, `${s.statementTitle} ${vendor.name} ${company.name}`)))
+        setPdfError(true);
     } catch {
       setPdfError(true);
     }

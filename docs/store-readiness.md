@@ -35,6 +35,7 @@ The owner's checklist, in order and with links: [store/owner-steps.md](store/own
 - The account export holds attendance, clients, estimates and client bills, orders, tasks and files too (row 11).
 - A vendor receipt keeps its balance when an earlier entry is deleted. Today the balance on every later receipt
   of that vendor changes; adding or confirming an entry later does not change it.
+- The account screens store no name when the name is left blank. Today they store the word "You"; the apps hide it.
 
 ## Fixed in the code since 2026-12-26
 

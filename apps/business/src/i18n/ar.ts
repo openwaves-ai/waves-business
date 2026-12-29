@@ -483,6 +483,7 @@ export const ar: UiStrings = {
     subtitle: 'حافظ على خصوصية معلوماتك وأمان حسابك.',
     requireShort: 'قفل التطبيق',
     requireHint: 'استخدم Face ID أو بصمة الإصبع أو رمز PIN للجهاز لفتح التطبيق.',
+    requireHintAndroid: 'استخدم بصمة الإصبع أو فتح القفل بالوجه أو رمز PIN للجهاز لفتح التطبيق.',
     footnoteShort: 'بياناتك مشفّرة أثناء النقل وعند التخزين.',
     title: 'الأمان',
     appLock: 'قفل التطبيق',
@@ -491,6 +492,8 @@ export const ar: UiStrings = {
     turnOnPrompt: 'أكّد لتشغيل قفل التطبيق',
     turnOffPrompt: 'أكّد لإيقاف قفل التطبيق',
     unsupported: 'لم يتم إعداد Face ID أو بصمة الإصبع أو قفل الشاشة على هذا الجهاز.',
+    unsupportedAndroid:
+      'لم يتم إعداد بصمة الإصبع أو فتح القفل بالوجه أو قفل الشاشة على هذا الجهاز.',
     allowScreenshots: 'السماح بلقطات الشاشة',
     allowScreenshotsHint: 'عند الإيقاف تظهر لقطات الشاشة وتسجيلات الشاشة في Waves Business فارغة.',
     graceImmediate: 'فورًا',
@@ -743,7 +746,6 @@ export const ar: UiStrings = {
       'تغيّرت الكلمات بالفعل. أما إعادة الواجهة المعكوسة إلى اتجاهها فيقرره الهاتف عند بدء التطبيق، لذا يسري في المرة القادمة التي تفتحه فيها.',
     languageFooterNote:
       'لغة هاتفك هي الافتراضية، والاختيار هنا يغيّر Waves Business وحده. تبقى المبالغ والتواريخ تابعة لمكانك — قراءة التطبيق بالهندية في دبي لا تنقلك إلى الهند.',
-    lockNoBiometrics: 'لم يتم إعداد Face ID أو بصمة الإصبع أو قفل الشاشة على هذا الجهاز.',
     lockOn: 'قفل التطبيق مفعّل · يطلب التحقق {when}',
     lockOff: 'قفل التطبيق متوقف · يمكن لأي شخص يمسك هاتفك فتح Waves Business',
     signOutGuestHint: 'حساب الضيف هذا موجود على هذا الجهاز فقط',
@@ -1292,6 +1294,7 @@ export const ar: UiStrings = {
     tabOverview: 'نظرة عامة',
     tabManagers: 'المديرون',
     tabPayments: 'المدفوعات',
+    tabVendors: 'الموردون',
     tabMyTeam: 'فريقي',
     barPeople: 'الأشخاص',
     barPending: 'المعلّقة',

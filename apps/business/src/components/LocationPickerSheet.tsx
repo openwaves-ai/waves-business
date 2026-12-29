@@ -225,7 +225,8 @@ export function LocationPickerSheet({
                 onPress={(event) =>
                   onTapMap(event.nativeEvent.locationX, event.nativeEvent.locationY)
                 }
-                style={{ flex: 1, backgroundColor: theme.color.bg }}
+                // Tiles are placed from the physical left; a right-to-left screen would mirror the map.
+                style={{ flex: 1, backgroundColor: theme.color.bg, direction: 'ltr' }}
               >
                 {tiles.map((tile) => (
                   <Image

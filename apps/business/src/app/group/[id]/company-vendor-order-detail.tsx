@@ -76,7 +76,12 @@ export default function CompanyVendorOrderDetailScreen() {
         },
         f.print,
       );
-      if (!(await shareHtmlAsPdf(html, `${s.purchaseOrder} ${orderLabel(order.orderNo)}`)))
+      if (
+        !(await shareHtmlAsPdf(
+          html,
+          `${s.purchaseOrder} ${orderLabel(order.orderNo)} ${company.name}`,
+        ))
+      )
         setPdfError(true);
     } catch {
       setPdfError(true);
