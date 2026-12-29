@@ -11,7 +11,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import {
   Badge,
@@ -113,9 +113,10 @@ export default function LockSettingsScreen() {
       leading={tile(glyph)}
       title={title}
       subtitle={value}
-      trailing={
-        <Row style={{ gap: theme.spacing.sm }}>
-          {verified ? (
+      // Under the address, which needs the whole width of the row.
+      footer={
+        verified ? (
+          <Row>
             <Badge
               label={t.lock.verified}
               tone="positive"
@@ -123,10 +124,10 @@ export default function LockSettingsScreen() {
                 <Ionicons name="checkmark-circle" size={iconSize.sm} color={color} />
               )}
             />
-          ) : null}
-          {chevron}
-        </Row>
+          </Row>
+        ) : null
       }
+      trailing={chevron}
       onPress={() => router.push(settingsRoute('/settings/account', space) as never)}
     />
   );
@@ -147,9 +148,9 @@ export default function LockSettingsScreen() {
             <ListRow
               leading={tile('finger-print-outline')}
               title={t.lock.requireShort}
-              subtitle={t.lock.requireHint}
+              subtitle={Platform.OS === 'ios' ? t.lock.requireHint : t.lock.requireHintAndroid}
               titleLines={2}
-              subtitleLines={3}
+              subtitleLines={0}
               trailing={
                 <Toggle
                   value={enabled}
@@ -160,7 +161,11 @@ export default function LockSettingsScreen() {
               }
               divider
             />
-            {!supported ? <Badge label={t.lock.unsupported} /> : null}
+            {!supported ? (
+              <Text variant="caption" tone="muted">
+                {Platform.OS === 'ios' ? t.lock.unsupported : t.lock.unsupportedAndroid}
+              </Text>
+            ) : null}
             {!supported ? (
               <Button
                 label={t.location.openSettings}

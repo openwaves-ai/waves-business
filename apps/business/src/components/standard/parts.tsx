@@ -497,7 +497,7 @@ export function ListRow({
   divider?: boolean;
   /** A control at the right-hand end (a toggle, a pill, a menu button), in place of the chevron. */
   trailing?: ReactNode;
-  /** How many lines the subtitle may take before it is cut; one by default. */
+  /** How many lines the subtitle may take before it is cut; one by default, 0 for all of it. */
   subtitleLines?: number;
   /** Draw the subtitle in the negative colour (an overdue date). */
   subtitleNegative?: boolean;

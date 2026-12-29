@@ -236,14 +236,7 @@ export function CompanyMore({ groupId }: { groupId: string }) {
         ) : null}
         {shown.map((g) => (
           <View key={g.label} style={{ gap: GAP }}>
-            <SectionHeader
-              title={g.label}
-              trailing={
-                <Text variant="caption" tone="muted" numberOfLines={2} style={{ flexShrink: 1 }}>
-                  {g.sub}
-                </Text>
-              }
-            />
+            <SectionHeader title={g.label} subtitle={g.sub} />
             <ActionGrid>
               {g.tiles.map((tile) => (
                 <ActionTileButton

@@ -646,6 +646,8 @@ export interface UiStrings {
     unlockFallback: string;
     turnOnPrompt: string;
     turnOffPrompt: string;
+    requireHintAndroid: string;
+    unsupportedAndroid: string;
     unsupported: string;
     allowScreenshots: string;
     allowScreenshotsHint: string;
@@ -871,7 +873,6 @@ export interface UiStrings {
     restartNowUnmirror: string;
     restartBannerUnmirror: string;
     languageFooterNote: string;
-    lockNoBiometrics: string;
     lockOn: string;
     lockOff: string;
     signOutGuestHint: string;
@@ -1329,6 +1330,8 @@ export interface UiStrings {
     tabOverview: string;
     tabManagers: string;
     tabPayments: string;
+    /** The bottom bar only: a fifth of the screen wide. */
+    tabVendors: string;
     tabMyTeam: string;
     barPeople: string;
     barPending: string;
@@ -4527,6 +4530,7 @@ const en: UiStrings = {
     subtitle: 'Keep your information private and your account safe.',
     requireShort: 'App lock',
     requireHint: 'Use Face ID, fingerprint or device PIN to open the app.',
+    requireHintAndroid: 'Use a fingerprint, face unlock or device PIN to open the app.',
     footnoteShort: 'Your data is encrypted in transit and at rest.',
     title: 'Security',
     appLock: 'App lock',
@@ -4535,6 +4539,7 @@ const en: UiStrings = {
     turnOnPrompt: 'Confirm to turn on app lock',
     turnOffPrompt: 'Confirm to turn off app lock',
     unsupported: 'No Face ID, fingerprint or screen lock is set up on this device.',
+    unsupportedAndroid: 'No fingerprint, face unlock or screen lock is set up on this device.',
     allowScreenshots: 'Allow screenshots',
     allowScreenshotsHint:
       'Off: screenshots and screen recordings of Waves Business come out blank.',
@@ -4752,7 +4757,6 @@ const en: UiStrings = {
       'The words have changed already. Turning the mirrored layout back the other way is something the phone decides when the app starts, so it takes effect next time you open it.',
     languageFooterNote:
       "Your phone's language is the default, and choosing one here only changes Waves Business. Amounts and dates still follow where you are — reading the app in Hindi in Dubai does not move you to India.",
-    lockNoBiometrics: 'No Face ID, fingerprint or screen lock is set up on this device.',
     lockOn: 'App lock on · asks {when}',
     lockOff: 'App lock off · anyone holding your phone can open Waves Business',
     signOutGuestHint: 'This guest account lives on this device only',
@@ -5261,6 +5265,7 @@ const en: UiStrings = {
     tabOverview: 'Overview',
     tabManagers: 'Managers',
     tabPayments: 'Payments',
+    tabVendors: 'Vendors',
     tabMyTeam: 'My team',
     barPeople: 'People',
     barPending: 'Pending',

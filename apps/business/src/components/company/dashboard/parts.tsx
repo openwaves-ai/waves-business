@@ -466,7 +466,7 @@ function Stat({
       >
         <Ionicons name={icon} size={iconSize.base} color={ink} />
       </View>
-      <Text variant="caption" style={[SMALL, { minHeight: 30 }]} numberOfLines={2}>
+      <Text variant="caption" style={[SMALL, { minHeight: 30 }]} numberOfLines={4}>
         {label}
       </Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
