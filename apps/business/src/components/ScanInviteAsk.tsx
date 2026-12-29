@@ -1,24 +1,12 @@
 /**
- * The pre-permission "ask" screen for the invite scanner — the first thing a
- * person sees before the camera is ever requested, and the only one of the
- * scanner's states that wears a photograph rather than the plain dark field.
- *
- * It exists for a simple reason: a permission ask reads as a wall when it is only a
- * sentence over black. A full-bleed desk photo with the invite QR already on
- * it says what scanning *is* before the system dialog ever interrupts, and
- * the bracket-and-sweep over the card echoes the live viewfinder the person
- * is about to land on, so the two screens read as one motion rather than a
- * photo cutting to a different app.
- *
- * Once permission is granted this never renders again — `ScannerCamera` goes
- * straight to the live feed, so the photo is only ever the ask, never the
- * fallback.
+ * The pre-permission "ask" screen for the invite scanner: what scanning is, said before the
+ * system dialog interrupts. The bracket and sweep echo the live viewfinder the person is about
+ * to land on. Once permission is granted this never renders again.
  */
 
 import { useEffect } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
@@ -35,17 +23,12 @@ import { Gradient, iconSize, Row, Text, useTheme } from '@waves/ui';
 import { useStrings } from '@/i18n';
 import { useReducedMotion } from '@/lib/reducedMotion';
 
-const BACKGROUND = require('../../assets/images/scan-qr-background.webp') as number;
-
-/** The wash over everything that is not the badge/title/sheet, top to clear —
- *  strong enough to carry white text over a bright part of the photo, and
- *  tall enough to settle the photo's own backdrop before it reaches the card. */
-const SCRIM = ['rgba(8,8,22,0.88)', 'rgba(8,8,22,0.55)', 'rgba(8,8,22,0.02)'] as const;
-const SCRIM_LOCATIONS = [0, 0.38, 0.62] as const;
+/** A plain dark backdrop, a little lighter towards the frame. */
+const BACKDROP = ['#0B0B18', '#1B1B33'] as const;
 /** The chip a floating control sits on. */
 const GLASS = 'rgba(10, 10, 26, 0.55)';
 
-/** The viewfinder square drawn over the photo's own card. */
+/** The viewfinder square. */
 const FRAME = 232;
 const CORNER = 30;
 const STROKE = 4;
@@ -79,7 +62,7 @@ function AccentTitle({ text }: { text: string }) {
   );
 }
 
-/** One corner of the viewfinder frame over the photo's card — white, unlike the
+/** One corner of the viewfinder frame — white, unlike the
  *  live scanner's brand-tinted-on-found corners, since nothing is "found" yet. */
 function FrameCorner({
   vertical,
@@ -231,19 +214,7 @@ export default function ScanInviteAsk({
 
   return (
     <View style={{ flex: 1, backgroundColor: '#14101F' }}>
-      <Image
-        source={BACKGROUND}
-        contentFit="cover"
-        style={StyleSheet.absoluteFill}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      />
-      <LinearGradient
-        colors={SCRIM}
-        locations={SCRIM_LOCATIONS}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
+      <LinearGradient colors={BACKDROP} style={StyleSheet.absoluteFill} pointerEvents="none" />
 
       <View style={{ flex: 1, paddingTop: insets.top + theme.spacing.sm }} pointerEvents="box-none">
         <Row style={{ paddingHorizontal: theme.spacing.xl }}>
@@ -302,7 +273,7 @@ export default function ScanInviteAsk({
           </Text>
         </View>
 
-        {/* The frame over the photo's own card, centred in whatever room is
+        {/* The frame , centred in whatever room is
             left between the words above and the sheet below. */}
         <View
           pointerEvents="none"
@@ -313,6 +284,11 @@ export default function ScanInviteAsk({
             <FrameCorner vertical="top" horizontal="right" />
             <FrameCorner vertical="bottom" horizontal="left" />
             <FrameCorner vertical="bottom" horizontal="right" />
+            <View
+              style={{ ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Ionicons name="qr-code-outline" size={120} color="rgba(255,255,255,0.28)" />
+            </View>
             <ScanSweep />
           </View>
         </View>

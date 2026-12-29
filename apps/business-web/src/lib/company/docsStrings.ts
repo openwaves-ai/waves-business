@@ -270,7 +270,7 @@ export const docsEn = {
     periodLast: 'Last month',
     periodMonth: 'This month',
     privacyAdmin: 'Employees see only their own entries.',
-    privacyEmployee: 'Only you and the business admins can see these entries.',
+    privacyEmployee: 'Only you, the owner and your manager can see these entries.',
     rejected: 'Rejected',
     settled: 'All settled',
     statusApproved: 'Approved',

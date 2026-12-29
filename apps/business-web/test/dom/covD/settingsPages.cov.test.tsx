@@ -134,7 +134,7 @@ describe('delete account', () => {
     await waitFor(() => expect(saveFile).toHaveBeenCalledTimes(1));
     expect(api.calls.find((c) => c.path === 'exportData')?.args[0]).toEqual({ format: 'json' });
 
-    const erase = button(/^Delete my data$/);
+    const erase = button(/^Delete account$/);
     expect(erase.disabled).toBe(true);
     fireEvent.change(screen.getByPlaceholderText(/It helps to know/), {
       target: { value: '  moving on ' },
@@ -142,7 +142,7 @@ describe('delete account', () => {
     fireEvent.change(screen.getByPlaceholderText('DELETE'), { target: { value: ' delete ' } });
     expect(erase.disabled).toBe(false);
     fireEvent.click(erase);
-    expect(await screen.findByText('Your data has been deleted.')).toBeTruthy();
+    expect(await screen.findByText('Your account has been deleted.')).toBeTruthy();
     expect(screen.getByText('You are now a former member of 2 businesses.')).toBeTruthy();
     expect(api.calls.find((c) => c.path === 'deleteMyAccount')?.args[0]).toBe('moving on');
   });
@@ -163,10 +163,10 @@ describe('delete account', () => {
     await waitFor(() => expect(document.querySelector('.error')).toBeTruthy());
     expect(screen.queryByText(/You are in/)).toBeNull();
     fireEvent.change(screen.getByPlaceholderText('DELETE'), { target: { value: 'DELETE' } });
-    fireEvent.click(button(/^Delete my data$/));
+    fireEvent.click(button(/^Delete account$/));
     await waitFor(() => expect(api.calls.some((c) => c.path === 'deleteMyAccount')).toBe(true));
     expect(api.calls.find((c) => c.path === 'deleteMyAccount')?.args[0]).toBeNull();
-    expect(screen.queryByText('Your data has been deleted.')).toBeNull();
+    expect(screen.queryByText('Your account has been deleted.')).toBeNull();
   });
 });
 

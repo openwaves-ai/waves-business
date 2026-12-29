@@ -16,6 +16,7 @@ export * from './details';
 export * from './gstin';
 export * from './workday';
 export * from './wageLate';
+export * from './personName';
 export * from './wageRow';
 export * from './moneyDates';
 import { capWindow, spentIn, type CapPeriod, type SpendItem } from './capital';

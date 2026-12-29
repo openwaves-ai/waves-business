@@ -12,6 +12,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 
 import {
+  namedPeople,
   employeeIdTaken,
   normaliseDistanceUnit,
   normaliseEmployeeId,
@@ -44,6 +45,7 @@ import {
   fallbackCurrency,
 } from '@waves/core';
 
+import { errorLanguage } from '@/lib/errorLanguage';
 import { useGroup } from '@/data/hooks';
 import { isViewer, type MemberRow } from '@/data/types';
 import { useAuth, useViewerId } from '@/lib/auth';
@@ -812,6 +814,7 @@ export function useCompanyPeople(groupId: string, groupType: string | undefined)
     refetchInterval: 5 * 60_000,
     refetchOnMount: 'always',
     retry: shouldRetryCompanyPeople,
+    select: (people) => namedPeople(people, errorLanguage()),
     queryFn: async () => {
       const { data, error } = await backend.rpc('waves_company_people', { p_group_id: groupId });
       if (error) throw new Error(error.message);

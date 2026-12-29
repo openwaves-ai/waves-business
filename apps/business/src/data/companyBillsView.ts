@@ -53,7 +53,7 @@ export function summarise(docs: readonly MirrorCompanyDoc[]) {
 /** "Part paid · Balance due: X" for a part-paid bill, else just the status. */
 export function statusLabel(
   d: Pick<MirrorCompanyDoc, 'status' | 'totalMinor' | 'paidMinor'>,
-  names: Record<string, string>,
+  names: Partial<Record<MirrorCompanyDoc['status'], string>>,
   balanceLabel: string,
   fmt: (v: bigint) => string,
 ) {

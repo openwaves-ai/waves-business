@@ -36,11 +36,10 @@ describe('the Storage skeleton mirrors the loaded screen', () => {
     expect(body, 'storage.tsx should define body()').not.toBeNull();
     const text = body![0];
 
-    // Only two returns stand apart from the shared shape: the paid/no-R2
-    // "Unlimited" statement, and the no-data error card. Counting them pins
-    // the shared shape from growing a third early return by accident.
+    // Only the no-data error card stands apart from the shared shape: a paid account has a cap
+    // too, so it gets the same meter. Counting the returns pins it from growing another.
     const earlyReturns = text.match(/^\s*return \(/gm) ?? [];
-    expect(earlyReturns).toHaveLength(3);
+    expect(earlyReturns).toHaveLength(2);
 
     expect(text).toMatch(/<MeterCard\b/);
     expect(text).toMatch(/<MeterValues\b/);

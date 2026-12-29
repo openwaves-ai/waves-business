@@ -17,7 +17,7 @@ export const employeeStrings = {
   employed: 'Employed',
   notEmployed: 'Not employed',
   since: 'since',
-  dailyRate: 'Daily rate',
+  dailyRate: 'Daily wage',
   mileageRate: 'Mileage rate',
   edit: 'Edit',
   save: 'Save',

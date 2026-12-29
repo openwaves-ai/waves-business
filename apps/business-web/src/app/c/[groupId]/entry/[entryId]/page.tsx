@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDay } from '@/lib/company/dates';
 import { useStrings } from '@/i18n-context';
 import { categoryName } from '@/lib/company/labels';
 import { useState } from 'react';
@@ -96,7 +97,7 @@ function Inner({ groupId, entryId }: { groupId: string; entryId: string }) {
         : ((s.kinds as Record<string, string>)[entry.kind] ?? entry.kind),
     ],
     [s.amount, fmt(entry.amount)],
-    [s.date, entry.occurredOn],
+    [s.date, formatDay(entry.occurredOn, locale)],
     [s.paidBy, payer === 'business' ? s.companyPayer : payer && view.isAdmin ? ownerName : null],
     [s.employee, payer !== 'member' && !entry.paidByCompany && view.isAdmin ? ownerName : null],
     [s.site, projectName],
@@ -149,7 +150,7 @@ function Inner({ groupId, entryId }: { groupId: string; entryId: string }) {
           <dd>
             {status}
             {entry.status === 'submitted' ? ` - ${s.notCounted}` : ''}
-            {paidOn ? ` - ${fill(s.reimbursedOn, { date: paidOn })}` : ''}
+            {paidOn ? ` - ${fill(s.reimbursedOn, { date: formatDay(paidOn, locale) })}` : ''}
           </dd>
         </div>
       </dl>

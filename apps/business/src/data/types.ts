@@ -1,5 +1,6 @@
-import { payableFor } from '@waves/core';
+import { chosenName, roleWord, payableFor } from '@waves/core';
 
+import { errorLanguage } from '@/lib/errorLanguage';
 import { getDemoGroupName } from '@/demo/label';
 import type {
   CategoryMeta,
@@ -357,14 +358,7 @@ export function setViewerProfileId(id: string | null): void {
   viewerProfileId = id;
 }
 
-/** A stored name somebody chose, or '' ("Guest" is what the server stores before anyone has). */
-export function chosenName(stored: string | null | undefined): string {
-  const name = (stored ?? '')
-    // Private-use glyphs (e.g. U+F8FF from iOS contacts) render as junk on Android.
-    .replace(/[\uE000-\uF8FF]/g, '')
-    .trim();
-  return name.toLowerCase() === 'guest' ? '' : name;
-}
+export { chosenName };
 
 /**
  * Display name for a member, real or ghost.
@@ -389,7 +383,9 @@ export function displayName(
   const hint = member.invite_email?.split('@')[0]?.trim() || member.invite_phone?.trim();
   if (hint) return hint;
   // Nothing to call them by: to the person themself that is still "You", never "Someone".
-  return member.profile_id && member.profile_id === viewerProfileId ? youLabel : someoneLabel;
+  if (member.profile_id && member.profile_id === viewerProfileId) return youLabel;
+  // An empty label is a caller asking whether there is a name at all.
+  return someoneLabel === '' ? '' : (roleWord(member.role, errorLanguage()) ?? someoneLabel);
 }
 
 /**

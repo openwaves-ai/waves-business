@@ -36,6 +36,7 @@ import { plural } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { saveFile } from '@/lib/download';
 import { friendlyError } from '@/lib/errors';
+import { useSync } from '@/lib/sync';
 import { waves } from '@/lib/waves';
 
 export default function DeleteAccountPage() {
@@ -45,6 +46,7 @@ export default function DeleteAccountPage() {
 function DeleteAccount() {
   const { t, locale } = useStrings();
   const { signOut } = useAuth();
+  const { mirror } = useSync();
 
   const [businesses, setBusinesses] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
@@ -97,11 +99,19 @@ function DeleteAccount() {
     setBusy(true);
     setError(null);
     try {
-      const result = await waves.deleteMyAccount(reason.trim() || null);
-      setDone(result.memberships_anonymised ?? 0);
+      await waves.deleteMyAccount(reason.trim() || null);
+      setDone(businesses ?? 0);
     } catch (caught) {
+      // The message of this one refusal is the business's id.
+      const { code, message } = caught as { code?: string; message?: string };
+      const owned = code === 'LAST_OWNER_COMPANY' ? mirror.tables.groups[message ?? ''] : undefined;
       setError(
-        friendlyError(caught, 'web.deleteAccount.delete', { fallback: t.errors.couldNotSave }),
+        code === 'LAST_OWNER_COMPANY'
+          ? t.privacy.deleteLastOwner.replace(
+              '{name}',
+              () => (owned as { name?: string } | undefined)?.name?.trim() || '…',
+            )
+          : friendlyError(caught, 'web.deleteAccount.delete', { fallback: t.errors.couldNotSave }),
       );
       setBusy(false);
       return;
@@ -123,7 +133,7 @@ function DeleteAccount() {
     return (
       <section className="panel">
         <h2>{t.privacy.deleteDone}</h2>
-        <p className="meta">{plural(locale, done, t.privacy.deleteSummary)}</p>
+        {done > 0 ? <p className="meta">{plural(locale, done, t.privacy.deleteSummary)}</p> : null}
       </section>
     );
   }

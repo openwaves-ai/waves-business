@@ -1009,7 +1009,7 @@ export interface UiStrings {
     searchLabel: string;
     searchPlaceholder: string;
     addLabel: string;
-    billsCount: string;
+    billsCount: PluralForms;
     noDocsTitle: string;
     noDocsBody: string;
     createBill: string;
@@ -3050,7 +3050,7 @@ export interface UiStrings {
     hideBalance: string;
     showBalance: string;
   };
-  /** Settings › Delete my data: the warning, the pills and the stat labels. */
+  /** Settings › Delete account: the warning, the pills and the stat labels. */
   deleteForm: {
     heroTitle: string;
     staysPill: string;
@@ -3225,8 +3225,7 @@ export interface UiStrings {
     usedOfCap: string;
     percentUsed: string;
     freeBody: string;
-    unlimited: string;
-    unlimitedBody: string;
+    paidBody: string;
     full: string;
   };
   /** A group: its screen, its settings, and the ways out of it. */
@@ -4929,7 +4928,7 @@ const en: UiStrings = {
     searchLabel: 'Search',
     searchPlaceholder: 'Search by number, name or title',
     addLabel: 'New',
-    billsCount: '{n} bills',
+    billsCount: { one: '{n} bill', other: '{n} bills' },
     noDocsTitle: 'No estimates or bills yet',
     noDocsBody: 'Create estimates, add bills, and track payments in one place.',
     createBill: 'Create bill',
@@ -5377,7 +5376,7 @@ const en: UiStrings = {
     ovGlance: "Here's your business at a glance.",
     ovTilePayments: 'Payments due',
     ovTileTasks: 'Open tasks',
-    ovTileAdvances: 'Advances outstanding',
+    ovTileAdvances: 'Staff advances',
     ovNeedBlockedN: { one: '{n} blocked task', other: '{n} blocked tasks' },
     ovNeedApproveN: { one: '{n} payment to approve', other: '{n} payments to approve' },
     ovNeedTotal: '{amount} total',
@@ -5763,10 +5762,10 @@ const en: UiStrings = {
     removeBody: 'It stays in the history but no longer counts.',
     dailyRate: 'Daily allowance rate',
     rateNotSet: 'Not set',
-    rateTitle: 'Daily allowance rate',
+    rateTitle: 'Daily wage',
     rateInvalid: 'Enter an amount above zero.',
     couldNotSave: 'Could not save. Try again.',
-    privacyEmployee: 'Only you and the business admins can see these entries.',
+    privacyEmployee: 'Only you, the owner and your manager can see these entries.',
     privacyAdmin: 'Employees see only their own entries.',
     daysAt: { one: '{n} day x {rate}', other: '{n} days x {rate}' },
     kMileage: 'Mileage',
@@ -5880,8 +5879,8 @@ const en: UiStrings = {
     removePhoto: 'Remove photo',
     removePhotoTitle: 'Remove this photo?',
     photoFailed: 'Could not add the photo. The entry is saved.',
-    photoPrivacy: 'Only the employee and business admins can see these photos.',
-    introPrivacy: 'Only you and the business admin can see your entries and photos.',
+    photoPrivacy: 'Only the employee, their manager and the owner can see these photos.',
+    introPrivacy: 'Only you, the owner and your manager can see your entries and photos.',
     logoRow: 'Business logo',
     logoUpload: 'Upload',
     logoLink: 'Paste a logo link',
@@ -6761,7 +6760,7 @@ const en: UiStrings = {
   },
   phonePrompt: {
     title: 'Add your phone number',
-    body: 'Your team and clients can find you by your number, so adding it is the quickest way to join a business. It is only used to find you and to sign in, and it is never shown to anyone.',
+    body: 'Your team and clients can find you by your number. It is only used to find you and to sign in, and it is never shown to anyone.',
     discoveryHint: 'So your team can find you',
     add: 'Add phone number',
     later: 'Later',
@@ -7128,9 +7127,8 @@ const en: UiStrings = {
     usedOfCap: '{used} of {cap}',
     percentUsed: '{percent}% used',
     freeBody: 'Free accounts can store up to {cap} of photos and receipts.',
-    unlimited: 'Unlimited',
-    unlimitedBody: 'Your plan includes unlimited photo and receipt storage.',
-    full: 'You\u2019ve reached your free storage limit.',
+    paidBody: 'Your plan stores up to {cap} of photos and receipts.',
+    full: 'You’ve reached your storage limit.',
   },
   group: {
     notFound: 'Business not found',
@@ -7274,7 +7272,7 @@ const en: UiStrings = {
     findTitle: 'Find someone',
     findRateLimited: 'That is enough searching for today. Try again tomorrow.',
     discoveryRow: 'How people find you',
-    discoveryRowHint: 'Being searched for, and what group-mates can see',
+    discoveryRowHint: 'Being searched for, and what your team can see',
     discoveryTitle: 'How people find you',
     discoveryIntro:
       'Somebody who already has your number or your address can look you up on Waves. Nobody can browse for you, and no search is ever by name.',
@@ -7284,7 +7282,7 @@ const en: UiStrings = {
     discoveryEmail: 'Find me by my email address',
     discoveryEmailHint: 'Only an exact match, and only the address on this account.',
     visibilityTitle: 'On your profile',
-    visibilityGroups: 'People in my businesses and groups',
+    visibilityGroups: 'People in my businesses',
     visibilityGroupsHint: 'They can see your phone and email on your profile.',
     visibilityNobody: 'Nobody',
     visibilityNobodyHint: 'Your phone and email stay hidden, even from people you work with.',
@@ -7360,7 +7358,7 @@ const en: UiStrings = {
     joinCompanyAddTitle: 'Add entries',
     joinCompanyAddBody: 'Expenses, leave and work',
     joinCompanyPrivateTitle: 'Private',
-    joinCompanyPrivateBody: 'Only you and the admin see yours',
+    joinCompanyPrivateBody: 'Only the owner and your manager see yours',
     joinCompanyTeamTitle: 'One team',
     joinCompanyTeamBody: 'Everyone on the same page',
     joinSignUp: 'Sign up to join',
@@ -7816,9 +7814,9 @@ const en: UiStrings = {
       idea: 'An idea',
     },
     feedbackArtCredit: 'Illustrations by Storyset',
-    deleteRow: 'Delete my data',
+    deleteRow: 'Delete account',
     deleteRowHint: 'Remove your account and personal details',
-    deleteTitle: 'Delete my data',
+    deleteTitle: 'Delete account',
     deleteIntro:
       'This cannot be undone. Please read what it does and does not remove — the second part is the one that surprises people.',
     deleteGoesTitle: 'What is removed',
@@ -7837,12 +7835,12 @@ const en: UiStrings = {
     deleteLastOwnerCompany:
       'You are the only owner of {name}, and other people are still in it. Make someone else an owner, or delete the company, then delete your account.',
     deleteOpenCompany: 'Open {name}',
-    deleteButton: 'Delete my data',
+    deleteButton: 'Delete account',
     deleteWorking: 'Deleting…',
-    deleteDone: 'Your data has been deleted.',
+    deleteDone: 'Your account has been deleted.',
     deleteSummary: {
-      one: 'You are now a former member of {n} group.',
-      other: 'You are now a former member of {n} groups.',
+      one: 'You are now a former member of {n} business.',
+      other: 'You are now a former member of {n} businesses.',
     },
     usageToggle: 'Count how I use the app',
     usageToggleHint: 'Off means nothing is counted',

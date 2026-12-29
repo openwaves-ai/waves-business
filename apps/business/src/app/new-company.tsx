@@ -15,7 +15,7 @@ import { CompanyLogoField } from '@/components/company/CompanyLogoField';
 import { CompanySlotSheet } from '@/components/company/CompanySlotSheet';
 import { fetchSlotStatus } from '@/data/companySlotApi';
 import { createGate, isSlotRequired, ownedCompanyCount } from '@/lib/companySlots';
-import { useAuth, useViewerId } from '@/lib/auth';
+import { metadataName, useAuth, useViewerId } from '@/lib/auth';
 import { DetailRow, DetailRows } from '@/components/DetailRows';
 import { CurrencySheet } from '@/components/expense/CurrencySheet';
 import { PlainHeader, ScenicBody, StandardCard } from '@/components/standard';
@@ -45,11 +45,14 @@ function NewCompanyScreenBody() {
   const remember = useRememberSpace();
   const groups = useGroups().data ?? [];
   const viewerId = useViewerId();
-  const { profile, updateProfile } = useAuth();
+  const { profile, session, updateProfile } = useAuth();
   // Staff see the owner's name on everything. Asked once, only while there is none; never required.
   const storedName = chosenName(profile?.display_name);
   const askName = Boolean(profile) && (!storedName || storedName === t.account.you);
-  const [myName, setMyName] = useState('');
+  // What Google or Apple told us, when they did: it only has to be confirmed.
+  const [myName, setMyName] = useState(() =>
+    session ? chosenName(metadataName(session.user)) : '',
+  );
   const [paywall, setPaywall] = useState(false);
   // New group's "For work?" link carries over the name already typed there.
   const prefill = useLocalSearchParams<{ name?: string }>().name;

@@ -559,6 +559,14 @@ export default function CompanyStatementScreen() {
                         value={member.invite_email}
                       />
                     ) : null}
+                    {view.isOwner && !view.suspended && isAwaited(member) ? (
+                      <DetailRow
+                        icon="person-add-outline"
+                        label={t.people.sendInviteLink}
+                        value={t.notJoinedYet}
+                        onPress={() => router.push(`/group/${groupId}/invite`)}
+                      />
+                    ) : null}
                     <DetailRow
                       icon="calendar-outline"
                       label={t.company.joiningDate}

@@ -23,3 +23,14 @@ describe('a person with no name', () => {
     expect(chosenName(' Asha ')).toBe('Asha');
   });
 });
+
+describe('an owner or manager with no name', () => {
+  it('reads as their role to everybody else', () => {
+    expect(displayName(row({ profile_id: 'p2', role: 'admin', profile: null }))).toBe('Owner');
+    expect(displayName(row({ profile_id: 'p2', role: 'manager', profile: null }))).toBe('Manager');
+    // An empty label asks whether there is a name at all.
+    expect(
+      displayName(row({ profile_id: 'p2', role: 'admin', profile: null }), null, null, ''),
+    ).toBe('');
+  });
+});

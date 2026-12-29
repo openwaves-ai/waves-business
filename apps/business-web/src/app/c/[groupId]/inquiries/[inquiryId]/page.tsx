@@ -162,8 +162,8 @@ export default function InquiryPage() {
           ) : (
             docs.map((d) => (
               <p key={d.id}>
-                {docNumberLabel(d.docType, d.number)} · {d.status} · {formatDay(d.docDate, locale)}{' '}
-                · {fmt(d.totalMinor)}
+                {docNumberLabel(d.docType, d.number)} · {t.company.docs[d.status]} ·{' '}
+                {formatDay(d.docDate, locale)} · {fmt(d.totalMinor)}
               </p>
             ))
           )}

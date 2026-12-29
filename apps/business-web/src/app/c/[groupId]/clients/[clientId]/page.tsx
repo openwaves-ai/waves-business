@@ -123,6 +123,12 @@ export default function ClientPage() {
     if (!window.confirm(s.removeConfirm)) return;
     if (await run(clientKinds.remove, { clientId })) router.replace(`/c/${groupId}/clients`);
   };
+  const inquiryLabels: Record<string, string> = {
+    open: x.inqOpen,
+    quoted: x.inqQuoted,
+    won: x.inqWon,
+    rejected: x.inqRejected,
+  };
   const events = [
     { key: 'created', at: dayOf(client.createdAt), title: s.evCreated, sub: '' },
     ...view.notes
@@ -285,7 +291,7 @@ export default function ClientPage() {
                 <br />
                 <span className="faint">{inquiryLabel(i.number)}</span>
               </span>
-              <span>{inquiryStatus(i, docsAll)}</span>{' '}
+              <span>{inquiryLabels[inquiryStatus(i, docsAll)]}</span>{' '}
               <span>
                 {(() => {
                   const a = inquiryAmount(i, docsAll);
@@ -345,8 +351,8 @@ export default function ClientPage() {
           <p>
             {next.title} ·{' '}
             {next.day < today
-              ? fill(s.overdueSince, { when: next.day })
-              : fill(s.dueAt, { when: next.day })}
+              ? fill(s.overdueSince, { when: formatDay(next.day, locale) })
+              : fill(s.dueAt, { when: formatDay(next.day, locale) })}
           </p>
           {canWrite ? (
             <button className="btn brand" onClick={() => setPanel('done')}>

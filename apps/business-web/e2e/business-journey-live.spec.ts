@@ -750,7 +750,7 @@ for (const view of [
       ] as const) {
         await p.goto('/settings/delete-account');
         await p.getByLabel('Type DELETE to confirm').fill('DELETE');
-        await p.getByRole('button', { name: 'Delete my data' }).click();
+        await p.getByRole('button', { name: 'Delete account' }).click();
         await expect(p.getByPlaceholder('you@email.com')).toBeVisible();
         // Signing out of an account that no longer exists is refused, and that is right.
         const signOut = trouble.findIndex((t) => t.endsWith('403 POST /auth/v1/logout'));

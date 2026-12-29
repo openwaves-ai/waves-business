@@ -26,7 +26,7 @@ import {
   summarise,
   type BillsFilter,
 } from '@/data/companyBillsView';
-import { fill, useStrings } from '@/i18n';
+import { fill, plural, useStrings } from '@/i18n';
 import { useBottomClearance } from '@/lib/clearance';
 import { showDate } from '@/lib/expenseDay';
 import { measureAnchor } from '@/lib/measureAnchor';
@@ -169,7 +169,7 @@ export default function CompanyBillsScreen() {
               key={s.label}
               label={s.label}
               amount={fmt(s.amount)}
-              count={fill(c.billsCount, { n: String(s.count) })}
+              count={plural(locale, s.count, c.billsCount)}
               icon={s.icon}
               color={s.color}
               bg={s.bg}

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Users } from 'lucide-react';
 
+import { formatDay } from '@/lib/company/dates';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { EmptyState } from '@/components/EmptyState';
 import { fill } from '@/i18n';
@@ -171,7 +172,7 @@ export default function ClientsPage() {
                     <br />
                     <span className="faint">
                       {r.nextFollowUp
-                        ? `${s.followUp} ${r.nextFollowUp}`
+                        ? `${s.followUp} ${formatDay(r.nextFollowUp, locale)}`
                         : r.latest
                           ? r.latest.type === 'bill'
                             ? s.docInvoice
