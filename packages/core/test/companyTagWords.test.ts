@@ -37,3 +37,21 @@ it('names the starter leave types and keeps the rest as typed', () => {
   expect(leaveTypeLabel('Earned', LEAVE_TYPE_NAMES.ta)).toBe('ஈட்டிய விடுப்பு');
   expect(leaveTypeLabel('Wedding', LEAVE_TYPE_NAMES.ta)).toBe('Wedding');
 });
+
+it('reads a built-in tag that an older app saved in another language', () => {
+  const show = (l: (typeof languages)[number], key: string, label: string, addedBy?: string) =>
+    presetTagLabel(TAG_WORDS[l], { key, label, ...(addedBy ? { addedBy } : {}) });
+  for (const saved of languages)
+    for (const [key, label] of Object.entries(TAG_WORDS[saved].builtin))
+      for (const reader of languages)
+        expect(show(reader, key, label), `${key} ${saved} ${reader}`).toBe(
+          (TAG_WORDS[reader].builtin as Record<string, string>)[key],
+        );
+  expect(show('en', 'cement', 'सीमेंट')).toBe('Cement');
+  // Somebody's own word: added by a person, under another key, or only similar.
+  expect(show('en', 'food', 'खाना', 'someone')).toBe('खाना');
+  expect(show('en', 't-1abc', 'खाना')).toBe('खाना');
+  expect(show('en', 'food', 'खाना पानी')).toBe('खाना पानी');
+  expect(show('en', 'food', ' खाना')).toBe(' खाना');
+  expect(show('hi', 'fuel', 'fuel')).toBe('fuel');
+});

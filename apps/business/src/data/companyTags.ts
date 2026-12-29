@@ -12,6 +12,7 @@ import {
   COMPANY_TAG_KEY_RE,
   MutationKind,
   TAG_WORDS,
+  builtinTagLabel,
   companyTagLabel,
   packTags,
   presetTagLabel,
@@ -41,21 +42,6 @@ export const COMPANY_PAID_TAGS = [
 ] as const;
 
 export const MAX_COMPANY_TAGS = 50;
-
-const BUILTIN_LABEL_KEY = {
-  materials: 'catMaterials',
-  repair: 'catRepairs',
-  rent: 'catRent',
-  utilities: 'catUtilities',
-  equipment: 'catEquipment',
-  fuel: 'catFuel',
-  transport: 'catTransport',
-  travel: 'catTravel',
-  food: 'catFood',
-  office: 'catOffice',
-  stay: 'catStay',
-  other: 'catOther',
-} as const;
 
 export function parseCompanyTags(value: unknown): CompanyTag[] {
   if (!Array.isArray(value)) return [];
@@ -94,12 +80,10 @@ export interface CompanyTags {
 export function useCompanyTags(groupId: string, view: CompanyView): CompanyTags {
   const { group } = useGroup(groupId);
   const { queue, mutate } = useSync();
-  const { t, language } = useStrings();
+  const { language } = useStrings();
   const words = TAG_WORDS[language];
-  const builtinLabel = (key: string): string | undefined =>
-    key in BUILTIN_LABEL_KEY
-      ? (t.company[BUILTIN_LABEL_KEY[key as keyof typeof BUILTIN_LABEL_KEY]] as string)
-      : undefined;
+  // Built-in tags join the list under their English name: this list is what a save writes back.
+  const englishName = (key: string): string | undefined => builtinTagLabel(TAG_WORDS.en, key);
 
   const { stored, industry } = useMemo(() => {
     let stored = parseCompanyTags(group.data?.company_tags);
@@ -138,15 +122,14 @@ export function useCompanyTags(groupId: string, view: CompanyView): CompanyTags 
           (BUILTIN_COMPANY_TAGS as readonly string[]).includes(key))
       )
         continue;
-      extra.push({ key, label: builtinLabel(key) ?? key });
+      extra.push({ key, label: englishName(key) ?? key });
       seen.add(key);
     }
     for (const key of usedKeys) {
-      if (!seen.has(key)) extra.push({ key, label: companyTagLabel(key, [], builtinLabel) });
+      if (!seen.has(key)) extra.push({ key, label: companyTagLabel(key, [], englishName) });
     }
     return [...stored, ...extra];
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stored, industry, usedKeys, t]);
+  }, [stored, industry, usedKeys]);
 
   // Ranking only needs day-level recency, so the mount time is fresh enough.
   const [now] = useState(Date.now);
@@ -181,16 +164,10 @@ export function useCompanyTags(groupId: string, view: CompanyView): CompanyTags 
   const show = (tag: CompanyTag): string =>
     typedHere.has(tag.key) ? tag.label : presetTagLabel(words, tag);
   const showUnit = (unit: string): string => tagUnitLabel(words, unit);
-  const named = (key: string): string => {
+  const label = (key: string): string => {
     const tag = all.find((x) => x.key === key);
-    return tag ? show(tag) : companyTagLabel(key, [], builtinLabel);
+    return tag ? show(tag) : companyTagLabel(key, [], (k) => builtinTagLabel(words, k));
   };
-
-  const label = (key: string): string =>
-    (COMPANY_PAID_TAGS as readonly string[]).includes(key) &&
-    !(BUILTIN_COMPANY_TAGS as readonly string[]).includes(key)
-      ? (builtinLabel(key) ?? named(key))
-      : named(key);
 
   const add = (name: string): string | null => {
     const clean = name.trim().slice(0, 40);
